@@ -500,7 +500,7 @@ def test_market_derivatives_fields(db):
     row = MarketsRepo(db).find_by_id(mid)
     assert row["contract_type"] == "dated"
     assert row["is_linear"] == 1
-  def test_audit_repo_has_no_update_delete_api(db):
+def test_audit_repo_has_no_update_delete_api(db):
     repo = AuditRepo(db)
     assert not hasattr(repo, "update")
     assert not hasattr(repo, "delete")
