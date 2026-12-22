@@ -1,0 +1,37 @@
+"""قائمة أسماء الجداول الـ49 (46 أساسي + 3 ملخصات)."""
+
+TABLES: tuple[str, ...] = (
+    # أ) التأسيس (3) — schema_version تُنشأ في migrations.py
+    "schema_version", "data_sources", "exchanges",
+    # ب) العملات والأسواق (5)
+    "coins", "coin_identifiers", "markets", "market_pairs", "market_pair_links",
+    # ج) الأسعار (3)
+    "tickers", "ohlcv", "trades",
+    # د) السيولة (2)
+    "orderbook_snapshots", "liquidity_metrics",
+    # هـ) المشتقات (4)
+    "funding_rates", "open_interest", "liquidations", "long_short",
+    # و) الحيتان وOn-chain (4)
+    "whale_transactions", "wallet_clusters", "wallet_flows", "exchange_flows",
+    # ز) المؤشرات (2)
+    "indicators", "indicator_values",
+    # ح) التحليل والأدلة (5)
+    "strategies", "analysis_runs", "signals", "evidence", "evidence_links",
+    # ط) الأخبار والأحداث (4)
+    "news", "global_events", "listings", "analysis_evidence_snapshots",
+    # ي) ذاكرة AI (3)
+    "conversations", "messages", "message_evidence_refs",
+    # ك) التنبيهات (3)
+    "alert_rules", "alerts", "alert_history",
+    # ل) جودة البيانات (3)
+    "source_status", "data_quality", "data_gaps",
+    # م) الذاكرة والتقييم (3)
+    "signal_outcomes", "prediction_history", "backtest_runs",
+    # ن) التدقيق والتتبع (2)
+    "audit_log", "system_events",
+    # س) الملخصات (3)
+    "tickers_1h_summary", "orderbook_1h_summary", "whale_daily_summary",
+)
+
+TABLES_SET: frozenset[str] = frozenset(TABLES)
+EXPECTED_TABLE_COUNT: int = 49
