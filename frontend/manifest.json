@@ -1,0 +1,14 @@
+{
+  "name": "Radar Bsam Rashd ALAreeqi",
+  "short_name": "Radar",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0A0F1E",
+  "theme_color": "#0A0F1E",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "assets/icons/radar.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
