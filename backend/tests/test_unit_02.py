@@ -165,7 +165,7 @@ def test_repository_crud_via_base(db):
     repo = CoinsRepo(db)
     assert repo.exists(cid) is True
     assert repo.find_by_id(cid) is not None
-  def test_reject_duplicate_coin_symbol_on_same_platform(db):
+def test_reject_duplicate_coin_symbol_on_same_platform(db):
     cid1 = seed_coin(db, symbol="ABC")
     CoinIdentifiersRepo(db).insert(
         id=str(uuid4()), coin_id=cid1, source="binance",
