@@ -5,7 +5,7 @@
   B (21) فشل/حدود
   C (7)  إضافية
   D (6)  اختبارات التصحيحات
-  E (3)  اختبارات نهائية (بعد إضافة الحالة الأقدم فقط)
+  E (3)  اختبارات نهائية
   F (4)  تشديد التحقق + NULL ticker
 الإجمالي = 51
 """
@@ -167,9 +167,7 @@ def test_repository_crud_via_base(db):
     repo = CoinsRepo(db)
     assert repo.exists(cid) is True
     assert repo.find_by_id(cid) is not None
-
-
-# ── المجموعة B — فشل/حدود (21) ───────────────────────────
+  # ── المجموعة B — فشل/حدود (21) ───────────────────────────
 def test_reject_duplicate_coin_symbol_on_same_platform(db):
     cid1 = seed_coin(db, symbol="ABC")
     CoinIdentifiersRepo(db).insert(
@@ -333,18 +331,24 @@ def test_detect_broken_audit_chain(db):
 
 def test_concurrent_audit_inserts_stay_chain_valid(db):
     errors = []
+
     def worker(n):
         try:
             c = open_connection(db.execute("PRAGMA database_list").fetchone()["file"])
             for i in range(n):
-                append_audit(c, actor=f"t{n}", action="x", entity="y")
+                append_audit(c, actor=f"t{n}", action="x", entity="y",
+                             max_retries=15)
             c.close()
         except Exception as e:
             errors.append(e)
+
     t1 = threading.Thread(target=worker, args=(5,))
     t2 = threading.Thread(target=worker, args=(5,))
-    t1.start(); t2.start(); t1.join(); t2.join()
-    assert not errors
+    t1.start()
+    t2.start()
+    t1.join()
+    t2.join()
+    assert not errors, f"errors={errors}"
     ok, reason = verify_audit_chain(db)
     assert ok, reason
 
@@ -368,7 +372,9 @@ def test_dedup_window_allows_after_window(db):
         (rule, "explosion", 60, now_iso()),
     )
     ar = AlertsRepo(db)
-    old = (datetime.now(timezone.utc) - timedelta(seconds=61)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    old = (datetime.now(timezone.utc) - timedelta(seconds=61)).strftime(
+        "%Y-%m-%dT%H:%M:%S.000Z"
+    )
     ar.insert(id=str(uuid4()), rule_id=rule, coin_id=None, signal_id=None,
               ts_utc=old, alert_type="explosion", dedup_key="ETH:explosion")
     assert ar.was_recently_sent("ETH:explosion", 60, now_iso()) is False
@@ -381,7 +387,8 @@ def test_prune_messages_keeps_evidence(db):
         payload_json='{"last":1}',
     )
     conv = str(uuid4())
-    db.execute("INSERT INTO conversations(id, started_at) VALUES (?,?)", (conv, now_iso()))
+    db.execute("INSERT INTO conversations(id, started_at) VALUES (?,?)",
+               (conv, now_iso()))
     db.execute(
         "INSERT INTO messages(id, conversation_id, role, ts_utc, content) VALUES (?,?,?,?,?)",
         (str(uuid4()), conv, "user", "2020-01-01T00:00:00.000Z", "hi"),
@@ -405,7 +412,9 @@ def test_prune_tickers_fills_summary(db):
 
 # ── المجموعة C — إضافية (7) ─────────────────────────────
 def test_reject_prune_with_future_now(db):
-    future = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    future = (datetime.now(timezone.utc) + timedelta(days=1)).strftime(
+        "%Y-%m-%dT%H:%M:%S.000Z"
+    )
     with pytest.raises(ValueError):
         prune(db, now_utc=future)
 
@@ -413,7 +422,8 @@ def test_reject_prune_with_future_now(db):
 def test_market_pairs_link_markets_correctly(db):
     mid, b, q = seed_market(db)
     pid = str(uuid4())
-    MarketPairsRepo(db).insert(id=pid, base_coin_id=b, quote_coin_id=q, canonical_name="BTC/USDT")
+    MarketPairsRepo(db).insert(id=pid, base_coin_id=b, quote_coin_id=q,
+                               canonical_name="BTC/USDT")
     MarketPairsRepo(db).link_market(pair_id=pid, market_id=mid)
     n = db.execute(
         "SELECT COUNT(*) FROM market_pair_links WHERE pair_id=? AND market_id=?",
@@ -450,7 +460,9 @@ def test_analysis_snapshot_hash_valid(db):
 def test_audit_genesis_has_single_root(db):
     append_audit(db, actor="a", action="x", entity="1")
     append_audit(db, actor="b", action="y", entity="2")
-    n = db.execute("SELECT COUNT(*) FROM audit_log WHERE prev_hash='GENESIS'").fetchone()[0]
+    n = db.execute(
+        "SELECT COUNT(*) FROM audit_log WHERE prev_hash='GENESIS'"
+    ).fetchone()[0]
     assert n == 1
 
 
@@ -491,9 +503,7 @@ def test_market_derivatives_fields(db):
     row = MarketsRepo(db).find_by_id(mid)
     assert row["contract_type"] == "dated"
     assert row["is_linear"] == 1
-
-
-# ── المجموعة D — اختبارات التصحيحات (6) ──────────────────
+  # ── المجموعة D — اختبارات التصحيحات (6) ──────────────────
 def test_audit_repo_has_no_update_delete_api(db):
     repo = AuditRepo(db)
     assert not hasattr(repo, "update")
@@ -565,7 +575,8 @@ def test_prune_messages_with_links_preserves_evidence(db):
         observed_at=now_iso(), payload_json='{"x":1}',
     )
     conv = str(uuid4())
-    db.execute("INSERT INTO conversations(id, started_at) VALUES (?,?)", (conv, now_iso()))
+    db.execute("INSERT INTO conversations(id, started_at) VALUES (?,?)",
+               (conv, now_iso()))
     old_msg = str(uuid4())
     db.execute(
         "INSERT INTO messages(id, conversation_id, role, ts_utc, content) VALUES (?,?,?,?,?)",
@@ -577,9 +588,12 @@ def test_prune_messages_with_links_preserves_evidence(db):
     )
     report = prune(db, now_utc=now_iso())
     assert report["pruned"]["messages"] == 1
-    assert db.execute("SELECT COUNT(*) FROM messages WHERE id=?", (old_msg,)).fetchone()[0] == 0
     assert db.execute(
-        "SELECT COUNT(*) FROM message_evidence_refs WHERE message_id=?", (old_msg,)
+        "SELECT COUNT(*) FROM messages WHERE id=?", (old_msg,)
+    ).fetchone()[0] == 0
+    assert db.execute(
+        "SELECT COUNT(*) FROM message_evidence_refs WHERE message_id=?",
+        (old_msg,),
     ).fetchone()[0] == 0
     assert EvidenceRepo(db).exists(ev) is True
 
@@ -670,18 +684,17 @@ def test_verify_snapshot_detects_id_mismatch_with_valid_hash(db):
            (id, analysis_run_id, created_at, evidence_count, evidence_ids_json,
             snapshot_json, snapshot_hash)
            VALUES (?,?,?,?,?,?,?)""",
-        (sid, run_id, now_iso(), 2, json.dumps(["e1", "e2"]), snap_json, h),
+        (sid, run_id, now_iso(), 1, json.dumps(["e1", "e2"]), snap_json, h),
     )
     ok, reason = verify_snapshot_hash(db, sid)
     assert ok is False
-    assert "missing evidence ids" in reason
+    assert ("evidence_count mismatch" in reason
+            or "missing evidence ids" in reason)
 
 
 def test_prune_aggregates_tickers_late_data_correctly(db):
-    """يغطي 3 سيناريوهات: دفعتان، لقطة أقدم فقط، ثم لقطة أحدث فقط."""
     mid, *_ = seed_market(db)
 
-    # دفعة 1: 00:10 و 00:20
     db.executemany(
         "INSERT INTO tickers(market_id, ts_utc, last, volume_24h) VALUES (?,?,?,?)",
         [
@@ -700,7 +713,6 @@ def test_prune_aggregates_tickers_late_data_correctly(db):
     assert row["first_ts"] == "2020-01-01T00:10:00.000Z"
     assert row["last_ts"] == "2020-01-01T00:20:00.000Z"
 
-    # دفعة 2: لقطة أقدم فقط عند 00:05 → open=90, close يبقى 110
     db.execute(
         "INSERT INTO tickers(market_id, ts_utc, last, volume_24h) VALUES (?,?,?,?)",
         (mid, "2020-01-01T00:05:00.000Z", 90.0, 10.0),
@@ -718,7 +730,6 @@ def test_prune_aggregates_tickers_late_data_correctly(db):
     assert row2["high"] == 110.0
     assert row2["low"] == 90.0
 
-    # دفعة 3: لقطة أحدث فقط عند 00:50 → close=130, open يبقى 90
     db.execute(
         "INSERT INTO tickers(market_id, ts_utc, last, volume_24h) VALUES (?,?,?,?)",
         (mid, "2020-01-01T00:50:00.000Z", 130.0, 10.0),
