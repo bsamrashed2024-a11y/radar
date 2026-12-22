@@ -40,6 +40,7 @@ def _discover_migrations() -> list[tuple[int, Path]]:
 
 
 def _ensure_schema_version_table(conn) -> None:
+       conn.execute("PRAGMA journal_mode = WAL;")
     conn.execute(
         """CREATE TABLE IF NOT EXISTS schema_version (
              version INTEGER PRIMARY KEY,
