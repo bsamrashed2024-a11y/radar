@@ -1,0 +1,26 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: contain;
+}
+
+body {
+  min-height: 100dvh;
+  padding-bottom: var(--nav-height);
+  padding-top: env(safe-area-inset-top);
+  background:
+    radial-gradient(1200px 400px at 50% -10%, rgba(0,255,136,.06), transparent 60%),
+    var(--bg);
+}
+
+a { color: var(--green); text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+h1, h2, h3 { font-weight: 700; letter-spacing: -.01em; }
+h1 { font-size: 1.35rem; }
+h2 { font-size: 1.05rem; color: var(--text); }
