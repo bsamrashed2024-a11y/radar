@@ -34,7 +34,6 @@ from radar.db.repositories.alerts_repo import AlertsRepo
 from radar.db.repositories.audit_repo import AuditRepo
 
 
-# ── Helper ─────────────────────────────────────────────
 def now_iso():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
@@ -74,7 +73,6 @@ def seed_market(conn, ex="binance", base="BTC", quote="USDT"):
     return mid, b, q
 
 
-# ── المجموعة A — نجاح أساسي (10) ─────────────────────────
 def test_schema_table_count_is_49(db):
     rows = db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
     names = {r["name"] for r in rows if not r["name"].startswith("sqlite_")}
@@ -167,8 +165,7 @@ def test_repository_crud_via_base(db):
     repo = CoinsRepo(db)
     assert repo.exists(cid) is True
     assert repo.find_by_id(cid) is not None
-  # ── المجموعة B — فشل/حدود (21) ───────────────────────────
-def test_reject_duplicate_coin_symbol_on_same_platform(db):
+  def test_reject_duplicate_coin_symbol_on_same_platform(db):
     cid1 = seed_coin(db, symbol="ABC")
     CoinIdentifiersRepo(db).insert(
         id=str(uuid4()), coin_id=cid1, source="binance",
@@ -330,11 +327,12 @@ def test_detect_broken_audit_chain(db):
 
 
 def test_concurrent_audit_inserts_stay_chain_valid(db):
+    db_file = db.execute("PRAGMA database_list").fetchone()["file"]
     errors = []
 
     def worker(n):
         try:
-            c = open_connection(db.execute("PRAGMA database_list").fetchone()["file"])
+            c = open_connection(db_file)
             for i in range(n):
                 append_audit(c, actor=f"t{n}", action="x", entity="y",
                              max_retries=15)
@@ -410,7 +408,6 @@ def test_prune_tickers_fills_summary(db):
     assert n == 1
 
 
-# ── المجموعة C — إضافية (7) ─────────────────────────────
 def test_reject_prune_with_future_now(db):
     future = (datetime.now(timezone.utc) + timedelta(days=1)).strftime(
         "%Y-%m-%dT%H:%M:%S.000Z"
@@ -503,8 +500,7 @@ def test_market_derivatives_fields(db):
     row = MarketsRepo(db).find_by_id(mid)
     assert row["contract_type"] == "dated"
     assert row["is_linear"] == 1
-  # ── المجموعة D — اختبارات التصحيحات (6) ──────────────────
-def test_audit_repo_has_no_update_delete_api(db):
+  def test_audit_repo_has_no_update_delete_api(db):
     repo = AuditRepo(db)
     assert not hasattr(repo, "update")
     assert not hasattr(repo, "delete")
@@ -643,7 +639,6 @@ def test_prune_aggregates_orderbook_cumulative(db):
     assert row2["max_wall_size"] == 200.0
 
 
-# ── المجموعة E — اختبارات نهائية (3) ────────────────────
 def test_verify_snapshot_detects_count_mismatch(db):
     run_id = str(uuid4())
     db.execute(
@@ -748,7 +743,6 @@ def test_prune_aggregates_tickers_late_data_correctly(db):
     assert row3["low"] == 90.0
 
 
-# ── المجموعة F — تشديد التحقق + NULL ticker (4) ─────────
 def test_verify_snapshot_rejects_non_list_ids(db):
     run_id = str(uuid4())
     db.execute(
