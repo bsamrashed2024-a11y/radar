@@ -11,7 +11,8 @@ def open_connection(db_path: str | Path | None = None) -> sqlite3.Connection:
     conn = sqlite3.connect(str(path), timeout=30, isolation_level=None)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
-    conn.execute("PRAGMA journal_mode = WAL;")
+    # ملاحظة: PRAGMA journal_mode = WAL يُطبَّق مرة واحدة فقط في migrations.py
+    # (لا نكرره لكل اتصال لأنه قد يفشل داخل معاملة).
     return conn
 
 
