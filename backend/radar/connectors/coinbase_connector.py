@@ -1,0 +1,125 @@
+"""Coinbase Connector — موصل مستقل لمنصة Coinbase.
+
+- spot only (لا مشتقات).
+- REST: https://api.exchange.coinbase.com
+- WS: wss://ws-feed.exchange.coinbase.com
+"""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+
+import httpx
+
+from radar.connectors.base import (
+    BaseConnector, ConnTestResult, MarketInfo, OhlcvRow,
+)
+from radar.connectors.capability import CapabilityMatrix, CapabilityValue
+
+REST_BASE = "https://api.exchange.coinbase.com"
+WS_URL = "wss://ws-feed.exchange.coinbase.com"
+
+
+class CoinbaseConnector(BaseConnector):
+    exchange_id = "coinbase"
+
+    async def test_rest(self) -> ConnTestResult:
+        t0 = datetime.now(timezone.utc)
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
+                r = await client.get(f"{REST_BASE}/time")
+                latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
+                if r.status_code == 403:
+                    return ConnTestResult(self.exchange_id, "rest", "geo_blocked",
+                                          latency_ms, "HTTP 403",
+                                          details={"http_status": 403})
+                if r.status_code == 200:
+                    return ConnTestResult(self.exchange_id, "rest", "ok",
+                                          latency_ms, details={"http_status": 200})
+                return ConnTestResult(self.exchange_id, "rest", "partial",
+                                      latency_ms, f"HTTP {r.status_code}")
+        except Exception as e:
+            return ConnTestResult(self.exchange_id, "rest",
+                                  "timeout" if "timeout" in str(e).lower() else "unavailable",
+                                  error=str(e))
+
+    async def test_ws(self, test_symbol: str | None = None) -> ConnTestResult:
+        t0 = datetime.now(timezone.utc)
+        try:
+            import websockets
+            async with websockets.connect(WS_URL, open_timeout=self.timeout_ws_connect) as ws:
+                sub = '{"type":"subscribe","product_ids":["BTC-USD"],"channels":["ticker"]}'
+                await ws.send(sub)
+                msg = await ws.recv()
+                latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
+                return ConnTestResult(self.exchange_id, "ws", "ok", latency_ms,
+                                      details={"first_msg_size": len(str(msg))})
+        except Exception as e:
+            return ConnTestResult(self.exchange_id, "ws",
+                                  "timeout" if "timeout" in str(e).lower() else "unavailable",
+                                  error=str(e))
+
+    async def fetch_markets(self) -> list[MarketInfo]:
+        async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
+            r = await client.get(f"{REST_BASE}/products")
+            data = r.json()
+            out: list[MarketInfo] = []
+            for s in data:
+                if not isinstance(s, dict):
+                    continue
+                out.append(MarketInfo(
+                    symbol=s.get("id", ""),
+                    base=s.get("base_currency", ""),
+                    quote=s.get("quote_currency", ""),
+                    market_type="spot",
+                    active=bool(s.get("status") == "online"),
+                    raw=s,
+                ))
+            return out
+
+    async def fetch_ohlcv(self, symbol: str, timeframe: str,
+                          since: str | None = None, limit: int = 100) -> list[OhlcvRow]:
+        granularity = {"1m": 60, "5m": 300, "15m": 900, "1h": 3600,
+                       "4h": 14400, "1d": 86400}.get(timeframe, 3600)
+        async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
+            params = {"granularity": granularity}
+            r = await client.get(f"{REST_BASE}/products/{symbol}/candles",
+                                 params=params)
+            data = r.json()
+            out: list[OhlcvRow] = []
+            for k in data:
+                out.append(OhlcvRow(
+                    ts_utc=datetime.fromtimestamp(int(k[0]), tz=timezone.utc).strftime(
+                        "%Y-%m-%dT%H:%M:%S.%fZ"),
+                    open=float(k[3]), high=float(k[2]), low=float(k[1]),
+                    close=float(k[4]), volume=float(k[5]),
+                ))
+            return out[:limit]
+
+    async def fetch_trades(self, symbol: str, since: str | None = None,
+                           limit: int = 100) -> list[dict]:
+        async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
+            r = await client.get(f"{REST_BASE}/products/{symbol}/trades")
+            return r.json()[:limit]
+
+    async def fetch_orderbook(self, symbol: str, limit: int = 20) -> dict:
+        async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
+            params = {"level": 2}
+            r = await client.get(f"{REST_BASE}/products/{symbol}/book", params=params)
+            return r.json()
+
+    async def fetch_derivatives(self, symbol: str | None = None) -> dict | None:
+        return None
+
+    def capabilities(self) -> CapabilityMatrix:
+        cm = CapabilityMatrix(exchange_id=self.exchange_id)
+        cm.set("spot_ohlcv", CapabilityValue.UNTESTED)
+        cm.set("spot_trades", CapabilityValue.UNTESTED)
+        cm.set("spot_orderbook", CapabilityValue.UNTESTED)
+        cm.set("futures_ohlcv", CapabilityValue.UNSUPPORTED)
+        cm.set("funding_rate", CapabilityValue.UNSUPPORTED)
+        cm.set("open_interest", CapabilityValue.UNSUPPORTED)
+        cm.set("liquidations", CapabilityValue.UNSUPPORTED)
+        cm.set("long_short_ratio", CapabilityValue.UNSUPPORTED)
+        cm.set("ws_public", CapabilityValue.UNTESTED)
+        cm.set("ws_derivatives", CapabilityValue.UNSUPPORTED)
+        return cm
