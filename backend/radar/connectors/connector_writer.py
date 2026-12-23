@@ -92,10 +92,6 @@ class ConnectorWriter:
                              source_status=source_status, wash_score=wash_score)
 
         n = 0
-        with sqlite3.connect(self.conn.execute("PRAGMA database_list")
-                             .fetchone()["file"], timeout=30,
-                             isolation_level=None) as _:
-            pass  # placeholder — سنستخدم self.conn مباشرة
         self.conn.execute("BEGIN IMMEDIATE;")
         try:
             for r in rows:
