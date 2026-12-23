@@ -57,7 +57,7 @@ async def test_http_403_is_not_assumed_to_be_geo_block(exchange_id):
                       lambda *a, **kw: _AsyncClient(403)):
         result = await cls().test_rest()
     assert result.status == "partial"
-    assert result.details.get("http_status") == 403
+    assert "403" in (result.error or "")
 
 
 @pytest.mark.parametrize("exchange_id", EXCHANGES)
