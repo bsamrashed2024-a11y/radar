@@ -100,7 +100,9 @@ class MarketsWriter:
                 coin_id = self._create_coin(symbol)
                 outcome = CoinIdentifierOutcome.CREATED
             else:
-                coin_id = existing_coin["id"]
+                # Symbol equality alone is not identity proof. Preserve the
+                # exchange identifier, but leave coin_id NULL until verified.
+                coin_id = None
                 outcome = CoinIdentifierOutcome.UNVERIFIED
 
             ident_id = str(uuid4())
