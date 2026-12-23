@@ -1,6 +1,8 @@
 """OKX Connector — موصل مستقل لمنصة OKX."""
 from __future__ import annotations
 
+import asyncio
+
 from datetime import datetime, timezone
 
 import httpx
@@ -23,9 +25,9 @@ class OKXConnector(BaseConnector):
             async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
                 r = await client.get(f"{REST_BASE}/api/v5/public/time")
                 latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
-                if r.status_code in (403, 451):
+                if r.status_code == 451:
                     return ConnTestResult(self.exchange_id, "rest", "geo_blocked",
-                                          latency_ms, "HTTP 403",
+                                          latency_ms, f"HTTP {r.status_code}",
                                           details={"http_status": r.status_code})
                 if r.status_code == 200:
                     return ConnTestResult(self.exchange_id, "rest", "ok",
@@ -34,7 +36,7 @@ class OKXConnector(BaseConnector):
                                       latency_ms, f"HTTP {r.status_code}")
         except Exception as e:
             return ConnTestResult(self.exchange_id, "rest",
-                                  "timeout" if "timeout" in str(e).lower() else "unavailable",
+                                  "timeout" if isinstance(e, TimeoutError) or "timeout" in type(e).__name__.lower() else "unavailable",
                                   error=str(e))
 
     async def test_ws(self, test_symbol: str | None = None) -> ConnTestResult:
@@ -44,13 +46,13 @@ class OKXConnector(BaseConnector):
             async with websockets.connect(WS_URL, open_timeout=self.timeout_ws_connect) as ws:
                 sub = '{"op":"subscribe","args":[{"channel":"tickers","instId":"BTC-USDT"}]}'
                 await ws.send(sub)
-                msg = await ws.recv()
+                msg = await asyncio.wait_for(ws.recv(), timeout=self.timeout_ws_first_msg)
                 latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
                 return ConnTestResult(self.exchange_id, "ws", "ok", latency_ms,
                                       details={"first_msg_size": len(str(msg))})
         except Exception as e:
             return ConnTestResult(self.exchange_id, "ws",
-                                  "timeout" if "timeout" in str(e).lower() else "unavailable",
+                                  "timeout" if isinstance(e, TimeoutError) or "timeout" in type(e).__name__.lower() else "unavailable",
                                   error=str(e))
 
     async def fetch_markets(self) -> list[MarketInfo]:
