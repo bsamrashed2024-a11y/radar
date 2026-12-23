@@ -48,25 +48,31 @@ class CoinbaseConnector(BaseConnector):
         t0 = datetime.now(timezone.utc)
         try:
             import websockets
-            async with websockets.connect(WS_URL, open_timeout=self.timeout_ws_connect) as ws:
-                sub = '{"type":"subscribe","product_ids":["BTC-USD"],"channels":["ticker"]}'
+            async with websockets.connect(
+                WS_URL, open_timeout=self.timeout_ws_connect
+            ) as ws:
                 await ws.send(sub)
-                msg = await asyncio.wait_for(ws.recv(), timeout=self.timeout_ws_first_msg)
+                msg = await asyncio.wait_for(
+                    ws.recv(), timeout=self.timeout_ws_first_msg
+                )
                 latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
-                return ConnTestResult(self.exchange_id, "ws", "ok", latency_ms,
-                                      details={"first_msg_size": len(str(msg))})
-        except Exception as e:
-            response = getattr(e, "response", None)
+                return ConnTestResult(
+                    self.exchange_id, "ws", "ok", latency_ms,
+                    details={"first_msg_size": len(str(msg))},
+                )
+        except Exception as exc:
+            response = getattr(exc, "response", None)
             http_status = getattr(response, "status_code", None)
-            status = "geo_blocked" if http_status == 451 else (
-                "timeout" if isinstance(e, TimeoutError) or "timeout" in type(e).__name__.lower()
-                else "unavailable"
+            status = (
+                "geo_blocked" if http_status == 451 else
+                "timeout" if isinstance(exc, (TimeoutError, asyncio.TimeoutError))
+                or "timeout" in type(exc).__name__.lower() else
+                "unavailable"
             )
-            return ConnTestResult(self.exchange_id, "ws", status,
-                                  error=str(e),
-                                  details={"http_status": http_status} if http_status else {})
-                                  "timeout" if isinstance(e, TimeoutError) or "timeout" in type(e).__name__.lower() else "unavailable",
-                                  error=str(e))
+            return ConnTestResult(
+                self.exchange_id, "ws", status, error=str(exc),
+                details={"http_status": http_status} if http_status is not None else {},
+            )
 
     async def fetch_markets(self) -> list[MarketInfo]:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
