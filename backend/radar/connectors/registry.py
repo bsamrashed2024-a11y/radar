@@ -18,7 +18,7 @@ _CONNECTOR_TYPES = {
     "coinbase": ("coinbase_connector", "CoinbaseConnector"),
     "kraken": ("kraken_connector", "KrakenConnector"),
     "kucoin": ("kucoin_connector", "KuCoinConnector"),
-    "gateio": ("gateio_connector", "GateIOConnector"),
+    "gateio": ("gateio_connector", "GateioConnector"),
     "bitget": ("bitget_connector", "BitgetConnector"),
     "mexc": ("mexc_connector", "MEXCConnector"),
     "htx": ("htx_connector", "HTXConnector"),
