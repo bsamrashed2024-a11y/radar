@@ -4,6 +4,7 @@ These tests strengthen behavior assertions beyond constructor-only smoke tests.
 """
 import asyncio
 import pytest
+import sqlite3
 
 from radar.connectors.registry import EXCHANGES, Registry
 from radar.connectors.health import HealthMonitor
@@ -17,25 +18,29 @@ def test_default_registry_registers_all_ten_connectors():
         assert connector.exchange_id == exchange_id
 
 
-def test_health_monitor_persists_success_status(db):
-    source_id = "binance"
-    db.execute(
-        "INSERT OR IGNORE INTO data_sources(id, name, kind) VALUES (?,?,?)",
-        (source_id, source_id, "exchange"),
-    )
+def test_health_monitor_persists_success_status():
+    db = sqlite3.connect(":memory:")
+    db.row_factory = sqlite3.Row
+    db.executescript("""
+        CREATE TABLE source_status (
+            source_id TEXT PRIMARY KEY, last_success_at TEXT,
+            last_error_at TEXT, last_error TEXT, status TEXT NOT NULL,
+            latency_ms INTEGER, updated_at TEXT NOT NULL
+        );
+        CREATE TABLE data_quality (
+            id TEXT PRIMARY KEY, source_id TEXT NOT NULL, ts_utc TEXT NOT NULL,
+            metric TEXT NOT NULL, value REAL, notes TEXT
+        );
+    """)
     monitor = HealthMonitor(db)
-    monitor.record_conn_test(
-        source_id=source_id, transport="rest", status="ok",
-        latency_ms=42, details={"http_status": 200},
-    )
-    row = db.execute(
-        "SELECT status, latency_ms FROM source_status WHERE source_id=?",
-        (source_id,),
-    ).fetchone()
-    assert row is not None
+    monitor.record_conn_test(source_id="binance", transport="rest", status="ok", latency_ms=42)
+    row = db.execute("SELECT status, latency_ms FROM source_status WHERE source_id=?", ("binance",)).fetchone()
     assert row["status"] == "ok"
     assert row["latency_ms"] == 42
-
+    quality = db.execute("SELECT metric, value FROM data_quality WHERE source_id=?", ("binance",)).fetchone()
+    assert quality["metric"] == "conn_test"
+    assert quality["value"] == 1.0
+    db.close()
 
 @pytest.mark.asyncio
 async def test_ws_manager_really_reconnects_after_disconnect():
