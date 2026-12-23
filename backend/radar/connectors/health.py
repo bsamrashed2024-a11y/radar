@@ -9,7 +9,7 @@ from typing import Any
 from radar.quality.repositories.data_quality_repo import DataQualityRepo
 from radar.quality.repositories.source_status_repo import SourceStatusRepo
 
-GEO_BLOCK_HTTP = {403, 451}
+GEO_BLOCK_HTTP = {451}  # HTTP 403 alone is not proof of geographic restriction
 RATE_LIMIT_HTTP = {429}
 
 
@@ -55,33 +55,27 @@ class HealthMonitor:
                          latency_ms: int | None = None, error: str | None = None,
                          details: dict[str, Any] | None = None) -> None:
         now = _now_utc()
-        # لا نمحو حظرًا جغرافيًا مؤكدًا بسبب فشل نقل آخر.
         repo = SourceStatusRepo(self.conn)
         current = repo.get(source_id)
+        http_status = (details or {}).get("http_status")
+
         if status == "ok":
-            if current is not None and current["status"] == "geo_blocked":
-                repo.upsert(source_id=source_id, status="geo_blocked",
-                            latency_ms=latency_ms, last_success_at=now)
-            else:
-                repo.upsert(source_id=source_id, status="ok",
-                            latency_ms=latency_ms, last_success_at=now)
-        elif status == "geo_blocked":
-            http_status = (details or {}).get("http_status")
+            # A successful probe is current evidence that this transport recovered.
+            repo.upsert(source_id=source_id, status="ok",
+                        latency_ms=latency_ms, last_success_at=now)
+        elif status == "geo_blocked" and http_status == 451:
             self.record_geo_blocked(
-                source_id=source_id,
-                http_status=int(http_status) if http_status is not None else 451,
+                source_id=source_id, http_status=451,
                 evidence=error or "HTTP 451 restriction response",
-                confirmed=(http_status == 451),
+                confirmed=True,
             )
-            repo = SourceStatusRepo(self.conn)
             repo.upsert(source_id=source_id, status="geo_blocked",
-                        latency_ms=latency_ms, last_error=error,
+                        latency_ms=latency_ms, last_error=error or "HTTP 451",
                         last_error_at=now)
         else:
-            next_status = "degraded"
-            if current is not None and current["status"] == "geo_blocked":
-                next_status = "geo_blocked"
-            repo.upsert(source_id=source_id, status=next_status,
+            # Do not manufacture a 451 when a caller supplied an ambiguous status.
+            # Keep only the latest observed health state; later success can recover it.
+            repo.upsert(source_id=source_id, status="degraded",
                         latency_ms=latency_ms, last_error=error or status,
                         last_error_at=now)
 
