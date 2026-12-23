@@ -1,12 +1,12 @@
 """اختبارات الوحدة 2 — 51 اختبارًا.
 
 المجموعات:
-  A (10) نجاح أساسي
-  B (21) فشل/حدود
-  C (7)  إضافية
-  D (6)  اختبارات التصحيحات
-  E (3)  اختبارات نهائية
-  F (4)  تشديد التحقق + NULL ticker
+A (10) نجاح أساسي
+B (21) فشل/حدود
+C (7)  إضافية
+D (6)  اختبارات التصحيحات
+E (3)  اختبارات نهائية
+F (4)  تشديد التحقق + NULL ticker
 الإجمالي = 51
 """
 import sqlite3
@@ -165,7 +165,7 @@ def test_repository_crud_via_base(db):
     repo = CoinsRepo(db)
     assert repo.exists(cid) is True
     assert repo.find_by_id(cid) is not None
-  def test_reject_duplicate_coin_symbol_on_same_platform(db):
+def test_reject_duplicate_coin_symbol_on_same_platform(db):
     cid1 = seed_coin(db, symbol="ABC")
     CoinIdentifiersRepo(db).insert(
         id=str(uuid4()), coin_id=cid1, source="binance",
@@ -331,14 +331,14 @@ def test_concurrent_audit_inserts_stay_chain_valid(db):
     errors = []
 
     def worker(n):
-        try:
-            c = open_connection(db_file)
-            for i in range(n):
-                append_audit(c, actor=f"t{n}", action="x", entity="y",
-                             max_retries=15)
-            c.close()
-        except Exception as e:
-            errors.append(e)
+            try:
+                c = open_connection(db_file)
+                for i in range(n):
+                    append_audit(c, actor=f"t{n}", action="x", entity="y",
+                                max_retries=15)
+                c.close()
+            except Exception as e:
+                errors.append(e)
 
     t1 = threading.Thread(target=worker, args=(5,))
     t2 = threading.Thread(target=worker, args=(5,))
@@ -359,7 +359,7 @@ def test_dedup_window_blocks_duplicate_alert(db):
     )
     ar = AlertsRepo(db)
     ar.insert(id=str(uuid4()), rule_id=rule, coin_id=None, signal_id=None,
-              ts_utc=now_iso(), alert_type="explosion", dedup_key="BTC:explosion")
+            ts_utc=now_iso(), alert_type="explosion", dedup_key="BTC:explosion")
     assert ar.was_recently_sent("BTC:explosion", 60, now_iso()) is True
 
 
@@ -374,7 +374,7 @@ def test_dedup_window_allows_after_window(db):
         "%Y-%m-%dT%H:%M:%S.000Z"
     )
     ar.insert(id=str(uuid4()), rule_id=rule, coin_id=None, signal_id=None,
-              ts_utc=old, alert_type="explosion", dedup_key="ETH:explosion")
+            ts_utc=old, alert_type="explosion", dedup_key="ETH:explosion")
     assert ar.was_recently_sent("ETH:explosion", 60, now_iso()) is False
 
 
@@ -386,7 +386,7 @@ def test_prune_messages_keeps_evidence(db):
     )
     conv = str(uuid4())
     db.execute("INSERT INTO conversations(id, started_at) VALUES (?,?)",
-               (conv, now_iso()))
+            (conv, now_iso()))
     db.execute(
         "INSERT INTO messages(id, conversation_id, role, ts_utc, content) VALUES (?,?,?,?,?)",
         (str(uuid4()), conv, "user", "2020-01-01T00:00:00.000Z", "hi"),
@@ -406,7 +406,9 @@ def test_prune_tickers_fills_summary(db):
     assert report["summarized"]["tickers_1h_summary"] == 1
     n = db.execute("SELECT COUNT(*) FROM tickers_1h_summary").fetchone()[0]
     assert n == 1
-  def test_reject_prune_with_future_now(db):
+
+
+def test_reject_prune_with_future_now(db):
     future = (datetime.now(timezone.utc) + timedelta(days=1)).strftime(
         "%Y-%m-%dT%H:%M:%S.000Z"
     )
@@ -418,7 +420,7 @@ def test_market_pairs_link_markets_correctly(db):
     mid, b, q = seed_market(db)
     pid = str(uuid4())
     MarketPairsRepo(db).insert(id=pid, base_coin_id=b, quote_coin_id=q,
-                               canonical_name="BTC/USDT")
+                            canonical_name="BTC/USDT")
     MarketPairsRepo(db).link_market(pair_id=pid, market_id=mid)
     n = db.execute(
         "SELECT COUNT(*) FROM market_pair_links WHERE pair_id=? AND market_id=?",
@@ -438,14 +440,14 @@ def test_analysis_snapshot_hash_valid(db):
                             observed_at=now_iso(), payload_json='{"last":1}')
     snapshot = {"evidence": [{"id": ev, "payload": {"last": 1}}]}
     snap_json = json.dumps(snapshot, sort_keys=True, ensure_ascii=False,
-                           separators=(",", ":"))
+                        separators=(",", ":"))
     h = sha256_hex(snap_json)
     sid = str(uuid4())
     db.execute(
         """INSERT INTO analysis_evidence_snapshots
-           (id, analysis_run_id, created_at, evidence_count, evidence_ids_json,
+        (id, analysis_run_id, created_at, evidence_count, evidence_ids_json,
             snapshot_json, snapshot_hash)
-           VALUES (?,?,?,?,?,?,?)""",
+        VALUES (?,?,?,?,?,?,?)""",
         (sid, run_id, now_iso(), 1, json.dumps([ev]), snap_json, h),
     )
     ok, reason = verify_snapshot_hash(db, sid)
@@ -478,7 +480,7 @@ def test_wrapped_coin_flag(db):
     orig = seed_coin(db, symbol="BTC")
     wrapped_id = str(uuid4())
     CoinsRepo(db).insert(id=wrapped_id, symbol="WBTC", name="Wrapped BTC",
-                         is_wrapped=1, wrapped_of_coin_id=orig)
+                        is_wrapped=1, wrapped_of_coin_id=orig)
     row = CoinsRepo(db).find_by_id(wrapped_id)
     assert row["is_wrapped"] == 1
     assert row["wrapped_of_coin_id"] == orig
@@ -498,8 +500,6 @@ def test_market_derivatives_fields(db):
     row = MarketsRepo(db).find_by_id(mid)
     assert row["contract_type"] == "dated"
     assert row["is_linear"] == 1
-
-
 def test_audit_repo_has_no_update_delete_api(db):
     repo = AuditRepo(db)
     assert not hasattr(repo, "update")
@@ -517,9 +517,9 @@ def test_detect_tampered_snapshot(db):
     sid = str(uuid4())
     db.execute(
         """INSERT INTO analysis_evidence_snapshots
-           (id, analysis_run_id, created_at, evidence_count, evidence_ids_json,
+        (id, analysis_run_id, created_at, evidence_count, evidence_ids_json,
             snapshot_json, snapshot_hash)
-           VALUES (?,?,?,?,?,?,?)""",
+        VALUES (?,?,?,?,?,?,?)""",
         (sid, run_id, now_iso(), 0, "[]", snap_json, h),
     )
     db.execute(
@@ -572,7 +572,7 @@ def test_prune_messages_with_links_preserves_evidence(db):
     )
     conv = str(uuid4())
     db.execute("INSERT INTO conversations(id, started_at) VALUES (?,?)",
-               (conv, now_iso()))
+            (conv, now_iso()))
     old_msg = str(uuid4())
     db.execute(
         "INSERT INTO messages(id, conversation_id, role, ts_utc, content) VALUES (?,?,?,?,?)",
@@ -598,8 +598,8 @@ def test_prune_aggregates_orderbook_cumulative(db):
     mid, *_ = seed_market(db)
     db.executemany(
         """INSERT INTO orderbook_snapshots
-           (market_id, ts_utc, imbalance, bid_depth, ask_depth)
-           VALUES (?,?,?,?,?)""",
+        (market_id, ts_utc, imbalance, bid_depth, ask_depth)
+        VALUES (?,?,?,?,?)""",
         [
             (mid, "2020-01-01T00:10:00.000Z", 0.2, 100.0, 50.0),
             (mid, "2020-01-01T00:20:00.000Z", 0.4,  60.0, 80.0),
@@ -608,8 +608,8 @@ def test_prune_aggregates_orderbook_cumulative(db):
     prune(db, now_utc=now_iso())
     row = db.execute(
         """SELECT avg_imbalance, avg_imbalance_sum, avg_imbalance_count,
-                  max_wall_size
-           FROM orderbook_1h_summary WHERE market_id=?""",
+                max_wall_size
+        FROM orderbook_1h_summary WHERE market_id=?""",
         (mid,),
     ).fetchone()
     assert abs(row["avg_imbalance"] - 0.3) < 1e-9
@@ -619,8 +619,8 @@ def test_prune_aggregates_orderbook_cumulative(db):
 
     db.executemany(
         """INSERT INTO orderbook_snapshots
-           (market_id, ts_utc, imbalance, bid_depth, ask_depth)
-           VALUES (?,?,?,?,?)""",
+        (market_id, ts_utc, imbalance, bid_depth, ask_depth)
+        VALUES (?,?,?,?,?)""",
         [
             (mid, "2020-01-01T00:30:00.000Z", 0.5,  70.0, 90.0),
             (mid, "2020-01-01T00:40:00.000Z", 0.5, 200.0, 30.0),
@@ -629,29 +629,31 @@ def test_prune_aggregates_orderbook_cumulative(db):
     prune(db, now_utc=now_iso())
     row2 = db.execute(
         """SELECT avg_imbalance, avg_imbalance_sum, avg_imbalance_count,
-                  max_wall_size
-           FROM orderbook_1h_summary WHERE market_id=?""",
+                max_wall_size
+        FROM orderbook_1h_summary WHERE market_id=?""",
         (mid,),
     ).fetchone()
     assert abs(row2["avg_imbalance"] - 0.4) < 1e-9
     assert row2["avg_imbalance_sum"] == pytest.approx(1.6)
     assert row2["avg_imbalance_count"] == 4
     assert row2["max_wall_size"] == 200.0
-  def test_verify_snapshot_detects_count_mismatch(db):
+
+
+def test_verify_snapshot_detects_count_mismatch(db):
     run_id = str(uuid4())
     db.execute(
         "INSERT INTO analysis_runs(id, run_type, ts_utc, status) VALUES (?,?,?,?)",
         (run_id, "coin_analysis", now_iso(), "done"),
     )
     snap_json = json.dumps({"evidence": [{"id": "e1"}, {"id": "e2"}]},
-                           sort_keys=True, separators=(",", ":"))
+                        sort_keys=True, separators=(",", ":"))
     h = sha256_hex(snap_json)
     sid = str(uuid4())
     db.execute(
         """INSERT INTO analysis_evidence_snapshots
-           (id, analysis_run_id, created_at, evidence_count, evidence_ids_json,
+        (id, analysis_run_id, created_at, evidence_count, evidence_ids_json,
             snapshot_json, snapshot_hash)
-           VALUES (?,?,?,?,?,?,?)""",
+        VALUES (?,?,?,?,?,?,?)""",
         (sid, run_id, now_iso(), 2, json.dumps(["e1", "e2"]), snap_json, h),
     )
     db.execute(
@@ -669,14 +671,14 @@ def test_verify_snapshot_detects_id_mismatch_with_valid_hash(db):
         (run_id, "coin_analysis", now_iso(), "done"),
     )
     snap_json = json.dumps({"evidence": [{"id": "e1"}]},
-                           sort_keys=True, separators=(",", ":"))
+                        sort_keys=True, separators=(",", ":"))
     h = sha256_hex(snap_json)
     sid = str(uuid4())
     db.execute(
         """INSERT INTO analysis_evidence_snapshots
-           (id, analysis_run_id, created_at, evidence_count, evidence_ids_json,
+        (id, analysis_run_id, created_at, evidence_count, evidence_ids_json,
             snapshot_json, snapshot_hash)
-           VALUES (?,?,?,?,?,?,?)""",
+        VALUES (?,?,?,?,?,?,?)""",
         (sid, run_id, now_iso(), 1, json.dumps(["e1", "e2"]), snap_json, h),
     )
     ok, reason = verify_snapshot_hash(db, sid)
@@ -698,7 +700,7 @@ def test_prune_aggregates_tickers_late_data_correctly(db):
     prune(db, now_utc=now_iso())
     row = db.execute(
         """SELECT open, high, low, close, first_ts, last_ts
-           FROM tickers_1h_summary WHERE market_id=?""",
+        FROM tickers_1h_summary WHERE market_id=?""",
         (mid,),
     ).fetchone()
     assert row["open"] == 100.0
@@ -713,7 +715,7 @@ def test_prune_aggregates_tickers_late_data_correctly(db):
     prune(db, now_utc=now_iso())
     row2 = db.execute(
         """SELECT open, high, low, close, first_ts, last_ts
-           FROM tickers_1h_summary WHERE market_id=?""",
+        FROM tickers_1h_summary WHERE market_id=?""",
         (mid,),
     ).fetchone()
     assert row2["open"] == 90.0
@@ -730,7 +732,7 @@ def test_prune_aggregates_tickers_late_data_correctly(db):
     prune(db, now_utc=now_iso())
     row3 = db.execute(
         """SELECT open, high, low, close, first_ts, last_ts
-           FROM tickers_1h_summary WHERE market_id=?""",
+        FROM tickers_1h_summary WHERE market_id=?""",
         (mid,),
     ).fetchone()
     assert row3["open"] == 90.0
@@ -748,14 +750,14 @@ def test_verify_snapshot_rejects_non_list_ids(db):
         (run_id, "coin_analysis", now_iso(), "done"),
     )
     snap_json = json.dumps({"evidence": []}, sort_keys=True,
-                           separators=(",", ":"))
+                        separators=(",", ":"))
     h = sha256_hex(snap_json)
     sid = str(uuid4())
     db.execute(
         """INSERT INTO analysis_evidence_snapshots
-           (id, analysis_run_id, created_at, evidence_count, evidence_ids_json,
+        (id, analysis_run_id, created_at, evidence_count, evidence_ids_json,
             snapshot_json, snapshot_hash)
-           VALUES (?,?,?,?,?,?,?)""",
+        VALUES (?,?,?,?,?,?,?)""",
         (sid, run_id, now_iso(), 0, '{"not":"a list"}', snap_json, h),
     )
     ok, reason = verify_snapshot_hash(db, sid)
@@ -770,14 +772,14 @@ def test_verify_snapshot_rejects_duplicate_ids(db):
         (run_id, "coin_analysis", now_iso(), "done"),
     )
     snap_json = json.dumps({"evidence": [{"id": "e1"}]},
-                           sort_keys=True, separators=(",", ":"))
+                        sort_keys=True, separators=(",", ":"))
     h = sha256_hex(snap_json)
     sid = str(uuid4())
     db.execute(
         """INSERT INTO analysis_evidence_snapshots
-           (id, analysis_run_id, created_at, evidence_count, evidence_ids_json,
+        (id, analysis_run_id, created_at, evidence_count, evidence_ids_json,
             snapshot_json, snapshot_hash)
-           VALUES (?,?,?,?,?,?,?)""",
+        VALUES (?,?,?,?,?,?,?)""",
         (sid, run_id, now_iso(), 2, '["e1","e1"]', snap_json, h),
     )
     ok, reason = verify_snapshot_hash(db, sid)
@@ -792,14 +794,14 @@ def test_verify_snapshot_rejects_evidence_not_a_list(db):
         (run_id, "coin_analysis", now_iso(), "done"),
     )
     snap_json = json.dumps({"evidence": "oops"}, sort_keys=True,
-                           separators=(",", ":"))
+                        separators=(",", ":"))
     h = sha256_hex(snap_json)
     sid = str(uuid4())
     db.execute(
         """INSERT INTO analysis_evidence_snapshots
-           (id, analysis_run_id, created_at, evidence_count, evidence_ids_json,
+        (id, analysis_run_id, created_at, evidence_count, evidence_ids_json,
             snapshot_json, snapshot_hash)
-           VALUES (?,?,?,?,?,?,?)""",
+        VALUES (?,?,?,?,?,?,?)""",
         (sid, run_id, now_iso(), 1, '["e1"]', snap_json, h),
     )
     ok, reason = verify_snapshot_hash(db, sid)
@@ -823,7 +825,7 @@ def test_prune_skips_null_ticker_price(db):
     assert report["summarized"]["tickers_1h_summary"] == 2
     row = db.execute(
         """SELECT open, high, low, close
-           FROM tickers_1h_summary WHERE market_id=?""",
+        FROM tickers_1h_summary WHERE market_id=?""",
         (mid,),
     ).fetchone()
     assert row["open"] == 100.0
