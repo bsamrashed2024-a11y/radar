@@ -42,4 +42,6 @@ jobs:
           pip install -r requirements.txt
       - name: Run Unit 04 tests
         working-directory: backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
         run: pytest tests/test_unit_04.py -q --tb=short
