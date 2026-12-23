@@ -62,6 +62,14 @@ class HealthMonitor:
             repo.upsert(source_id=source_id, status="ok",
                         latency_ms=latency_ms, last_success_at=now)
         elif status == "geo_blocked":
+            http_status = (details or {}).get("http_status")
+            self.record_geo_blocked(
+                source_id=source_id,
+                http_status=int(http_status) if http_status is not None else 451,
+                evidence=error or "HTTP 451 restriction response",
+                confirmed=(http_status == 451),
+            )
+            repo = SourceStatusRepo(self.conn)
             repo.upsert(source_id=source_id, status="geo_blocked",
                         latency_ms=latency_ms, last_error=error,
                         last_error_at=now)
