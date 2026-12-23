@@ -123,7 +123,7 @@ class ConnectorWriter:
         self.conn.execute("BEGIN IMMEDIATE;")
         try:
             for r in rows:
-                self.conn.execute(
+                cursor = self.conn.execute(
                     """INSERT OR IGNORE INTO ohlcv
                        (market_id, timeframe, ts_utc, open, high, low, close, volume, source)
                        VALUES (?,?,?,?,?,?,?,?,?)""",
@@ -131,7 +131,8 @@ class ConnectorWriter:
                      r["open"], r["high"], r["low"], r["close"], r["volume"],
                      source_id),
                 )
-                n += 1
+                # Count rows actually inserted, not duplicate rows ignored.
+                n += max(cursor.rowcount, 0)
             self._record_state_warning(state, source_id, "ohlcv_state_warning")
             self.conn.execute("COMMIT;")
         except Exception:
