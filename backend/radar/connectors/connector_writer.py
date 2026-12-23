@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from functools import wraps
 from datetime import datetime, timezone
 from uuid import uuid4
 
@@ -31,6 +32,33 @@ from radar.quality.repositories.data_quality_repo import DataQualityRepo
 
 def _now_utc() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+
+def _atomic_write(method):
+    """Wrap a single writer operation in an atomic transaction/savepoint."""
+    @wraps(method)
+    def wrapped(self, *args, **kwargs):
+        nested = self.conn.in_transaction
+        savepoint = f"connector_write_{uuid4().hex}"
+        if nested:
+            self.conn.execute(f"SAVEPOINT {savepoint}")
+        else:
+            self.conn.execute("BEGIN IMMEDIATE")
+        try:
+            result = method(self, *args, **kwargs)
+            if nested:
+                self.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
+            else:
+                self.conn.execute("COMMIT")
+            return result
+        except Exception:
+            if nested:
+                self.conn.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+                self.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
+            else:
+                self.conn.execute("ROLLBACK")
+            raise
+    return wrapped
 
 
 class ConnectorWriter:
@@ -200,6 +228,7 @@ class ConnectorWriter:
             raise
         return n
 
+    @_atomic_write
     def write_orderbook(self, *, source_id, origin, state, market_id, row,
                         trust_score=None, source_status=None, wash_score=None) -> None:
         self.data_gate.validate_origin(origin, source_id, self.conn)
@@ -216,6 +245,7 @@ class ConnectorWriter:
              row.get("spread_pct")),
         )
 
+    @_atomic_write
     def write_funding(self, *, source_id, origin, state, market_id, row,
                       trust_score=None, source_status=None, wash_score=None) -> None:
         self.data_gate.validate_origin(origin, source_id, self.conn)
@@ -229,6 +259,7 @@ class ConnectorWriter:
             (market_id, row["ts_utc"], row["rate"], row.get("next_funding_ts")),
         )
 
+    @_atomic_write
     def write_open_interest(self, *, source_id, origin, state, market_id, row,
                             trust_score=None, source_status=None, wash_score=None) -> None:
         self.data_gate.validate_origin(origin, source_id, self.conn)
@@ -242,6 +273,7 @@ class ConnectorWriter:
             (market_id, row["ts_utc"], row.get("oi_contracts"), row.get("oi_usd")),
         )
 
+    @_atomic_write
     def write_liquidations(self, *, source_id, origin, state, market_id, rows,
                            trust_score=None, source_status=None, wash_score=None) -> int:
         self.data_gate.validate_origin(origin, source_id, self.conn)
@@ -260,6 +292,7 @@ class ConnectorWriter:
             n += 1
         return n
 
+    @_atomic_write
     def write_long_short(self, *, source_id, origin, state, market_id, row,
                          trust_score=None, source_status=None, wash_score=None) -> None:
         self.data_gate.validate_origin(origin, source_id, self.conn)
