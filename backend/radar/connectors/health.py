@@ -59,8 +59,12 @@ class HealthMonitor:
         repo = SourceStatusRepo(self.conn)
         current = repo.get(source_id)
         if status == "ok":
-            repo.upsert(source_id=source_id, status="ok",
-                        latency_ms=latency_ms, last_success_at=now)
+            if current is not None and current["status"] == "geo_blocked":
+                repo.upsert(source_id=source_id, status="geo_blocked",
+                            latency_ms=latency_ms, last_success_at=now)
+            else:
+                repo.upsert(source_id=source_id, status="ok",
+                            latency_ms=latency_ms, last_success_at=now)
         elif status == "geo_blocked":
             http_status = (details or {}).get("http_status")
             self.record_geo_blocked(
