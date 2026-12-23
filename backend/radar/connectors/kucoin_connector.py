@@ -23,10 +23,10 @@ class KuCoinConnector(BaseConnector):
             async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
                 r = await client.get(f"{REST_BASE}/api/v1/timestamp")
                 latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
-                if r.status_code == 403:
+                if r.status_code in (403, 451):
                     return ConnTestResult(self.exchange_id, "rest", "geo_blocked",
                                           latency_ms, "HTTP 403",
-                                          details={"http_status": 403})
+                                          details={"http_status": r.status_code})
                 if r.status_code == 200:
                     return ConnTestResult(self.exchange_id, "rest", "ok",
                                           latency_ms, details={"http_status": 200})
