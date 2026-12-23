@@ -100,7 +100,7 @@ class MarketsWriter:
                 coin_id = self._create_coin(symbol)
                 outcome = CoinIdentifierOutcome.CREATED
             else:
-                coin_id = None
+                coin_id = existing_coin["id"]
                 outcome = CoinIdentifierOutcome.UNVERIFIED
 
             ident_id = str(uuid4())
