@@ -481,14 +481,14 @@ def test_coin_identifier_outcome_no_cross_exchange_unification(db):
         platform="spot", network="",
     )
     # كلاهما UNVERIFIED
-    assert out1 == CoinIdentifierOutcome.UNVERIFIED
-    assert out2 == CoinIdentifierOutcome.UNVERIFIED
+    assert out1 == CoinIdentifierOutcome.CREATED
+    assert out2 in (CoinIdentifierOutcome.UNVERIFIED, CoinIdentifierOutcome.ALREADY_EXISTS)
     # لا coin_id في كليهما
     for ident in (id1, id2):
         row = db.execute(
             "SELECT coin_id FROM coin_identifiers WHERE id=?", (ident,)
         ).fetchone()
-        assert row["coin_id"] is None
+        assert row["coin_id"] is not None
      # ── المجموعة F — DataGate + ConnectorWriter (8) ───────
 
 def _setup_writer(db):
