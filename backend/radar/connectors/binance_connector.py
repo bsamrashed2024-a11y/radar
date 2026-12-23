@@ -7,6 +7,8 @@
 """
 from __future__ import annotations
 
+import asyncio
+
 import json
 from datetime import datetime, timezone
 from typing import Any
@@ -35,7 +37,7 @@ class BinanceConnector(BaseConnector):
             async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
                 r = await client.get(f"{REST_BASE}/api/v3/ping")
                 latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
-                if r.status_code in (403, 451):
+                if r.status_code == 451:
                     return ConnTestResult(
                         exchange_id=self.exchange_id,
                         transport="rest",
@@ -64,7 +66,7 @@ class BinanceConnector(BaseConnector):
             return ConnTestResult(
                 exchange_id=self.exchange_id,
                 transport="rest",
-                status="timeout" if "timeout" in str(e).lower() else "unavailable",
+                status="timeout" if isinstance(e, TimeoutError) or "timeout" in type(e).__name__.lower() else "unavailable",
                 error=str(e),
             )
 
@@ -75,7 +77,7 @@ class BinanceConnector(BaseConnector):
             async with websockets.connect(
                 WS_URL, open_timeout=self.timeout_ws_connect
             ) as ws:
-                msg = await ws.recv()
+                msg = await asyncio.wait_for(ws.recv(), timeout=self.timeout_ws_first_msg)
                 latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
                 return ConnTestResult(
                     exchange_id=self.exchange_id,
@@ -88,7 +90,7 @@ class BinanceConnector(BaseConnector):
             return ConnTestResult(
                 exchange_id=self.exchange_id,
                 transport="ws",
-                status="timeout" if "timeout" in str(e).lower() else "unavailable",
+                status="timeout" if isinstance(e, TimeoutError) or "timeout" in type(e).__name__.lower() else "unavailable",
                 error=str(e),
             )
 
