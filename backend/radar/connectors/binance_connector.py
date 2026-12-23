@@ -87,9 +87,19 @@ class BinanceConnector(BaseConnector):
                     details={"first_msg_size": len(str(msg))},
                 )
         except Exception as e:
+            response = getattr(e, "response", None)
+            http_status = getattr(response, "status_code", None)
+            status = "geo_blocked" if http_status == 451 else (
+                "timeout" if isinstance(e, TimeoutError) or "timeout" in type(e).__name__.lower()
+                else "unavailable"
+            )
             return ConnTestResult(
                 exchange_id=self.exchange_id,
                 transport="ws",
+                status=status,
+                error=str(e),
+                details={"http_status": http_status} if http_status else {},
+            )
                 status="timeout" if isinstance(e, TimeoutError) or "timeout" in type(e).__name__.lower() else "unavailable",
                 error=str(e),
             )
