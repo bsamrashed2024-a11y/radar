@@ -62,12 +62,7 @@ async def main() -> None:
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report["summary"], ensure_ascii=False))
     for item in results:
-        print(
-            f'{item["exchange"]}: REST={item["rest"]["status"]} '
-            f'({item["rest"].get("latency_ms")}ms), '
-            f'WS={item["websocket"]["status"]} '
-            f'({item["websocket"].get("latency_ms")}ms)'
-        )
+        print(json.dumps(item, ensure_ascii=False, sort_keys=True))
 
 
 if __name__ == "__main__":
