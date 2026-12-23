@@ -34,6 +34,16 @@ def _now_utc() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
+def _norm_ts(ts: str) -> str:
+    """تطبيع الطوابع: نُحوّل ...000Z (3 أصفار) → ...000000Z (6 أصفار)."""
+    if len(ts) >= 1 and ts.endswith("Z") and "." in ts:
+        base, frac = ts.split(".", 1)
+        frac = frac[:-1]  # احذف Z
+        frac = frac.ljust(6, "0")[:6]
+        return f"{base}.{frac}Z"
+    return ts
+
+
 def _resolve_via_ohlcv_source(conn: sqlite3.Connection, market_id: str) -> tuple[str | None, str]:
     rows = conn.execute(
         """SELECT DISTINCT o.source AS src
@@ -110,10 +120,10 @@ def find_gaps(
     if not rows:
         return []
 
-    start_dt = _parse_iso(rows[0]["ts_utc"])
-    end_dt = _parse_iso(rows[-1]["ts_utc"])
+    start_dt = _parse_iso(_norm_ts(rows[0]["ts_utc"]))
+    end_dt = _parse_iso(_norm_ts(rows[-1]["ts_utc"]))
 
-    present = {r["ts_utc"] for r in rows}
+    present = {_norm_ts(r["ts_utc"]) for r in rows}
 
     expected_dt = start_dt
     missing: list[datetime] = []
