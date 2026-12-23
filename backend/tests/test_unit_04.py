@@ -481,7 +481,7 @@ def test_coin_identifier_outcome_no_cross_exchange_unification(db):
         platform="spot", network="",
     )
     # كلاهما UNVERIFIED
-    assert out1 == CoinIdentifierOutcome.CREATED
+    assert out1 == CoinIdentifierOutcome.UNVERIFIED
     assert out2 in (CoinIdentifierOutcome.UNVERIFIED, CoinIdentifierOutcome.ALREADY_EXISTS)
     # لا coin_id في كليهما
     for ident in (id1, id2):
