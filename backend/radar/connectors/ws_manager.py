@@ -94,7 +94,7 @@ class WSManager:
                 raise
             except Exception as exc:
                 self.state.connected = False
-                self.state.last_error = str(exc)
+                self.state.last_error = f"{type(exc).__name__}: {exc}"
                 self.state.last_disconnect_at = _now_utc()
                 await self._close_current()
                 if self._stop_event.is_set() or retries >= self.max_retries:
