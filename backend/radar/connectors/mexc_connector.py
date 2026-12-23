@@ -51,7 +51,15 @@ class MEXCConnector(BaseConnector):
                 return ConnTestResult(self.exchange_id, "ws", "ok", latency_ms,
                                       details={"first_msg_size": len(str(msg))})
         except Exception as e:
-            return ConnTestResult(self.exchange_id, "ws",
+            response = getattr(e, "response", None)
+            http_status = getattr(response, "status_code", None)
+            status = "geo_blocked" if http_status == 451 else (
+                "timeout" if isinstance(e, TimeoutError) or "timeout" in type(e).__name__.lower()
+                else "unavailable"
+            )
+            return ConnTestResult(self.exchange_id, "ws", status,
+                                  error=str(e),
+                                  details={"http_status": http_status} if http_status else {})
                                   "timeout" if isinstance(e, TimeoutError) or "timeout" in type(e).__name__.lower() else "unavailable",
                                   error=str(e))
 
