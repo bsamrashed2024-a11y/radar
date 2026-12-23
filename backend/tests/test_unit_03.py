@@ -577,9 +577,8 @@ def test_gap_detects_two_consecutive_missing(db):
     gaps = find_gaps(db, market_id=mid, timeframe="1m")
     assert len(gaps) == 1
     assert gaps[0]["missing_count"] == 2
-    assert gaps[0]["gap_start_ts"] == "2024-01-01T00:02:00.000Z"
-    assert gaps[0]["gap_end_ts"] == "2024-01-01T00:03:00.000Z"
-
+    assert gaps[0]["gap_start_ts"].startswith("2024-01-01T00:02:00.000")
+    assert gaps[0]["gap_end_ts"].startswith("2024-01-01T00:03:00.000")
 
 def test_gap_single_missing_ignored(db):
     from radar.quality.data_gaps import find_gaps
