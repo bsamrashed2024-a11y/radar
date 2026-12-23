@@ -165,7 +165,7 @@ def test_repository_crud_via_base(db):
     repo = CoinsRepo(db)
     assert repo.exists(cid) is True
     assert repo.find_by_id(cid) is not None
-def test_reject_duplicate_coin_symbol_on_same_platform(db):
+  def test_reject_duplicate_coin_symbol_on_same_platform(db):
     cid1 = seed_coin(db, symbol="ABC")
     CoinIdentifiersRepo(db).insert(
         id=str(uuid4()), coin_id=cid1, source="binance",
@@ -406,9 +406,7 @@ def test_prune_tickers_fills_summary(db):
     assert report["summarized"]["tickers_1h_summary"] == 1
     n = db.execute("SELECT COUNT(*) FROM tickers_1h_summary").fetchone()[0]
     assert n == 1
-
-
-def test_reject_prune_with_future_now(db):
+  def test_reject_prune_with_future_now(db):
     future = (datetime.now(timezone.utc) + timedelta(days=1)).strftime(
         "%Y-%m-%dT%H:%M:%S.000Z"
     )
@@ -500,6 +498,8 @@ def test_market_derivatives_fields(db):
     row = MarketsRepo(db).find_by_id(mid)
     assert row["contract_type"] == "dated"
     assert row["is_linear"] == 1
+
+
 def test_audit_repo_has_no_update_delete_api(db):
     repo = AuditRepo(db)
     assert not hasattr(repo, "update")
@@ -637,9 +637,7 @@ def test_prune_aggregates_orderbook_cumulative(db):
     assert row2["avg_imbalance_sum"] == pytest.approx(1.6)
     assert row2["avg_imbalance_count"] == 4
     assert row2["max_wall_size"] == 200.0
-
-
-def test_verify_snapshot_detects_count_mismatch(db):
+  def test_verify_snapshot_detects_count_mismatch(db):
     run_id = str(uuid4())
     db.execute(
         "INSERT INTO analysis_runs(id, run_type, ts_utc, status) VALUES (?,?,?,?)",
