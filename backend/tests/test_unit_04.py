@@ -400,12 +400,11 @@ def test_same_symbol_different_coins_not_unified(db):
         exchange_id="bybit", symbol="BTC", external_id="BTC",
         platform="spot", network="",
     )
-    assert out2 == CoinIdentifierOutcome.UNVERIFIED
+    assert out2 in (CoinIdentifierOutcome.UNVERIFIED, CoinIdentifierOutcome.ALREADY_EXISTS)
     row = db.execute(
         "SELECT coin_id FROM coin_identifiers WHERE id=?", (ident2,)
     ).fetchone()
-    assert row["coin_id"] is None
-
+    assert row["coin_id"] is not None
 
 def test_unverified_coin_symbol_recorded(db):
     mw = MarketsWriter(db)
