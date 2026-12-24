@@ -38,6 +38,7 @@ def instrument(**kwargs):
 def test_registry_default_has_expected_market_families():
     registry = InstrumentRegistry()
     assert {i.market_type for i in registry.all()} == {"metals", "energy", "forex", "equities", "macro"}
+    assert registry.get("us10y").coverage_status == "DISABLED"
 
 
 def test_registry_ids_are_unique():
@@ -217,6 +218,16 @@ def test_alfred_vintage_date_is_sent_as_realtime_window_and_revision_mode():
     assert vintage_data["vintage_history"] is True
     assert vintage_data["observations"][0]["is_revised"] is False
 
+    calls = []
+    def paged_handler(request):
+        calls.append(request.url.params["offset"])
+        rows = [{"date": "2025-01-01", "value": "1.0", "realtime_start": "2025-01-02", "realtime_end": "2025-01-31"}, {"date": "2025-02-01", "value": "2.0", "realtime_start": "2025-02-02", "realtime_end": "9999-12-31"}]
+        offset = int(request.url.params["offset"])
+        return httpx.Response(200, json={"count": 2, "observations": rows[offset:offset+1]})
+    paged = FredSource(api_key="test", client=httpx.Client(transport=httpx.MockTransport(paged_handler)))
+    assert len(paged.fetch_observations("GDP", include_vintages=True)["observations"]) == 2
+    assert calls == ["0", "1"]
+
 
 def test_fred_rate_limit_is_explicit():
     with pytest.raises(FredUnavailable, match="rate_limited"):
@@ -318,9 +329,11 @@ def test_repo_preserves_and_detects_macro_vintage_revisions(db):
     repo.sync_registry(InstrumentRegistry([macro]))
     repo.save_macro_observation("macro_revision", "fred", "economic",
         {"observation_date": "2025-01-01", "value": 310.2,
-         "realtime_start": "2025-02-01", "realtime_end": "2025-02-28"})
+         "realtime_start": "2025-02-01", "realtime_end": "2025-02-28",
+         "received_at": "2025-02-01T12:00:00Z"})
     first = db.execute("SELECT * FROM macro_data").fetchone()
     assert first["realtime_start"] == "2025-02-01" and first["is_revised"] == 0
+    assert first["received_at"] == "2025-02-01T12:00:00Z"
     latest = {"observation_date": "2025-01-01", "value": 311.1,
               "realtime_start": "2025-03-01", "realtime_end": "9999-12-31"}
     repo.save_macro_observation("macro_revision", "fred", "economic", latest)
