@@ -27,7 +27,7 @@ def normalize_observation(
 ) -> dict[str, Any]:
     if clock_skew_tolerance_seconds < 0:
         raise ValueError("clock_skew_tolerance_must_be_nonnegative")
-    received = parse_utc(received_at or datetime.now(timezone.utc))
+    received = parse_utc(received_at or raw.get("received_at") or datetime.now(timezone.utc))
     source_value = raw.get("source_ts")
     source = parse_utc(source_value) if source_value else None
     age = (received - source).total_seconds() if source else None
