@@ -5,6 +5,11 @@ from dataclasses import dataclass
 from typing import Iterable
 
 
+MARKET_TYPES: tuple[str, ...] = (
+    "crypto", "metals", "energy", "forex", "equities", "macro",
+)
+
+
 @dataclass(frozen=True)
 class Instrument:
     id: str
