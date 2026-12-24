@@ -46,10 +46,11 @@ class FredSource:
             params["realtime_start"] = vintage_date
             params["realtime_end"] = vintage_date
         elif include_vintages:
-            # ALFRED output_type=3 returns newly released or revised observations.
+            # FRED documents output_type=3 as effective only when realtime_start
+            # is supplied. Start at the earliest supported date on first sync;
+            # subsequent syncs resume from the last persisted vintage.
             params["output_type"] = "3"
-            if vintage_start:
-                params["realtime_start"] = vintage_start
+            params["realtime_start"] = vintage_start or "1776-07-04"
         params["limit"] = "100000"
         started = time.perf_counter()
         observations_raw = []
