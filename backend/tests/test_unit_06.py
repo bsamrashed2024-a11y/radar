@@ -1,0 +1,436 @@
+"""Unit 06 — deterministic offline tests. No external network calls are made."""
+import sqlite3
+from datetime import datetime, timedelta, timezone
+
+import httpx
+import pytest
+
+from radar.db.migrations import apply_migrations
+from radar.markets.instrument_registry import Instrument, InstrumentRegistry, DEFAULT_INSTRUMENTS
+from radar.markets.market_normalizer import normalize_observation, normalize_ohlcv_row, parse_utc
+from radar.markets.market_data_repo import MarketDataRepo
+from radar.markets.market_health import MarketHealth
+from radar.markets.source_yahoo import YahooSource, SourceUnavailable as YahooUnavailable
+from radar.markets.source_fred import FredSource, SourceUnavailable as FredUnavailable
+from radar.markets.source_eia import EiaSource, SourceUnavailable as EiaUnavailable
+from radar.markets.market_engine import MarketEngine, MarketScheduler
+
+
+@pytest.fixture
+def db():
+    conn = sqlite3.connect(":memory:", isolation_level=None)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    apply_migrations(conn)
+    yield conn
+    conn.close()
+
+
+def instrument(**kwargs):
+    values = dict(id="sample", market_type="metals", symbol="XAUUSD",
+                  name="Gold spot", instrument_type="spot", price_type="price",
+                  source_id="yahoo_finance", source_symbol="XAUUSD=X")
+    values.update(kwargs)
+    return Instrument(**values)
+
+
+# Registry — 8 cases
+def test_registry_default_has_expected_market_families():
+    registry = InstrumentRegistry()
+    assert {i.market_type for i in registry.all()} == {"metals", "energy", "forex", "equities", "macro"}
+
+
+def test_registry_ids_are_unique():
+    assert len({i.id for i in DEFAULT_INSTRUMENTS}) == len(DEFAULT_INSTRUMENTS)
+
+
+def test_registry_rejects_duplicate_ids():
+    with pytest.raises(ValueError, match="duplicate_instrument_id"):
+        InstrumentRegistry([instrument(), instrument(symbol="XAGUSD")])
+
+
+def test_registry_rejects_duplicate_market_identity():
+    with pytest.raises(ValueError, match="duplicate_instrument_identity"):
+        InstrumentRegistry([instrument(), instrument(id="other")])
+
+
+def test_registry_rejects_out_of_range_reliability():
+    with pytest.raises(ValueError, match="invalid_reliability"):
+        InstrumentRegistry([instrument(reliability=1.5)])
+
+
+def test_registry_rejects_negative_expected_delay():
+    with pytest.raises(ValueError, match="invalid_expected_delay"):
+        InstrumentRegistry([instrument(expected_delay_seconds=-1)])
+
+
+def test_registry_market_filter_is_exact():
+    assert all(i.market_type == "forex" for i in InstrumentRegistry().by_market("forex"))
+
+
+def test_registry_source_filter_is_exact():
+    assert all(i.source_id == "fred" for i in InstrumentRegistry().by_source("fred"))
+
+
+# Normalizer — 6 cases
+def test_parse_utc_converts_offset_to_utc():
+    assert parse_utc("2026-01-01T03:00:00+03:00").hour == 0
+
+
+def test_parse_utc_rejects_naive_timestamp():
+    with pytest.raises(ValueError, match="naive_timestamp_rejected"):
+        parse_utc("2026-01-01T00:00:00")
+
+
+def test_normalizer_calculates_data_age_separately():
+    row = normalize_observation({"source_ts": "2026-01-01T00:00:00Z"},
+                                received_at="2026-01-01T00:00:10Z")
+    assert row["data_age_seconds"] == 10
+    assert row["clock_skew_suspected"] is False
+
+
+def test_normalizer_flags_future_source_clock_skew():
+    row = normalize_observation({"source_ts": "2026-01-01T00:00:20Z"},
+                                received_at="2026-01-01T00:00:00Z")
+    assert row["data_age_seconds"] is None
+    assert row["clock_skew_suspected"] is True
+
+
+def test_normalizer_accepts_small_future_skew_within_tolerance():
+    row = normalize_observation({"source_ts": "2026-01-01T00:00:02Z"},
+                                received_at="2026-01-01T00:00:00Z")
+    assert row["clock_skew_suspected"] is False
+
+
+def test_ohlcv_normalizer_rejects_invalid_high_low():
+    with pytest.raises(ValueError, match="ohlcv_invalid_ohlc_relationship"):
+        normalize_ohlcv_row({"open": 10, "high": 8, "low": 9, "close": 10})
+
+
+# Yahoo — 10 cases
+def yahoo_payload():
+    return {"chart": {"result": [{
+        "meta": {"regularMarketPrice": 2100.0, "regularMarketTime": 1767225600, "currency": "USD"},
+        "timestamp": [1767225600],
+        "indicators": {"quote": [{"open": [2090], "high": [2110], "low": [2080],
+                                  "close": [2100], "volume": [100]}]},
+    }], "error": None}}
+
+
+def yahoo_client(status=200, payload=None):
+    def handler(request):
+        return httpx.Response(status, json=payload if payload is not None else yahoo_payload())
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def test_yahoo_parses_price():
+    data = YahooSource(client=yahoo_client()).fetch_chart("GC=F")
+    assert data["price"] == 2100.0
+
+
+def test_yahoo_preserves_source_symbol():
+    assert YahooSource(client=yahoo_client()).fetch_chart("GC=F")["symbol"] == "GC=F"
+
+
+def test_yahoo_marks_feed_not_guaranteed_realtime():
+    assert YahooSource(client=yahoo_client()).fetch_chart("GC=F")["is_realtime"] is False
+
+
+def test_yahoo_parses_ohlcv_candles():
+    candle = YahooSource(client=yahoo_client()).fetch_chart("GC=F")["candles"][0]
+    assert (candle["open"], candle["high"], candle["low"], candle["close"]) == (2090, 2110, 2080, 2100)
+
+
+def test_yahoo_uses_utc_source_timestamp():
+    ts = YahooSource(client=yahoo_client()).fetch_chart("GC=F")["source_ts"]
+    assert ts.endswith("Z")
+
+
+def test_yahoo_rate_limit_is_explicit():
+    with pytest.raises(YahooUnavailable, match="rate_limited"):
+        YahooSource(client=yahoo_client(status=429)).fetch_chart("GC=F")
+
+
+def test_yahoo_http_error_is_wrapped():
+    with pytest.raises(YahooUnavailable, match="request_failed"):
+        YahooSource(client=yahoo_client(status=503)).fetch_chart("GC=F")
+
+
+def test_yahoo_empty_result_is_rejected():
+    payload = {"chart": {"result": [], "error": None}}
+    with pytest.raises(YahooUnavailable, match="no_chart_data"):
+        YahooSource(client=yahoo_client(payload=payload)).fetch_chart("GC=F")
+
+
+def test_yahoo_missing_price_is_rejected():
+    payload = {"chart": {"result": [{"meta": {}, "timestamp": [], "indicators": {}}], "error": None}}
+    with pytest.raises(YahooUnavailable, match="missing_price"):
+        YahooSource(client=yahoo_client(payload=payload)).fetch_chart("GC=F")
+
+
+def test_yahoo_requests_chart_endpoint_with_interval():
+    seen = {}
+    def handler(request):
+        seen["path"] = request.url.path
+        seen["interval"] = request.url.params["interval"]
+        return httpx.Response(200, json=yahoo_payload())
+    YahooSource(client=httpx.Client(transport=httpx.MockTransport(handler))).fetch_chart("GC=F", interval="1h")
+    assert seen["path"].endswith("/GC=F") and seen["interval"] == "1h"
+
+
+# FRED / ALFRED — 8 cases
+def fred_client(status=200, payload=None, seen=None):
+    def handler(request):
+        if seen is not None:
+            seen.update(dict(request.url.params))
+        return httpx.Response(status, json=payload if payload is not None else {
+            "observations": [{"date": "2025-01-01", "value": "3.5",
+                              "realtime_start": "2025-01-02", "realtime_end": "9999-12-31"},
+                             {"date": "2025-02-01", "value": "."}]})
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def test_fred_requires_api_key():
+    with pytest.raises(FredUnavailable, match="api_key_missing"):
+        FredSource(api_key="", client=fred_client()).fetch_observations("FEDFUNDS")
+
+
+def test_fred_parses_numeric_observations():
+    data = FredSource(api_key="test", client=fred_client()).fetch_observations("FEDFUNDS")
+    assert data["observations"][0]["value"] == 3.5
+
+
+def test_fred_skips_missing_observation_values():
+    data = FredSource(api_key="test", client=fred_client()).fetch_observations("FEDFUNDS")
+    assert len(data["observations"]) == 1
+
+
+def test_alfred_vintage_date_is_sent_as_realtime_window():
+    seen = {}
+    FredSource(api_key="test", client=fred_client(seen=seen)).fetch_observations("GDP", vintage_date="2025-06-01")
+    assert seen["realtime_start"] == seen["realtime_end"] == "2025-06-01"
+
+
+def test_fred_rate_limit_is_explicit():
+    with pytest.raises(FredUnavailable, match="rate_limited"):
+        FredSource(api_key="test", client=fred_client(status=429)).fetch_observations("FEDFUNDS")
+
+
+def test_fred_http_failure_is_wrapped():
+    with pytest.raises(FredUnavailable, match="request_failed"):
+        FredSource(api_key="test", client=fred_client(status=503)).fetch_observations("FEDFUNDS")
+
+
+def test_fred_retains_vintage_fields():
+    obs = FredSource(api_key="test", client=fred_client()).fetch_observations("FEDFUNDS")["observations"][0]
+    assert obs["realtime_start"] == "2025-01-02" and obs["realtime_end"] == "9999-12-31"
+
+
+def test_fred_reports_source_identity():
+    assert FredSource(api_key="test", client=fred_client()).fetch_observations("CPIAUCSL")["source_id"] == "fred"
+
+
+# EIA — 6 cases
+def eia_client(status=200, payload=None, seen=None):
+    def handler(request):
+        if seen is not None:
+            seen["path"] = request.url.path
+            seen.update(dict(request.url.params))
+        return httpx.Response(status, json=payload if payload is not None else {
+            "response": {"data": [{"period": "2025-01-01", "value": "420000", "units": "thousand barrels"}]}})
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def test_eia_requires_api_key():
+    with pytest.raises(EiaUnavailable, match="api_key_missing"):
+        EiaSource(api_key="", client=eia_client()).fetch_series("PET.WCESTUS1.W")
+
+
+def test_eia_rejects_unknown_series_mapping():
+    with pytest.raises(EiaUnavailable, match="mapping_required"):
+        EiaSource(api_key="test", client=eia_client()).fetch_series("UNKNOWN")
+
+
+def test_eia_parses_series_value():
+    data = EiaSource(api_key="test", client=eia_client()).fetch_series("PET.WCESTUS1.W")
+    assert data["observations"][0]["value"] == 420000
+
+
+def test_eia_rate_limit_is_explicit():
+    with pytest.raises(EiaUnavailable, match="rate_limited"):
+        EiaSource(api_key="test", client=eia_client(status=429)).fetch_series("PET.WCESTUS1.W")
+
+
+def test_eia_uses_configured_v2_route():
+    seen = {}
+    EiaSource(api_key="test", client=eia_client(seen=seen)).fetch_series("PET.WCESTUS1.W")
+    assert "/v2/petroleum/stoc/wstk/data/" in seen["path"]
+
+
+def test_eia_skips_non_numeric_values():
+    payload = {"response": {"data": [{"period": "2025-01-01", "value": "NA"}]}}
+    data = EiaSource(api_key="test", client=eia_client(payload=payload)).fetch_series("PET.WCESTUS1.W")
+    assert data["observations"] == []
+
+
+# Repository — 5 cases
+def test_repo_sync_registry_is_idempotent(db):
+    repo = MarketDataRepo(db)
+    registry = InstrumentRegistry([instrument()])
+    repo.sync_registry(registry)
+    repo.sync_registry(registry)
+    assert db.execute("SELECT COUNT(*) FROM external_instruments").fetchone()[0] == 1
+
+
+def test_repo_saves_quote_with_provenance(db):
+    repo = MarketDataRepo(db)
+    registry = InstrumentRegistry([instrument()])
+    repo.sync_registry(registry)
+    repo.save_quote("sample", {"source_id": "yahoo_finance", "source_ts": "2026-01-01T00:00:00Z",
+                               "received_at": "2026-01-01T00:00:03Z", "price": 100,
+                               "fetch_latency_ms": 25, "source_reliability": 0.7})
+    row = db.execute("SELECT * FROM external_quotes").fetchone()
+    assert row["data_age_seconds"] == 3 and row["fetch_latency_ms"] == 25
+
+
+def test_repo_saves_ohlcv(db):
+    repo = MarketDataRepo(db)
+    repo.sync_registry(InstrumentRegistry([instrument()]))
+    repo.save_ohlcv("sample", "yahoo_finance", "1d",
+                    {"source_ts": "2026-01-01T00:00:00Z", "open": 10, "high": 12,
+                     "low": 9, "close": 11, "volume": 50},
+                    received_at="2026-01-01T00:00:01Z", fetch_latency_ms=15)
+    assert db.execute("SELECT COUNT(*) FROM external_ohlcv").fetchone()[0] == 1
+
+
+def test_repo_preserves_macro_vintage_dates(db):
+    repo = MarketDataRepo(db)
+    macro = instrument(id="macro1", market_type="macro", symbol="CPI", name="CPI",
+                       instrument_type="macro", price_type="macro_value", source_id="fred",
+                       source_symbol="CPIAUCSL")
+    repo.sync_registry(InstrumentRegistry([macro]))
+    repo.save_macro_observation("macro1", "fred", "economic",
+        {"observation_date": "2025-01-01", "value": 310.2,
+         "realtime_start": "2025-02-01", "realtime_end": "9999-12-31", "is_revised": True})
+    row = db.execute("SELECT * FROM macro_data").fetchone()
+    assert row["realtime_start"] == "2025-02-01" and row["is_revised"] == 1
+
+
+def test_repo_logs_ingestion_and_status(db):
+    repo = MarketDataRepo(db)
+    repo.set_source_status("fred", "ok")
+    repo.log_ingestion(source_id="fred", operation="collect", status="success",
+                       started_at="2026-01-01T00:00:00Z", records_received=1, records_written=1)
+    assert db.execute("SELECT status FROM market_source_status").fetchone()[0] == "ok"
+    assert db.execute("SELECT COUNT(*) FROM market_ingestion_log").fetchone()[0] == 1
+
+
+# Health — 4 cases
+def test_health_aggregates_quotes_and_ohlcv_together(db):
+    repo = MarketDataRepo(db)
+    repo.sync_registry(InstrumentRegistry([instrument()]))
+    repo.save_quote("sample", {"source_id": "yahoo_finance", "source_ts": "2026-01-01T00:00:00Z",
+                               "received_at": "2026-01-01T00:00:05Z", "price": 10,
+                               "fetch_latency_ms": 20})
+    repo.save_ohlcv("sample", "yahoo_finance", "1d",
+                    {"source_ts": "2026-01-01T00:00:01Z", "open": 10, "high": 12,
+                     "low": 9, "close": 11, "volume": 1},
+                    received_at="2026-01-01T00:00:06Z", fetch_latency_ms=40)
+    result = MarketHealth(db).update_metrics("yahoo_finance", "sample")
+    assert result["sample_count"] == 2
+    assert result["avg_fetch_latency_ms"] == 30
+
+
+def test_health_ignores_null_values_in_each_average(db):
+    repo = MarketDataRepo(db)
+    repo.sync_registry(InstrumentRegistry([instrument()]))
+    repo.save_quote("sample", {"source_id": "yahoo_finance", "source_ts": "2026-01-01T00:00:00Z",
+                               "received_at": "2026-01-01T00:00:05Z", "price": 10})
+    result = MarketHealth(db).update_metrics("yahoo_finance", "sample")
+    assert result["avg_fetch_latency_ms"] is None and result["sample_count"] == 1
+
+
+def test_health_persists_independent_source_instrument_keys(db):
+    repo = MarketDataRepo(db)
+    repo.sync_registry(InstrumentRegistry([instrument(), instrument(id="other", symbol="XAGUSD")]))
+    health = MarketHealth(db)
+    health.update_metrics("yahoo_finance", "sample")
+    health.update_metrics("yahoo_finance", "other")
+    assert db.execute("SELECT COUNT(*) FROM market_instrument_source_metrics").fetchone()[0] == 2
+
+
+def test_health_rejects_invalid_sample_limit(db):
+    with pytest.raises(ValueError, match="sample_limit_out_of_range"):
+        MarketHealth(db, sample_limit=0)
+
+
+# Engine and scheduler — 4 cases
+class FakeYahoo:
+    def fetch_chart(self, symbol, **kwargs):
+        return {"source_id": "yahoo_finance", "symbol": symbol, "price": 10.0,
+                "source_ts": "2026-01-01T00:00:00Z", "received_at": "2026-01-01T00:00:01Z",
+                "fetch_latency_ms": 2, "is_realtime": False, "candles": []}
+    def close(self):
+        pass
+
+
+class EmptySource:
+    def close(self):
+        pass
+
+
+def test_engine_batch_collection_writes_quote(db):
+    engine = MarketEngine(db, registry=InstrumentRegistry([instrument()]),
+                          yahoo=FakeYahoo(), fred=EmptySource(), eia=EmptySource())
+    result = engine.run_once()
+    assert result["quotes_written"] == 1 and result["failures"] == 0
+
+
+def test_scheduler_rejects_unknown_mode():
+    with pytest.raises(ValueError, match="invalid_market_run_mode"):
+        MarketScheduler(None, mode="realtime")
+
+
+def test_scheduler_rejects_too_short_poll_interval():
+    with pytest.raises(ValueError, match="interval_seconds"):
+        MarketScheduler(None, interval_seconds=1)
+
+
+def test_scheduler_stop_sets_stop_signal():
+    scheduler = MarketScheduler(None)
+    scheduler.stop()
+    assert scheduler._stop.is_set()
+
+
+# Acceptance — 5 cases
+def test_unit06_migration_creates_exactly_nine_new_tables(db):
+    rows = db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall()
+    assert len(rows) == 58
+
+
+def test_unit06_foreign_keys_are_enforced(db):
+    with pytest.raises(sqlite3.IntegrityError):
+        db.execute("""INSERT INTO external_instruments
+        (id,market_id,symbol,name,instrument_type,price_type,coverage_status,created_at,updated_at)
+        VALUES('x','missing','X','X','spot','price','ADAPTER_REQUIRED','now','now')""")
+
+
+def test_registry_distinguishes_futures_from_spot():
+    registry = InstrumentRegistry()
+    assert registry.get("wti_future").instrument_type == "future"
+    assert registry.get("brent_future").instrument_type == "future"
+    assert registry.get("gold_spot").instrument_type == "spot"
+
+
+def test_registry_correctly_names_eurusd_pair():
+    assert InstrumentRegistry().get("eurusd").symbol == "EURUSD"
+
+
+def test_external_quotes_and_ohlcv_do_not_touch_legacy_crypto_tables(db):
+    before = db.execute("SELECT COUNT(*) FROM tickers").fetchone()[0]
+    repo = MarketDataRepo(db)
+    repo.sync_registry(InstrumentRegistry([instrument()]))
+    repo.save_quote("sample", {"source_id": "yahoo_finance", "source_ts": "2026-01-01T00:00:00Z",
+                               "received_at": "2026-01-01T00:00:01Z", "price": 1})
+    after = db.execute("SELECT COUNT(*) FROM tickers").fetchone()[0]
+    assert before == after == 0
