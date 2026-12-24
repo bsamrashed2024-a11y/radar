@@ -89,7 +89,7 @@ class Kraken(Adapter):
     def ticker(self,p):
         if p.get("channel")!="ticker" or not p.get("data"): return None
         d=p["data"][0]; pair=d.get("symbol","BTC/USD").replace("/","")
-        return {"result":{pair:{"a":[d.get("ask"),"0","0"],"b":[d.get("bid"),"0","0"],"c":[d.get("last"),"0"],"v":["0",d.get("volume")]}}}
+        return {"result":{pair:{"a":[d.get("ask"),"0","0"],"b":[d.get("bid"),"0","0"],"c":[d.get("last"),"0"],"v":["0",d.get("volume")]}},"timestamp":d.get("timestamp")}
 
 class Kucoin(Adapter):
     exchange_id="kucoin"
@@ -111,7 +111,7 @@ class Kucoin(Adapter):
 
 class GateIO(Adapter):
     exchange_id="gateio"
-    async def endpoint(self,s): return "wss://api.gateio.ws/ws/v4/",{"time":int(time.time()),"channel":"spot.tickers","event":"subscribe","payload":[dashed(s)]}
+    async def endpoint(self,s): return "wss://api.gateio.ws/ws/v4/",{"time":int(time.time()),"channel":"spot.tickers","event":"subscribe","payload":[s.split(":")[0].replace("/", "_").upper()]}
     def ack(self,p): return p.get("channel")=="spot.tickers" and p.get("event")=="subscribe"
     def ticker(self,p):
         if p.get("channel")!="spot.tickers" or p.get("event")!="update" or not isinstance(p.get("result"),dict): return None
