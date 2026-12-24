@@ -112,6 +112,8 @@ def test_normalizer_accepts_small_future_skew_within_tolerance():
 def test_ohlcv_normalizer_rejects_invalid_high_low():
     with pytest.raises(ValueError, match="ohlcv_invalid_ohlc_relationship"):
         normalize_ohlcv_row({"open": 10, "high": 8, "low": 9, "close": 10})
+    with pytest.raises(ValueError, match="ohlcv_non_finite_price"):
+        normalize_ohlcv_row({"open": 10, "high": float("nan"), "low": 9, "close": 10})
 
 
 # Yahoo — 10 cases
@@ -446,15 +448,21 @@ def test_engine_persists_http_geo_block_in_source_status(db):
         def close(self):
             pass
 
-    engine = MarketEngine(db, registry=InstrumentRegistry([instrument()]),
+    second = instrument(id="sample2", symbol="XAGUSD", name="Silver spot",
+                        source_symbol="XAGUSD=X")
+    engine = MarketEngine(db, registry=InstrumentRegistry([instrument(), second]),
                           yahoo=BlockedYahoo(), fred=EmptySource(), eia=EmptySource())
     result = engine.run_once()
     status = db.execute(
         "SELECT status,last_error FROM market_source_status WHERE source_id='yahoo_finance'"
     ).fetchone()
-    assert result["failures"] == 1
+    assert result["failures"] == 1 and result["skipped"] == 1
     assert status["status"] == "geo_blocked"
     assert "451" in status["last_error"]
+    ingestion = db.execute(
+        "SELECT status FROM market_ingestion_log ORDER BY rowid"
+    ).fetchall()
+    assert [row["status"] for row in ingestion] == ["failed", "skipped"]
 
 
 def test_scheduler_rejects_invalid_mode_and_short_interval():
