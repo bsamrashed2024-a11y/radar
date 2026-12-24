@@ -23,7 +23,7 @@ class KrakenConnector(BaseConnector):
         t0 = datetime.now(timezone.utc)
         try:
             async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
-                r = await client.get(f"{REST_BASE}/0/public/Time")
+                r = await self.request_with_retry(client.get, f"{REST_BASE}/0/public/Time")
                 latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
                 if r.status_code == 451:
                     return ConnTestResult(self.exchange_id, "rest", "geo_blocked",
@@ -71,7 +71,7 @@ class KrakenConnector(BaseConnector):
 
     async def fetch_markets(self) -> list[MarketInfo]:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
-            r = await client.get(f"{REST_BASE}/0/public/AssetPairs")
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/0/public/AssetPairs")
             data = r.json().get("result", {})
             out: list[MarketInfo] = []
             for k, v in data.items():
@@ -100,7 +100,7 @@ class KrakenConnector(BaseConnector):
                     "4h": 240, "1d": 1440}.get(timeframe, 60)
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"pair": symbol, "interval": interval}
-            r = await client.get(f"{REST_BASE}/0/public/OHLC", params=params)
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/0/public/OHLC", params=params)
             data = r.json().get("result", {})
             first_key = next((k for k in data if k != "last"), None)
             rows = data.get(first_key, []) if first_key else []
@@ -118,7 +118,7 @@ class KrakenConnector(BaseConnector):
                            limit: int = 100) -> list[dict]:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"pair": symbol}
-            r = await client.get(f"{REST_BASE}/0/public/Trades", params=params)
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/0/public/Trades", params=params)
             data = r.json().get("result", {})
             first_key = next((k for k in data if k != "last"), None)
             rows = data.get(first_key, []) if first_key else []
@@ -127,7 +127,7 @@ class KrakenConnector(BaseConnector):
     async def fetch_orderbook(self, symbol: str, limit: int = 20) -> dict:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"pair": symbol, "count": limit}
-            r = await client.get(f"{REST_BASE}/0/public/Depth", params=params)
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/0/public/Depth", params=params)
             return r.json().get("result", {})
 
     async def fetch_derivatives(self, symbol: str | None = None) -> dict | None:
