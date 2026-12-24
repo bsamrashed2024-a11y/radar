@@ -218,29 +218,52 @@ def test_alfred_vintage_date_is_sent_as_realtime_window_and_revision_mode():
     seen = {}
     FredSource(api_key="test", client=fred_client(seen=seen)).fetch_observations("GDP", vintage_date="2025-06-01")
     assert seen["realtime_start"] == seen["realtime_end"] == "2025-06-01"
-    vintage_params = {}
-    vintage_data = FredSource(api_key="test", client=fred_client(seen=vintage_params)).fetch_observations(
-        "GDP", include_vintages=True, vintage_start="2025-02-01"
-    )
-    assert vintage_params["output_type"] == "3"
-    assert vintage_data["vintage_history"] is True
-    assert vintage_data["observations"][0]["is_revised"] is False
 
-    calls = []
-    params_seen = []
+    vintage_calls = []
+    observation_calls = []
     def paged_handler(request):
-        calls.append(request.url.params["offset"])
-        params_seen.append(dict(request.url.params))
-        rows = [{"date": "2025-01-01", "value": "1.0", "realtime_start": "2025-01-02", "realtime_end": "2025-01-31"}, {"date": "2025-02-01", "value": "2.0", "realtime_start": "2025-02-02", "realtime_end": "9999-12-31"}]
-        offset = int(request.url.params["offset"])
-        return httpx.Response(200, json={"count": 2, "observations": rows[offset:offset+1]})
-    paged = FredSource(api_key="test", client=httpx.Client(transport=httpx.MockTransport(paged_handler)))
-    assert len(paged.fetch_observations("GDP", include_vintages=True)["observations"]) == 2
-    assert calls == ["0", "1"]
-    assert params_seen[0]["output_type"] == "3"
-    assert params_seen[0]["realtime_start"] == "1776-07-04"
-    assert vintage_params["offset"] == "0"
-    assert vintage_params["realtime_start"] == "2025-02-01"
+        params = dict(request.url.params)
+        offset = int(params["offset"])
+        if request.url.path.endswith("/series/vintagedates"):
+            vintage_calls.append(params)
+            dates = ["2025-01-02", "2025-02-02"]
+            return httpx.Response(200, json={
+                "count": 2, "vintage_dates": dates[offset:offset + 1]
+            })
+        observation_calls.append(params)
+        rows = [
+            {"date": "2025-01-01", "GDP_20250102": "1.0", "GDP_20250202": "1.1"},
+            {"date": "2025-02-01", "GDP_20250202": "2.0"},
+        ]
+        return httpx.Response(200, json={
+            "count": 2, "observations": rows[offset:offset + 1]
+        })
+
+    source = FredSource(api_key="test", client=httpx.Client(
+        transport=httpx.MockTransport(paged_handler)
+    ))
+    data = source.fetch_observations("GDP", include_vintages=True, vintage_start="2025-01-01")
+    assert data["vintage_history"] is True and len(data["observations"]) == 3
+    assert [call["offset"] for call in vintage_calls] == ["0", "1"]
+    assert [call["offset"] for call in observation_calls] == ["0", "1"]
+    assert observation_calls[0]["output_type"] == "3"
+    assert observation_calls[0]["vintage_dates"] == "2025-01-02,2025-02-02"
+    assert vintage_calls[0]["realtime_start"] == "2025-01-01"
+    first_observation = [row for row in data["observations"]
+                         if row["observation_date"] == "2025-01-01"]
+    assert first_observation[0]["realtime_start"] == "2025-01-02"
+    assert first_observation[0]["realtime_end"] == "2025-02-01"
+    assert first_observation[1]["realtime_start"] == "2025-02-02"
+    assert first_observation[1]["realtime_end"] == "9999-12-31"
+
+    first_sync_params = {}
+    def first_sync_handler(request):
+        first_sync_params.update(dict(request.url.params))
+        return httpx.Response(200, json={"count": 0, "vintage_dates": []})
+    FredSource(api_key="test", client=httpx.Client(
+        transport=httpx.MockTransport(first_sync_handler)
+    )).fetch_observations("GDP", include_vintages=True)
+    assert first_sync_params["realtime_start"] == "1776-07-04"
 
 
 def test_fred_rate_limit_is_explicit():
