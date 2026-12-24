@@ -370,7 +370,7 @@ def test_repo_preserves_and_detects_macro_vintage_revisions(db):
     repo.sync_registry(InstrumentRegistry([macro]))
     repo.save_macro_observation("macro_revision", "fred", "economic",
         {"observation_date": "2025-01-01", "value": 310.2,
-         "realtime_start": "2025-02-01", "realtime_end": "2025-02-28",
+         "realtime_start": "2025-02-01", "realtime_end": "9999-12-31",
          "received_at": "2025-02-01T15:00:00+03:00",
          "is_realtime": False, "is_derived": True,
          "conflicting_sources": ["fred-vintage-check"]})
@@ -388,6 +388,14 @@ def test_repo_preserves_and_detects_macro_vintage_revisions(db):
     repo.save_macro_observation("macro_revision", "fred", "economic", unchanged_vintage)
     rows = db.execute("SELECT value,is_revised FROM macro_data ORDER BY realtime_start").fetchall()
     assert [row["is_revised"] for row in rows] == [0, 1, 0]
+    intervals = db.execute(
+        "SELECT realtime_start,realtime_end FROM macro_data ORDER BY realtime_start"
+    ).fetchall()
+    assert [(row["realtime_start"], row["realtime_end"]) for row in intervals] == [
+        ("2025-02-01", "2025-02-28"),
+        ("2025-03-01", "2025-03-31"),
+        ("2025-04-01", "9999-12-31"),
+    ]
     assert repo.latest_macro_vintage("macro_revision", "fred") == "2025-04-01"
 
 def test_repo_eia_macro_without_vintage_is_idempotent_and_logs_status(db):
