@@ -23,7 +23,7 @@ class HTXConnector(BaseConnector):
         t0 = datetime.now(timezone.utc)
         try:
             async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
-                r = await client.get(f"{REST_BASE}/v1/common/timestamp")
+                r = await self.request_with_retry(client.get, f"{REST_BASE}/v1/common/timestamp")
                 latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
                 if r.status_code == 451:
                     return ConnTestResult(self.exchange_id, "rest", "geo_blocked",
@@ -64,7 +64,7 @@ class HTXConnector(BaseConnector):
 
     async def fetch_markets(self) -> list[MarketInfo]:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
-            r = await client.get(f"{REST_BASE}/v1/common/symbols")
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/v1/common/symbols")
             data = r.json().get("data", [])
             out: list[MarketInfo] = []
             for s in data:
@@ -88,7 +88,7 @@ class HTXConnector(BaseConnector):
         sym = symbol.replace("/", "").lower()
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"symbol": sym, "period": period, "size": limit}
-            r = await client.get(f"{REST_BASE}/market/history/kline", params=params)
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/market/history/kline", params=params)
             data = r.json().get("data", [])
             out: list[OhlcvRow] = []
             for k in data:
@@ -106,14 +106,14 @@ class HTXConnector(BaseConnector):
         sym = symbol.replace("/", "").lower()
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"symbol": sym, "size": limit}
-            r = await client.get(f"{REST_BASE}/market/history/trade", params=params)
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/market/history/trade", params=params)
             return r.json().get("data", [])
 
     async def fetch_orderbook(self, symbol: str, limit: int = 20) -> dict:
         sym = symbol.replace("/", "").lower()
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"symbol": sym, "depth": limit, "type": "step0"}
-            r = await client.get(f"{REST_BASE}/market/depth", params=params)
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/market/depth", params=params)
             return r.json().get("tick", {})
 
     async def fetch_derivatives(self, symbol: str | None = None) -> dict | None:
