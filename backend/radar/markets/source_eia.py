@@ -1,6 +1,7 @@
 """EIA v2 adapter. Requires an EIA API key and explicit series query mapping."""
 from __future__ import annotations
 
+import math
 import os
 import time
 from datetime import datetime, timezone
@@ -63,7 +64,9 @@ class EiaSource:
                 value = float(row["value"])
             except (KeyError, TypeError, ValueError):
                 continue
-            observations.append({"observation_date": row.get("period"), "value": value, "unit": row.get("units")})
+            if not math.isfinite(value) or not row.get("period"):
+                continue
+            observations.append({"observation_date": row["period"], "value": value, "unit": row.get("units")})
         received_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
         for observation in observations:
             observation["received_at"] = received_at
