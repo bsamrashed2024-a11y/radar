@@ -227,6 +227,7 @@ def test_alfred_vintage_date_is_sent_as_realtime_window_and_revision_mode():
     paged = FredSource(api_key="test", client=httpx.Client(transport=httpx.MockTransport(paged_handler)))
     assert len(paged.fetch_observations("GDP", include_vintages=True)["observations"]) == 2
     assert calls == ["0", "1"]
+    assert vintage_params["offset"] == "0"
 
 
 def test_fred_rate_limit_is_explicit():
@@ -340,6 +341,7 @@ def test_repo_preserves_and_detects_macro_vintage_revisions(db):
     repo.save_macro_observation("macro_revision", "fred", "economic", latest)
     rows = db.execute("SELECT value,is_revised FROM macro_data ORDER BY realtime_start").fetchall()
     assert rows[0]["is_revised"] == 0 and rows[1]["is_revised"] == 1
+    assert repo.latest_macro_vintage("macro_revision", "fred") == "2025-03-01"
 
 def test_repo_eia_macro_without_vintage_is_idempotent_and_logs_status(db):
     repo = MarketDataRepo(db)
