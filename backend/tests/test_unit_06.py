@@ -264,7 +264,7 @@ def test_eia_rate_limit_is_explicit():
 def test_eia_uses_configured_v2_route():
     seen = {}
     EiaSource(api_key="test", client=eia_client(seen=seen)).fetch_series("PET.WCESTUS1.W")
-    assert "/v2/petroleum/stoc/wstk/data/" in seen["path"]
+    assert "/v2/seriesid/PET.WCESTUS1.W" in seen["path"]
 
 
 def test_eia_skips_non_numeric_values():
