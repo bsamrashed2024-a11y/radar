@@ -21,17 +21,8 @@ class EiaSource:
     # a ticker symbol. Extend this map only after validating the official schema.
     SERIES = {
         "PET.WCESTUS1.W": {
-            "route": "petroleum/stoc/wstk/data/",
-            "params": {
-                "frequency": "weekly",
-                "data[0]": "value",
-                "facets[product][]": "EPC0",
-                "facets[process][]": "SAX",
-                "facets[duoarea][]": "NUS",
-                "sort[0][column]": "period",
-                "sort[0][direction]": "desc",
-                "length": "100",
-            },
+            "route": "seriesid/PET.WCESTUS1.W",
+            "params": {},
         }
     }
 
