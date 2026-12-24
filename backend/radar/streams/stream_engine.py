@@ -24,6 +24,7 @@ from radar.streams.rate_limiter import RateLimiter
 from radar.streams.stale_data_detector import StaleDataDetector
 from radar.streams.stream_health import StreamHealth
 from radar.streams.subscription_manager import SubscriptionManager
+from radar.streams.websocket_adapters import build_websocket_adapters
 
 logger = logging.getLogger(__name__)
 
@@ -174,7 +175,9 @@ class StreamEngine:
         stale_detector: StaleDataDetector | None = None,
         db_path: str | Path | None = None,
         market_resolver: Callable[[str, str], str | None] | None = None,
-        poll_interval: float = 5.0,
+        poll_interval: float = 5.0, websocket_enabled: bool = True,
+        websocket_adapters: dict[str, object] | None = None,
+        reconnect_min_seconds: float = 1.0, reconnect_max_seconds: float = 30.0,
     ):
         if poll_interval <= 0:
             raise ValueError("poll_interval must be positive")
@@ -186,6 +189,13 @@ class StreamEngine:
         self.rate_limiter = rate_limiter or RateLimiter()
         self.stale_detector = stale_detector or StaleDataDetector()
         self.poll_interval = poll_interval
+        self.websocket_adapters = websocket_adapters if websocket_adapters is not None else (build_websocket_adapters() if websocket_enabled else {})
+        self.reconnect_min_seconds = reconnect_min_seconds
+        self.reconnect_max_seconds = reconnect_max_seconds
+        if reconnect_min_seconds <= 0 or reconnect_max_seconds < reconnect_min_seconds:
+            raise ValueError("invalid_websocket_reconnect_backoff")
+        self._ws_stop = asyncio.Event()
+        self._ws_tasks: dict[tuple[str, str], asyncio.Task] = {}
         self.db_path = str(db_path) if db_path else None
         self.market_resolver = market_resolver or (
             self._resolve_registered_market if self.db_path else None
@@ -245,6 +255,12 @@ class StreamEngine:
         self._subscription_market_ids[key] = market_id
         if is_new:
             job_key = f"{exchange_id}:{symbol}:ticker"
+            if exchange_id in self.websocket_adapters:
+                self._ws_tasks[(exchange_id, symbol)] = asyncio.create_task(
+                    self._run_websocket(exchange_id, symbol, market_id),
+                    name=f"ws:{exchange_id}:{symbol}",
+                )
+            # REST polling remains an independent fallback path.
             self.scheduler.add_job(
                 job_key, exchange_id,
                 lambda: self._poll_ticker(exchange_id, symbol, market_id),
@@ -258,6 +274,10 @@ class StreamEngine:
         if removed:
             self._subscription_market_ids.pop(key, None)
             await self.scheduler.remove_job(f"{exchange_id}:{symbol}:ticker")
+            task = self._ws_tasks.pop((exchange_id, symbol), None)
+            if task is not None:
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
         return removed
 
     async def _poll_ticker(self, exchange_id: str, symbol: str, market_id: str) -> None:
@@ -302,6 +322,35 @@ class StreamEngine:
             self.health.record_error(source_id, f"{type(exc).__name__}: {exc}")
             raise
 
+    async def _run_websocket(self, exchange_id: str, symbol: str, market_id: str) -> None:
+        adapter = self.websocket_adapters[exchange_id]
+        delay = self.reconnect_min_seconds
+        while not self._ws_stop.is_set() and self.subscriptions.is_subscribed(exchange_id, symbol, "ticker"):
+            try:
+                async def on_ticker(raw: dict) -> None:
+                    normalized = self.normalizer.normalize(exchange_id, symbol, raw)
+                    source_ts = normalized.row["source_ts"]
+                    if self.stale_detector.is_stale(source_ts):
+                        self.health.record_stale(exchange_id)
+                        return
+                    await self.buffer.put(BufferItem(
+                        data_type="ticker", payload=normalized.row, source_id=exchange_id,
+                        market_id=market_id, symbol=symbol, source_ts=source_ts, raw_sample=raw,
+                    ))
+                    self.health.record_success(exchange_id)
+                await adapter.stream(symbol, on_ticker, self._ws_stop)
+                delay = self.reconnect_min_seconds
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                self.health.record_error(exchange_id, f"websocket:{type(exc).__name__}:{exc}")
+                logger.warning("websocket disconnected exchange=%s symbol=%s: %s", exchange_id, symbol, exc)
+                try:
+                    await asyncio.wait_for(self._ws_stop.wait(), timeout=delay)
+                    return
+                except asyncio.TimeoutError:
+                    delay = min(self.reconnect_max_seconds, delay * 2)
+
     async def publish(self, event, *, market_id: str) -> None:
         if self._stopped:
             raise RuntimeError("stream_engine_stopped")
@@ -327,6 +376,13 @@ class StreamEngine:
     async def stop(self) -> None:
         if self._stopped:
             return
+        self._ws_stop.set()
+        ws_tasks = tuple(self._ws_tasks.values())
+        for task in ws_tasks:
+            task.cancel()
+        if ws_tasks:
+            await asyncio.gather(*ws_tasks, return_exceptions=True)
+        self._ws_tasks.clear()
         await self.scheduler.stop()
         for exchange_id, _, _ in self.subscriptions.clear():
             self.health.record_disconnected(exchange_id)
