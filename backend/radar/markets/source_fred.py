@@ -67,7 +67,7 @@ class FredSource:
                 "value": value,
                 "realtime_start": row.get("realtime_start"),
                 "realtime_end": row.get("realtime_end"),
-                "is_revised": bool(row.get("realtime_start") and row.get("realtime_start") != row.get("date")),
+                "is_revised": False,  # revision history is represented by ALFRED vintage boundaries, not inferred from release lag
             })
         return {
             "source_id": self.SOURCE_ID, "series_id": series_id,
