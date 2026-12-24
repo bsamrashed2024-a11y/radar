@@ -63,6 +63,7 @@ CREATE TABLE external_ohlcv (
   is_realtime INTEGER NOT NULL DEFAULT 0 CHECK (is_realtime IN (0,1)),
   is_revised INTEGER NOT NULL DEFAULT 0 CHECK (is_revised IN (0,1)),
   is_derived INTEGER NOT NULL DEFAULT 0 CHECK (is_derived IN (0,1)),
+  clock_skew_suspected INTEGER NOT NULL DEFAULT 0 CHECK (clock_skew_suspected IN (0,1)),
   source_reliability REAL CHECK (source_reliability IS NULL OR source_reliability BETWEEN 0 AND 1),
   conflicting_sources TEXT,
   PRIMARY KEY(instrument_id, source_id, timeframe, source_ts),
@@ -87,6 +88,7 @@ CREATE TABLE external_quotes (
   is_realtime INTEGER NOT NULL DEFAULT 0 CHECK (is_realtime IN (0,1)),
   is_revised INTEGER NOT NULL DEFAULT 0 CHECK (is_revised IN (0,1)),
   is_derived INTEGER NOT NULL DEFAULT 0 CHECK (is_derived IN (0,1)),
+  clock_skew_suspected INTEGER NOT NULL DEFAULT 0 CHECK (clock_skew_suspected IN (0,1)),
   source_reliability REAL CHECK (source_reliability IS NULL OR source_reliability BETWEEN 0 AND 1),
   conflicting_sources TEXT,
   UNIQUE(instrument_id, source_id, source_ts)
@@ -108,6 +110,7 @@ CREATE TABLE macro_data (
   realtime_start TEXT,
   realtime_end TEXT,
   is_revised INTEGER NOT NULL DEFAULT 0 CHECK (is_revised IN (0,1)),
+  clock_skew_suspected INTEGER NOT NULL DEFAULT 0 CHECK (clock_skew_suspected IN (0,1)),
   source_reliability REAL CHECK (source_reliability IS NULL OR source_reliability BETWEEN 0 AND 1),
   notes TEXT,
   UNIQUE(instrument_id, source_id, observation_date, realtime_start)
