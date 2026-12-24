@@ -312,6 +312,7 @@ def test_repo_sync_registry_is_idempotent(db):
     repo.sync_registry(registry)
     repo.sync_registry(registry)
     assert db.execute("SELECT COUNT(*) FROM external_instruments").fetchone()[0] == 1
+    assert db.execute("SELECT COUNT(*) FROM external_markets").fetchone()[0] == 6
 
 
 def test_repo_saves_quote_with_provenance(db):
