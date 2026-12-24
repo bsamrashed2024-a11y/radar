@@ -7,7 +7,7 @@ import sqlite3
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from radar.markets.instrument_registry import InstrumentRegistry
+from radar.markets.instrument_registry import InstrumentRegistry, MARKET_TYPES
 from radar.markets.market_normalizer import normalize_observation, normalize_ohlcv_row, utc_iso
 
 
@@ -21,15 +21,15 @@ class MarketDataRepo:
 
     def sync_registry(self, registry: InstrumentRegistry) -> None:
         now = now_utc()
-        markets: dict[str, str] = {}
+        # Keep all six market families visible, while crypto observations remain
+        # owned by the pre-existing crypto tables and are never duplicated here.
+        for market_type in MARKET_TYPES:
+            self.conn.execute(
+                """INSERT INTO external_markets(id, market_type, name, created_at, updated_at)
+                   VALUES(?,?,?,?,?) ON CONFLICT(market_type,name) DO NOTHING""",
+                (market_type, market_type, market_type.title(), now, now),
+            )
         for instrument in registry.all():
-            if instrument.market_type not in markets:
-                markets[instrument.market_type] = instrument.market_type
-                self.conn.execute(
-                    """INSERT INTO external_markets(id, market_type, name, created_at, updated_at)
-                       VALUES(?,?,?,?,?) ON CONFLICT(market_type,name) DO NOTHING""",
-                    (instrument.market_type, instrument.market_type, instrument.market_type.title(), now, now),
-                )
             self.conn.execute(
                 """INSERT INTO external_instruments
                 (id, market_id, symbol, name, instrument_type, price_type, quote_currency,
