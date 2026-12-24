@@ -7,6 +7,7 @@ on:
       - "backend/radar/markets/**"
       - "backend/radar/db/**"
       - "backend/tests/test_unit_06.py"
+      - "backend/tests/test_unit_02.py"
       - "backend/tests/test_integration_06.py"
       - ".github/workflows/unit06-market-vision.yml"
   push:
@@ -30,7 +31,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  unit06-mock:
+  component-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -50,12 +51,12 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/backend
           PYTEST_ASYNCIO_DEFAULT_FIXTURE_LOOP_SCOPE: function
-        run: pytest tests/test_unit_06.py -q --tb=short --html=unit06-report.html --self-contained-html
+        run: pytest tests/test_unit_06.py -ra --tb=short --html=unit06-report.html --self-contained-html
       - name: Upload Unit 06 report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: unit06-mock-report
+          name: unit06-component-report
           path: backend/unit06-report.html
           if-no-files-found: warn
           retention-days: 14
@@ -80,7 +81,7 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/backend
           PYTEST_ASYNCIO_DEFAULT_FIXTURE_LOOP_SCOPE: function
-        run: pytest tests -q --tb=short --html=unit06-regression-report.html --self-contained-html
+        run: pytest tests -ra --tb=short --html=unit06-regression-report.html --self-contained-html
       - name: Upload regression report
         if: always()
         uses: actions/upload-artifact@v4
