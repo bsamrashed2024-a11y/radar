@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import threading
+from collections import deque
 from radar.markets.instrument_registry import InstrumentRegistry
 from radar.markets.market_data_repo import MarketDataRepo, now_utc
 from radar.markets.market_health import MarketHealth
@@ -161,12 +162,13 @@ class MarketScheduler:
     def run(self) -> list[dict]:
         if self.mode == "batch":
             return [self.engine.run_once()]
-        results = []
+        # Keep bounded history so a long-running scheduler cannot grow memory forever.
+        results = deque(maxlen=100)
         while not self._stop.is_set():
             results.append(self.engine.run_once())
             if self._stop.wait(self.interval_seconds):
                 break
-        return results
+        return list(results)
 
     def stop(self) -> None:
         self._stop.set()
