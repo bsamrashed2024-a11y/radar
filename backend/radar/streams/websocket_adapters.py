@@ -63,7 +63,7 @@ class Bybit(Adapter):
     def ticker(self,p):
         d=p.get("data")
         if not p.get("topic","").startswith("tickers.") or not isinstance(d,dict): return None
-        return {"result":{"list":[{"bid1Price":d.get("bid1Price"),"ask1Price":d.get("ask1Price"),"lastPrice":d.get("lastPrice"),"volume24h":d.get("volume24h"),"turnover24h":d.get("turnover24h"),"price24hPcnt":d.get("price24hPcnt")}]},"time":p.get("ts")}
+        return {"result":{"list":[{"bid1Price":d.get("bid1Price"),"ask1Price":d.get("ask1Price"),"lastPrice":d.get("lastPrice"),"volume24h":d.get("volume24h"),"turnover24h":d.get("turnover24h"),"price24hPcnt":d.get("price24hPcnt"),"time":p.get("ts")}]},"time":p.get("ts")}
 
 class OKX(Adapter):
     exchange_id="okx"
@@ -89,7 +89,7 @@ class Kraken(Adapter):
     def ticker(self,p):
         if p.get("channel")!="ticker" or not p.get("data"): return None
         d=p["data"][0]; pair=d.get("symbol","BTC/USD").replace("/","")
-        return {"result":{pair:{"a":[d.get("ask"),"0","0"],"b":[d.get("bid"),"0","0"],"c":[d.get("last"),"0"],"v":["0",d.get("volume")]}},"timestamp":d.get("timestamp")}
+        return {"result":{pair:{"a":[d.get("ask"),"0","0"],"b":[d.get("bid"),"0","0"],"c":[d.get("last"),"0"],"v":["0",d.get("volume")],"timestamp":d.get("timestamp")}}}
 
 class Kucoin(Adapter):
     exchange_id="kucoin"
