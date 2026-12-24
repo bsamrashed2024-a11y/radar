@@ -225,14 +225,18 @@ def test_alfred_vintage_date_is_sent_as_realtime_window_and_revision_mode():
     assert vintage_data["observations"][0]["is_revised"] is False
 
     calls = []
+    params_seen = []
     def paged_handler(request):
         calls.append(request.url.params["offset"])
+        params_seen.append(dict(request.url.params))
         rows = [{"date": "2025-01-01", "value": "1.0", "realtime_start": "2025-01-02", "realtime_end": "2025-01-31"}, {"date": "2025-02-01", "value": "2.0", "realtime_start": "2025-02-02", "realtime_end": "9999-12-31"}]
         offset = int(request.url.params["offset"])
         return httpx.Response(200, json={"count": 2, "observations": rows[offset:offset+1]})
     paged = FredSource(api_key="test", client=httpx.Client(transport=httpx.MockTransport(paged_handler)))
     assert len(paged.fetch_observations("GDP", include_vintages=True)["observations"]) == 2
     assert calls == ["0", "1"]
+    assert params_seen[0]["output_type"] == "3"
+    assert params_seen[0]["realtime_start"] == "1776-07-04"
     assert vintage_params["offset"] == "0"
     assert vintage_params["realtime_start"] == "2025-02-01"
 
