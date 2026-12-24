@@ -133,7 +133,6 @@ class FredSource:
             raise SourceUnavailable("fred_api_key_missing")
 
         started = time.perf_counter()
-        received_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
         if include_vintages and not vintage_date:
             # ALFRED's vintagedates endpoint provides the actual release dates.
@@ -151,7 +150,7 @@ class FredSource:
             vintage_dates, _ = self._fetch_pages(
                 "series/vintagedates", vintage_params, "vintage_dates", 10000
             )
-            expanded: list[dict] = []
+            raw_vintage_rows: list[dict] = []
             for start in range(0, len(vintage_dates), self.VINTAGE_BATCH_SIZE):
                 batch = [str(value) for value in vintage_dates[start:start + self.VINTAGE_BATCH_SIZE]]
                 observation_params = {
@@ -169,8 +168,9 @@ class FredSource:
                 rows, _ = self._fetch_pages(
                     "series/observations", observation_params, "observations", 100000
                 )
-                expanded.extend(self._expand_vintage_rows(series_id, rows, received_at))
-            observations = expanded
+                raw_vintage_rows.extend(rows)
+            received_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+            observations = self._expand_vintage_rows(series_id, raw_vintage_rows, received_at)
             vintage_history = True
         else:
             params: dict[str, str] = {
@@ -189,6 +189,7 @@ class FredSource:
             rows, _ = self._fetch_pages(
                 "series/observations", params, "observations", 100000
             )
+            received_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
             observations = []
             for row in rows:
                 value = self._parse_numeric(row.get("value"))
