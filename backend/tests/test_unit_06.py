@@ -39,6 +39,12 @@ def test_registry_default_has_expected_market_families():
     registry = InstrumentRegistry()
     assert {i.market_type for i in registry.all()} == {"metals", "energy", "forex", "equities", "macro"}
     assert registry.get("us10y").coverage_status == "DISABLED"
+    assert all(i.coverage_status == "PARTIAL" for i in registry.all()
+               if i.source_id == "yahoo_finance" and i.coverage_status != "DISABLED")
+    assert all(i.reliability is None for i in registry.all()
+               if i.source_id in {"yahoo_finance", "fred", "eia"})
+    assert registry.get("stock_gold").name == "Barrick Mining"
+    assert registry.get("fed_funds").quote_currency is None
 
 
 def test_registry_ids_are_unique():
