@@ -89,3 +89,17 @@ async def test_base_connector_exposes_smart_connection():
     from radar.connectors.binance_connector import BinanceConnector
     connector = BinanceConnector()
     assert connector.smart_connection.max_retries == 2
+
+@pytest.mark.parametrize("exchange", [
+    "binance", "bybit", "okx", "coinbase", "kraken",
+    "kucoin", "gateio", "bitget", "mexc", "htx",
+])
+def test_all_exchange_rest_get_calls_use_smart_connection(exchange):
+    from pathlib import Path
+    connector_file = (
+        Path(__file__).resolve().parents[1]
+        / "radar" / "connectors" / f"{exchange}_connector.py"
+    )
+    source = connector_file.read_text(encoding="utf-8")
+    assert "await client.get(" not in source
+    assert source.count("await self.request_with_retry(client.get,") == 5
