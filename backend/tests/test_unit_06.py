@@ -205,10 +205,17 @@ def test_fred_skips_missing_observation_values():
     assert len(data["observations"]) == 1
 
 
-def test_alfred_vintage_date_is_sent_as_realtime_window():
+def test_alfred_vintage_date_is_sent_as_realtime_window_and_revision_mode():
     seen = {}
     FredSource(api_key="test", client=fred_client(seen=seen)).fetch_observations("GDP", vintage_date="2025-06-01")
     assert seen["realtime_start"] == seen["realtime_end"] == "2025-06-01"
+    vintage_params = {}
+    vintage_data = FredSource(api_key="test", client=fred_client(seen=vintage_params)).fetch_observations(
+        "GDP", include_vintages=True
+    )
+    assert vintage_params["output_type"] == "3"
+    assert vintage_data["vintage_history"] is True
+    assert vintage_data["observations"][0]["is_revised"] is False
 
 
 def test_fred_rate_limit_is_explicit():
@@ -303,20 +310,7 @@ def test_repo_saves_ohlcv(db):
     assert db.execute("SELECT COUNT(*) FROM external_ohlcv").fetchone()[0] == 1
 
 
-def test_repo_preserves_macro_vintage_dates(db):
-    repo = MarketDataRepo(db)
-    macro = instrument(id="macro1", market_type="macro", symbol="CPI", name="CPI",
-                       instrument_type="macro", price_type="macro_value", source_id="fred",
-                       source_symbol="CPIAUCSL")
-    repo.sync_registry(InstrumentRegistry([macro]))
-    repo.save_macro_observation("macro1", "fred", "economic",
-        {"observation_date": "2025-01-01", "value": 310.2,
-         "realtime_start": "2025-02-01", "realtime_end": "9999-12-31", "is_revised": True})
-    row = db.execute("SELECT * FROM macro_data").fetchone()
-    assert row["realtime_start"] == "2025-02-01" and row["is_revised"] == 1
-
-
-def test_repo_detects_macro_revision_across_vintages(db):
+def test_repo_preserves_and_detects_macro_vintage_revisions(db):
     repo = MarketDataRepo(db)
     macro = instrument(id="macro_revision", market_type="macro", symbol="CPI",
                        name="CPI", instrument_type="macro", price_type="macro_value",
@@ -325,18 +319,16 @@ def test_repo_detects_macro_revision_across_vintages(db):
     repo.save_macro_observation("macro_revision", "fred", "economic",
         {"observation_date": "2025-01-01", "value": 310.2,
          "realtime_start": "2025-02-01", "realtime_end": "2025-02-28"})
+    first = db.execute("SELECT * FROM macro_data").fetchone()
+    assert first["realtime_start"] == "2025-02-01" and first["is_revised"] == 0
     latest = {"observation_date": "2025-01-01", "value": 311.1,
               "realtime_start": "2025-03-01", "realtime_end": "9999-12-31"}
     repo.save_macro_observation("macro_revision", "fred", "economic", latest)
     repo.save_macro_observation("macro_revision", "fred", "economic", latest)
-    rows = db.execute(
-        "SELECT value,is_revised FROM macro_data ORDER BY realtime_start"
-    ).fetchall()
-    assert rows[0]["is_revised"] == 0
-    assert rows[1]["is_revised"] == 1
+    rows = db.execute("SELECT value,is_revised FROM macro_data ORDER BY realtime_start").fetchall()
+    assert rows[0]["is_revised"] == 0 and rows[1]["is_revised"] == 1
 
-
-def test_repo_eia_macro_without_vintage_is_idempotent(db):
+def test_repo_eia_macro_without_vintage_is_idempotent_and_logs_status(db):
     repo = MarketDataRepo(db)
     item = instrument(id="eia_inventory", market_type="macro", symbol="WCESTUS1",
                       name="Crude inventory", instrument_type="inventory",
@@ -346,9 +338,12 @@ def test_repo_eia_macro_without_vintage_is_idempotent(db):
     obs = {"observation_date": "2025-01-01", "value": 420000}
     repo.save_macro_observation("eia_inventory", "eia", "inventory", obs)
     repo.save_macro_observation("eia_inventory", "eia", "inventory", obs)
-    rows = db.execute("SELECT COUNT(*) FROM macro_data").fetchone()[0]
-    assert rows == 1
-
+    assert db.execute("SELECT COUNT(*) FROM macro_data").fetchone()[0] == 1
+    repo.set_source_status("fred", "ok")
+    repo.log_ingestion(source_id="fred", operation="collect", status="success",
+                       started_at="2026-01-01T00:00:00Z", records_received=1, records_written=1)
+    assert db.execute("SELECT status FROM market_source_status").fetchone()[0] == "ok"
+    assert db.execute("SELECT COUNT(*) FROM market_ingestion_log").fetchone()[0] == 1
 
 def test_repo_logs_ingestion_and_status(db):
     repo = MarketDataRepo(db)
@@ -438,15 +433,11 @@ def test_engine_persists_http_geo_block_in_source_status(db):
     assert "451" in status["last_error"]
 
 
-def test_scheduler_rejects_unknown_mode():
+def test_scheduler_rejects_invalid_mode_and_short_interval():
     with pytest.raises(ValueError, match="invalid_market_run_mode"):
         MarketScheduler(None, mode="realtime")
-
-
-def test_scheduler_rejects_too_short_poll_interval():
     with pytest.raises(ValueError, match="interval_seconds"):
         MarketScheduler(None, interval_seconds=1)
-
 
 def test_scheduler_stop_sets_stop_signal():
     scheduler = MarketScheduler(None)
