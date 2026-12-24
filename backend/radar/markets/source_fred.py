@@ -90,9 +90,9 @@ class FredSource:
                         break
                 if not suffix:
                     continue
-                if re.fullmatch(r"\\d{8}", suffix):
+                if re.fullmatch(r"\d{8}", suffix):
                     vintage_date = f"{suffix[:4]}-{suffix[4:6]}-{suffix[6:]}"
-                elif re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", suffix):
+                elif re.fullmatch(r"\d{4}-\d{2}-\d{2}", suffix):
                     vintage_date = suffix
                 else:
                     continue
