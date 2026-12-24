@@ -184,6 +184,8 @@ class MEXC(Adapter):
             return super().decode(message)
         if not isinstance(message, bytes):
             return None
+        if message[:1] in (b"{", b"["):
+            return super().decode(message.decode("utf-8"))
         fields = _protobuf_fields(message)
         channel = _protobuf_string(fields, 1, "")
         body = fields.get(309, [])
