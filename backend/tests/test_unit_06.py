@@ -345,15 +345,6 @@ def test_repo_eia_macro_without_vintage_is_idempotent_and_logs_status(db):
     assert db.execute("SELECT status FROM market_source_status").fetchone()[0] == "ok"
     assert db.execute("SELECT COUNT(*) FROM market_ingestion_log").fetchone()[0] == 1
 
-def test_repo_logs_ingestion_and_status(db):
-    repo = MarketDataRepo(db)
-    repo.set_source_status("fred", "ok")
-    repo.log_ingestion(source_id="fred", operation="collect", status="success",
-                       started_at="2026-01-01T00:00:00Z", records_received=1, records_written=1)
-    assert db.execute("SELECT status FROM market_source_status").fetchone()[0] == "ok"
-    assert db.execute("SELECT COUNT(*) FROM market_ingestion_log").fetchone()[0] == 1
-
-
 # Health — 4 cases
 def test_health_aggregates_quotes_and_ohlcv_together(db):
     repo = MarketDataRepo(db)
