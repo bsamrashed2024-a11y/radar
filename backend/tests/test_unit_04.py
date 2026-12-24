@@ -488,7 +488,7 @@ def test_coin_identifier_outcome_no_cross_exchange_unification(db):
         row = db.execute(
             "SELECT coin_id FROM coin_identifiers WHERE id=?", (ident,)
         ).fetchone()
-        assert row["coin_id"] is not None
+        assert row["coin_id"] is None
      # ── المجموعة F — DataGate + ConnectorWriter (8) ───────
 
 def _setup_writer(db):
