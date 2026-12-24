@@ -36,6 +36,9 @@ class Adapter:
             while not stop.is_set():
                 try: raw = await asyncio.wait_for(ws.recv(), timeout=heartbeat_timeout)
                 except asyncio.TimeoutError as exc: raise ConnectionError("heartbeat_timeout") from exc
+                if isinstance(raw, str) and raw.lower() == "ping":
+                    await ws.send("pong")
+                    continue
                 p = self.decode(raw)
                 if p is None: continue
                 reply = self.heartbeat_reply(p)
@@ -58,6 +61,7 @@ class Binance(Adapter):
 
 class Bybit(Adapter):
     exchange_id="bybit"
+    def heartbeat_reply(self,p): return {"op":"pong"} if p.get("op")=="ping" else None
     async def endpoint(self,s): return "wss://stream.bybit.com/v5/public/spot",{"op":"subscribe","args":["tickers."+compact(s)]}
     def ack(self,p): return p.get("op")=="subscribe" and p.get("success") is True
     def ticker(self,p):
@@ -129,6 +133,7 @@ class Bitget(Adapter):
 
 class MEXC(Adapter):
     exchange_id="mexc"
+    def heartbeat_reply(self,p): return {"method":"PONG"} if str(p.get("method","")).upper()=="PING" else None
     async def endpoint(self,s): return "wss://wbs-api.mexc.com/ws",{"method":"SUBSCRIPTION","params":["spot@public.ticker.v3.api@"+compact(s)]}
     def ack(self,p): return p.get("id") is not None and ("code" in p or "msg" in p)
     def ticker(self,p):
