@@ -352,7 +352,7 @@ def test_health_ignores_null_values_in_each_average(db):
 
 def test_health_persists_independent_source_instrument_keys(db):
     repo = MarketDataRepo(db)
-    repo.sync_registry(InstrumentRegistry([instrument(), instrument(id="other", symbol="XAGUSD")]))
+    repo.sync_registry(InstrumentRegistry([instrument(), instrument(id="other", symbol="XAGUSD", source_symbol="XAGUSD=X")]))
     health = MarketHealth(db)
     health.update_metrics("yahoo_finance", "sample")
     health.update_metrics("yahoo_finance", "other")
