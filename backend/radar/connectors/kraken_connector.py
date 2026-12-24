@@ -46,7 +46,7 @@ class KrakenConnector(BaseConnector):
             async with websockets.connect(
                 WS_URL, open_timeout=self.timeout_ws_connect
             ) as ws:
-                await ws.send(sub)
+                await ws.send('{"event":"subscribe","pair":["XBT/USD"],"subscription":{"name":"ticker"}}')
                 msg = await asyncio.wait_for(
                     ws.recv(), timeout=self.timeout_ws_first_msg
                 )

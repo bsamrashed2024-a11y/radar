@@ -46,7 +46,7 @@ class OKXConnector(BaseConnector):
             async with websockets.connect(
                 WS_URL, open_timeout=self.timeout_ws_connect
             ) as ws:
-                await ws.send(sub)
+                await ws.send('{"op":"subscribe","args":[{"channel":"tickers","instId":"BTC-USDT"}]}')
                 msg = await asyncio.wait_for(
                     ws.recv(), timeout=self.timeout_ws_first_msg
                 )

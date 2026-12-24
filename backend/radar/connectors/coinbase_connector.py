@@ -51,7 +51,7 @@ class CoinbaseConnector(BaseConnector):
             async with websockets.connect(
                 WS_URL, open_timeout=self.timeout_ws_connect
             ) as ws:
-                await ws.send(sub)
+                await ws.send('{"type":"subscribe","product_ids":["BTC-USD"],"channels":["ticker"]}')
                 msg = await asyncio.wait_for(
                     ws.recv(), timeout=self.timeout_ws_first_msg
                 )
