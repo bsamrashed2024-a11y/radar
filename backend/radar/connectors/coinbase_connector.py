@@ -28,7 +28,7 @@ class CoinbaseConnector(BaseConnector):
         t0 = datetime.now(timezone.utc)
         try:
             async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
-                r = await client.get(f"{REST_BASE}/time")
+                r = await self.request_with_retry(client.get, f"{REST_BASE}/time")
                 latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
                 if r.status_code == 451:
                     return ConnTestResult(self.exchange_id, "rest", "geo_blocked",
@@ -76,7 +76,7 @@ class CoinbaseConnector(BaseConnector):
 
     async def fetch_markets(self) -> list[MarketInfo]:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
-            r = await client.get(f"{REST_BASE}/products")
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/products")
             data = r.json()
             out: list[MarketInfo] = []
             for s in data:
@@ -98,7 +98,7 @@ class CoinbaseConnector(BaseConnector):
                        "4h": 14400, "1d": 86400}.get(timeframe, 3600)
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"granularity": granularity}
-            r = await client.get(f"{REST_BASE}/products/{symbol}/candles",
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/products/{symbol}/candles",
                                  params=params)
             data = r.json()
             out: list[OhlcvRow] = []
@@ -114,13 +114,13 @@ class CoinbaseConnector(BaseConnector):
     async def fetch_trades(self, symbol: str, since: str | None = None,
                            limit: int = 100) -> list[dict]:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
-            r = await client.get(f"{REST_BASE}/products/{symbol}/trades")
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/products/{symbol}/trades")
             return r.json()[:limit]
 
     async def fetch_orderbook(self, symbol: str, limit: int = 20) -> dict:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"level": 2}
-            r = await client.get(f"{REST_BASE}/products/{symbol}/book", params=params)
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/products/{symbol}/book", params=params)
             return r.json()
 
     async def fetch_derivatives(self, symbol: str | None = None) -> dict | None:
