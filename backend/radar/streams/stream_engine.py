@@ -255,7 +255,7 @@ class StreamEngine:
         self._subscription_market_ids[key] = market_id
         if is_new:
             job_key = f"{exchange_id}:{symbol}:ticker"
-            if exchange_id in self.websocket_adapters:
+            if self._started and exchange_id in self.websocket_adapters:
                 self._ws_tasks[(exchange_id, symbol)] = asyncio.create_task(
                     self._run_websocket(exchange_id, symbol, market_id),
                     name=f"ws:{exchange_id}:{symbol}",
@@ -372,6 +372,14 @@ class StreamEngine:
         if self.worker:
             self.worker.start()
         await self.scheduler.start()
+        for exchange_id, symbol, data_type in self.subscriptions.active():
+            if data_type == "ticker" and exchange_id in self.websocket_adapters:
+                market_id = self._subscription_market_ids.get((exchange_id, symbol, data_type))
+                if market_id and (exchange_id, symbol) not in self._ws_tasks:
+                    self._ws_tasks[(exchange_id, symbol)] = asyncio.create_task(
+                        self._run_websocket(exchange_id, symbol, market_id),
+                        name=f"ws:{exchange_id}:{symbol}",
+                    )
 
     async def stop(self) -> None:
         if self._stopped:
