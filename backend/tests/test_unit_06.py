@@ -527,6 +527,12 @@ def test_scheduler_stop_sets_stop_signal():
 def test_unit06_migration_creates_exactly_nine_new_tables(db):
     rows = db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall()
     assert len(rows) == 58
+    macro_revision = {row["name"]: row for row in db.execute("PRAGMA table_info(macro_data)")}
+    quote_revision = {row["name"]: row for row in db.execute("PRAGMA table_info(external_quotes)")}
+    ohlcv_revision = {row["name"]: row for row in db.execute("PRAGMA table_info(external_ohlcv)")}
+    assert macro_revision["is_revised"]["notnull"] == 0
+    assert quote_revision["is_revised"]["notnull"] == 1
+    assert ohlcv_revision["is_revised"]["notnull"] == 1
 
 
 def test_unit06_foreign_keys_are_enforced(db):
