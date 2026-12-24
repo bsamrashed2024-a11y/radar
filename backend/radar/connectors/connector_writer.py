@@ -19,6 +19,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 from functools import wraps
@@ -38,6 +39,11 @@ def _atomic_write(method):
     """Wrap a single writer operation in an atomic transaction/savepoint."""
     @wraps(method)
     def wrapped(self, *args, **kwargs):
+        is_trade_write = method.__name__ == "write_trades"
+        if is_trade_write:
+            self.last_trade_stats = {
+                "attempted": 0, "inserted": 0, "duplicates": 0,
+            }
         nested = self.conn.in_transaction
         savepoint = f"connector_write_{uuid4().hex}"
         if nested:
@@ -57,6 +63,12 @@ def _atomic_write(method):
                 self.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
             else:
                 self.conn.execute("ROLLBACK")
+            if is_trade_write:
+                self.last_trade_stats = {
+                    "attempted": self.last_trade_stats["attempted"],
+                    "inserted": 0,
+                    "duplicates": self.last_trade_stats["duplicates"],
+                }
             raise
     return wrapped
 
@@ -77,6 +89,9 @@ class ConnectorWriter:
         self.conn = conn
         self.data_gate = data_gate
         self.sanitizer = sanitizer
+        self.last_trade_stats = {
+            "attempted": 0, "inserted": 0, "duplicates": 0,
+        }
 
     # ── helpers ───────────────────────────────────
 
@@ -140,94 +155,115 @@ class ConnectorWriter:
             raise
         return n
 
-    def write_ticker(self, *, source_id: str, origin: str, state: str,
-                     market_id: str, row: dict,
-                     trust_score=None, source_status=None, wash_score=None) -> dict:
-        """يكتب لقطة سعر + سجل data_quality (ذرّي، لا تكرار)."""
+    def write_ticker_in_transaction(
+        self, *, source_id: str, origin: str, state: str, market_id: str,
+        row: dict, trust_score=None, source_status=None, wash_score=None,
+    ) -> dict:
+        """Write a ticker and its snapshot evidence inside the caller's transaction."""
+        if not self.conn.in_transaction:
+            raise RuntimeError("write_ticker_in_transaction_requires_active_transaction")
         self.data_gate.validate_origin(origin, source_id, self.conn)
         self._check_state(state)
         self._maybe_sanitize(source_id=source_id, trust_score=trust_score,
                              source_status=source_status, wash_score=wash_score)
 
-        self.conn.execute("BEGIN IMMEDIATE;")
-        try:
-            # تحقق من التكرار (ticker_snapshot + نفس source_id + ts_utc + market_id)
-            dup = self.conn.execute(
-                """SELECT id FROM data_quality
-                   WHERE source_id = ?
-                     AND ts_utc = ?
-                     AND metric = 'ticker_snapshot'
-                     AND json_extract(notes, '$.market_id') = ?
-                   LIMIT 1""",
-                (source_id, row["ts_utc"], market_id),
-            ).fetchone()
-
-            if dup is not None:
-                self.conn.execute("ROLLBACK;")
-                dq = DataQualityRepo(self.conn)
-                dq.write(source_id=source_id,
-                         metric="ticker_snapshot_duplicate",
-                         value=1.0,
-                         notes=json.dumps({"market_id": market_id,
-                                           "ts_utc": row["ts_utc"],
-                                           "existing_dq_id": dup["id"]}))
-                return {"status": "duplicate", "dq_id": dup["id"]}
-
-            # INSERT tickers
-            self.conn.execute(
-                """INSERT INTO tickers
-                   (market_id, ts_utc, bid, ask, last, volume_24h, change_24h_pct)
-                   VALUES (?,?,?,?,?,?,?)""",
-                (market_id, row["ts_utc"], row.get("bid"), row.get("ask"),
-                 row.get("last"), row.get("volume_24h"),
-                 row.get("change_24h_pct")),
+        dup = self.conn.execute(
+            """SELECT id FROM data_quality
+               WHERE source_id = ? AND ts_utc = ?
+                 AND metric = 'ticker_snapshot'
+                 AND json_extract(notes, '$.market_id') = ?
+               ORDER BY ts_utc DESC, rowid DESC LIMIT 1""",
+            (source_id, row["ts_utc"], market_id),
+        ).fetchone()
+        if dup is not None:
+            DataQualityRepo(self.conn).write(
+                source_id=source_id,
+                metric="ticker_snapshot_duplicate",
+                value=1.0,
+                notes=json.dumps({"market_id": market_id,
+                                  "ts_utc": row["ts_utc"],
+                                  "existing_dq_id": dup["id"]}),
             )
+            return {"status": "duplicate", "dq_id": dup["id"]}
 
-            # INSERT data_quality
-            dq_id = str(uuid4())
-            self.conn.execute(
-                """INSERT INTO data_quality
-                   (id, source_id, ts_utc, metric, value, notes)
-                   VALUES (?,?,?,?,?,?)""",
-                (dq_id, source_id, row["ts_utc"], "ticker_snapshot", 1.0,
-                 json.dumps({
-                     "market_id": market_id,
-                     "ticker_ts_utc": row["ts_utc"],
-                     "source_ts": row.get("source_ts"),
-                     "origin": origin,
-                     "state": state,
-                 })),
-            )
-            self._record_state_warning(state, source_id, "ticker_state_warning")
-            self.conn.execute("COMMIT;")
-            return {"status": "inserted", "dq_id": dq_id}
-        except Exception:
-            self.conn.execute("ROLLBACK;")
-            raise
+        self.conn.execute(
+            """INSERT INTO tickers
+               (market_id, ts_utc, bid, ask, last, volume_24h, change_24h_pct)
+               VALUES (?,?,?,?,?,?,?)""",
+            (market_id, row["ts_utc"], row.get("bid"), row.get("ask"),
+             row.get("last"), row.get("volume_24h"),
+             row.get("change_24h_pct")),
+        )
+        dq_id = DataQualityRepo(self.conn).write(
+            source_id=source_id,
+            metric="ticker_snapshot",
+            value=1.0,
+            ts_utc=row["ts_utc"],
+            notes=json.dumps({
+                "market_id": market_id,
+                "ticker_ts_utc": row["ts_utc"],
+                "source_ts": row.get("source_ts"),
+                "origin": origin,
+                "state": state,
+            }),
+        )
+        self._record_state_warning(state, source_id, "ticker_state_warning")
+        return {"status": "inserted", "dq_id": dq_id}
 
+    @_atomic_write
+    def write_ticker(self, *, source_id: str, origin: str, state: str,
+                     market_id: str, row: dict,
+                     trust_score=None, source_status=None, wash_score=None) -> dict:
+        """Write a ticker atomically while retaining the standalone API."""
+        return self.write_ticker_in_transaction(
+            source_id=source_id, origin=origin, state=state,
+            market_id=market_id, row=row, trust_score=trust_score,
+            source_status=source_status, wash_score=wash_score,
+        )
+
+    @_atomic_write
     def write_trades(self, *, source_id, origin, state, market_id, rows,
                      trust_score=None, source_status=None, wash_score=None) -> int:
         self.data_gate.validate_origin(origin, source_id, self.conn)
         self._check_state(state)
         self._maybe_sanitize(source_id=source_id, trust_score=trust_score,
                              source_status=source_status, wash_score=wash_score)
-        n = 0
-        self.conn.execute("BEGIN IMMEDIATE;")
-        try:
-            for r in rows:
-                self.conn.execute(
-                    """INSERT INTO trades
-                       (id, market_id, ts_utc, price, size, side, source)
-                       VALUES (?,?,?,?,?,?,?)""",
-                    (str(uuid4()), market_id, r["ts_utc"],
-                     r["price"], r["size"], r.get("side"), source_id),
+        attempted = inserted = 0
+        duplicates = 0
+        self.last_trade_stats = {
+            "attempted": attempted, "inserted": inserted,
+            "duplicates": duplicates,
+        }
+        for r in rows:
+            attempted += 1
+            self.last_trade_stats["attempted"] = attempted
+            trade_id = r.get("id")
+            if trade_id is None or trade_id == "":
+                fingerprint = json.dumps(
+                    [source_id, market_id, r],
+                    ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+                    default=str,
                 )
-                n += 1
-            self.conn.execute("COMMIT;")
-        except Exception:
-            self.conn.execute("ROLLBACK;")
-            raise
-        return n
+                trade_id = "generated:" + hashlib.sha256(
+                    fingerprint.encode("utf-8")
+                ).hexdigest()
+            cursor = self.conn.execute(
+                """INSERT INTO trades
+                   (id, market_id, ts_utc, price, size, side, source)
+                   VALUES (?,?,?,?,?,?,?)
+                   ON CONFLICT(id) DO NOTHING""",
+                (trade_id, market_id, r["ts_utc"], r["price"], r["size"],
+                 r.get("side"), source_id),
+            )
+            if cursor.rowcount > 0:
+                inserted += cursor.rowcount
+            else:
+                duplicates += 1
+            self.last_trade_stats = {
+                "attempted": attempted, "inserted": inserted,
+                "duplicates": duplicates,
+            }
+        return inserted
 
     @_atomic_write
     def write_orderbook(self, *, source_id, origin, state, market_id, row,
