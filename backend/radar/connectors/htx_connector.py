@@ -57,11 +57,10 @@ class HTXConnector(BaseConnector):
                 "timeout" if isinstance(e, TimeoutError) or "timeout" in type(e).__name__.lower()
                 else "unavailable"
             )
-            return ConnTestResult(self.exchange_id, "ws", status,
-                                  error=str(e),
-                                  details={"http_status": http_status} if http_status else {})
-                                  "timeout" if isinstance(e, TimeoutError) or "timeout" in type(e).__name__.lower() else "unavailable",
-                                  error=str(e))
+            return ConnTestResult(
+                self.exchange_id, "ws", status, error=str(e),
+                details={"http_status": http_status} if http_status is not None else {},
+            )
 
     async def fetch_markets(self) -> list[MarketInfo]:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
