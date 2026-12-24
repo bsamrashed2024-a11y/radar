@@ -19,14 +19,14 @@ class Instrument:
     unit: str | None = None
     expected_delay_seconds: int | None = None
     reliability: float | None = None
-    coverage_status: str = "AVAILABLE"
+    coverage_status: str = "PARTIAL"
     trading_hours: str | None = None
     source_reference: str | None = None
 
 
 # Yahoo symbols ending in =F are futures contracts, never spot prices.
 DEFAULT_INSTRUMENTS: tuple[Instrument, ...] = (
-    Instrument("gold_spot", "metals", "XAUUSD", "Gold spot", "spot", "price", "yahoo_finance", "XAUUSD=X", "USD", "USD/oz", reliability=0.55, source_reference="Yahoo Finance chart endpoint; indicative, not an exchange feed"),
+    Instrument("gold_spot", "metals", "XAUUSD", "Gold spot", "spot", "price", "yahoo_finance", "XAUUSD=X", "USD", "USD/oz", reliability=None, source_reference="Yahoo Finance chart endpoint; indicative, not an exchange feed"),
     Instrument("gold_future", "metals", "GC", "Gold futures continuous", "future", "price", "yahoo_finance", "GC=F", "USD", "USD/oz", reliability=0.55),
     Instrument("silver_spot", "metals", "XAGUSD", "Silver spot", "spot", "price", "yahoo_finance", "XAGUSD=X", "USD", "USD/oz", reliability=0.55),
     Instrument("silver_future", "metals", "SI", "Silver futures continuous", "future", "price", "yahoo_finance", "SI=F", "USD", "USD/oz", reliability=0.55),
@@ -46,17 +46,17 @@ DEFAULT_INSTRUMENTS: tuple[Instrument, ...] = (
     Instrument("russell2000", "equities", "RUT", "Russell 2000 index", "index", "index_level", "yahoo_finance", "^RUT", "USD", "index points", reliability=0.55),
     Instrument("vix", "equities", "VIX", "CBOE Volatility Index", "index", "index_level", "yahoo_finance", "^VIX", "USD", "index points", reliability=0.55),
     Instrument("us10y", "macro", "US10Y_YAHOO_RAW", "US Treasury 10Y yield (Yahoo raw scale; disabled pending verified normalization)", "yield", "yield_percent", "yahoo_finance", "^TNX", "%", "percent", coverage_status="DISABLED", reliability=0.0, source_reference="Disabled: Yahoo ^TNX raw scale must not be mistaken for percentage points; use FRED DGS10 instrument."),
-    Instrument("fed_funds", "macro", "FEDFUNDS", "Federal funds effective rate", "macro", "macro_value", "fred", "FEDFUNDS", "%", "percent", coverage_status="PARTIAL", reliability=0.95),
-    Instrument("cpi", "macro", "CPIAUCSL", "Consumer Price Index", "macro", "macro_value", "fred", "CPIAUCSL", "index", "index points", coverage_status="PARTIAL", reliability=0.95),
-    Instrument("eia_crude_inventory", "macro", "WCESTUS1", "US commercial crude oil inventories", "inventory", "macro_value", "eia", "PET.WCESTUS1.W", "thousand barrels", "thousand barrels", coverage_status="PARTIAL", reliability=0.95),
+    Instrument("fed_funds", "macro", "FEDFUNDS", "Federal funds effective rate", "macro", "macro_value", "fred", "FEDFUNDS", None, "percent", coverage_status="PARTIAL", reliability=None),
+    Instrument("cpi", "macro", "CPIAUCSL", "Consumer Price Index", "macro", "macro_value", "fred", "CPIAUCSL", None, "index points", coverage_status="PARTIAL", reliability=0.95),
+    Instrument("eia_crude_inventory", "macro", "WCESTUS1", "US commercial crude oil inventories", "inventory", "macro_value", "eia", "PET.WCESTUS1.W", None, "thousand barrels", coverage_status="PARTIAL", reliability=0.95),
 
     # FRED / ALFRED macro series. These remain unavailable until a free API key is configured.
-    Instrument("us5y_fred", "macro", "US5Y", "US Treasury 5Y constant maturity yield", "yield", "yield_percent", "fred", "DGS5", "%", "percent", coverage_status="PARTIAL", reliability=0.95),
-    Instrument("us10y_fred", "macro", "US10Y_FRED", "US Treasury 10Y constant maturity yield", "yield", "yield_percent", "fred", "DGS10", "%", "percent", coverage_status="PARTIAL", reliability=0.95),
-    Instrument("us30y_fred", "macro", "US30Y", "US Treasury 30Y constant maturity yield", "yield", "yield_percent", "fred", "DGS30", "%", "percent", coverage_status="PARTIAL", reliability=0.95),
-    Instrument("unemployment_rate", "macro", "UNRATE", "US unemployment rate", "macro", "macro_value", "fred", "UNRATE", "%", "percent", coverage_status="PARTIAL", reliability=0.95),
+    Instrument("us5y_fred", "macro", "US5Y", "US Treasury 5Y constant maturity yield", "yield", "yield_percent", "fred", "DGS5", None, "percent", coverage_status="PARTIAL", reliability=0.95),
+    Instrument("us10y_fred", "macro", "US10Y_FRED", "US Treasury 10Y constant maturity yield", "yield", "yield_percent", "fred", "DGS10", None, "percent", coverage_status="PARTIAL", reliability=0.95),
+    Instrument("us30y_fred", "macro", "US30Y", "US Treasury 30Y constant maturity yield", "yield", "yield_percent", "fred", "DGS30", None, "percent", coverage_status="PARTIAL", reliability=0.95),
+    Instrument("unemployment_rate", "macro", "UNRATE", "US unemployment rate", "macro", "macro_value", "fred", "UNRATE", None, "percent", coverage_status="PARTIAL", reliability=0.95),
     Instrument("real_gdp", "macro", "GDPC1", "US real GDP", "macro", "macro_value", "fred", "GDPC1", "USD", "billions of chained 2017 dollars", coverage_status="PARTIAL", reliability=0.95),
-    Instrument("pce_price_index", "macro", "PCEPI", "US PCE price index", "macro", "macro_value", "fred", "PCEPI", "index", "index points", coverage_status="PARTIAL", reliability=0.95),
+    Instrument("pce_price_index", "macro", "PCEPI", "US PCE price index", "macro", "macro_value", "fred", "PCEPI", None, "index points", coverage_status="PARTIAL", reliability=0.95),
     # Priority individual equities. Registry accepts additional instruments without a fixed cap.
     Instrument("stock_nvda", "equities", "NVDA", "NVIDIA", "equity", "price", "yahoo_finance", "NVDA", "USD", "USD/share", reliability=0.55),
     Instrument("stock_msft", "equities", "MSFT", "Microsoft", "equity", "price", "yahoo_finance", "MSFT", "USD", "USD/share", reliability=0.55),
@@ -75,7 +75,7 @@ DEFAULT_INSTRUMENTS: tuple[Instrument, ...] = (
     Instrument("stock_xom", "equities", "XOM", "Exxon Mobil", "equity", "price", "yahoo_finance", "XOM", "USD", "USD/share", reliability=0.55),
     Instrument("stock_cvx", "equities", "CVX", "Chevron", "equity", "price", "yahoo_finance", "CVX", "USD", "USD/share", reliability=0.55),
     Instrument("stock_nem", "equities", "NEM", "Newmont", "equity", "price", "yahoo_finance", "NEM", "USD", "USD/share", reliability=0.55),
-    Instrument("stock_gold", "equities", "GOLD", "Gold Fields", "equity", "price", "yahoo_finance", "GOLD", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_gold", "equities", "GOLD", "Barrick Mining", "equity", "price", "yahoo_finance", "GOLD", "USD", "USD/share", reliability=0.55),
     Instrument("stock_fcx", "equities", "FCX", "Freeport-McMoRan", "equity", "price", "yahoo_finance", "FCX", "USD", "USD/share", reliability=0.55),
     Instrument("stock_ccj", "equities", "CCJ", "Cameco", "equity", "price", "yahoo_finance", "CCJ", "USD", "USD/share", reliability=0.55),
 )
