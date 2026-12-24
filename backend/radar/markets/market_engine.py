@@ -35,21 +35,33 @@ class MarketEngine:
             return "rate_limited"
         if "geo_block" in message or "451" in message or "403" in message:
             return "geo_blocked"
-        if "api_key_missing" in message or "mapping_required" in message or "adapter_required" in message:
+        if "api_key_missing" in message:
+            return "credentials_missing"
+        if "mapping_required" in message or "adapter_required" in message:
             return "needs_adapter"
         return "degraded"
 
     def run_once(self, *, yahoo_interval: str = "1d", yahoo_range: str = "1mo") -> dict:
         self.repo.sync_registry(self.registry)
         totals = {"instruments_seen": 0, "quotes_written": 0, "ohlcv_written": 0,
-                  "macro_written": 0, "failures": 0, "sources": {}}
+                  "macro_written": 0, "failures": 0, "skipped": 0, "sources": {}}
         source_outcomes: dict[str, str] = {}
         source_errors: dict[str, str] = {}
+        blocked_sources: dict[str, str] = {}
         for instrument in self.registry.all():
             totals["instruments_seen"] += 1
             if instrument.coverage_status == "DISABLED":
                 continue
             source_id = instrument.source_id
+            if source_id in blocked_sources:
+                self.repo.log_ingestion(
+                    source_id=source_id, instrument_id=instrument.id,
+                    operation="collect", status="skipped", started_at=now_utc(),
+                    error_code=blocked_sources[source_id],
+                    error_message=source_errors.get(source_id),
+                )
+                totals["skipped"] += 1
+                continue
             started = now_utc()
             received = 0
             written = 0
@@ -113,6 +125,8 @@ class MarketEngine:
                 status = self._status_for_error(exc)
                 source_outcomes[source_id] = status
                 source_errors[source_id] = str(exc)
+                if status in {"rate_limited", "geo_blocked", "credentials_missing", "needs_adapter"}:
+                    blocked_sources[source_id] = status
                 self.repo.log_ingestion(
                     source_id=source_id, instrument_id=instrument.id,
                     operation="collect", status="failed", started_at=started,
