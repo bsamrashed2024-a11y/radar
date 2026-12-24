@@ -325,14 +325,29 @@ def test_repo_detects_macro_revision_across_vintages(db):
     repo.save_macro_observation("macro_revision", "fred", "economic",
         {"observation_date": "2025-01-01", "value": 310.2,
          "realtime_start": "2025-02-01", "realtime_end": "2025-02-28"})
-    repo.save_macro_observation("macro_revision", "fred", "economic",
-        {"observation_date": "2025-01-01", "value": 311.1,
-         "realtime_start": "2025-03-01", "realtime_end": "9999-12-31"})
+    latest = {"observation_date": "2025-01-01", "value": 311.1,
+              "realtime_start": "2025-03-01", "realtime_end": "9999-12-31"}
+    repo.save_macro_observation("macro_revision", "fred", "economic", latest)
+    repo.save_macro_observation("macro_revision", "fred", "economic", latest)
     rows = db.execute(
         "SELECT value,is_revised FROM macro_data ORDER BY realtime_start"
     ).fetchall()
     assert rows[0]["is_revised"] == 0
     assert rows[1]["is_revised"] == 1
+
+
+def test_repo_eia_macro_without_vintage_is_idempotent(db):
+    repo = MarketDataRepo(db)
+    item = instrument(id="eia_inventory", market_type="macro", symbol="WCESTUS1",
+                      name="Crude inventory", instrument_type="inventory",
+                      price_type="macro_value", source_id="eia",
+                      source_symbol="PET.WCESTUS1.W")
+    repo.sync_registry(InstrumentRegistry([item]))
+    obs = {"observation_date": "2025-01-01", "value": 420000}
+    repo.save_macro_observation("eia_inventory", "eia", "inventory", obs)
+    repo.save_macro_observation("eia_inventory", "eia", "inventory", obs)
+    rows = db.execute("SELECT COUNT(*) FROM macro_data").fetchone()[0]
+    assert rows == 1
 
 
 def test_repo_logs_ingestion_and_status(db):
