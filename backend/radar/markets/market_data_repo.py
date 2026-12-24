@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import math
 import sqlite3
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from uuid import uuid4
 
 from radar.markets.instrument_registry import InstrumentRegistry, MARKET_TYPES
@@ -156,7 +156,7 @@ class MarketDataRepo:
         # non-vintage sentinel so repeated EIA observations upsert, not duplicate.
         realtime_start = observation.get("realtime_start") or "0001-01-01"
         prior = self.conn.execute(
-            """SELECT value FROM macro_data
+            """SELECT value,realtime_start FROM macro_data
                WHERE instrument_id=? AND source_id=? AND observation_date=?
                  AND realtime_start < ? AND realtime_start != '0001-01-01'
                ORDER BY realtime_start DESC LIMIT 1""",
@@ -167,6 +167,15 @@ class MarketDataRepo:
         revised = bool(
             prior is not None and float(prior["value"]) != float(observation["value"])
         ) or bool(observation.get("is_revised", False))
+        if prior is not None and realtime_start != "0001-01-01":
+            previous_end = (date.fromisoformat(realtime_start) - timedelta(days=1)).isoformat()
+            self.conn.execute(
+                """UPDATE macro_data SET realtime_end=?
+                   WHERE instrument_id=? AND source_id=? AND observation_date=?
+                     AND realtime_start=?""",
+                (previous_end, instrument_id, source_id, observation["observation_date"],
+                 prior["realtime_start"]),
+            )
         self.conn.execute(
             """INSERT INTO macro_data
             (id,instrument_id,source_id,data_category,observation_date,value,unit,source_ts,
