@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import math
 from typing import Any
 
 
@@ -47,11 +48,23 @@ def normalize_ohlcv_row(row: dict[str, Any]) -> dict[str, Any]:
     values = [row.get(key) for key in ("open", "high", "low", "close")]
     if any(value is None for value in values):
         raise ValueError("ohlcv_missing_price")
-    o, h, l, c = (float(value) for value in values)
+    try:
+        o, h, l, c = (float(value) for value in values)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("ohlcv_non_numeric_price") from exc
+    if not all(math.isfinite(value) for value in (o, h, l, c)):
+        raise ValueError("ohlcv_non_finite_price")
     if min(o, h, l, c) <= 0 or h < max(o, l, c) or l > min(o, h, c):
         raise ValueError("ohlcv_invalid_ohlc_relationship")
     volume = row.get("volume")
-    if volume is not None and float(volume) < 0:
-        raise ValueError("ohlcv_negative_volume")
+    if volume is not None:
+        try:
+            volume = float(volume)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("ohlcv_non_numeric_volume") from exc
+        if not math.isfinite(volume):
+            raise ValueError("ohlcv_non_finite_volume")
+        if volume < 0:
+            raise ValueError("ohlcv_negative_volume")
     return {**row, "open": o, "high": h, "low": l, "close": c,
-            "volume": float(volume) if volume is not None else None}
+            "volume": volume}
