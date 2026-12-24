@@ -52,6 +52,52 @@ class Adapter:
                     await callback(data)
             if not acknowledged: raise ConnectionError("subscription_not_acknowledged")
 
+
+def _read_varint(data: bytes, offset: int):
+    value = 0
+    shift = 0
+    while offset < len(data):
+        byte = data[offset]
+        offset += 1
+        value |= (byte & 0x7f) << shift
+        if byte < 0x80:
+            return value, offset
+        shift += 7
+        if shift >= 70:
+            raise ValueError("protobuf_varint_too_long")
+    raise ValueError("protobuf_truncated_varint")
+
+def _protobuf_fields(data: bytes):
+    fields = {}
+    offset = 0
+    while offset < len(data):
+        key, offset = _read_varint(data, offset)
+        number, wire = key >> 3, key & 7
+        if number == 0:
+            raise ValueError("protobuf_invalid_field_number")
+        if wire == 0:
+            value, offset = _read_varint(data, offset)
+        elif wire == 1:
+            if offset + 8 > len(data): raise ValueError("protobuf_truncated_fixed64")
+            value, offset = data[offset:offset+8], offset + 8
+        elif wire == 2:
+            size, offset = _read_varint(data, offset)
+            if offset + size > len(data): raise ValueError("protobuf_truncated_bytes")
+            value, offset = data[offset:offset+size], offset + size
+        elif wire == 5:
+            if offset + 4 > len(data): raise ValueError("protobuf_truncated_fixed32")
+            value, offset = data[offset:offset+4], offset + 4
+        else:
+            raise ValueError("protobuf_unsupported_wire_type")
+        fields.setdefault(number, []).append((wire, value))
+    return fields
+
+def _protobuf_string(fields, number, default=None):
+    entries = fields.get(number, [])
+    if not entries: return default
+    wire, value = entries[0]
+    return value.decode("utf-8") if wire == 2 else default
+
 class Binance(Adapter):
     exchange_id="binance"
     async def endpoint(self,s): return "wss://stream.binance.com:9443/ws/"+compact(s).lower()+"@ticker",None
@@ -133,13 +179,39 @@ class Bitget(Adapter):
 
 class MEXC(Adapter):
     exchange_id="mexc"
+    def decode(self, message):
+        if isinstance(message, str):
+            return super().decode(message)
+        if not isinstance(message, bytes):
+            return None
+        fields = _protobuf_fields(message)
+        channel = _protobuf_string(fields, 1, "")
+        body = fields.get(309, [])
+        if not body or body[0][0] != 2:
+            # Subscription acknowledgements are JSON text; binary messages
+            # without the official miniTicker body are not treated as tickers.
+            return {"channel": channel} if channel else None
+        ticker_fields = _protobuf_fields(body[0][1])
+        send_time = fields.get(6, [(0, None)])[0][1]
+        symbol = _protobuf_string(ticker_fields, 1, _protobuf_string(fields, 3, ""))
+        rate = _protobuf_string(ticker_fields, 3)
+        try: change_pct = float(rate) * 100 if rate is not None else None
+        except (TypeError, ValueError): change_pct = None
+        return {
+            "bidPrice": None, "askPrice": None,
+            "lastPrice": _protobuf_string(ticker_fields, 2),
+            "volume": _protobuf_string(ticker_fields, 8),
+            "quoteVolume": _protobuf_string(ticker_fields, 7),
+            "priceChangePercent": change_pct,
+            "closeTime": send_time,
+            "symbol": symbol, "channel": channel,
+        }
     def heartbeat_reply(self,p): return {"method":"PONG"} if str(p.get("method","")).upper()=="PING" else None
-    async def endpoint(self,s): return "wss://wbs-api.mexc.com/ws",{"method":"SUBSCRIPTION","params":["spot@public.ticker.v3.api@"+compact(s)]}
+    async def endpoint(self,s): return "wss://wbs-api.mexc.com/ws",{"method":"SUBSCRIPTION","params":["spot@public.miniTicker.v3.api.pb@"+compact(s)+"@UTC+8"]}
     def ack(self,p): return p.get("id") is not None and ("code" in p or "msg" in p)
     def ticker(self,p):
-        if "d" not in p: return None
-        d=p["d"]
-        return {"bidPrice":d.get("b"),"askPrice":d.get("a"),"lastPrice":d.get("c"),"volume":d.get("v"),"quoteVolume":d.get("q"),"priceChangePercent":d.get("r"),"closeTime":p.get("t")}
+        if not p.get("channel","").startswith("spot@public.miniTicker.v3.api.pb@") or "lastPrice" not in p: return None
+        return {key:p.get(key) for key in ("bidPrice","askPrice","lastPrice","volume","quoteVolume","priceChangePercent","closeTime")}
 
 class HTX(Adapter):
     exchange_id="htx"
