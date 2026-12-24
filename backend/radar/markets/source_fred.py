@@ -86,12 +86,12 @@ class FredSource:
                 "value": value,
                 "realtime_start": row.get("realtime_start"),
                 "realtime_end": row.get("realtime_end"),
-                "is_revised": bool(include_vintages and not vintage_date),
-                "received_at": received_at
+                "is_revised": False,  # Repository compares successive ALFRED vintages to identify actual revisions.
+                "received_at": received_at,
             })
         return {
             "source_id": self.SOURCE_ID, "series_id": series_id,
-            "received_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+            "received_at": received_at,
             "fetch_latency_ms": round(latency_ms, 3),
             "observations": observations,
             "vintage_history": bool(include_vintages and not vintage_date),
