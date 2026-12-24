@@ -109,6 +109,15 @@ class MarketDataRepo:
              int(enriched["clock_skew_suspected"]), source_reliability, None),
         )
 
+    def latest_macro_vintage(self, instrument_id: str, source_id: str) -> str | None:
+        row = self.conn.execute(
+            """SELECT MAX(realtime_start) AS latest FROM macro_data
+               WHERE instrument_id=? AND source_id=? AND realtime_start IS NOT NULL
+                 AND realtime_start != '0001-01-01'""",
+            (instrument_id, source_id),
+        ).fetchone()
+        return row["latest"] if row and row["latest"] else None
+
     def save_macro_observation(self, instrument_id: str, source_id: str, category: str,
                                observation: dict, *, unit: str | None = None,
                                source_reliability: float | None = None) -> None:
