@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import sqlite3
 from datetime import datetime, timezone
 from uuid import uuid4
@@ -61,6 +62,25 @@ class MarketDataRepo:
     def save_quote(self, instrument_id: str, observation: dict, *, source_id: str | None = None) -> None:
         row = normalize_observation(observation)
         source = source_id or row["source_id"]
+        try:
+            price = float(row["price"])
+        except (TypeError, ValueError) as exc:
+            raise ValueError("quote_non_numeric_price") from exc
+        if not math.isfinite(price) or price <= 0:
+            raise ValueError("quote_invalid_price")
+        optional_values = {}
+        for field in ("bid", "ask", "volume", "fetch_latency_ms"):
+            value = row.get(field)
+            if value is None:
+                optional_values[field] = None
+                continue
+            try:
+                number = float(value)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"quote_non_numeric_{field}") from exc
+            if not math.isfinite(number) or number < 0:
+                raise ValueError(f"quote_invalid_{field}")
+            optional_values[field] = number
         self.conn.execute(
             """INSERT INTO external_quotes
             (id,instrument_id,source_id,source_ts,received_at,price,bid,ask,volume,
@@ -76,17 +96,25 @@ class MarketDataRepo:
               source_reliability=excluded.source_reliability,
               conflicting_sources=excluded.conflicting_sources""",
             (str(uuid4()), instrument_id, source, row["source_ts"], row["received_at"],
-             float(row["price"]), row.get("bid"), row.get("ask"), row.get("volume"),
-             row.get("data_age_seconds"), row.get("fetch_latency_ms"),
+             price, optional_values["bid"], optional_values["ask"], optional_values["volume"],
+             row.get("data_age_seconds"), optional_values["fetch_latency_ms"],
              int(bool(row.get("is_realtime", False))), int(bool(row.get("is_revised", False))),
              int(bool(row.get("is_derived", False))), int(row["clock_skew_suspected"]),
-             row.get("source_reliability"), row.get("conflicting_sources")),
+             row.get("source_reliability"),
+             json.dumps(row.get("conflicting_sources"), ensure_ascii=False, sort_keys=True)
+             if row.get("conflicting_sources") is not None else None),
         )
 
     def save_ohlcv(self, instrument_id: str, source_id: str, timeframe: str, candle: dict,
                    *, received_at: str | None = None, fetch_latency_ms: float | None = None,
                    source_reliability: float | None = None) -> None:
         row = normalize_ohlcv_row(candle)
+        if not row.get("source_ts"):
+            raise ValueError("ohlcv_source_timestamp_missing")
+        if fetch_latency_ms is not None and (
+            not math.isfinite(float(fetch_latency_ms)) or float(fetch_latency_ms) < 0
+        ):
+            raise ValueError("ohlcv_invalid_fetch_latency")
         enriched = normalize_observation(
             {"source_ts": row["source_ts"], "source_id": source_id},
             received_at=received_at,
