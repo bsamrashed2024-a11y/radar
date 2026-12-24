@@ -47,3 +47,38 @@ def test_coinbase_uses_24h_volume_not_last_trade_size():
 def test_bybit_and_mexc_json_heartbeats_are_answered():
     assert ADAPTERS["bybit"]().heartbeat_reply({"op": "ping"}) == {"op": "pong"}
     assert ADAPTERS["mexc"]().heartbeat_reply({"method": "PING"}) == {"method": "PONG"}
+
+def _varint(value):
+    output = bytearray()
+    while value > 0x7f:
+        output.append((value & 0x7f) | 0x80)
+        value >>= 7
+    output.append(value)
+    return bytes(output)
+
+def _pb_text(number, value):
+    raw = value.encode()
+    return _varint((number << 3) | 2) + _varint(len(raw)) + raw
+
+def _pb_int(number, value):
+    return _varint(number << 3) + _varint(value)
+
+def test_mexc_decodes_official_protobuf_min_ticker_wrapper():
+    ticker = b"".join([
+        _pb_text(1, "BTCUSDT"), _pb_text(2, "90000"),
+        _pb_text(3, "0.025"), _pb_text(7, "4500000"),
+        _pb_text(8, "50"),
+    ])
+    wrapper = b"".join([
+        _pb_text(1, "spot@public.miniTicker.v3.api.pb@BTCUSDT@UTC+8"),
+        _pb_text(3, "BTCUSDT"), _pb_int(6, 1770000000000),
+        _varint((309 << 3) | 2), _varint(len(ticker)), ticker,
+    ])
+    adapter = ADAPTERS["mexc"]()
+    decoded = adapter.decode(wrapper)
+    row = adapter.ticker(decoded)
+    assert row["lastPrice"] == "90000"
+    assert row["volume"] == "50"
+    assert row["quoteVolume"] == "4500000"
+    assert row["priceChangePercent"] == 2.5
+    assert row["closeTime"] == 1770000000000
