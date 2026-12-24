@@ -23,6 +23,7 @@ class Adapter:
         value = json.loads(message)
         return value if isinstance(value, dict) else None
     def ack(self, p): return False
+    def heartbeat_reply(self, p): return None
     def ticker(self, p): return None
     async def stream(self, symbol: str, callback: Callable[[dict], Awaitable[None]],
                      stop: asyncio.Event, *, connect=websockets.connect, heartbeat_timeout=30):
@@ -37,6 +38,10 @@ class Adapter:
                 except asyncio.TimeoutError as exc: raise ConnectionError("heartbeat_timeout") from exc
                 p = self.decode(raw)
                 if p is None: continue
+                reply = self.heartbeat_reply(p)
+                if reply is not None:
+                    await ws.send(json.dumps(reply, separators=(",", ":")))
+                    continue
                 if self.ack(p): acknowledged = True
                 data = self.ticker(p)
                 if data is not None:
@@ -75,7 +80,7 @@ class Coinbase(Adapter):
     def ack(self,p): return p.get("type")=="subscriptions"
     def ticker(self,p):
         if p.get("type")!="ticker": return None
-        return {"bid":p.get("best_bid"),"ask":p.get("best_ask"),"price":p.get("price"),"volume":p.get("last_size"),"time":p.get("time")}
+        return {"bid":p.get("best_bid"),"ask":p.get("best_ask"),"price":p.get("price"),"volume":p.get("volume_24h"),"time":p.get("time")}
 
 class Kraken(Adapter):
     exchange_id="kraken"
@@ -97,6 +102,8 @@ class Kucoin(Adapter):
         url=server["endpoint"]+"?"+urlencode({"token":d["token"],"connectId":str(time.time_ns())})
         return url,{"type":"subscribe","topic":"/market/ticker:"+dashed(s),"privateChannel":False,"response":True,"id":str(time.time_ns())}
     def ack(self,p): return p.get("type")=="ack"
+    def heartbeat_reply(self,p):
+        return {"type":"pong","id":p.get("id")} if p.get("type")=="ping" else None
     def ticker(self,p):
         if p.get("type")!="message" or p.get("subject")!="trade.ticker": return None
         d=p.get("data",{})
@@ -133,6 +140,8 @@ class HTX(Adapter):
     exchange_id="htx"
     async def endpoint(self,s): return "wss://api.huobi.pro/ws",{"sub":"market."+compact(s).lower()+".ticker","id":str(time.time_ns())}
     def ack(self,p): return "subbed" in p and p.get("status")=="ok"
+    def heartbeat_reply(self,p):
+        return {"pong":p["ping"]} if "ping" in p else None
     def ticker(self,p):
         if not p.get("ch","").endswith(".ticker") or not isinstance(p.get("tick"),dict): return None
         d=p["tick"]
