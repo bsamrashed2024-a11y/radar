@@ -45,6 +45,8 @@ def test_registry_default_has_expected_market_families():
                if i.source_id in {"yahoo_finance", "fred", "eia"})
     assert registry.get("stock_gold").name == "Barrick Mining"
     assert registry.get("fed_funds").quote_currency is None
+    assert registry.get("dxy_index").quote_currency is None
+    assert registry.get("us10y").quote_currency is None
 
 
 def test_registry_ids_are_unique():
