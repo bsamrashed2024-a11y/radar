@@ -2,9 +2,6 @@
 from __future__ import annotations
 
 import threading
-import time
-from datetime import datetime, timezone
-
 from radar.markets.instrument_registry import InstrumentRegistry
 from radar.markets.market_data_repo import MarketDataRepo, now_utc
 from radar.markets.market_health import MarketHealth
@@ -38,18 +35,21 @@ class MarketEngine:
             return "rate_limited"
         if "geo_block" in message or "451" in message or "403" in message:
             return "geo_blocked"
-        if "api_key_missing" in message or "mapping_required" in message:
+        if "api_key_missing" in message or "mapping_required" in message or "adapter_required" in message:
             return "needs_adapter"
         return "degraded"
 
     def run_once(self, *, yahoo_interval: str = "1d", yahoo_range: str = "1mo") -> dict:
-        started = now_utc()
         self.repo.sync_registry(self.registry)
         totals = {"instruments_seen": 0, "quotes_written": 0, "ohlcv_written": 0,
                   "macro_written": 0, "failures": 0, "sources": {}}
+        source_outcomes: dict[str, str] = {}
         for instrument in self.registry.all():
             totals["instruments_seen"] += 1
             source_id = instrument.source_id
+            started = now_utc()
+            received = 0
+            written = 0
             try:
                 if source_id == "yahoo_finance":
                     data = self.yahoo.fetch_chart(instrument.source_symbol,
@@ -65,42 +65,59 @@ class MarketEngine:
                     }
                     self.repo.save_quote(instrument.id, quote)
                     totals["quotes_written"] += 1
+                    received += 1
+                    written += 1
                     for candle in data["candles"]:
                         self.repo.save_ohlcv(instrument.id, source_id, yahoo_interval,
                                              candle, received_at=data["received_at"],
                                              fetch_latency_ms=data["fetch_latency_ms"],
                                              source_reliability=instrument.reliability)
                         totals["ohlcv_written"] += 1
+                        received += 1
+                        written += 1
                 elif source_id == "fred":
                     data = self.fred.fetch_observations(instrument.source_symbol)
+                    received = len(data["observations"])
                     for obs in data["observations"]:
                         self.repo.save_macro_observation(
                             instrument.id, source_id, "economic", obs,
                             unit=instrument.unit, source_reliability=instrument.reliability)
                         totals["macro_written"] += 1
+                        written += 1
                 elif source_id == "eia":
                     data = self.eia.fetch_series(instrument.source_symbol)
+                    received = len(data["observations"])
                     category = "inventory" if instrument.instrument_type == "inventory" else "production"
                     for obs in data["observations"]:
                         self.repo.save_macro_observation(
                             instrument.id, source_id, category, obs,
                             unit=instrument.unit, source_reliability=instrument.reliability)
                         totals["macro_written"] += 1
+                        written += 1
                 else:
                     raise RuntimeError(f"adapter_required:{source_id}")
-                self.repo.set_source_status(source_id, "ok")
-                totals["sources"][source_id] = "ok"
+                # A later success must not erase an earlier failure for the same source.
+                source_outcomes.setdefault(source_id, "ok")
+                self.repo.log_ingestion(
+                    source_id=source_id, instrument_id=instrument.id,
+                    operation="collect", status="success", started_at=started,
+                    records_received=received, records_written=written)
             except (YahooUnavailable, FredUnavailable, EiaUnavailable, ValueError, RuntimeError) as exc:
                 status = self._status_for_error(exc)
-                self.repo.set_source_status(source_id, status, error=str(exc))
+                source_outcomes[source_id] = status
                 self.repo.log_ingestion(
                     source_id=source_id, instrument_id=instrument.id,
                     operation="collect", status="failed", started_at=started,
+                    records_received=received, records_written=written,
                     error_code=status, error_message=str(exc))
                 totals["failures"] += 1
-                totals["sources"][source_id] = status
-            # Metrics are recomputed from persistent quote+OHLCV samples.
-            self.health.update_metrics(source_id, instrument.id)
+            if source_id in ("yahoo_finance",):
+                self.health.update_metrics(source_id, instrument.id)
+
+        # Status is source-level, while latency/age metrics remain instrument-level.
+        for source_id, status in source_outcomes.items():
+            self.repo.set_source_status(source_id, status)
+        totals["sources"] = dict(source_outcomes)
         return totals
 
 
