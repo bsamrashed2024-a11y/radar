@@ -151,6 +151,12 @@ class MarketDataRepo:
                                source_reliability: float | None = None) -> None:
         received = observation.get("received_at") or now_utc()
         source_ts = observation.get("source_ts")
+        try:
+            macro_value = float(observation["value"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError("macro_non_numeric_value") from exc
+        if not math.isfinite(macro_value):
+            raise ValueError("macro_non_finite_value")
         normalized = normalize_observation({"source_ts": source_ts}, received_at=received)
         # SQLite UNIQUE keys treat NULL values as distinct. Use an explicit
         # non-vintage sentinel so repeated EIA observations upsert, not duplicate.
@@ -190,7 +196,7 @@ class MarketDataRepo:
               clock_skew_suspected=excluded.clock_skew_suspected,
               source_reliability=excluded.source_reliability,notes=excluded.notes""",
             (str(uuid4()), instrument_id, source_id, category, observation["observation_date"],
-             float(observation["value"]), unit or observation.get("unit"), normalized["source_ts"],
+             macro_value, unit or observation.get("unit"), normalized["source_ts"],
              normalized["received_at"], realtime_start, observation.get("realtime_end"),
              int(bool(observation.get("is_realtime", False))), int(revised),
              int(bool(observation.get("is_derived", False))),
