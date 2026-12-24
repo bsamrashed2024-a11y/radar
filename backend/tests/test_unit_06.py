@@ -446,6 +446,9 @@ def test_engine_batch_collection_writes_quote(db):
 
 
 def test_engine_persists_http_geo_block_in_source_status(db):
+    assert MarketEngine._status_for_error(FredUnavailable("fred_api_key_missing")) == "credentials_missing"
+    assert MarketEngine._status_for_error(RuntimeError("adapter_required:unknown")) == "needs_adapter"
+
     class BlockedYahoo:
         def fetch_chart(self, symbol, **kwargs):
             raise YahooUnavailable("yahoo_request_failed:http_status_451")
