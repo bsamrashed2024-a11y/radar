@@ -73,10 +73,10 @@ def seed_market(conn, ex="binance", base="BTC", quote="USDT"):
     return mid, b, q
 
 
-def test_schema_table_count_is_49(db):
+def test_schema_table_count_is_58_after_unit_06(db):
     rows = db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
     names = {r["name"] for r in rows if not r["name"].startswith("sqlite_")}
-    assert len(names) == EXPECTED_TABLE_COUNT == 49
+    assert len(names) == EXPECTED_TABLE_COUNT == 58
 
 
 def test_all_tables_created_by_name(db):
@@ -135,12 +135,12 @@ def test_audit_chain_valid_after_5_inserts(db):
 def test_migrations_apply_in_order(tmp_path):
     p = tmp_path / "m.db"
     applied = reset_and_apply(str(p))
-    assert applied == [1, 2, 3]
+    assert applied == [1, 2, 3, 4]
     conn = open_connection(str(p))
     rows = conn.execute(
         "SELECT version FROM schema_version ORDER BY version"
     ).fetchall()
-    assert [r[0] for r in rows] == [1, 2, 3]
+    assert [r[0] for r in rows] == [1, 2, 3, 4]
     assert apply_migrations(conn) == []
     conn.close()
 
