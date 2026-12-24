@@ -142,6 +142,7 @@ def _source_timestamp(exchange_id: str, record: dict[str, Any], raw: dict[str, A
         "okx": ("ts",),
         "coinbase": ("time",),
         "kucoin": ("time",),
+        "kraken": ("timestamp",),
         "gateio": ("update", "time_ms"),
         "bitget": ("ts",),
         "mexc": ("closeTime", "time"),
