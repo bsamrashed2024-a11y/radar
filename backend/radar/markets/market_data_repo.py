@@ -170,9 +170,14 @@ class MarketDataRepo:
         ).fetchone()
         # is_revised describes this vintage only; it must not leak forward from
         # an older revised vintage or be cleared by an idempotent re-ingestion.
-        revised = bool(
-            prior is not None and float(prior["value"]) != float(observation["value"])
-        ) or bool(observation.get("is_revised", False))
+        if realtime_start == "0001-01-01":
+            # EIA's API does not provide ALFRED-style vintages; revision state
+            # is unknown unless a provider explicitly supplies it.
+            revised = observation.get("is_revised")
+        else:
+            revised = bool(
+                prior is not None and float(prior["value"]) != float(observation["value"])
+            ) or bool(observation.get("is_revised", False))
         if prior is not None and realtime_start != "0001-01-01":
             previous_end = (date.fromisoformat(realtime_start) - timedelta(days=1)).isoformat()
             self.conn.execute(
@@ -198,7 +203,7 @@ class MarketDataRepo:
             (str(uuid4()), instrument_id, source_id, category, observation["observation_date"],
              macro_value, unit or observation.get("unit"), normalized["source_ts"],
              normalized["received_at"], realtime_start, observation.get("realtime_end"),
-             int(bool(observation.get("is_realtime", False))), int(revised),
+             int(bool(observation.get("is_realtime", False))), int(revised) if revised is not None else None,
              int(bool(observation.get("is_derived", False))),
              json.dumps(observation.get("conflicting_sources"), ensure_ascii=False, sort_keys=True)
              if observation.get("conflicting_sources") is not None else None,
