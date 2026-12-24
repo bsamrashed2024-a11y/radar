@@ -29,7 +29,7 @@ class FredSource:
     def fetch_observations(
         self, series_id: str, *, observation_start: str | None = None,
         observation_end: str | None = None, vintage_date: str | None = None,
-        include_vintages: bool = False,
+        include_vintages: bool = False, vintage_start: str | None = None,
     ) -> dict[str, Any]:
         if not self.api_key:
             raise SourceUnavailable("fred_api_key_missing")
@@ -48,6 +48,8 @@ class FredSource:
         elif include_vintages:
             # ALFRED output_type=3 returns newly released or revised observations.
             params["output_type"] = "3"
+            if vintage_start:
+                params["realtime_start"] = vintage_start
         params["limit"] = "100000"
         started = time.perf_counter()
         observations_raw = []
