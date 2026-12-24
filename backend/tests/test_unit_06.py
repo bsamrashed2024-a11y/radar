@@ -338,17 +338,24 @@ def test_repo_preserves_and_detects_macro_vintage_revisions(db):
     repo.save_macro_observation("macro_revision", "fred", "economic",
         {"observation_date": "2025-01-01", "value": 310.2,
          "realtime_start": "2025-02-01", "realtime_end": "2025-02-28",
-         "received_at": "2025-02-01T12:00:00Z"})
+         "received_at": "2025-02-01T15:00:00+03:00",
+         "is_realtime": False, "is_derived": True,
+         "conflicting_sources": ["fred-vintage-check"]})
     first = db.execute("SELECT * FROM macro_data").fetchone()
     assert first["realtime_start"] == "2025-02-01" and first["is_revised"] == 0
-    assert first["received_at"] == "2025-02-01T12:00:00Z"
+    assert first["received_at"] == "2025-02-01T12:00:00.000Z"
+    assert first["is_realtime"] == 0 and first["is_derived"] == 1
+    assert first["conflicting_sources"] == '["fred-vintage-check"]'
     latest = {"observation_date": "2025-01-01", "value": 311.1,
-              "realtime_start": "2025-03-01", "realtime_end": "9999-12-31"}
+              "realtime_start": "2025-03-01", "realtime_end": "2025-03-31"}
     repo.save_macro_observation("macro_revision", "fred", "economic", latest)
     repo.save_macro_observation("macro_revision", "fred", "economic", latest)
+    unchanged_vintage = {"observation_date": "2025-01-01", "value": 311.1,
+                         "realtime_start": "2025-04-01", "realtime_end": "9999-12-31"}
+    repo.save_macro_observation("macro_revision", "fred", "economic", unchanged_vintage)
     rows = db.execute("SELECT value,is_revised FROM macro_data ORDER BY realtime_start").fetchall()
-    assert rows[0]["is_revised"] == 0 and rows[1]["is_revised"] == 1
-    assert repo.latest_macro_vintage("macro_revision", "fred") == "2025-03-01"
+    assert [row["is_revised"] for row in rows] == [0, 1, 0]
+    assert repo.latest_macro_vintage("macro_revision", "fred") == "2025-04-01"
 
 def test_repo_eia_macro_without_vintage_is_idempotent_and_logs_status(db):
     repo = MarketDataRepo(db)
