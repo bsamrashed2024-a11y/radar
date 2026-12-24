@@ -27,7 +27,7 @@ class BybitConnector(BaseConnector):
         t0 = datetime.now(timezone.utc)
         try:
             async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
-                r = await client.get(f"{REST_BASE}/v5/market/time")
+                r = await self.request_with_retry(client.get, f"{REST_BASE}/v5/market/time")
                 latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
                 if r.status_code == 451:
                     return ConnTestResult(self.exchange_id, "rest", "geo_blocked",
@@ -74,7 +74,7 @@ class BybitConnector(BaseConnector):
 
     async def fetch_markets(self) -> list[MarketInfo]:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
-            r = await client.get(f"{REST_BASE}/v5/market/instruments-info",
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/v5/market/instruments-info",
                                  params={"category": "spot"})
             data = r.json()
             out: list[MarketInfo] = []
@@ -94,7 +94,7 @@ class BybitConnector(BaseConnector):
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"category": "spot", "symbol": symbol.replace("/", ""),
                       "interval": timeframe, "limit": limit}
-            r = await client.get(f"{REST_BASE}/v5/market/kline", params=params)
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/v5/market/kline", params=params)
             data = r.json()
             out: list[OhlcvRow] = []
             for k in data.get("result", {}).get("list", []):
@@ -110,13 +110,13 @@ class BybitConnector(BaseConnector):
                            limit: int = 100) -> list[dict]:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"category": "spot", "symbol": symbol.replace("/", ""), "limit": limit}
-            r = await client.get(f"{REST_BASE}/v5/market/recent-trade", params=params)
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/v5/market/recent-trade", params=params)
             return r.json().get("result", {}).get("list", [])
 
     async def fetch_orderbook(self, symbol: str, limit: int = 20) -> dict:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"category": "spot", "symbol": symbol.replace("/", ""), "limit": limit}
-            r = await client.get(f"{REST_BASE}/v5/market/orderbook", params=params)
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/v5/market/orderbook", params=params)
             return r.json().get("result", {})
 
     async def fetch_derivatives(self, symbol: str | None = None) -> dict | None:
