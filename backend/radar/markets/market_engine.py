@@ -44,6 +44,7 @@ class MarketEngine:
         totals = {"instruments_seen": 0, "quotes_written": 0, "ohlcv_written": 0,
                   "macro_written": 0, "failures": 0, "sources": {}}
         source_outcomes: dict[str, str] = {}
+        source_errors: dict[str, str] = {}
         for instrument in self.registry.all():
             totals["instruments_seen"] += 1
             source_id = instrument.source_id
@@ -105,6 +106,7 @@ class MarketEngine:
             except (YahooUnavailable, FredUnavailable, EiaUnavailable, ValueError, RuntimeError) as exc:
                 status = self._status_for_error(exc)
                 source_outcomes[source_id] = status
+                source_errors[source_id] = str(exc)
                 self.repo.log_ingestion(
                     source_id=source_id, instrument_id=instrument.id,
                     operation="collect", status="failed", started_at=started,
@@ -116,7 +118,7 @@ class MarketEngine:
 
         # Status is source-level, while latency/age metrics remain instrument-level.
         for source_id, status in source_outcomes.items():
-            self.repo.set_source_status(source_id, status)
+            self.repo.set_source_status(source_id, status, error=source_errors.get(source_id))
         totals["sources"] = dict(source_outcomes)
         return totals
 
