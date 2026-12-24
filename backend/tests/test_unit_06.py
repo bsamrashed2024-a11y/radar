@@ -212,7 +212,7 @@ def test_alfred_vintage_date_is_sent_as_realtime_window_and_revision_mode():
     assert seen["realtime_start"] == seen["realtime_end"] == "2025-06-01"
     vintage_params = {}
     vintage_data = FredSource(api_key="test", client=fred_client(seen=vintage_params)).fetch_observations(
-        "GDP", include_vintages=True
+        "GDP", include_vintages=True, vintage_start="2025-02-01"
     )
     assert vintage_params["output_type"] == "3"
     assert vintage_data["vintage_history"] is True
@@ -228,6 +228,7 @@ def test_alfred_vintage_date_is_sent_as_realtime_window_and_revision_mode():
     assert len(paged.fetch_observations("GDP", include_vintages=True)["observations"]) == 2
     assert calls == ["0", "1"]
     assert vintage_params["offset"] == "0"
+    assert vintage_params["realtime_start"] == "2025-02-01"
 
 
 def test_fred_rate_limit_is_explicit():
