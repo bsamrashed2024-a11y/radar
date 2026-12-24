@@ -43,3 +43,7 @@ def test_htx_application_ping_is_answered():
 def test_coinbase_uses_24h_volume_not_last_trade_size():
     row = ADAPTERS["coinbase"]().ticker({"type": "ticker", "last_size": "0.01", "volume_24h": "100"})
     assert row["volume"] == "100"
+
+def test_bybit_and_mexc_json_heartbeats_are_answered():
+    assert ADAPTERS["bybit"]().heartbeat_reply({"op": "ping"}) == {"op": "pong"}
+    assert ADAPTERS["mexc"]().heartbeat_reply({"method": "PING"}) == {"method": "PONG"}
