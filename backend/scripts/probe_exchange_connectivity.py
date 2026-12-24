@@ -7,6 +7,7 @@ misrepresented as Yemen-local connectivity.
 from __future__ import annotations
 
 import asyncio
+import importlib
 import json
 import os
 import platform
@@ -14,6 +15,7 @@ import socket
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 from radar.connectors.registry import EXCHANGES, default_registry
 
@@ -38,7 +40,15 @@ async def probe_one(exchange_id: str) -> dict:
         safe_call(connector.test_rest),
         safe_call(connector.test_ws),
     )
-    return {"exchange": exchange_id, "rest": rest, "websocket": ws}
+    result = {"exchange": exchange_id, "rest": rest, "websocket": ws}
+    if rest["status"] != "ok" or ws["status"] != "ok":
+        # One DNS diagnostic per failed exchange; never bypasses regional blocks.
+        module = importlib.import_module(f"radar.connectors.{exchange_id}_connector")
+        endpoint = urlparse(module.REST_BASE)
+        result["dns"] = await connector.diagnose_endpoint_dns(
+            endpoint.hostname, port=endpoint.port or 443
+        )
+    return result
 
 
 async def main() -> None:
