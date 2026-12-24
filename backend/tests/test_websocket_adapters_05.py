@@ -32,7 +32,7 @@ async def test_kucoin_endpoint_uses_mock_public_token(monkeypatch):
 @pytest.mark.parametrize("exchange_id", tuple(ADAPTERS))
 def test_adapter_decodes_only_json_objects(exchange_id):
     adapter=ADAPTERS[exchange_id]()
-    assert adapter.decode(b'{"type":"heartbeat"}")=={"type":"heartbeat"}
+    assert adapter.decode(b'{"type":"heartbeat"}') == {"type":"heartbeat"}
     assert adapter.decode(b'["not","an","object"]') is None
 
 def test_kucoin_application_ping_is_answered():
