@@ -29,6 +29,7 @@ class FredSource:
     def fetch_observations(
         self, series_id: str, *, observation_start: str | None = None,
         observation_end: str | None = None, vintage_date: str | None = None,
+        include_vintages: bool = False,
     ) -> dict[str, Any]:
         if not self.api_key:
             raise SourceUnavailable("fred_api_key_missing")
@@ -41,25 +42,40 @@ class FredSource:
         if observation_end:
             params["observation_end"] = observation_end
         if vintage_date:
-            # ALFRED vintage selection prevents use of revisions unavailable at the
-            # historical decision date. FRED returns real-time metadata per row.
+            # A point-in-time ALFRED query: only values known on this date.
             params["realtime_start"] = vintage_date
             params["realtime_end"] = vintage_date
+        elif include_vintages:
+            # ALFRED output_type=3 returns newly released or revised observations.
+            params["output_type"] = "3"
+        params["limit"] = "100000"
         started = time.perf_counter()
+        observations_raw = []
+        offset = 0
+        total_count = None
         try:
-            response = self.client.get(f"{self.BASE_URL}/series/observations", params=params)
+            while True:
+                params["offset"] = str(offset)
+                response = self.client.get(f"{self.BASE_URL}/series/observations", params=params)
+                if response.status_code == 429:
+                    raise SourceUnavailable("fred_rate_limited")
+                response.raise_for_status()
+                payload = response.json()
+                page = payload.get("observations", [])
+                observations_raw.extend(page)
+                total_count = int(payload.get("count", len(observations_raw)))
+                if not page or len(observations_raw) >= total_count:
+                    break
+                offset += len(page)
             latency_ms = (time.perf_counter() - started) * 1000
-            if response.status_code == 429:
-                raise SourceUnavailable("fred_rate_limited")
-            response.raise_for_status()
-            payload = response.json()
         except httpx.HTTPStatusError as exc:
             status = exc.response.status_code
             raise SourceUnavailable(f"fred_request_failed:http_status_{status}") from exc
-        except (httpx.HTTPError, ValueError) as exc:
+        except (httpx.HTTPError, ValueError, TypeError) as exc:
             raise SourceUnavailable(f"fred_request_failed:{type(exc).__name__}") from exc
         observations = []
-        for row in payload.get("observations", []):
+        received_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+        for row in observations_raw:
             raw = row.get("value")
             try:
                 value = float(raw)
@@ -70,11 +86,14 @@ class FredSource:
                 "value": value,
                 "realtime_start": row.get("realtime_start"),
                 "realtime_end": row.get("realtime_end"),
-                "is_revised": False,  # revision history is represented by ALFRED vintage boundaries, not inferred from release lag
+                "is_revised": bool(include_vintages and not vintage_date),
+                "received_at": received_at
             })
         return {
             "source_id": self.SOURCE_ID, "series_id": series_id,
             "received_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
             "fetch_latency_ms": round(latency_ms, 3),
             "observations": observations,
+            "vintage_history": bool(include_vintages and not vintage_date),
+            "records_available": total_count if total_count is not None else len(observations_raw),
         }
