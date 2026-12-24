@@ -325,7 +325,12 @@ def test_eia_uses_configured_v2_route():
 
 
 def test_eia_skips_non_numeric_values():
-    payload = {"response": {"data": [{"period": "2025-01-01", "value": "NA"}]}}
+    payload = {"response": {"data": [
+        {"period": "2025-01-01", "value": "NA"},
+        {"period": "2025-01-02", "value": "nan"},
+        {"period": "2025-01-03", "value": "inf"},
+        {"period": None, "value": "10"},
+    ]}}
     data = EiaSource(api_key="test", client=eia_client(payload=payload)).fetch_series("PET.WCESTUS1.W")
     assert data["observations"] == []
 
