@@ -124,7 +124,7 @@ CREATE INDEX idx_macro_data_vintage ON macro_data(instrument_id, realtime_start,
 CREATE TABLE market_source_status (
   source_id TEXT PRIMARY KEY,
   status TEXT NOT NULL CHECK (status IN
-    ('ok','degraded','offline','rate_limited','geo_blocked','needs_adapter','unknown')),
+    ('ok','degraded','offline','rate_limited','geo_blocked','credentials_missing','needs_adapter','unknown')),
   last_success_at TEXT,
   last_error_at TEXT,
   last_error TEXT,
