@@ -8,6 +8,7 @@ on:
       - "backend/radar/db/**"
       - "backend/tests/test_unit_06.py"
       - "backend/tests/test_unit_02.py"
+      - "backend/pytest.ini"
       - "backend/tests/test_integration_06.py"
       - ".github/workflows/unit06-market-vision.yml"
   push:
