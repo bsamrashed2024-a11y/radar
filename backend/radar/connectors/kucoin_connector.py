@@ -23,7 +23,7 @@ class KuCoinConnector(BaseConnector):
         t0 = datetime.now(timezone.utc)
         try:
             async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
-                r = await client.get(f"{REST_BASE}/api/v1/timestamp")
+                r = await self.request_with_retry(client.get, f"{REST_BASE}/api/v1/timestamp")
                 latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
                 if r.status_code == 451:
                     return ConnTestResult(self.exchange_id, "rest", "geo_blocked",
@@ -70,7 +70,7 @@ class KuCoinConnector(BaseConnector):
 
     async def fetch_markets(self) -> list[MarketInfo]:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
-            r = await client.get(f"{REST_BASE}/api/v2/symbols")
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/api/v2/symbols")
             data = r.json().get("data", [])
             out: list[MarketInfo] = []
             for s in data:
@@ -90,7 +90,7 @@ class KuCoinConnector(BaseConnector):
                   "1h": "1hour", "4h": "4hour", "1d": "1day"}.get(timeframe, "1hour")
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"type": k_type, "symbol": symbol}
-            r = await client.get(f"{REST_BASE}/api/v1/market/candles", params=params)
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/api/v1/market/candles", params=params)
             data = r.json().get("data", [])
             out: list[OhlcvRow] = []
             for k in data:
@@ -106,13 +106,13 @@ class KuCoinConnector(BaseConnector):
                            limit: int = 100) -> list[dict]:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"symbol": symbol}
-            r = await client.get(f"{REST_BASE}/api/v1/market/histories", params=params)
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/api/v1/market/histories", params=params)
             return r.json().get("data", [])[:limit]
 
     async def fetch_orderbook(self, symbol: str, limit: int = 20) -> dict:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"symbol": symbol}
-            r = await client.get(f"{REST_BASE}/api/v1/market/orderbook/level2_20",
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/api/v1/market/orderbook/level2_20",
                                  params=params)
             return r.json().get("data", {})
 
