@@ -316,6 +316,25 @@ def test_repo_preserves_macro_vintage_dates(db):
     assert row["realtime_start"] == "2025-02-01" and row["is_revised"] == 1
 
 
+def test_repo_detects_macro_revision_across_vintages(db):
+    repo = MarketDataRepo(db)
+    macro = instrument(id="macro_revision", market_type="macro", symbol="CPI",
+                       name="CPI", instrument_type="macro", price_type="macro_value",
+                       source_id="fred", source_symbol="CPIAUCSL")
+    repo.sync_registry(InstrumentRegistry([macro]))
+    repo.save_macro_observation("macro_revision", "fred", "economic",
+        {"observation_date": "2025-01-01", "value": 310.2,
+         "realtime_start": "2025-02-01", "realtime_end": "2025-02-28"})
+    repo.save_macro_observation("macro_revision", "fred", "economic",
+        {"observation_date": "2025-01-01", "value": 311.1,
+         "realtime_start": "2025-03-01", "realtime_end": "9999-12-31"})
+    rows = db.execute(
+        "SELECT value,is_revised FROM macro_data ORDER BY realtime_start"
+    ).fetchall()
+    assert rows[0]["is_revised"] == 0
+    assert rows[1]["is_revised"] == 1
+
+
 def test_repo_logs_ingestion_and_status(db):
     repo = MarketDataRepo(db)
     repo.set_source_status("fred", "ok")
@@ -384,6 +403,24 @@ def test_engine_batch_collection_writes_quote(db):
                           yahoo=FakeYahoo(), fred=EmptySource(), eia=EmptySource())
     result = engine.run_once()
     assert result["quotes_written"] == 1 and result["failures"] == 0
+
+
+def test_engine_persists_http_geo_block_in_source_status(db):
+    class BlockedYahoo:
+        def fetch_chart(self, symbol, **kwargs):
+            raise YahooUnavailable("yahoo_request_failed:http_status_451")
+        def close(self):
+            pass
+
+    engine = MarketEngine(db, registry=InstrumentRegistry([instrument()]),
+                          yahoo=BlockedYahoo(), fred=EmptySource(), eia=EmptySource())
+    result = engine.run_once()
+    status = db.execute(
+        "SELECT status,last_error FROM market_source_status WHERE source_id='yahoo_finance'"
+    ).fetchone()
+    assert result["failures"] == 1
+    assert status["status"] == "geo_blocked"
+    assert "451" in status["last_error"]
 
 
 def test_scheduler_rejects_unknown_mode():
