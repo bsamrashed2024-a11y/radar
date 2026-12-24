@@ -1,6 +1,8 @@
 """Bitget Connector — موصل مستقل لمنصة Bitget."""
 from __future__ import annotations
 
+import asyncio
+
 from datetime import datetime, timezone
 
 import httpx
@@ -21,12 +23,12 @@ class BitgetConnector(BaseConnector):
         t0 = datetime.now(timezone.utc)
         try:
             async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
-                r = await client.get(f"{REST_BASE}/api/v2/public/time")
+                r = await self.request_with_retry(client.get, f"{REST_BASE}/api/v2/public/time")
                 latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
-                if r.status_code == 403:
+                if r.status_code == 451:
                     return ConnTestResult(self.exchange_id, "rest", "geo_blocked",
-                                          latency_ms, "HTTP 403",
-                                          details={"http_status": 403})
+                                          latency_ms, f"HTTP {r.status_code}",
+                                          details={"http_status": r.status_code})
                 if r.status_code == 200:
                     return ConnTestResult(self.exchange_id, "rest", "ok",
                                           latency_ms, details={"http_status": 200})
@@ -34,7 +36,7 @@ class BitgetConnector(BaseConnector):
                                       latency_ms, f"HTTP {r.status_code}")
         except Exception as e:
             return ConnTestResult(self.exchange_id, "rest",
-                                  "timeout" if "timeout" in str(e).lower() else "unavailable",
+                                  "timeout" if isinstance(e, TimeoutError) or "timeout" in type(e).__name__.lower() else "unavailable",
                                   error=str(e))
 
     async def test_ws(self, test_symbol: str | None = None) -> ConnTestResult:
@@ -44,18 +46,25 @@ class BitgetConnector(BaseConnector):
             async with websockets.connect(WS_URL, open_timeout=self.timeout_ws_connect) as ws:
                 sub = '{"op":"subscribe","args":[{"instType":"SPOT","channel":"ticker","instId":"BTCUSDT"}]}'
                 await ws.send(sub)
-                msg = await ws.recv()
+                msg = await asyncio.wait_for(ws.recv(), timeout=self.timeout_ws_first_msg)
                 latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
                 return ConnTestResult(self.exchange_id, "ws", "ok", latency_ms,
                                       details={"first_msg_size": len(str(msg))})
         except Exception as e:
-            return ConnTestResult(self.exchange_id, "ws",
-                                  "timeout" if "timeout" in str(e).lower() else "unavailable",
-                                  error=str(e))
+            response = getattr(e, "response", None)
+            http_status = getattr(response, "status_code", None)
+            status = "geo_blocked" if http_status == 451 else (
+                "timeout" if isinstance(e, TimeoutError) or "timeout" in type(e).__name__.lower()
+                else "unavailable"
+            )
+            return ConnTestResult(
+                self.exchange_id, "ws", status, error=str(e),
+                details={"http_status": http_status} if http_status is not None else {},
+            )
 
     async def fetch_markets(self) -> list[MarketInfo]:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
-            r = await client.get(f"{REST_BASE}/api/v2/spot/public/symbols")
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/api/v2/spot/public/symbols")
             data = r.json().get("data", [])
             out: list[MarketInfo] = []
             for s in data:
@@ -75,7 +84,7 @@ class BitgetConnector(BaseConnector):
                 "1h": "1h", "4h": "4h", "1d": "1day"}.get(timeframe, "1h")
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"symbol": symbol, "granularity": gran, "limit": limit}
-            r = await client.get(f"{REST_BASE}/api/v2/spot/market/candles",
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/api/v2/spot/market/candles",
                                  params=params)
             data = r.json().get("data", [])
             out: list[OhlcvRow] = []
@@ -92,14 +101,14 @@ class BitgetConnector(BaseConnector):
                            limit: int = 100) -> list[dict]:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"symbol": symbol, "limit": limit}
-            r = await client.get(f"{REST_BASE}/api/v2/spot/market/fills",
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/api/v2/spot/market/fills",
                                  params=params)
             return r.json().get("data", [])
 
     async def fetch_orderbook(self, symbol: str, limit: int = 20) -> dict:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"symbol": symbol, "limit": limit}
-            r = await client.get(f"{REST_BASE}/api/v2/spot/market/orderbook",
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/api/v2/spot/market/orderbook",
                                  params=params)
             return r.json().get("data", {})
 

@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from radar.connectors.capability import CapabilityMatrix
+from radar.connectors.smart_connection import SmartConnection
 
 
 def _now_utc() -> str:
@@ -82,6 +83,7 @@ class BaseConnector(ABC):
         self.timeout_ws_connect = timeout_ws_connect
         self.timeout_ws_first_msg = timeout_ws_first_msg
         self._capabilities: CapabilityMatrix | None = None
+        self.smart_connection = SmartConnection()
 
     # ── اختبار الاتصال ──────────────────────────────
 
@@ -130,6 +132,12 @@ class BaseConnector(ABC):
         return self._capabilities
 
     # ── أدوات مساعدة ─────────────────────────────────
+
+    async def request_with_retry(self, request_fn, *args, **kwargs):
+        return await self.smart_connection.request(request_fn, *args, **kwargs)
+
+    async def diagnose_endpoint_dns(self, host: str, *, port: int = 443) -> dict[str, Any]:
+        return await self.smart_connection.diagnose_dns(host, port=port)
 
     def pick_test_symbol(self, markets: list[MarketInfo]) -> str | None:
         """يختار زوج اختبار مناسب (BTC/USDT أولًا، وإلا أي زوج نشط)."""

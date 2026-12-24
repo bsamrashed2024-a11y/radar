@@ -1,0 +1,86 @@
+name: Unit 04 Connector Tests
+
+on:
+  push:
+    branches:
+      - fix/unit-04-connectors
+    paths:
+      - "backend/**"
+      - ".github/workflows/unit04-tests.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "backend/**"
+      - ".github/workflows/unit04-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unit04-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit04:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install dependencies
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run complete backend test suite
+        working-directory: backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
+          PYTEST_ASYNCIO_DEFAULT_FIXTURE_LOOP_SCOPE: function
+        run: pytest tests -q --tb=short --html=report.html --self-contained-html
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit04-backend-test-report
+          path: backend/report.html
+          if-no-files-found: warn
+          retention-days: 14
+
+  live-connectivity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install connector dependencies
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install "websockets>=13,<16"
+      - name: Probe real public REST and WebSocket endpoints
+        working-directory: backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
+        run: python scripts/probe_exchange_connectivity.py
+      - name: Upload real connectivity evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit04-real-connectivity-report
+          path: backend/exchange-connectivity.json
+          if-no-files-found: error
+          retention-days: 30

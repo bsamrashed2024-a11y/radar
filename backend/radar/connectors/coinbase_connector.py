@@ -6,6 +6,8 @@
 """
 from __future__ import annotations
 
+import asyncio
+
 from datetime import datetime, timezone
 
 import httpx
@@ -26,12 +28,12 @@ class CoinbaseConnector(BaseConnector):
         t0 = datetime.now(timezone.utc)
         try:
             async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
-                r = await client.get(f"{REST_BASE}/time")
+                r = await self.request_with_retry(client.get, f"{REST_BASE}/time")
                 latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
-                if r.status_code == 403:
+                if r.status_code == 451:
                     return ConnTestResult(self.exchange_id, "rest", "geo_blocked",
-                                          latency_ms, "HTTP 403",
-                                          details={"http_status": 403})
+                                          latency_ms, f"HTTP {r.status_code}",
+                                          details={"http_status": r.status_code})
                 if r.status_code == 200:
                     return ConnTestResult(self.exchange_id, "rest", "ok",
                                           latency_ms, details={"http_status": 200})
@@ -39,28 +41,42 @@ class CoinbaseConnector(BaseConnector):
                                       latency_ms, f"HTTP {r.status_code}")
         except Exception as e:
             return ConnTestResult(self.exchange_id, "rest",
-                                  "timeout" if "timeout" in str(e).lower() else "unavailable",
+                                  "timeout" if isinstance(e, TimeoutError) or "timeout" in type(e).__name__.lower() else "unavailable",
                                   error=str(e))
 
     async def test_ws(self, test_symbol: str | None = None) -> ConnTestResult:
         t0 = datetime.now(timezone.utc)
         try:
             import websockets
-            async with websockets.connect(WS_URL, open_timeout=self.timeout_ws_connect) as ws:
-                sub = '{"type":"subscribe","product_ids":["BTC-USD"],"channels":["ticker"]}'
-                await ws.send(sub)
-                msg = await ws.recv()
+            async with websockets.connect(
+                WS_URL, open_timeout=self.timeout_ws_connect
+            ) as ws:
+                await ws.send('{"type":"subscribe","product_ids":["BTC-USD"],"channels":["ticker"]}')
+                msg = await asyncio.wait_for(
+                    ws.recv(), timeout=self.timeout_ws_first_msg
+                )
                 latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
-                return ConnTestResult(self.exchange_id, "ws", "ok", latency_ms,
-                                      details={"first_msg_size": len(str(msg))})
-        except Exception as e:
-            return ConnTestResult(self.exchange_id, "ws",
-                                  "timeout" if "timeout" in str(e).lower() else "unavailable",
-                                  error=str(e))
+                return ConnTestResult(
+                    self.exchange_id, "ws", "ok", latency_ms,
+                    details={"first_msg_size": len(str(msg))},
+                )
+        except Exception as exc:
+            response = getattr(exc, "response", None)
+            http_status = getattr(response, "status_code", None)
+            status = (
+                "geo_blocked" if http_status == 451 else
+                "timeout" if isinstance(exc, (TimeoutError, asyncio.TimeoutError))
+                or "timeout" in type(exc).__name__.lower() else
+                "unavailable"
+            )
+            return ConnTestResult(
+                self.exchange_id, "ws", status, error=str(exc),
+                details={"http_status": http_status} if http_status is not None else {},
+            )
 
     async def fetch_markets(self) -> list[MarketInfo]:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
-            r = await client.get(f"{REST_BASE}/products")
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/products")
             data = r.json()
             out: list[MarketInfo] = []
             for s in data:
@@ -82,7 +98,7 @@ class CoinbaseConnector(BaseConnector):
                        "4h": 14400, "1d": 86400}.get(timeframe, 3600)
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"granularity": granularity}
-            r = await client.get(f"{REST_BASE}/products/{symbol}/candles",
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/products/{symbol}/candles",
                                  params=params)
             data = r.json()
             out: list[OhlcvRow] = []
@@ -98,13 +114,13 @@ class CoinbaseConnector(BaseConnector):
     async def fetch_trades(self, symbol: str, since: str | None = None,
                            limit: int = 100) -> list[dict]:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
-            r = await client.get(f"{REST_BASE}/products/{symbol}/trades")
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/products/{symbol}/trades")
             return r.json()[:limit]
 
     async def fetch_orderbook(self, symbol: str, limit: int = 20) -> dict:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"level": 2}
-            r = await client.get(f"{REST_BASE}/products/{symbol}/book", params=params)
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/products/{symbol}/book", params=params)
             return r.json()
 
     async def fetch_derivatives(self, symbol: str | None = None) -> dict | None:

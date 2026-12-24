@@ -1,6 +1,8 @@
 """HTX Connector — موصل مستقل لمنصة HTX (سابقًا Huobi)."""
 from __future__ import annotations
 
+import asyncio
+
 from datetime import datetime, timezone
 
 import httpx
@@ -21,12 +23,12 @@ class HTXConnector(BaseConnector):
         t0 = datetime.now(timezone.utc)
         try:
             async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
-                r = await client.get(f"{REST_BASE}/v1/common/timestamp")
+                r = await self.request_with_retry(client.get, f"{REST_BASE}/v1/common/timestamp")
                 latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
-                if r.status_code == 403:
+                if r.status_code == 451:
                     return ConnTestResult(self.exchange_id, "rest", "geo_blocked",
-                                          latency_ms, "HTTP 403",
-                                          details={"http_status": 403})
+                                          latency_ms, f"HTTP {r.status_code}",
+                                          details={"http_status": r.status_code})
                 if r.status_code == 200:
                     return ConnTestResult(self.exchange_id, "rest", "ok",
                                           latency_ms, details={"http_status": 200})
@@ -34,7 +36,7 @@ class HTXConnector(BaseConnector):
                                       latency_ms, f"HTTP {r.status_code}")
         except Exception as e:
             return ConnTestResult(self.exchange_id, "rest",
-                                  "timeout" if "timeout" in str(e).lower() else "unavailable",
+                                  "timeout" if isinstance(e, TimeoutError) or "timeout" in type(e).__name__.lower() else "unavailable",
                                   error=str(e))
 
     async def test_ws(self, test_symbol: str | None = None) -> ConnTestResult:
@@ -44,18 +46,25 @@ class HTXConnector(BaseConnector):
             async with websockets.connect(WS_URL, open_timeout=self.timeout_ws_connect) as ws:
                 sub = '{"sub":"market.btcusdt.ticker","id":"1"}'
                 await ws.send(sub)
-                msg = await ws.recv()
+                msg = await asyncio.wait_for(ws.recv(), timeout=self.timeout_ws_first_msg)
                 latency_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
                 return ConnTestResult(self.exchange_id, "ws", "ok", latency_ms,
                                       details={"first_msg_size": len(str(msg))})
         except Exception as e:
-            return ConnTestResult(self.exchange_id, "ws",
-                                  "timeout" if "timeout" in str(e).lower() else "unavailable",
-                                  error=str(e))
+            response = getattr(e, "response", None)
+            http_status = getattr(response, "status_code", None)
+            status = "geo_blocked" if http_status == 451 else (
+                "timeout" if isinstance(e, TimeoutError) or "timeout" in type(e).__name__.lower()
+                else "unavailable"
+            )
+            return ConnTestResult(
+                self.exchange_id, "ws", status, error=str(e),
+                details={"http_status": http_status} if http_status is not None else {},
+            )
 
     async def fetch_markets(self) -> list[MarketInfo]:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
-            r = await client.get(f"{REST_BASE}/v1/common/symbols")
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/v1/common/symbols")
             data = r.json().get("data", [])
             out: list[MarketInfo] = []
             for s in data:
@@ -79,7 +88,7 @@ class HTXConnector(BaseConnector):
         sym = symbol.replace("/", "").lower()
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"symbol": sym, "period": period, "size": limit}
-            r = await client.get(f"{REST_BASE}/market/history/kline", params=params)
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/market/history/kline", params=params)
             data = r.json().get("data", [])
             out: list[OhlcvRow] = []
             for k in data:
@@ -97,14 +106,14 @@ class HTXConnector(BaseConnector):
         sym = symbol.replace("/", "").lower()
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"symbol": sym, "size": limit}
-            r = await client.get(f"{REST_BASE}/market/history/trade", params=params)
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/market/history/trade", params=params)
             return r.json().get("data", [])
 
     async def fetch_orderbook(self, symbol: str, limit: int = 20) -> dict:
         sym = symbol.replace("/", "").lower()
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
             params = {"symbol": sym, "depth": limit, "type": "step0"}
-            r = await client.get(f"{REST_BASE}/market/depth", params=params)
+            r = await self.request_with_retry(client.get, f"{REST_BASE}/market/depth", params=params)
             return r.json().get("tick", {})
 
     async def fetch_derivatives(self, symbol: str | None = None) -> dict | None:
