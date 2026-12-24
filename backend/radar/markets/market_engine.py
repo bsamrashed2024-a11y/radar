@@ -77,7 +77,9 @@ class MarketEngine:
                         received += 1
                         written += 1
                 elif source_id == "fred":
-                    data = self.fred.fetch_observations(instrument.source_symbol)
+                    data = self.fred.fetch_observations(
+                        instrument.source_symbol, include_vintages=True
+                    )
                     received = len(data["observations"])
                     for obs in data["observations"]:
                         self.repo.save_macro_observation(
