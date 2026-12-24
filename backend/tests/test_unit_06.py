@@ -510,6 +510,26 @@ def test_engine_persists_http_geo_block_in_source_status(db):
     ).fetchall()
     assert [row["status"] for row in ingestion] == ["failed", "skipped"]
 
+    missing_fred = instrument(
+        id="missing_fred", market_type="macro", symbol="FEDFUNDS",
+        name="Federal funds", instrument_type="macro", price_type="macro_value",
+        source_id="fred", source_symbol="FEDFUNDS",
+    )
+    class MissingFred:
+        def fetch_observations(self, *args, **kwargs):
+            raise FredUnavailable("fred_api_key_missing")
+        def close(self):
+            pass
+    fred_engine = MarketEngine(
+        db, registry=InstrumentRegistry([missing_fred]), yahoo=EmptySource(),
+        fred=MissingFred(), eia=EmptySource(),
+    )
+    fred_engine.run_once()
+    fred_status = db.execute(
+        "SELECT status FROM market_source_status WHERE source_id='fred'"
+    ).fetchone()
+    assert fred_status["status"] == "credentials_missing"
+
 
 def test_scheduler_rejects_invalid_mode_and_short_interval():
     with pytest.raises(ValueError, match="invalid_market_run_mode"):
