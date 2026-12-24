@@ -196,6 +196,7 @@ class StreamEngine:
             raise ValueError("invalid_websocket_reconnect_backoff")
         self._ws_stop = asyncio.Event()
         self._ws_tasks: dict[tuple[str, str], asyncio.Task] = {}
+        self._ws_active: set[tuple[str, str]] = set()
         self.db_path = str(db_path) if db_path else None
         self.market_resolver = market_resolver or (
             self._resolve_registered_market if self.db_path else None
@@ -275,12 +276,15 @@ class StreamEngine:
             self._subscription_market_ids.pop(key, None)
             await self.scheduler.remove_job(f"{exchange_id}:{symbol}:ticker")
             task = self._ws_tasks.pop((exchange_id, symbol), None)
+            self._ws_active.discard((exchange_id, symbol))
             if task is not None:
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
         return removed
 
     async def _poll_ticker(self, exchange_id: str, symbol: str, market_id: str) -> None:
+        if (exchange_id, symbol) in self._ws_active:
+            return
         source_id = exchange_id
         started = self.latency.begin()
         latency_recorded = False
@@ -337,12 +341,17 @@ class StreamEngine:
                         data_type="ticker", payload=normalized.row, source_id=exchange_id,
                         market_id=market_id, symbol=symbol, source_ts=source_ts, raw_sample=raw,
                     ))
+                    self._ws_active.add((exchange_id, symbol))
                     self.health.record_success(exchange_id)
                 await adapter.stream(symbol, on_ticker, self._ws_stop)
+                self._ws_active.discard((exchange_id, symbol))
+                if not self._ws_stop.is_set():
+                    raise ConnectionError("websocket_stream_ended_unexpectedly")
                 delay = self.reconnect_min_seconds
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
+                self._ws_active.discard((exchange_id, symbol))
                 self.health.record_error(exchange_id, f"websocket:{type(exc).__name__}:{exc}")
                 logger.warning("websocket disconnected exchange=%s symbol=%s: %s", exchange_id, symbol, exc)
                 try:
@@ -391,6 +400,7 @@ class StreamEngine:
         if ws_tasks:
             await asyncio.gather(*ws_tasks, return_exceptions=True)
         self._ws_tasks.clear()
+        self._ws_active.clear()
         await self.scheduler.stop()
         for exchange_id, _, _ in self.subscriptions.clear():
             self.health.record_disconnected(exchange_id)
