@@ -79,8 +79,10 @@ class MarketEngine:
                         received += 1
                         written += 1
                 elif source_id == "fred":
+                    latest_vintage = self.repo.latest_macro_vintage(instrument.id, source_id)
                     data = self.fred.fetch_observations(
-                        instrument.source_symbol, include_vintages=True
+                        instrument.source_symbol, include_vintages=True,
+                        vintage_start=latest_vintage,
                     )
                     received = len(data["observations"])
                     for obs in data["observations"]:
