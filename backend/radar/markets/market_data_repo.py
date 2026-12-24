@@ -115,6 +115,15 @@ class MarketDataRepo:
         received = now_utc()
         source_ts = observation.get("source_ts")
         normalized = normalize_observation({"source_ts": source_ts}, received_at=received)
+        prior = self.conn.execute(
+            """SELECT value FROM macro_data
+               WHERE instrument_id=? AND source_id=? AND observation_date=?
+               ORDER BY realtime_start DESC LIMIT 1""",
+            (instrument_id, source_id, observation["observation_date"]),
+        ).fetchone()
+        revised = bool(
+            prior is not None and float(prior["value"]) != float(observation["value"])
+        ) or bool(observation.get("is_revised", False))
         self.conn.execute(
             """INSERT INTO macro_data
             (id,instrument_id,source_id,data_category,observation_date,value,unit,source_ts,
@@ -129,7 +138,7 @@ class MarketDataRepo:
             (str(uuid4()), instrument_id, source_id, category, observation["observation_date"],
              float(observation["value"]), unit or observation.get("unit"), normalized["source_ts"],
              received, observation.get("realtime_start"), observation.get("realtime_end"),
-             int(bool(observation.get("is_revised", False))), int(normalized["clock_skew_suspected"]),
+             int(revised), int(normalized["clock_skew_suspected"]),
              source_reliability, observation.get("notes")),
         )
 
