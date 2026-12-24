@@ -321,6 +321,9 @@ def test_repo_saves_quote_with_provenance(db):
     repo.save_quote("sample", {"source_id": "yahoo_finance", "source_ts": "2026-01-01T00:00:00Z",
                                "received_at": "2026-01-01T00:00:03Z", "price": 100,
                                "fetch_latency_ms": 25, "source_reliability": 0.7})
+    with pytest.raises(ValueError, match="quote_invalid_price"):
+        repo.save_quote("sample", {"source_id": "yahoo_finance",
+                                   "source_ts": "2026-01-01T00:00:01Z", "price": float("nan")})
     row = db.execute("SELECT * FROM external_quotes").fetchone()
     assert row["data_age_seconds"] == 3 and row["fetch_latency_ms"] == 25
 
