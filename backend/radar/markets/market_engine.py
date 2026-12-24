@@ -47,6 +47,8 @@ class MarketEngine:
         source_errors: dict[str, str] = {}
         for instrument in self.registry.all():
             totals["instruments_seen"] += 1
+            if instrument.coverage_status == "DISABLED":
+                continue
             source_id = instrument.source_id
             started = now_utc()
             received = 0
