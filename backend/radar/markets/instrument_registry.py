@@ -49,6 +49,35 @@ DEFAULT_INSTRUMENTS: tuple[Instrument, ...] = (
     Instrument("fed_funds", "macro", "FEDFUNDS", "Federal funds effective rate", "macro", "macro_value", "fred", "FEDFUNDS", "%", "percent", coverage_status="ADAPTER_REQUIRED", reliability=0.95),
     Instrument("cpi", "macro", "CPIAUCSL", "Consumer Price Index", "macro", "macro_value", "fred", "CPIAUCSL", "index", "index points", coverage_status="ADAPTER_REQUIRED", reliability=0.95),
     Instrument("eia_crude_inventory", "macro", "WCESTUS1", "US commercial crude oil inventories", "inventory", "macro_value", "eia", "PET.WCESTUS1.W", "thousand barrels", "thousand barrels", coverage_status="ADAPTER_REQUIRED", reliability=0.95),
+
+    # FRED / ALFRED macro series. These remain unavailable until a free API key is configured.
+    Instrument("us5y_fred", "macro", "US5Y", "US Treasury 5Y constant maturity yield", "yield", "yield_percent", "fred", "DGS5", "%", "percent", coverage_status="ADAPTER_REQUIRED", reliability=0.95),
+    Instrument("us10y_fred", "macro", "US10Y_FRED", "US Treasury 10Y constant maturity yield", "yield", "yield_percent", "fred", "DGS10", "%", "percent", coverage_status="ADAPTER_REQUIRED", reliability=0.95),
+    Instrument("us30y_fred", "macro", "US30Y", "US Treasury 30Y constant maturity yield", "yield", "yield_percent", "fred", "DGS30", "%", "percent", coverage_status="ADAPTER_REQUIRED", reliability=0.95),
+    Instrument("unemployment_rate", "macro", "UNRATE", "US unemployment rate", "macro", "macro_value", "fred", "UNRATE", "%", "percent", coverage_status="ADAPTER_REQUIRED", reliability=0.95),
+    Instrument("real_gdp", "macro", "GDPC1", "US real GDP", "macro", "macro_value", "fred", "GDPC1", "USD", "billions of chained 2017 dollars", coverage_status="ADAPTER_REQUIRED", reliability=0.95),
+    Instrument("pce_price_index", "macro", "PCEPI", "US PCE price index", "macro", "macro_value", "fred", "PCEPI", "index", "index points", coverage_status="ADAPTER_REQUIRED", reliability=0.95),
+    # Priority individual equities. Registry accepts additional instruments without a fixed cap.
+    Instrument("stock_nvda", "equities", "NVDA", "NVIDIA", "equity", "price", "yahoo_finance", "NVDA", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_msft", "equities", "MSFT", "Microsoft", "equity", "price", "yahoo_finance", "MSFT", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_aapl", "equities", "AAPL", "Apple", "equity", "price", "yahoo_finance", "AAPL", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_tsla", "equities", "TSLA", "Tesla", "equity", "price", "yahoo_finance", "TSLA", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_meta", "equities", "META", "Meta Platforms", "equity", "price", "yahoo_finance", "META", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_googl", "equities", "GOOGL", "Alphabet Class A", "equity", "price", "yahoo_finance", "GOOGL", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_amzn", "equities", "AMZN", "Amazon", "equity", "price", "yahoo_finance", "AMZN", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_coin", "equities", "COIN", "Coinbase", "equity", "price", "yahoo_finance", "COIN", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_mstr", "equities", "MSTR", "Strategy", "equity", "price", "yahoo_finance", "MSTR", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_mara", "equities", "MARA", "MARA Holdings", "equity", "price", "yahoo_finance", "MARA", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_riot", "equities", "RIOT", "Riot Platforms", "equity", "price", "yahoo_finance", "RIOT", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_amd", "equities", "AMD", "Advanced Micro Devices", "equity", "price", "yahoo_finance", "AMD", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_tsm", "equities", "TSM", "Taiwan Semiconductor ADR", "equity", "price", "yahoo_finance", "TSM", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_asml", "equities", "ASML", "ASML Holding ADR", "equity", "price", "yahoo_finance", "ASML", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_xom", "equities", "XOM", "Exxon Mobil", "equity", "price", "yahoo_finance", "XOM", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_cvx", "equities", "CVX", "Chevron", "equity", "price", "yahoo_finance", "CVX", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_nem", "equities", "NEM", "Newmont", "equity", "price", "yahoo_finance", "NEM", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_gold", "equities", "GOLD", "Gold Fields", "equity", "price", "yahoo_finance", "GOLD", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_fcx", "equities", "FCX", "Freeport-McMoRan", "equity", "price", "yahoo_finance", "FCX", "USD", "USD/share", reliability=0.55),
+    Instrument("stock_ccj", "equities", "CCJ", "Cameco", "equity", "price", "yahoo_finance", "CCJ", "USD", "USD/share", reliability=0.55),
 )
 
 
