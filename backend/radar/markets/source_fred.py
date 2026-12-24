@@ -113,7 +113,9 @@ class FredSource:
                     next_date = date.fromisoformat(vintage_values[index + 1][0])
                     vintage_end = (next_date - timedelta(days=1)).isoformat()
                 else:
-                    vintage_end = row.get("realtime_end") or "9999-12-31"
+                    # A vintage remains valid until a later revision for this
+                    # observation arrives; the repository closes it then.
+                    vintage_end = "9999-12-31"
                 expanded.append({
                     "observation_date": observation_date,
                     "value": value,
