@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radar — Unit 04/05 Engineering Evidence</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; }
+    body { max-width: 1050px; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.65; color: #17212b; }
+    h1, h2 { color: #123b5d; }
+    .status { padding: .8rem 1rem; border-inline-start: 5px solid #b45309; background: #fff7ed; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0 2rem; }
+    th, td { border: 1px solid #ccd5de; padding: .55rem .7rem; text-align: start; vertical-align: top; }
+    th { background: #edf4f8; }
+    code { direction: ltr; unicode-bidi: isolate; }
+    .muted { color: #536271; }
+  </style>
+</head>
+<body>
+  <h1>تقرير الأدلة الهندسية — الوحدتان 04 و05</h1>
+  <p>المستودع: <code>bsamrashed2024-a11y/radar</code> · الأساس: <code>main</code> عند <code>9d92b0211761c1164c2ab755f62b4e2fc09b9773</code> · الفرع: <code>feature/unit-05-stream-engine</code></p>
+  <p class="status"><strong>الحالة: PARTIAL — لا تعتبر الوحدة الخامسة مكتملة أو جاهزة للإنتاج.</strong> طبقة polling والتخزين والاختبارات المحلية موجودة؛ لكن محولات WebSocket الإنتاجية الخاصة بالمنصات العشر غير موصولة بالمحرك. لم تُشغّل اختبارات REST/WS الحية، ولذلك لا يوجد ادعاء باتصال Live أو Continuous.</p>
+
+  <h2>فحص البنية والمخاطر قبل التعديل</h2>
+  <ul>
+    <li>لم توجد ملفات <code>ARCHITECTURE.md</code> أو <code>SPECS-LOCKED.md</code> أو <code>UNITS.md</code> في نسخة المستودع.</li>
+    <li>الوحدات 1–3 موجودة في <code>backend/radar/db</code> و<code>backend/radar/quality</code> والاختبارات السابقة؛ لم تُعد كتابتها ولم تُعدّل مخطط قاعدة البيانات.</li>
+    <li>الوحدة 4 موجودة تحت <code>backend/radar/connectors</code> وتشمل المحولات العشرة، و<code>SmartConnection</code>، و<code>WSManager</code>، وكتّاب الأسواق والبيانات.</li>
+    <li>لم يكن هناك مسار <code>backend/radar/streams/</code> أو اختبارات للوحدة 5 قبل هذه التغييرات.</li>
+    <li>التاريخ أظهر دمج وحدة 4 في commit <code>9d92b02</code>. كان <code>main</code> نظيفًا عند بدء الفرع، ولم يُعدّل أو يُدمج.</li>
+    <li>اختبارات CI السابقة: نشر Pages على <code>main</code> نجح في run <code>51520644727</code>؛ واختبارات وحدة 4 على الفرع السابق نجحت في run <code>51519014911</code>. هذه ليست نتيجة CI للفرع الحالي.</li>
+  </ul>
+
+  <h2>مراجعة الوحدة 4 والإصلاحات</h2>
+  <table>
+    <thead><tr><th>النتيجة المثبتة</th><th>الإصلاح المحدود</th><th>الدليل</th></tr></thead>
+    <tbody>
+      <tr><td>اختبارات REST اعتبرت HTTP 200 نجاحًا دون فحص جسم API.</td><td>تحقق خاص ببنية ومحتوى استجابة كل منصة؛ الجسم غير الصحيح يعيد <code>partial</code> و<code>invalid_api_payload</code>.</td><td>اختبارات Mock لجميع المنصات العشر، بأجسام صالحة وغير صالحة.</td></tr>
+      <tr><td>لم توجد واجهة ticker خام اختيارية أو تطبيقات ticker للموصلات.</td><td>إضافة <code>fetch_ticker_raw</code> concrete (لا abstract) إلى BaseConnector وتطبيق REST للمنصات العشر؛ Gate.io يأخذ أول عنصر من القائمة الفعلية.</td><td>اختبارات استجابة dict الفارغة وغير الفارغة لجميع الموصلات؛ اختبار توافق subclass قديم.</td></tr>
+      <tr><td>كتابة الصفقات لا تمنع تكرار معرّف الصف ولا تعرض إحصاءات آخر كتابة.</td><td><code>BEGIN IMMEDIATE</code> عبر غلاف المعاملة، و<code>ON CONFLICT(id) DO NOTHING</code>، ومعرّف fingerprint ثابت عند غياب معرّف المنصة، وإحصاءات تُصحح عند ROLLBACK.</td><td>اختبار SQLite لمعرّفات مكررة، صفقة بلا ID، وتراجع معاملة بعد صف صالح.</td></tr>
+      <tr><td>لا يوجد مسار ticker داخلي ملائم لمعاملة العامل، وقراءة أحدث DQ لم تكسر تعادل الطابع الزمني بـrowid.</td><td>إضافة <code>write_ticker_in_transaction</code> دون إدارة معاملة، حفظ العينة الذرية في العامل، وترتيب DQ بـ<code>ORDER BY ts_utc DESC, rowid DESC</code>.</td><td>اختبارات COMMIT/ROLLBACK وحالة فشل إدخال العينة واختبار الطابع الزمني المتساوي.</td></tr>
+      <tr><td>لا توجد دالة حلّ هوية تفضّل ccxt_id.</td><td>إضافة <code>resolve_exchange_id</code> مع أولوية ccxt_id ثم id؛ لم تستخدم coin_identifiers لأزواج التداول.</td><td>اختبار تضارب TEST_FIXTURE بين id وccxt_id.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>الوحدة 5 — ما نُفّذ</h2>
+  <p>أُضيفت الملفات المطلوبة في <code>backend/radar/streams/</code>: <code>init.py</code> و<code>market_stream.py</code> و<code>buffer.py</code> و<code>polling_scheduler.py</code> و<code>latency_tracker.py</code> و<code>stream_health.py</code> و<code>rate_limiter.py</code> و<code>stale_data_detector.py</code> و<code>subscription_manager.py</code> و<code>stream_engine.py</code>، مع <code>__init__.py</code> لحزمة Python و<code>volume_kind.py</code> لدليل حجم التداول.</p>
+  <ul>
+    <li>صفوف ticker تطابق حقول <code>write_ticker</code> فقط. حقول الحجم الخام منفصلة عن حقول التحقق؛ Kraken يستخدم مفتاح الزوج الديناميكي و<code>v[1]</code>، وCoinbase لا يحصل على quote volume مصطنع.</li>
+    <li>طوابير مستقلة: ticker/orderbook بسياسة drop_oldest، وtrade/OHLCV دون إسقاط. تتضمن العناصر ack/nack وإعادة المحاولة وdead letters قابلة للاسترداد وdrain.</li>
+    <li>توثيق صريح بأن الطوابير في الذاكرة وليست تخزينًا دائمًا ضد انهيار العملية أو انقطاع الطاقة.</li>
+    <li>WriteWorker يستخدم <code>ThreadPoolExecutor(max_workers=1)</code>؛ إنشاء اتصال SQLite واستخدامه وإغلاقه داخل خيط العامل. حفظ ticker والعينة يتم في معاملة واحدة مع rollback عند الفشل.</li>
+    <li>Polling scheduler بجدولة غير متداخلة، rate limit منفصل لـREST وWebSocket، backoff، وإيقاف منظم. قيم التحديد محلية ومحافظة وليست ادعاءً بأنها حصص المنصات المنشورة.</li>
+    <li>حالة المصدر تبدأ disconnected؛ لا تصبح connected بمجرد بدء المحرك. الطوابع الزمنية المفقودة أو القديمة لا تُعامل كبيانات حديثة.</li>
+    <li>التحقق من VOLUME_KIND يقرأ العينة المخزنة ولا يجلب ticker جديدًا، ويسجل <code>scope</code> و<code>symbol</code> و<code>verified</code> و<code>conclusion</code>. الدليل محصور في (ccxt_id, symbol).</li>
+    <li>TOP20 يقرأ أحدث ticker المخزن لكل سوق، ويصنف stale/invalid/zero volume، ويسجل الأسواق المستبعدة ويفصل accepted_markets عن unique_coins. تحويل USD لـUSD/USDT/USDC/DAI تقريبي موثق بافتراض peg 1:1؛ لا يوجد تخمين لباقي أصول quote.</li>
+  </ul>
+
+  <h2>نتائج الاختبارات الفعلية</h2>
+  <table>
+    <thead><tr><th>النطاق</th><th>PASS</th><th>FAIL</th><th>NOT_RUN</th><th>النتيجة</th></tr></thead>
+    <tbody>
+      <tr><td>اختبارات Mock للوحدة 5 (<code>test_unit_05.py</code>)</td><td>78</td><td>0</td><td>0</td><td>PASS</td></tr>
+      <tr><td>تكامل الوحدة 5 وSQLite (<code>test_integration_05.py</code>)</td><td>17</td><td>0</td><td>0</td><td>PASS</td></tr>
+      <tr><td>اختبارات الوحدة 4 (الملفات الثلاثة)</td><td>105</td><td>0</td><td>0</td><td>PASS</td></tr>
+      <tr><td>الوحدتان 2 و3 وSmartConnection</td><td>112</td><td>0</td><td>0</td><td>PASS</td></tr>
+      <tr><td>مجموعة backend كاملة بعد التغيير</td><td>312</td><td>0</td><td>0</td><td>PASS — 67.78 ثانية</td></tr>
+      <tr><td>اختبارات REST الحية الاختيارية</td><td>0</td><td>0</td><td>10</td><td>NOT_RUN</td></tr>
+      <tr><td>اختبارات WebSocket الحية الاختيارية</td><td>0</td><td>0</td><td>8</td><td>NOT_RUN</td></tr>
+    </tbody>
+  </table>
+  <p>اختبارات الوحدة 5 الجديدة تحمل بيانات <code>MOCK</code>/<code>TEST_FIXTURE</code> ولا تتصل بمنصات تداول حقيقية. أعاد أمر المجموعة الكاملة <code>312 passed</code>. ظهرت فقط ملاحظة pytest-asyncio الموجودة عن نطاق event loop غير المحدد.</p>
+
+  <h2>الملفات والتوافق والقيود</h2>
+  <ul>
+    <li>تغييرات الكود محصورة في الموصلات والكتّاب ومخزن جودة البيانات ومسار streams واختبارات الوحدة 5 وهذا التقرير؛ لا تغييرات في وحدات 1–3 أو migrations أو الواجهة الأمامية.</li>
+    <li>لم تُشغّل اختبارات الشبكة الحقيقية محليًا. لا يوجد دليل على اتصال Live أو Continuous.</li>
+    <li><strong>قيد أساسي:</strong> StreamEngine ينفّذ polling REST ويستقبل MarketEvent من مصدر خارجي، لكن موصلات WebSocket الإنتاجية الخاصة بالمنصات العشر لم تُنفّذ/تُوصل إلى دورة المحرك. لذلك حالة التسليم PARTIAL وليست مكتملة.</li>
+    <li>GitHub Actions للـPR الحالي بدأ عند commit <code>e9038d4</code> لكنه انتهى <code>action_required</code> مع <code>jobs: []</code>؛ لم تُنفّذ خطوات CI. لم يتم تجاوز/اعتماد هذا الشرط. النتائج المحلية أعلاه هي دليل الاختبارات المتاح لهذا الفرع.</li>
+    <li>معرّف الصفقة المولد عند غياب معرّف المنصة هو fingerprint للحقول المتاحة؛ لا يمكن تمييز حدثين متطابقين تمامًا إذا لم توفر المنصة هوية فريدة.</li>
+    <li>فحوص secret-scanning المخصصة وparallel-validation/CodeQL غير متاحة كأدوات في هذه الجلسة؛ لم يُدّع تشغيلها.</li>
+  </ul>
+</body>
+</html>

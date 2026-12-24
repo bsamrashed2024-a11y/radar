@@ -36,7 +36,7 @@ class DataQualityRepo:
         return self.conn.execute(
             """SELECT * FROM data_quality
                WHERE source_id = ? AND metric = ?
-               ORDER BY ts_utc DESC LIMIT 1""",
+               ORDER BY ts_utc DESC, rowid DESC LIMIT 1""",
             (source_id, metric),
         ).fetchone()
 

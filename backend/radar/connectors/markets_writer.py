@@ -16,6 +16,23 @@ from enum import Enum
 from uuid import uuid4
 
 
+def resolve_exchange_id(conn: sqlite3.Connection, exchange_ref: str) -> str | None:
+    """Resolve a platform reference, preferring its canonical ccxt_id."""
+    if not isinstance(exchange_ref, str) or not exchange_ref:
+        return None
+    row = conn.execute(
+        "SELECT id FROM exchanges WHERE ccxt_id = ? LIMIT 1",
+        (exchange_ref,),
+    ).fetchone()
+    if row is not None:
+        return row[0]
+    row = conn.execute(
+        "SELECT id FROM exchanges WHERE id = ? LIMIT 1",
+        (exchange_ref,),
+    ).fetchone()
+    return row[0] if row is not None else None
+
+
 def _now_utc() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 

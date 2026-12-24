@@ -124,6 +124,14 @@ class BaseConnector(ABC):
     async def fetch_derivatives(self, symbol: str | None = None) -> dict | None:
         """جلب بيانات المشتقات (funding, OI, ...) إن كانت مدعومة."""
 
+    async def fetch_ticker_raw(self, symbol: str) -> dict | None:
+        """Return the exchange's raw ticker, or None when not implemented.
+
+        This intentionally remains concrete to preserve compatibility with
+        existing and test-only BaseConnector subclasses.
+        """
+        return None
+
     # ── القدرات ─────────────────────────────────────
 
     def capabilities(self) -> CapabilityMatrix:

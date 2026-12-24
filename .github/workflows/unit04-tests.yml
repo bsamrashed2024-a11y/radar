@@ -76,11 +76,19 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/backend
         run: python scripts/probe_exchange_connectivity.py
+      - name: Probe new StreamEngine WebSocket ticker adapters
+        continue-on-error: true
+        working-directory: backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
+        run: python scripts/probe_stream_websocket_adapters.py
       - name: Upload real connectivity evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: unit04-real-connectivity-report
-          path: backend/exchange-connectivity.json
-          if-no-files-found: error
+          name: unit05-real-connectivity-evidence
+          path: |
+            backend/exchange-connectivity.json
+            backend/stream-websocket-connectivity.json
+          if-no-files-found: warn
           retention-days: 30

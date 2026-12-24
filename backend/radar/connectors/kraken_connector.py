@@ -11,6 +11,7 @@ from radar.connectors.base import (
     BaseConnector, ConnTestResult, MarketInfo, OhlcvRow,
 )
 from radar.connectors.capability import CapabilityMatrix, CapabilityValue
+from radar.connectors.response_validation import valid_rest_probe
 
 REST_BASE = "https://api.kraken.com"
 WS_URL = "wss://ws.kraken.com"
@@ -29,9 +30,15 @@ class KrakenConnector(BaseConnector):
                     return ConnTestResult(self.exchange_id, "rest", "geo_blocked",
                                           latency_ms, f"HTTP {r.status_code}",
                                           details={"http_status": r.status_code})
-                if r.status_code == 200:
+                if r.status_code == 200 and valid_rest_probe(r, self.exchange_id):
                     return ConnTestResult(self.exchange_id, "rest", "ok",
                                           latency_ms, details={"http_status": 200})
+                if r.status_code == 200:
+                    return ConnTestResult(
+                        self.exchange_id, "rest", "partial", latency_ms,
+                        "invalid_api_payload",
+                        details={"http_status": 200, "payload_valid": False},
+                    )
                 return ConnTestResult(self.exchange_id, "rest", "partial",
                                       latency_ms, f"HTTP {r.status_code}")
         except Exception as e:
@@ -68,6 +75,16 @@ class KrakenConnector(BaseConnector):
                 self.exchange_id, "ws", status, error=str(exc),
                 details={"http_status": http_status} if http_status is not None else {},
             )
+
+    async def fetch_ticker_raw(self, symbol: str) -> dict | None:
+        async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
+            response = await self.request_with_retry(
+                client.get, f"{REST_BASE}/0/public/Ticker",
+                params={"pair": symbol},
+            )
+            response.raise_for_status()
+            payload = response.json()
+            return payload if isinstance(payload, dict) and payload else None
 
     async def fetch_markets(self) -> list[MarketInfo]:
         async with httpx.AsyncClient(timeout=self.timeout_rest) as client:
