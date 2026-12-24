@@ -64,6 +64,9 @@ class EiaSource:
             except (KeyError, TypeError, ValueError):
                 continue
             observations.append({"observation_date": row.get("period"), "value": value, "unit": row.get("units")})
+        received_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+        for observation in observations:
+            observation["received_at"] = received_at
         return {
             "source_id": self.SOURCE_ID, "series_id": series_id,
             "received_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
