@@ -112,7 +112,7 @@ class MarketDataRepo:
     def save_macro_observation(self, instrument_id: str, source_id: str, category: str,
                                observation: dict, *, unit: str | None = None,
                                source_reliability: float | None = None) -> None:
-        received = now_utc()
+        received = observation.get("received_at") or now_utc()
         source_ts = observation.get("source_ts")
         normalized = normalize_observation({"source_ts": source_ts}, received_at=received)
         prior = self.conn.execute(
