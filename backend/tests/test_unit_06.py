@@ -416,6 +416,7 @@ def test_repo_eia_macro_without_vintage_is_idempotent_and_logs_status(db):
     repo.save_macro_observation("eia_inventory", "eia", "inventory", obs)
     repo.save_macro_observation("eia_inventory", "eia", "inventory", obs)
     assert db.execute("SELECT COUNT(*) FROM macro_data").fetchone()[0] == 1
+    assert db.execute("SELECT is_revised FROM macro_data").fetchone()[0] is None
     repo.set_source_status("fred", "ok")
     repo.log_ingestion(source_id="fred", operation="collect", status="success",
                        started_at="2026-01-01T00:00:00Z", records_received=1, records_written=1)
