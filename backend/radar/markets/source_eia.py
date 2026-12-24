@@ -51,6 +51,9 @@ class EiaSource:
                 raise SourceUnavailable("eia_rate_limited")
             response.raise_for_status()
             payload = response.json()
+        except httpx.HTTPStatusError as exc:
+            status = exc.response.status_code
+            raise SourceUnavailable(f"eia_request_failed:http_status_{status}") from exc
         except (httpx.HTTPError, ValueError) as exc:
             raise SourceUnavailable(f"eia_request_failed:{type(exc).__name__}") from exc
         rows = (payload.get("response") or {}).get("data") or []
