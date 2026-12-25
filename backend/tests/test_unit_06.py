@@ -297,6 +297,13 @@ def test_goldprice_rejects_old_computed_at_even_if_provider_says_not_stale():
         GoldPriceSource(client=goldprice_client(payload=goldprice_payload(row))).fetch_spot("XAU-USD-SPOT")
 
 
+def test_goldprice_rejects_future_provider_timestamp():
+    future_time = (datetime.now(timezone.utc) + timedelta(minutes=5)).isoformat()
+    row = {**goldprice_payload()["symbols"][0], "computed_at": future_time}
+    with pytest.raises(GoldPriceUnavailable, match="future_source_timestamp"):
+        GoldPriceSource(client=goldprice_client(payload=goldprice_payload(row))).fetch_spot("XAU-USD-SPOT")
+
+
 def test_goldprice_rejects_naive_provider_timestamp():
     row = {**goldprice_payload()["symbols"][0], "computed_at": "2026-10-19T12:45:06"}
     with pytest.raises(GoldPriceUnavailable, match="naive_source_timestamp"):
@@ -726,6 +733,29 @@ def test_engine_collects_delayed_gold_spot_with_provenance(db):
     assert instrument_row["coverage_status"] == "PARTIAL"
     assert instrument_row["expected_delay_seconds"] == 900
     assert status["status"] == "ok"
+
+
+def test_engine_does_not_repersist_goldprice_cache_hit(db):
+    class CachedGoldPrice:
+        def fetch_spot(self, symbol):
+            return {"cache_hit": True}
+        def close(self):
+            pass
+
+    gold = instrument(
+        id="gold_cached", symbol="XAUUSD", name="Gold spot",
+        source_id="goldprice_dev", source_symbol="XAU-USD-SPOT",
+        expected_delay_seconds=900, coverage_status="PARTIAL",
+    )
+    engine = MarketEngine(
+        db, registry=InstrumentRegistry([gold]), yahoo=EmptySource(),
+        fred=EmptySource(), eia=EmptySource(), goldprice=CachedGoldPrice(),
+    )
+    result = engine.run_once()
+    log = db.execute("SELECT status,error_code FROM market_ingestion_log").fetchone()
+    assert result["skipped"] == 1 and result["quotes_written"] == 0
+    assert db.execute("SELECT COUNT(*) FROM external_quotes").fetchone()[0] == 0
+    assert log["status"] == "skipped" and log["error_code"] == "provider_cache_hit"
 
 
 def test_engine_batch_collection_writes_quote(db):
