@@ -187,54 +187,62 @@ class MarketDataRepo:
         # SQLite UNIQUE keys treat NULL values as distinct. Use an explicit
         # non-vintage sentinel so repeated EIA observations upsert, not duplicate.
         realtime_start = observation.get("realtime_start") or "0001-01-01"
-        prior = self.conn.execute(
-            """SELECT value,realtime_start FROM macro_data
-               WHERE instrument_id=? AND source_id=? AND observation_date=?
-                 AND realtime_start < ? AND realtime_start != '0001-01-01'
-               ORDER BY realtime_start DESC LIMIT 1""",
-            (instrument_id, source_id, observation["observation_date"], realtime_start),
-        ).fetchone()
-        # is_revised describes this vintage only; it must not leak forward from
-        # an older revised vintage or be cleared by an idempotent re-ingestion.
-        if realtime_start == "0001-01-01":
-            # EIA's API does not provide ALFRED-style vintages; revision state
-            # is unknown unless a provider explicitly supplies it.
-            revised = observation.get("is_revised")
-        else:
-            revised = bool(
-                prior is not None and float(prior["value"]) != float(observation["value"])
-            ) or bool(observation.get("is_revised", False))
-        if prior is not None and realtime_start != "0001-01-01":
-            previous_end = (date.fromisoformat(realtime_start) - timedelta(days=1)).isoformat()
-            self.conn.execute(
-                """UPDATE macro_data SET realtime_end=?
+        savepoint = f"macro_vintage_{uuid4().hex}"
+        self.conn.execute(f"SAVEPOINT {savepoint}")
+        try:
+            prior = self.conn.execute(
+                """SELECT value,realtime_start FROM macro_data
                    WHERE instrument_id=? AND source_id=? AND observation_date=?
-                     AND realtime_start=?""",
-                (previous_end, instrument_id, source_id, observation["observation_date"],
-                 prior["realtime_start"]),
+                     AND realtime_start < ? AND realtime_start != '0001-01-01'
+                   ORDER BY realtime_start DESC LIMIT 1""",
+                (instrument_id, source_id, observation["observation_date"], realtime_start),
+            ).fetchone()
+            # is_revised describes this vintage only; it must not leak forward from
+            # an older revised vintage or be cleared by an idempotent re-ingestion.
+            if realtime_start == "0001-01-01":
+                # EIA's API does not provide ALFRED-style vintages; revision state
+                # is unknown unless a provider explicitly supplies it.
+                revised = observation.get("is_revised")
+            else:
+                revised = bool(
+                    prior is not None and float(prior["value"]) != float(observation["value"])
+                ) or bool(observation.get("is_revised", False))
+            if prior is not None and realtime_start != "0001-01-01":
+                previous_end = (date.fromisoformat(realtime_start) - timedelta(days=1)).isoformat()
+                self.conn.execute(
+                    """UPDATE macro_data SET realtime_end=?
+                       WHERE instrument_id=? AND source_id=? AND observation_date=?
+                         AND realtime_start=?""",
+                    (previous_end, instrument_id, source_id, observation["observation_date"],
+                     prior["realtime_start"]),
+                )
+            self.conn.execute(
+                """INSERT INTO macro_data
+                (id,instrument_id,source_id,data_category,observation_date,value,unit,source_ts,
+                 received_at,realtime_start,realtime_end,is_realtime,is_revised,is_derived,
+                 conflicting_sources,clock_skew_suspected,source_reliability,notes)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                ON CONFLICT(instrument_id,source_id,observation_date,realtime_start) DO UPDATE SET
+                  value=excluded.value,unit=excluded.unit,source_ts=excluded.source_ts,
+                  received_at=excluded.received_at,realtime_end=excluded.realtime_end,
+                  is_realtime=excluded.is_realtime,is_revised=excluded.is_revised,
+                  is_derived=excluded.is_derived,conflicting_sources=excluded.conflicting_sources,
+                  clock_skew_suspected=excluded.clock_skew_suspected,
+                  source_reliability=excluded.source_reliability,notes=excluded.notes""",
+                (str(uuid4()), instrument_id, source_id, category, observation["observation_date"],
+                 macro_value, unit or observation.get("unit"), normalized["source_ts"],
+                 normalized["received_at"], realtime_start, observation.get("realtime_end"),
+                 int(bool(observation.get("is_realtime", False))), int(revised) if revised is not None else None,
+                 int(bool(observation.get("is_derived", False))),
+                 json.dumps(observation.get("conflicting_sources"), ensure_ascii=False, sort_keys=True)
+                 if observation.get("conflicting_sources") is not None else None,
+                 int(normalized["clock_skew_suspected"]), source_reliability, observation.get("notes")),
             )
-        self.conn.execute(
-            """INSERT INTO macro_data
-            (id,instrument_id,source_id,data_category,observation_date,value,unit,source_ts,
-             received_at,realtime_start,realtime_end,is_realtime,is_revised,is_derived,
-             conflicting_sources,clock_skew_suspected,source_reliability,notes)
-            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-            ON CONFLICT(instrument_id,source_id,observation_date,realtime_start) DO UPDATE SET
-              value=excluded.value,unit=excluded.unit,source_ts=excluded.source_ts,
-              received_at=excluded.received_at,realtime_end=excluded.realtime_end,
-              is_realtime=excluded.is_realtime,is_revised=excluded.is_revised,
-              is_derived=excluded.is_derived,conflicting_sources=excluded.conflicting_sources,
-              clock_skew_suspected=excluded.clock_skew_suspected,
-              source_reliability=excluded.source_reliability,notes=excluded.notes""",
-            (str(uuid4()), instrument_id, source_id, category, observation["observation_date"],
-             macro_value, unit or observation.get("unit"), normalized["source_ts"],
-             normalized["received_at"], realtime_start, observation.get("realtime_end"),
-             int(bool(observation.get("is_realtime", False))), int(revised) if revised is not None else None,
-             int(bool(observation.get("is_derived", False))),
-             json.dumps(observation.get("conflicting_sources"), ensure_ascii=False, sort_keys=True)
-             if observation.get("conflicting_sources") is not None else None,
-             int(normalized["clock_skew_suspected"]), source_reliability, observation.get("notes")),
-        )
+            self.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
+        except Exception:
+            self.conn.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+            self.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
+            raise
 
     def log_ingestion(self, *, source_id: str, operation: str, status: str,
                       started_at: str, instrument_id: str | None = None,

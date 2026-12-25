@@ -458,6 +458,32 @@ def test_repo_preserves_and_detects_macro_vintage_revisions(db):
     assert repo.latest_macro_vintage("macro_revision", "fred") == "2025-04-01"
 
 
+def test_repo_macro_vintage_update_rolls_back_if_insert_fails(db):
+    repo = MarketDataRepo(db)
+    macro = instrument(id="macro_atomic", market_type="macro", symbol="GDP",
+                       name="GDP", instrument_type="macro", price_type="macro_value",
+                       source_id="fred", source_symbol="GDP")
+    repo.sync_registry(InstrumentRegistry([macro]))
+    repo.save_macro_observation("macro_atomic", "fred", "economic",
+        {"observation_date": "2025-01-01", "value": 1.0,
+         "realtime_start": "2025-02-01", "realtime_end": "9999-12-31"})
+    db.execute("""CREATE TRIGGER reject_macro_vintage BEFORE INSERT ON macro_data
+                 WHEN NEW.realtime_start='2025-03-01'
+                 BEGIN SELECT RAISE(ABORT, 'forced_insert_failure'); END""")
+
+    with pytest.raises(sqlite3.IntegrityError, match="forced_insert_failure"):
+        repo.save_macro_observation("macro_atomic", "fred", "economic",
+            {"observation_date": "2025-01-01", "value": 1.1,
+             "realtime_start": "2025-03-01", "realtime_end": "9999-12-31"})
+
+    rows = db.execute(
+        "SELECT realtime_start,realtime_end FROM macro_data ORDER BY realtime_start"
+    ).fetchall()
+    assert [(row["realtime_start"], row["realtime_end"]) for row in rows] == [
+        ("2025-02-01", "9999-12-31")
+    ]
+
+
 def test_repo_macro_as_of_excludes_future_revisions(db):
     repo = MarketDataRepo(db)
     macro = instrument(id="macro_as_of", market_type="macro", symbol="CPI",
@@ -557,6 +583,53 @@ def test_engine_batch_collection_writes_quote(db):
     assert result["quotes_written"] == 1 and result["failures"] == 0
 
 
+@pytest.mark.parametrize("source_id", ["fred", "eia"])
+def test_engine_persists_macro_age_and_fetch_latency_metrics(db, source_id):
+    instrument_type = "macro" if source_id == "fred" else "inventory"
+    source_symbol = "GDP" if source_id == "fred" else "PET.WCESTUS1.W"
+    macro = instrument(id="macro_metrics", market_type="macro", symbol="GDP",
+                       name="GDP", instrument_type=instrument_type, price_type="macro_value",
+                       source_id=source_id, source_symbol=source_symbol)
+
+    class FakeMacroSource:
+        def response(self):
+            observation = {
+                "observation_date": "2026-01-01", "value": 1.0,
+                "source_ts": "2026-01-01T00:00:00Z",
+                "received_at": "2026-01-01T00:00:10Z",
+            }
+            if source_id == "fred":
+                observation.update({"realtime_start": "2026-01-02",
+                                    "realtime_end": "9999-12-31"})
+            return {"fetch_latency_ms": 42.5, "observations": [observation]}
+        def fetch_observations(self, *args, **kwargs):
+            return self.response()
+        def fetch_series(self, *args, **kwargs):
+            return self.response()
+        def close(self):
+            pass
+
+    engine = MarketEngine(db, registry=InstrumentRegistry([macro]),
+                          yahoo=EmptySource(),
+                          fred=FakeMacroSource() if source_id == "fred" else EmptySource(),
+                          eia=FakeMacroSource() if source_id == "eia" else EmptySource())
+    result = engine.run_once()
+    metrics = db.execute(
+        "SELECT * FROM market_instrument_source_metrics WHERE source_id=? AND instrument_id='macro_metrics'",
+        (source_id,),
+    ).fetchone()
+    log = db.execute(
+        "SELECT details_json FROM market_ingestion_log WHERE source_id=?", (source_id,)
+    ).fetchone()
+    assert result["macro_written"] == 1 and result["failures"] == 0
+    assert metrics["avg_data_age_seconds"] == 10
+    assert metrics["avg_fetch_latency_ms"] == 42.5
+    assert metrics["sample_count"] == 1
+    assert '"fetch_latency_ms": 42.5' in log["details_json"]
+    assert [(row["source_id"], row["instrument_id"])
+            for row in engine.health.update_all()] == [(source_id, "macro_metrics")]
+
+
 def test_engine_skips_adapter_required_instrument_without_fetching(db):
     class UnexpectedYahoo:
         def fetch_chart(self, *args, **kwargs):
@@ -639,7 +712,15 @@ def test_scheduler_stop_sets_stop_signal():
 # Acceptance — 5 cases
 def test_unit06_migration_creates_exactly_nine_new_tables(db):
     rows = db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall()
+    tables = {row["name"] for row in rows}
+    expected_new_tables = {
+        "external_markets", "external_instruments", "external_symbol_mappings",
+        "external_ohlcv", "external_quotes", "macro_data", "market_source_status",
+        "market_ingestion_log", "market_instrument_source_metrics",
+    }
     assert len(rows) == 58
+    assert len(expected_new_tables) == 9
+    assert expected_new_tables <= tables
     macro_revision = {row["name"]: row for row in db.execute("PRAGMA table_info(macro_data)")}
     quote_revision = {row["name"]: row for row in db.execute("PRAGMA table_info(external_quotes)")}
     ohlcv_revision = {row["name"]: row for row in db.execute("PRAGMA table_info(external_ohlcv)")}

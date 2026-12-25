@@ -1,8 +1,12 @@
 """Persistent per-(source, instrument) health metrics."""
 from __future__ import annotations
 
+import json
+import math
 import sqlite3
 from datetime import datetime, timezone
+
+from radar.markets.market_normalizer import normalize_observation
 
 
 def _now() -> str:
@@ -18,27 +22,66 @@ class MarketHealth:
 
     def update_metrics(self, source_id: str, instrument_id: str) -> dict:
         rows = self.conn.execute(
-            """SELECT data_age_seconds, fetch_latency_ms, received_at FROM (
-                 SELECT data_age_seconds, fetch_latency_ms, received_at
+            """SELECT data_age_seconds, fetch_latency_ms, received_at, source_ts, sample_type
+               FROM (
+                 SELECT data_age_seconds, fetch_latency_ms, received_at, NULL AS source_ts,
+                        'quote' AS sample_type
                  FROM external_quotes WHERE source_id=? AND instrument_id=?
                  UNION ALL
-                 SELECT data_age_seconds, fetch_latency_ms, received_at
+                 SELECT data_age_seconds, fetch_latency_ms, received_at, NULL AS source_ts,
+                        'ohlcv' AS sample_type
                  FROM external_ohlcv WHERE source_id=? AND instrument_id=?
+                 UNION ALL
+                 SELECT NULL AS data_age_seconds, NULL AS fetch_latency_ms, received_at,
+                        source_ts, 'macro' AS sample_type
+                 FROM macro_data WHERE source_id=? AND instrument_id=?
                )
                ORDER BY received_at DESC LIMIT ?""",
-            (source_id, instrument_id, source_id, instrument_id, self.sample_limit),
+            (source_id, instrument_id, source_id, instrument_id,
+             source_id, instrument_id, self.sample_limit),
         ).fetchall()
-        ages = [float(row["data_age_seconds"]) for row in rows if row["data_age_seconds"] is not None]
-        latencies = [float(row["fetch_latency_ms"]) for row in rows if row["fetch_latency_ms"] is not None]
-        last_sample = max((row["received_at"] for row in rows if row["received_at"]), default=None)
+        ages = []
+        latencies = []
+        for row in rows:
+            if row["sample_type"] == "macro":
+                if row["source_ts"]:
+                    age = normalize_observation(
+                        {"source_ts": row["source_ts"]}, received_at=row["received_at"]
+                    )["data_age_seconds"]
+                    if age is not None:
+                        ages.append(float(age))
+            elif row["data_age_seconds"] is not None:
+                ages.append(float(row["data_age_seconds"]))
+            if row["fetch_latency_ms"] is not None:
+                latencies.append(float(row["fetch_latency_ms"]))
+
+        if any(row["sample_type"] == "macro" for row in rows):
+            logs = self.conn.execute(
+                """SELECT details_json FROM market_ingestion_log
+                   WHERE source_id=? AND instrument_id=? AND status='success'
+                   ORDER BY finished_at DESC LIMIT ?""",
+                (source_id, instrument_id, self.sample_limit),
+            ).fetchall()
+            for log in logs:
+                try:
+                    details = json.loads(log["details_json"] or "{}")
+                    if not isinstance(details, dict):
+                        continue
+                    latency = details.get("fetch_latency_ms")
+                    latency = float(latency)
+                except (TypeError, ValueError, json.JSONDecodeError):
+                    continue
+                if math.isfinite(latency) and latency >= 0:
+                    latencies.append(latency)
+
         result = {
             "source_id": source_id,
             "instrument_id": instrument_id,
             "avg_data_age_seconds": sum(ages) / len(ages) if ages else None,
             "avg_fetch_latency_ms": sum(latencies) / len(latencies) if latencies else None,
-            # sample_count counts selected rows, even when an individual metric is NULL.
+            # sample_count counts observation rows, even when a metric is NULL.
             "sample_count": len(rows),
-            "last_sample_at": last_sample,
+            "last_sample_at": max((row["received_at"] for row in rows if row["received_at"]), default=None),
             "updated_at": _now(),
         }
         self.conn.execute(
@@ -64,6 +107,8 @@ class MarketHealth:
                  SELECT source_id,instrument_id FROM external_quotes
                  UNION
                  SELECT source_id,instrument_id FROM external_ohlcv
+                 UNION
+                 SELECT source_id,instrument_id FROM macro_data
                ) ORDER BY source_id,instrument_id"""
         ).fetchall()
         return [self.update_metrics(row["source_id"], row["instrument_id"]) for row in pairs]

@@ -75,10 +75,12 @@ class MarketEngine:
             started = now_utc()
             received = 0
             written = 0
+            fetch_latency_ms = None
             try:
                 if source_id == "yahoo_finance":
                     data = self.yahoo.fetch_chart(instrument.source_symbol,
                                                   interval=yahoo_interval, range_=yahoo_range)
+                    fetch_latency_ms = data.get("fetch_latency_ms")
                     if not data.get("source_ts"):
                         raise ValueError("provider_source_timestamp_missing")
                     quote = {
@@ -106,6 +108,7 @@ class MarketEngine:
                         instrument.source_symbol, include_vintages=True,
                         vintage_start=latest_vintage,
                     )
+                    fetch_latency_ms = data.get("fetch_latency_ms")
                     received = len(data["observations"])
                     for obs in data["observations"]:
                         self.repo.save_macro_observation(
@@ -115,6 +118,7 @@ class MarketEngine:
                         written += 1
                 elif source_id == "eia":
                     data = self.eia.fetch_series(instrument.source_symbol)
+                    fetch_latency_ms = data.get("fetch_latency_ms")
                     received = len(data["observations"])
                     category = "inventory" if instrument.instrument_type == "inventory" else "production"
                     for obs in data["observations"]:
@@ -130,7 +134,9 @@ class MarketEngine:
                 self.repo.log_ingestion(
                     source_id=source_id, instrument_id=instrument.id,
                     operation="collect", status="success", started_at=started,
-                    records_received=received, records_written=written)
+                    records_received=received, records_written=written,
+                    details={"fetch_latency_ms": fetch_latency_ms}
+                    if fetch_latency_ms is not None else None)
             except (YahooUnavailable, FredUnavailable, EiaUnavailable, ValueError, RuntimeError) as exc:
                 status = self._status_for_error(exc)
                 source_outcomes[source_id] = status
@@ -143,8 +149,7 @@ class MarketEngine:
                     records_received=received, records_written=written,
                     error_code=status, error_message=str(exc))
                 totals["failures"] += 1
-            if source_id in ("yahoo_finance",):
-                self.health.update_metrics(source_id, instrument.id)
+            self.health.update_metrics(source_id, instrument.id)
 
         # Status is source-level, while latency/age metrics remain instrument-level.
         for source_id, status in source_outcomes.items():
