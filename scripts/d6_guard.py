@@ -30,6 +30,7 @@ A0A_ALLOWED = (
     "docs/",
     "scripts/d6_guard.py",
     "scripts/test_d6_guard.py",
+    "scripts/validate_governance.py",
     ".github/workflows/a0a-governance.yml",
 )
 
