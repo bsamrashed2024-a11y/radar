@@ -7,6 +7,8 @@ on:
     paths:
       - "docs/**"
       - "scripts/d6_guard.py"
+      - "scripts/test_d6_guard.py"
+      - "scripts/validate_governance.py"
       - ".github/workflows/a0a-governance.yml"
 
 permissions:
@@ -37,6 +39,22 @@ jobs:
         run: python scripts/d6_guard.py --base origin/main --a0a
       - name: Run isolated positive and negative D6 fixtures
         run: python scripts/test_d6_guard.py
+      - name: Validate governance ledger, maps, and exception registration
+        run: python scripts/validate_governance.py
+      - name: Record measured CI repository state
+        run: |
+          echo "UTC_DATE=$(date -u +%F)"
+          echo "HEAD=$(git rev-parse HEAD)"
+          echo "BRANCH=$(git branch --show-current)"
+          echo "STATUS_BEGIN"
+          git status --porcelain
+          echo "STATUS_END"
+          echo "DIFF_STAT_BEGIN"
+          git diff --stat origin/main...HEAD
+          echo "DIFF_STAT_END"
+          echo "DEPENDENCY_DIFF_BEGIN"
+          git diff --exit-code origin/main...HEAD -- backend/requirements.txt
+          echo "DEPENDENCY_DIFF_END"
       - name: Install backend dependencies
         working-directory: backend
         run: |
