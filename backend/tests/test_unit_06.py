@@ -482,6 +482,7 @@ def test_eia_rejects_unknown_series_mapping():
 def test_eia_parses_series_value():
     data = EiaSource(api_key="test", client=eia_client()).fetch_series("PET.WCESTUS1.W")
     assert data["observations"][0]["value"] == 420000
+    assert data["observations"][0]["unit"] == "thousand barrels"
 
 
 def test_eia_rate_limit_is_explicit():
@@ -498,14 +499,22 @@ def test_eia_http_failure_traceback_does_not_expose_api_key():
     assert secret not in rendered
 
 
-@pytest.mark.parametrize("series_id", [
-    "PET.WCESTUS1.W", "PET.WGTSTUS1.W", "PET.WDISTUS1.W",
-    "PET.WCRFPUS2.W", "NG.NW2_EPG0_SWO_R48_BCF.W",
-    "PET.RWTC.D", "PET.RBRTE.D", "NG.RNGWHHD.D",
+@pytest.mark.parametrize("series_id,unit", [
+    ("PET.WCESTUS1.W", "thousand barrels"),
+    ("PET.WGTSTUS1.W", "thousand barrels"),
+    ("PET.WDISTUS1.W", "thousand barrels"),
+    ("PET.WCRFPUS2.W", "thousand barrels per day"),
+    ("NG.NW2_EPG0_SWO_R48_BCF.W", "billion cubic feet"),
+    ("PET.RWTC.D", "dollars per barrel"),
+    ("PET.RBRTE.D", "dollars per barrel"),
+    ("NG.RNGWHHD.D", "dollars per million Btu"),
 ])
-def test_eia_uses_only_explicit_configured_v2_series_routes(series_id):
+def test_eia_uses_only_explicit_configured_v2_series_routes(series_id, unit):
     seen = {}
-    EiaSource(api_key="test", client=eia_client(seen=seen)).fetch_series(series_id)
+    payload = {"response": {"data": [
+        {"period": "2025-01-01", "value": "10", "units": unit}
+    ]}}
+    EiaSource(api_key="test", client=eia_client(payload=payload, seen=seen)).fetch_series(series_id)
     assert f"/v2/seriesid/{series_id}" in seen["path"]
 
 
@@ -514,10 +523,25 @@ def test_eia_skips_non_numeric_values():
         {"period": "2025-01-01", "value": "NA"},
         {"period": "2025-01-02", "value": "nan"},
         {"period": "2025-01-03", "value": "inf"},
-        {"period": None, "value": "10"},
     ]}}
     data = EiaSource(api_key="test", client=eia_client(payload=payload)).fetch_series("PET.WCESTUS1.W")
     assert data["observations"] == []
+
+
+def test_eia_rejects_invalid_observation_period():
+    payload = {"response": {"data": [
+        {"period": "not-a-date", "value": "10", "units": "thousand barrels"}
+    ]}}
+    with pytest.raises(EiaUnavailable, match="invalid_observation_period"):
+        EiaSource(api_key="test", client=eia_client(payload=payload)).fetch_series("PET.WCESTUS1.W")
+
+
+def test_eia_rejects_unexpected_observation_unit():
+    payload = {"response": {"data": [
+        {"period": "2025-01-01", "value": "10", "units": "dollars per barrel"}
+    ]}}
+    with pytest.raises(EiaUnavailable, match="unit_mismatch"):
+        EiaSource(api_key="test", client=eia_client(payload=payload)).fetch_series("PET.WCESTUS1.W")
 
 
 @pytest.mark.parametrize("payload", [[], {}, {"error": "provider error"}, {"response": {"data": {}}}])
