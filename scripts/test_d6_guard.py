@@ -57,8 +57,8 @@ def main() -> None:
         ("negative-production-scope", {"backend/radar/quality/origin.py": "# intentional fixture\n"}, "A0a scope violation", 1),
         ("negative-dependency-manifest", {"backend/requirements.txt": "new-package==1.0\n"}, "Dependency manifest changed", 1),
         ("negative-protected-migration", {"backend/migrations/001_initial.sql": "-- fixture\n"}, "Protected migration 001–004 changed", 1),
-        ("negative-secret-assignment", {"docs/leak.md": 'EXCHANGE_API_KEY = "AbCdEfGhIjKlMnOpQrStUvWx"\n'}, "Possible hard-coded secret", 1),
-        ("negative-keyed-url", {"docs/url.md": "https://example.invalid/data?api_key=AbCdEfGhIjKlMnOpQrStUvWx\n"}, "Possible credential-bearing URL", 1),
+        ("negative-secret-assignment", {"docs/leak.md": "EXCHANGE_" + "API_KEY = " + repr("AbCdEfGhIjKlMnOpQrStUvWx") + "\\n"}, "Possible hard-coded secret", 1),
+        ("negative-keyed-url", {"docs/url.md": "https://example.invalid/data?" + "api_key=" + "AbCdEfGhIjKlMnOpQrStUvWx" + "\\n"}, "Possible credential-bearing URL", 1),
     ]
     for case in cases:
         run_case(*case)
