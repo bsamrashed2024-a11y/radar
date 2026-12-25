@@ -53,6 +53,12 @@ def test_registry_default_has_expected_market_families():
     assert registry.get("eia_distillate_inventory").source_symbol == "PET.WDISTUS1.W"
     assert registry.get("eia_crude_production").source_symbol == "PET.WCRFPUS2.W"
     assert registry.get("eia_natural_gas_storage").source_symbol == "NG.NW2_EPG0_SWO_R48_BCF.W"
+    assert registry.get("eia_wti_spot").source_symbol == "PET.RWTC.D"
+    assert registry.get("eia_brent_spot").source_symbol == "PET.RBRTE.D"
+    assert registry.get("eia_henry_hub_spot").source_symbol == "NG.RNGWHHD.D"
+    assert all(registry.get(item).expected_delay_seconds == 86400 for item in (
+        "eia_wti_spot", "eia_brent_spot", "eia_henry_hub_spot",
+    ))
     assert all(registry.get(item).expected_delay_seconds == 604800 for item in (
         "eia_gasoline_inventory", "eia_distillate_inventory",
         "eia_crude_production", "eia_natural_gas_storage",
@@ -495,6 +501,7 @@ def test_eia_http_failure_traceback_does_not_expose_api_key():
 @pytest.mark.parametrize("series_id", [
     "PET.WCESTUS1.W", "PET.WGTSTUS1.W", "PET.WDISTUS1.W",
     "PET.WCRFPUS2.W", "NG.NW2_EPG0_SWO_R48_BCF.W",
+    "PET.RWTC.D", "PET.RBRTE.D", "NG.RNGWHHD.D",
 ])
 def test_eia_uses_only_explicit_configured_v2_series_routes(series_id):
     seen = {}
@@ -778,6 +785,38 @@ def test_engine_batch_collection_writes_quote(db):
 
 
 @pytest.mark.parametrize("source_id", ["fred", "eia"])
+def test_engine_persists_eia_spot_prices_as_other_category(db):
+    class FakeEia:
+        def fetch_series(self, series_id):
+            assert series_id == "PET.RWTC.D"
+            return {
+                "observations": [{
+                    "observation_date": "2026-12-24", "value": 70.25,
+                    "unit": "dollars per barrel",
+                    "received_at": "2026-12-25T00:00:00Z",
+                }],
+                "fetch_latency_ms": 3.0,
+            }
+        def close(self):
+            pass
+
+    wti = instrument(
+        id="eia_wti_spot", market_type="energy", symbol="WTI_SPOT",
+        name="WTI Cushing daily spot price", instrument_type="spot",
+        price_type="price", source_id="eia", source_symbol="PET.RWTC.D",
+        unit="USD/barrel", expected_delay_seconds=86400, coverage_status="PARTIAL",
+    )
+    engine = MarketEngine(
+        db, registry=InstrumentRegistry([wti]), yahoo=EmptySource(),
+        fred=EmptySource(), eia=FakeEia(), goldprice=EmptySource(),
+    )
+    result = engine.run_once()
+    row = db.execute("SELECT data_category,value FROM macro_data").fetchone()
+    assert result["macro_written"] == 1 and result["failures"] == 0
+    assert row["data_category"] == "other"
+    assert row["value"] == 70.25
+
+
 def test_engine_persists_macro_age_and_fetch_latency_metrics(db, source_id):
     instrument_type = "macro" if source_id == "fred" else "inventory"
     source_symbol = "GDP" if source_id == "fred" else "PET.WCESTUS1.W"
