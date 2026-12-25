@@ -1,4 +1,4 @@
-"""قائمة أسماء الجداول الـ49 (46 أساسي + 3 ملخصات)."""
+"""قائمة أسماء الجداول — 49 جدولًا أساسيًا + 9 جداول للأسواق الخارجية."""
 
 TABLES: tuple[str, ...] = (
     # أ) التأسيس (3) — schema_version تُنشأ في migrations.py
@@ -31,7 +31,11 @@ TABLES: tuple[str, ...] = (
     "audit_log", "system_events",
     # س) الملخصات (3)
     "tickers_1h_summary", "orderbook_1h_summary", "whale_daily_summary",
+    # س) الرؤية الخارجية للأسواق — الوحدة 6 (9)
+    "external_markets", "external_instruments", "external_symbol_mappings",
+    "external_ohlcv", "external_quotes", "macro_data", "market_source_status",
+    "market_ingestion_log", "market_instrument_source_metrics",
 )
 
 TABLES_SET: frozenset[str] = frozenset(TABLES)
-EXPECTED_TABLE_COUNT: int = 49
+EXPECTED_TABLE_COUNT: int = 58
