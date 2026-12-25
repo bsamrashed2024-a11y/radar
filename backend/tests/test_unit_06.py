@@ -239,6 +239,20 @@ def test_goldprice_parses_spot_quote_as_delayed_and_non_realtime():
     assert data["attribution_url"] == "https://goldprice.dev"
 
 
+def test_goldprice_reuses_recent_response_without_second_http_request():
+    seen = []
+    def handler(request):
+        seen.append(request.url.params["symbol"])
+        return httpx.Response(200, json=goldprice_payload())
+    source = GoldPriceSource(client=httpx.Client(transport=httpx.MockTransport(handler)))
+    first = source.fetch_spot("XAU-USD-SPOT")
+    second = source.fetch_spot("XAU-USD-SPOT")
+    assert first["cache_hit"] is False
+    assert second["cache_hit"] is True
+    assert first["received_at"] == second["received_at"]
+    assert seen == ["XAU-USD-SPOT"]
+
+
 def test_goldprice_requests_exact_spot_symbol():
     seen = {}
     GoldPriceSource(client=goldprice_client(seen=seen)).fetch_spot("XAG-USD-SPOT")
