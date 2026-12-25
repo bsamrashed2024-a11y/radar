@@ -24,7 +24,23 @@ class EiaSource:
         "PET.WCESTUS1.W": {
             "route": "seriesid/PET.WCESTUS1.W",
             "params": {},
-        }
+        },
+        "PET.WGTSTUS1.W": {
+            "route": "seriesid/PET.WGTSTUS1.W",
+            "params": {},
+        },
+        "PET.WDISTUS1.W": {
+            "route": "seriesid/PET.WDISTUS1.W",
+            "params": {},
+        },
+        "PET.WCRFPUS2.W": {
+            "route": "seriesid/PET.WCRFPUS2.W",
+            "params": {},
+        },
+        "NG.NW2_EPG0_SWO_R48_BCF.W": {
+            "route": "seriesid/NG.NW2_EPG0_SWO_R48_BCF.W",
+            "params": {},
+        },
     }
 
     def __init__(self, api_key: str | None = None, client: httpx.Client | None = None, timeout: float = 12.0):
