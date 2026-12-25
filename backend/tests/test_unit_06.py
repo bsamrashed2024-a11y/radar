@@ -760,3 +760,5 @@ def test_external_quotes_and_ohlcv_do_not_touch_legacy_crypto_tables(db):
                                "received_at": "2026-01-01T00:00:01Z", "price": 1})
     after = db.execute("SELECT COUNT(*) FROM tickers").fetchone()[0]
     assert before == after == 0
+
+# A0b: keep the HTTP 403/451 regression gate on the branch's CI trigger.
