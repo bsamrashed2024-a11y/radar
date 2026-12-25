@@ -49,3 +49,49 @@
 
 ## Change control
 Never delete an unresolved historical requirement to make the checklist appear complete. Mark it `RECOVERED`, `CONFLICT`, `SUPERSEDED_BY_USER_DECISION`, `NOT_APPROVED` or `UNRESOLVED`, with a citation/link or source note.
+
+## Expanded traceability matrix — mandatory coverage
+
+For every requirement record: stable ID; exact user wording or faithful paraphrase; source conversation/evidence reference; current interpretation; target reference/unit file; implementation path; test ID; evidence URL/SHA; status; unresolved question; approval/ADR. A requirement is not closed merely because it appears in prose.
+
+| Domain | Required granular coverage |
+|---|---|
+| PRODUCT | Purpose, users, supported assets, discovery rules, exclusions, operating modes |
+| BRAND | Registered animated logo, palette, typography, spacing, iconography and brand use |
+| UX | Every screen/card/button, route, detail view, loading/empty/error/stale/offline state |
+| I18N | Arabic/English string inventory, RTL/LTR, numbers, dates, currencies and accessibility |
+| ASSET | Universe discovery, new listings, meme assets, delisting, duplicate symbols, chain/contract identity |
+| EXCHANGE | Ten adapters, REST/WS capabilities, rate limits, region/status behavior and symbol mapping |
+| MARKET-DATA | Trades, candles, tickers, order books, spot/futures/perpetual/index separation and intervals |
+| TECHNICAL | Indicator definitions, formula, parameters, timeframe, warm-up, null behavior and fixtures |
+| SCHOOLS | Historical 50-school requirement; exact catalog and per-school rules must be recovered |
+| STRATEGIES | Historical 12+ strategy requirement and earlier larger catalog discussion; reconcile exact catalog and methodology |
+| LIQUIDITY | Depth, spread, slippage, liquidity, spoofing indicators, wash trading and confidence limits |
+| DERIVATIVES | Open interest, funding, long/short, liquidation, basis, squeeze and venue coverage |
+| ON-CHAIN | Chains, wallets, whale labels, flows, provider provenance, attribution and missing coverage |
+| SENTIMENT | Fear/greed, social signals, influencer/celebrity claims, verification and manipulation controls |
+| NEWS | RSS/news/event sources, deduplication, timestamps, relevance, entity matching and impact evidence |
+| MACRO | Rates, inflation, central banks, politics, wars, energy, metals, releases and vintage revisions |
+| MEME | Contract risk, ownership, liquidity locks, concentration, honeypot/scam evidence and chain limits |
+| RADAR-SCORE | Components, evidence-family weighting, normalization, missing inputs, versioning and explainability |
+| DATA-TRUST | Freshness, completeness, provider reliability, source conflict, provenance, audit and score rationale |
+| FORECAST | Scenarios, invalidation, calibration, backtesting and out-of-sample validation; no unsupported probabilities |
+| ALERTS | Triggers, thresholds, deduplication, cooldown, expiry, channels, acknowledgement and audit |
+| RADAR-AI | Chat UX, natural-language intent, context, grounded answers, sources, error states and provider switching |
+| AGENTS | Specialist roles, input/output schemas, orchestration, conflict handling, timeout, retry, cost and evaluation |
+| MEMORY | Conversation context, user preferences, analysis history, retention, export/deletion and tenant isolation |
+| SECURITY | Authentication, authorization, secret storage, rate limits, abuse controls, audit and threat model |
+| COST | Free tiers, quotas, attribution, licensing, keys, budgets and approval for paid services |
+| STORAGE | SQLite baseline, Supabase Free portability, migrations, retention, backups, export and recovery |
+| OPERATIONS | Batch/periodic/continuous modes, scheduler, health, observability, recovery and incident handling |
+| QA | Unit, contract, integration, regression, property, load, accessibility, browser/device and optional-live tests |
+| RELEASE | Versioning, changelog, evidence bundle, rollback, owner approval and no unapproved merge/deploy |
+
+### Historical recovery backlog
+- Recover exact 26 unit titles, scopes and sequencing from prior discussions and repository artifacts.
+- Recover complete names and definitions for the 50 analysis schools.
+- Reconcile all strategy-count statements and recover the intended strategy catalog.
+- Recover every timeframe, indicator, metric, formula, screen, button and alert rule discussed.
+- Recover complete provider/source list, attribution, quota, regional restrictions and live-verification history.
+- Recover prior decisions and corrections; retain conflicts as unresolved until the owner decides.
+- Do not close this backlog until every recovered item has a target file and traceability ID.
