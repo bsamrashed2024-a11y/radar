@@ -69,6 +69,15 @@ def _fixture_writer(connection):
 async def test_worker_stores_ticker_and_raw_sample_atomically_on_one_sqlite_thread(tmp_path):
     db_path = tmp_path / "stream-fixture.db"
     _setup_database(db_path)
+    # A successful DB write must not manufacture a healthy source status.
+    setup_conn = open_connection(db_path)
+    setup_conn.execute(
+        """INSERT INTO source_status
+           (source_id, status, updated_at)
+           VALUES (?, 'degraded', ?)""",
+        (FIXTURE_SOURCE, FIXTURE_TS),
+    )
+    setup_conn.close()
     owner_threads = []
     closed_threads = []
 
@@ -121,6 +130,12 @@ async def test_worker_stores_ticker_and_raw_sample_atomically_on_one_sqlite_thre
     ).fetchall()
     assert ticker_count == 1
     assert len(samples) == 1
+    source_status = conn.execute(
+        "SELECT status, last_success_at FROM source_status WHERE source_id=?",
+        (FIXTURE_SOURCE,),
+    ).fetchone()
+    assert source_status["status"] == "degraded"
+    assert source_status["last_success_at"] is None
     assert json.loads(samples[0]["notes"])["raw"]["TEST_FIXTURE"] is True
     assert len(owner_threads) == 1
     assert closed_threads == owner_threads
