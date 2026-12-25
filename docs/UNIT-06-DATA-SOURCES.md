@@ -66,7 +66,8 @@ Live EIA reachability and observation freshness remain UNVERIFIED until the opti
 - FRED observations require a registered API key; the configured adapter remains unavailable for authenticated live checks until a free `FRED_API_KEY` secret is provided.
 - Configured examples include Treasury yields, CPI, unemployment, GDP and PCE price-index series.
 - Deterministic tests validate adapter behavior, not provider reachability or current observation freshness.
-- ALFRED vintage intervals are not yet persisted as point-in-time provenance in this implementation. Do not use revised FRED observations for point-in-time backtests or claims that require knowing what was published on a historical date until vintage storage and tests are implemented.
+- The FRED adapter requests ALFRED vintage dates, expands vintage observations, and the repository stores `realtime_start` / `realtime_end` intervals. The deterministic suite includes vintage-boundary, revision and as-of retrieval tests. Live FRED/ALFRED behavior still requires the optional authenticated provider checks.
+- EIA observations in this adapter do not include ALFRED-style vintage intervals. The repository therefore stores their revision state as unknown (`NULL`) unless the provider explicitly supplies it. Do not claim point-in-time EIA revision history or use revised EIA values in historical backtests without a separate source of vintage evidence.
 
 ## Status and interpretation rules
 
