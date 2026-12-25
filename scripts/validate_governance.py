@@ -21,7 +21,10 @@ def exception_ids(text: str) -> set[str]:
 def table_rows_from_text(text: str):
     return [line for line in text.splitlines() if line.startswith("|") and not re.match(r"\|\s*:?-{3,}",line)]
 
-def is_registered(exception_id: str, text: str) -> bool:\n    return exception_id in exception_ids(text)\n\ndef main():
+def is_registered(exception_id: str, text: str) -> bool:
+    return exception_id in exception_ids(text)
+
+def main():
     errors=[]
     ledger=(DOCS/"EXECUTION-LEDGER.md").read_text(encoding="utf-8")
     matrix=(DOCS/"ACCEPTANCE-MATRIX.md").read_text(encoding="utf-8")
