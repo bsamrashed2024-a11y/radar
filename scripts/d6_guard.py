@@ -59,22 +59,22 @@ def main() -> int:
     if args.a0a:
         for path in changed:
             if not any(path.startswith(prefix) for prefix in A0A_ALLOWED):
-                failures.append(f"A0a scope violation: {path}")
+                failures.append(f"D6-A0A-01 A0a scope violation: {path}")
 
     for path in changed:
         if DEPENDENCY_FILES.search(path):
-            failures.append(f"Dependency manifest changed; requires explicit cost/dependency review: {path}")
+            failures.append(f"D6-02 Dependency manifest changed; requires explicit cost/dependency review: {path}")
         if re.search(r"(^|/)(001|002|003|004)[^/]*\.sql$", path, re.IGNORECASE):
-            failures.append(f"Protected migration 001–004 changed: {path}")
+            failures.append(f"D6-03 Protected migration 001–004 changed: {path}")
 
     for line_number, line in enumerate(diff.splitlines(), start=1):
         if not line.startswith("+") or line.startswith("+++"):
             continue
         added = line[1:]
         if SECRET_ASSIGNMENT.search(added):
-            failures.append(f"Possible hard-coded secret in diff line {line_number}")
+            failures.append(f"D6-04 Possible hard-coded secret in diff line {line_number}")
         if KEYED_URL.search(added):
-            failures.append(f"Possible credential-bearing URL in diff line {line_number}")
+            failures.append(f"D6-05 Possible credential-bearing URL in diff line {line_number}")
 
     if failures:
         print("D6 FAIL")
