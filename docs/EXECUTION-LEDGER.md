@@ -54,3 +54,28 @@
 
 ## Evidence discipline
 Every new entry must include: UTC timestamp, unit/PR/branch, exact SHA, test command/workflow/run ID, passed/failed/skipped counts, skipped reasons, artifact/report links, live/provider/platform status, blockers, reviewer and next action. Never overwrite older evidence; append a correction with a reason.
+
+## Documentation baseline — PR #11
+
+| Item | Recorded state | Evidence / limitation |
+|---|---|---|
+| Documentation branch | docs/radar-master-blueprint | PR #11 head observed at 83f7abfb7e4a8a94772bedbd5646ae7e7a3c33a5 before this batch |
+| Base | main | Base SHA c8f2a713516c9b987d29a58334aaa54f14a5a22f |
+| PR state | OPEN, DRAFT, unmerged | PR #11; no merge without explicit approval |
+| Reference inventory | 6 files | Blueprint, locked specs, execution plan, ledger, AI handbook, traceability |
+| Unit specification inventory | 26 planned files | Not yet fully authored/reconciled |
+| Total target | 32 files | Six reference + 26 unit specifications |
+| Batch 1 | Blueprint + AI handbook expanded | Documentation only; no application feature implementation implied |
+| Batch 2 | Four remaining reference files expanded | Record resulting SHAs after successful writes |
+
+### Status rules
+- The 18 Radar AI specialist roles are logical responsibilities, not 18 deployed agents or paid model instances.
+- Radar AI chat and agent execution remain specifications unless separate implementation evidence is recorded.
+- Unit 06 live-provider checks must distinguish deterministic success from optional-live skipped/failed/passed. A skipped live job is never provider verification.
+- A draft PR is a review container, not approval or release.
+- Verify current branch/base before each batch; this ledger is a snapshot and must be refreshed.
+
+### Append-only evidence entry template
+| Date | Batch/unit | Branch + exact SHA | Files changed | Checks and result | Live/platform status | Decision/next action |
+|---|---|---|---|---|---|---|
+| YYYY-MM-DD | BATCH-N / UNIT-NN | branch @ SHA | paths | command/workflow and passed/failed/skipped counts | VERIFIED / UNVERIFIED / SKIPPED | owner approval or blocker |
