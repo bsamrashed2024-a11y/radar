@@ -457,6 +457,9 @@ async def test_engine_subscribes_only_to_an_exact_registered_market_symbol(tmp_p
             raise AssertionError("TEST_FIXTURE polling must not start")
 
     engine = StreamEngine(connectors={"binance": Connector()}, db_path=db_path)
+    assert engine.worker is not None
+    assert engine.worker.origin == "ADAPTER_REQUIRED"
+    assert engine.worker.state == "PARTIAL"
     with pytest.raises(ValueError, match="symbol_not_resolved"):
         engine.subscribe("binance", "BTC/USDT", FIXTURE_MARKET)
     assert engine.subscribe("binance", "TEST/USDT", FIXTURE_MARKET)
