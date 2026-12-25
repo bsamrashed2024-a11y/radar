@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: radar-a0a-governance
+  group: radar-a0a-governance-v2
   cancel-in-progress: true
 
 jobs:
