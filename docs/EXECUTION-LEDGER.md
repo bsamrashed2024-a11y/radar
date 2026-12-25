@@ -5,7 +5,7 @@
 **Mode:** FREE-FIRST STUDENT MODE  
 **Baseline branch:** `main`  
 **Baseline HEAD verified:** `c8f2a713516c9b987d29a58334aaa54f14a5a22f`  
-**Baseline date:** 2026-12-25  
+**Baseline commit date (UTC):** 2026-12-24 (measured from the verified main commit metadata; CI execution date is recorded per run)  
 **Working branch:** `chore/a0a-governance-baseline`
 
 ## Rules
@@ -26,32 +26,32 @@ See [audit-baseline.md](audit-baseline.md). Baseline test run: GitHub Actions ru
 
 | Unit | Scope | Status at baseline | Mock | Integration | Live | Last verified | Approval Ref | Data Tier | Cost / External Dependency |
 |---|---|---|---:|---:|---:|---|---|---|---|
-| 01 | Foundation / settings / logging / API base | Previously implemented; revalidation required | 0 | 0 | 0 | 2026-12-25 | ADR-0001 | TBC | Free-first |
-| 02 | Database / migrations / audit | Existing implementation; compatibility guard required | 0 | 0 | 0 | 2026-12-25 | ADR-0001 | TBC | SQLite / Supabase Free target |
-| 03 | Data Trust / DataGate | Partial; critical gaps recorded | 0 | 0 | 0 | 2026-12-25 | ADR-0001 | TBC | Free-first |
-| 04 | Exchange connectors / capability matrix | Partial; derivatives adapters unverified | 0 | 0 | 0 | 2026-12-25 | ADR-0001 | TBC | Exchange public APIs |
-| 05 | Stream Engine / WebSocket | Merged to main; ticker scope only, continuity not proven | 0 | 0 | 0 | 2026-12-25 | ADR-0001 | TBC | Exchange public WS |
-| 06 | Market Vision / external markets | Main regression passes; dedicated Unit 06 test paths absent in observed CI run | 0 | 0 | 0 | 2026-12-25 | ADR-0001 | TBC | FRED/EIA credentials optional; no paid source |
-| 07 | Liquidity / order book | Not implemented / not accepted | 0 | 0 | 0 | — | — | TBC | Free-first |
-| 08 | Derivatives / leverage | Not implemented / not accepted | 0 | 0 | 0 | — | — | TBC | Free-first |
-| 09 | Whales / smart money | Not implemented / not accepted | 0 | 0 | 0 | — | — | TBC | Free-first |
-| 10 | Technical indicators | Not implemented / not accepted | 0 | 0 | 0 | — | — | TBC | Free-first |
-| 11 | Analysis schools | Not implemented / not accepted | 0 | 0 | 0 | — | — | TBC | Free-first |
-| 12 | Strategies | Not implemented / not accepted | 0 | 0 | 0 | — | — | TBC | Free-first |
-| 13 | Timeframes / multi-timeframe | Not implemented / not accepted | 0 | 0 | 0 | — | — | TBC | Free-first |
-| 14 | Backtesting / model validation | Not implemented / not accepted | 0 | 0 | 0 | — | — | TBC | Free-first |
-| 15 | News intelligence | Not implemented / not accepted | 0 | 0 | 0 | — | — | TBC | Free RSS / GDELT where available |
-| 16 | Macro / economics | Not implemented / not accepted | 0 | 0 | 0 | — | — | TBC | Free official sources |
-| 17 | Events / geopolitics | Not implemented / not accepted | 0 | 0 | 0 | — | — | TBC | Free sources; provenance required |
-| 18 | Opportunity scanner | Not implemented / not accepted | 0 | 0 | 0 | — | — | TBC | Free-first |
-| 19 | Scoring / consensus | Not implemented / not accepted | 0 | 0 | 0 | — | — | TBC | Calibration required |
-| 20 | Radar memory / meme engine | Not implemented / not accepted | 0 | 0 | 0 | — | — | TBC | Free-first |
-| 21 | PWA / localization / RTL-LTR | Partial shell; API integration and full localization not accepted | 0 | 0 | 0 | 2026-12-25 | ADR-0001 | TBC | Static hosting currently |
-| 22 | Context-aware Radar AI | Not implemented / not accepted | 0 | 0 | 0 | — | — | TBC | Provider adapter; free-first |
-| 23 | Alerts / notifications | Not implemented / not accepted | 0 | 0 | 0 | — | — | TBC | Push infrastructure may require adapter |
-| 24 | Quality / regression testing | Baseline evidence recorded; coverage gaps remain | 0 | 0 | 0 | 2026-12-25 | ADR-0001 | TBC | GitHub Actions |
-| 25 | Security / governance | A0a in progress | 0 | 0 | 0 | 2026-12-25 | ADR-0001 | N/A | Free-first |
-| 26 | Packaging / APK / delivery | Not accepted | 0 | 0 | 0 | — | — | TBC | Signing key custody; no paid build service |
+| 01 | Foundation / settings / logging / API base | Previously implemented; revalidation required | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | Free-first |
+| 02 | Database / migrations / audit | Existing implementation; compatibility guard required | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | SQLite / Supabase Free target |
+| 03 | Data Trust / DataGate | Partial; critical gaps recorded | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | Free-first |
+| 04 | Exchange connectors / capability matrix | Partial; derivatives adapters unverified | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | Exchange public APIs |
+| 05 | Stream Engine / WebSocket | Merged to main; ticker scope only, continuity not proven | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | Exchange public WS |
+| 06 | Market Vision / external markets | Main regression passes; dedicated Unit 06 test paths absent in observed CI run | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | FRED/EIA credentials optional; no paid source |
+| 07 | Liquidity / order book | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 08 | Derivatives / leverage | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 09 | Whales / smart money | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 10 | Technical indicators | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 11 | Analysis schools | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 12 | Strategies | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 13 | Timeframes / multi-timeframe | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 14 | Backtesting / model validation | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 15 | News intelligence | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free RSS / GDELT where available |
+| 16 | Macro / economics | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free official sources |
+| 17 | Events / geopolitics | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free sources; provenance required |
+| 18 | Opportunity scanner | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 19 | Scoring / consensus | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Calibration required |
+| 20 | Radar memory / meme engine | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 21 | PWA / localization / RTL-LTR | Partial shell; API integration and full localization not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | Static hosting currently |
+| 22 | Context-aware Radar AI | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Provider adapter; free-first |
+| 23 | Alerts / notifications | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Push infrastructure may require adapter |
+| 24 | Quality / regression testing | Baseline evidence recorded; coverage gaps remain | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | GitHub Actions |
+| 25 | Security / governance | A0a in progress | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | N/A | Free-first |
+| 26 | Packaging / APK / delivery | Not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Signing key custody; no paid build service |
 
 ## Update protocol
 
