@@ -38,7 +38,7 @@ def main():
     if ledger_units!=set(range(1,27)): errors.append(f"Ledger unit coverage invalid: {sorted(ledger_units)}")
     if matrix_units!=set(range(1,27)): errors.append(f"Acceptance matrix unit coverage invalid: {sorted(matrix_units)}")
     if not all(x in ledger for x in ["Mock","Integration","Live","UNVERIFIED"]): errors.append("Ledger evidence tiers missing")
-    if not re.search(r"Baseline HEAD verified:\\s*`[0-9a-f]{40}`",ledger): errors.append("Measured baseline SHA missing/invalid")
+    if not re.search(r"Baseline HEAD verified:\\*\\*\\s*`[0-9a-f]{40}`",ledger): errors.append("Measured baseline SHA missing/invalid")
     if not re.search(r"Baseline commit date \(UTC\):\\*\\*\\s*\d{4}-\d{2}-\d{2}",ledger): errors.append("Baseline date missing/invalid")
     ids=exception_ids(exceptions)
     if not ids: errors.append("No numbered exceptions registered")
