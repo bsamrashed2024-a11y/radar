@@ -9,6 +9,7 @@ import pytest
 from radar.markets.source_yahoo import YahooSource, SourceUnavailable as YahooUnavailable
 from radar.markets.source_fred import FredSource
 from radar.markets.source_eia import EiaSource
+from radar.markets.source_goldprice import GoldPriceSource
 
 pytestmark = pytest.mark.integration
 RUN_LIVE = os.getenv("RADAR_RUN_LIVE_MARKET_TESTS") == "1"
@@ -18,7 +19,7 @@ pytestmark = [pytest.mark.integration, pytest.mark.skipif(
 
 
 # Live-verified Yahoo symbols. Gold/silver futures remain futures; they are not
-# substitutes for the separately probed spot instruments below.
+# substitutes for the separately configured delayed Goldprice.dev spot feed.
 @pytest.mark.parametrize("symbol", [
     "GC=F", "DX-Y.NYB", "^GSPC", "NVDA",
 ])
@@ -47,11 +48,11 @@ def test_live_yahoo_spot_candidate_requires_verified_adapter(symbol):
         except YahooUnavailable as exc:
             if "http_status_404" in str(exc):
                 pytest.skip(
-                    f"Yahoo returned HTTP 404 for {symbol}; spot coverage remains ADAPTER_REQUIRED"
+                    f"Yahoo returned HTTP 404 for {symbol}; Goldprice.dev remains the separate delayed spot source"
                 )
             raise
         pytest.fail(
-            f"Yahoo returned data for {symbol}; verify spot identity, currency, and units before enabling"
+            f"Yahoo returned data for {symbol}; verify identity, currency and units before changing the Goldprice.dev spot mapping"
         )
     finally:
         source.close()
@@ -68,6 +69,23 @@ def test_live_fred_series(series_id):
         assert result["observations"]
         assert all(row["observation_date"] and isinstance(row["value"], float)
                    for row in result["observations"])
+    finally:
+        source.close()
+
+
+@pytest.mark.parametrize("symbol", [
+    "XAU-USD-SPOT", "XAG-USD-SPOT", "XPT-USD-SPOT", "XPD-USD-SPOT", "HG-USD-SPOT",
+])
+def test_live_goldprice_delayed_spot_feed(symbol):
+    source = GoldPriceSource()
+    try:
+        result = source.fetch_spot(symbol)
+        assert result["source_id"] == "goldprice_dev"
+        assert result["price"] > 0
+        assert result["source_ts"] and result["received_at"]
+        assert result["delayed_minutes"] == 15
+        assert result["is_realtime"] is False
+        assert result["attribution_url"] == "https://goldprice.dev"
     finally:
         source.close()
 
