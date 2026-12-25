@@ -44,7 +44,7 @@ These are daily observations, not intraday quotes.
 | Europe Brent spot price | `PET.RBRTE.D` | USD/barrel | daily |
 | Henry Hub natural-gas spot price | `NG.RNGWHHD.D` | USD/MMBtu | daily |
 
-These are configured as `spot` / `price` instruments with an expected daily cadence of 86,400 seconds and PARTIAL coverage. The engine stores them in the macro-data category `other`; they must not be classified as inventory or production.
+These are configured as `spot` / `price` instruments with an expected daily cadence of 86,400 seconds and PARTIAL coverage. The engine stores them in the macro-data category `other`; they must not be classified as inventory or production. The EIA adapter validates each configured series' provider unit against its allowlisted unit and rejects malformed observation-period dates before persistence; provider units are normalized to the registry's canonical unit labels.
 
 Additional regions, refined products, LNG flows, electricity, coal and renewable generation are outside the currently mapped EIA coverage and require separately validated series IDs, units, frequencies and source timestamps.
 
