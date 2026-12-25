@@ -87,3 +87,18 @@ jobs:
           path: backend/a0a-regression-report.html
           if-no-files-found: warn
           retention-days: 14
+      - name: Final post-test repository integrity evidence
+        if: always()
+        run: |
+          rm -f backend/a0a-regression-report.html
+          echo "FINAL_UTC_DATE=$(date -u +%F)"
+          echo "FINAL_HEAD=$(git rev-parse HEAD)"
+          echo "FINAL_BRANCH=$(git branch --show-current)"
+          echo "FINAL_STATUS_BEGIN"
+          git status --porcelain
+          echo "FINAL_STATUS_END"
+          echo "FINAL_DIFF_STAT_BEGIN"
+          git diff --stat origin/main...HEAD
+          echo "FINAL_DIFF_STAT_END"
+          git diff --exit-code origin/main...HEAD -- backend/requirements.txt
+          git diff --exit-code origin/main...HEAD -- 'backend/*/migrations/00[1-4]*.sql'
