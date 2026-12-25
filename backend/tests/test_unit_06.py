@@ -567,6 +567,24 @@ def test_eia_rejects_invalid_observation_period():
         EiaSource(api_key="test", client=eia_client(payload=payload)).fetch_series("PET.WCESTUS1.W")
 
 
+@pytest.mark.parametrize("series_id,provider_unit,canonical_unit", [
+    ("PET.WCESTUS1.W", "MBBL", "thousand barrels"),
+    ("PET.WGTSTUS1.W", "MBBL", "thousand barrels"),
+    ("PET.WDISTUS1.W", "MBBL", "thousand barrels"),
+    ("PET.WCRFPUS2.W", "MBBL/D", "thousand barrels per day"),
+    ("NG.NW2_EPG0_SWO_R48_BCF.W", "BCF", "billion cubic feet"),
+    ("PET.RWTC.D", "$/BBL", "USD/barrel"),
+    ("PET.RBRTE.D", "$/BBL", "USD/barrel"),
+    ("NG.RNGWHHD.D", "$/MMBTU", "USD/MMBtu"),
+])
+def test_eia_normalizes_observed_v2_unit_codes(series_id, provider_unit, canonical_unit):
+    payload = {"response": {"data": [
+        {"period": "2025-01-01", "value": "10", "units": provider_unit}
+    ]}}
+    data = EiaSource(api_key="test", client=eia_client(payload=payload)).fetch_series(series_id)
+    assert data["observations"][0]["unit"] == canonical_unit
+
+
 def test_eia_rejects_unexpected_observation_unit():
     payload = {"response": {"data": [
         {"period": "2025-01-01", "value": "10", "units": "dollars per barrel"}
