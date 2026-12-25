@@ -52,3 +52,37 @@ Exact mapping/titles for every unit must be copied from the user's approved stan
 - Confirm whether every listed timeframe is natively sourced or derived for each asset/source; never imply uniform support.
 - Confirm final source Tier 0–3 definitions, scoring weights, calibration thresholds and retention/privacy policy in ADRs before production use.
 - Confirm precise UI page inventory against the current frontend source before declaring screens complete.
+
+## Detailed product and engineering locks
+
+### Product and market scope
+- Discover the broad supported asset universe: established assets, new listings and meme assets. Never hard-code BTC/ETH/SOL-only or a fixed Top 3. Every coverage claim must state which exchanges, chains and assets were actually queried.
+- The ten requested exchange connectors are Binance, Bybit, OKX, Coinbase, Kraken, KuCoin, Gate.io, Bitget, MEXC and HTX. Each adapter is independent; one provider failure must not silently disable or fabricate another provider's data.
+- Required timeframes: 5m, 10m, 15m, 30m, 1h, 2h, 4h, 6h, 12h, 24h and 1y. If derived, document derivation, candle alignment and completeness.
+- Coverage domains: market regime, technical indicators, volume/flow, liquidity/order book, derivatives, on-chain/whales, sentiment/fear-greed, news/events, macro/economics, listings, meme risk and manipulation signals.
+- Historical requirements mention 50 analysis schools and at least 12 strategies, with earlier discussion of larger catalogs. Exact names and definitions must be recovered from prior records; do not invent or silently reduce them.
+
+### Radar AI and agent locks
+- Radar AI is a context-aware assistant connected to authorized Radar APIs and evidence stores, not a chatbot pretending to know live app state.
+- Specialist roles and the central orchestrator are logical capabilities, not a mandate to run separate paid models or processes. Prefer deterministic Python services where appropriate; invoke an LLM where language reasoning adds value.
+- Gemini and Groq are optional switchable providers behind a provider interface. No-provider mode must leave core market/data functions usable. Secrets stay server-side.
+- Every agent result must include task id, agent id/version, input snapshot/time, source references, freshness, trust/coverage, output schema, warnings, errors and completion state. Reject malformed, stale, unsupported or provenance-free outputs.
+- Distinguish observed facts, derived calculations, interpretations, scenarios and calibrated probabilities. Numeric probabilities are prohibited until calibration, out-of-sample evaluation and monitoring are evidenced.
+- Partition memory into conversation context, user-controlled preferences, analysis/audit history and model evaluation data. Chat history is not automatic model training. Provide retention/deletion controls and prevent cross-user leakage.
+- No trade execution, account action, payment, paid API activation, deployment or destructive repository action without explicit owner authorization.
+
+### Data truth and time
+- Every datum records provider, endpoint/product, asset identity, observed_at, fetched_at, interval, unit/currency, raw/normalized distinction, delay, status and provenance.
+- LIVE/CONTINUOUS/REAL_TIME labels require measured evidence. Otherwise use accurate states such as BATCH, PERIODIC, DELAYED, STALE, PARTIAL, UNAVAILABLE or UNVERIFIED.
+- Preserve raw observations and revisions where licensing/storage allow. Do not use revised values in point-in-time backtests unless vintage/revision history is captured.
+- Separate spot, futures, perpetuals, indices and derived prices. Never combine unlike instruments without an explicit transformation and label.
+- Data Trust Score must expose component reasons. Duplicated indicators from one evidence family must not inflate confidence.
+- Unknown source behavior is ADAPTER_REQUIRED; absent live evidence is UNVERIFIED, not success.
+
+### UX and accessibility
+- Every interactive card/button needs a defined destination/action, loading, empty, error and stale states, plus an accessible label.
+- Arabic and English cover all screens, labels, validation, notifications, errors and AI responses. Switching language changes layout direction completely (RTL/LTR).
+- Preserve registered logo/identity assets and approved palette #0A0F1E, #00FF88, #FFD700, white; Cairo for Arabic unless the owner approves a change.
+
+### Change control
+A proposed lock change must state the current rule, reason, alternatives, cost/security/data impact, affected files/units and migration/rollback plan. Wait for explicit owner approval before changing a lock.
