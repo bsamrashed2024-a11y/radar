@@ -492,3 +492,15 @@ async def test_worker_persists_trade_and_ohlcv_fixture_items_without_loss(tmp_pa
     assert conn.execute("SELECT COUNT(*) FROM trades").fetchone()[0] == 1
     assert conn.execute("SELECT COUNT(*) FROM ohlcv").fetchone()[0] == 1
     conn.close()
+
+
+def test_write_worker_defaults_fail_closed_without_live_provenance(tmp_path):
+    worker = WriteWorker(
+        buffer=MarketDataBuffer(),
+        db_path=tmp_path / "default-provenance.db",
+    )
+    try:
+        assert worker.origin == "ADAPTER_REQUIRED"
+        assert worker.state == "PARTIAL"
+    finally:
+        worker.executor.shutdown(wait=True)
