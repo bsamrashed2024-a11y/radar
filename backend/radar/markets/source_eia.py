@@ -55,6 +55,17 @@ class EiaSource:
         },
     }
 
+    EXPECTED_UNITS = {
+        "PET.WCESTUS1.W": ("thousand barrels", {"thousand barrels"}),
+        "PET.WGTSTUS1.W": ("thousand barrels", {"thousand barrels"}),
+        "PET.WDISTUS1.W": ("thousand barrels", {"thousand barrels"}),
+        "PET.WCRFPUS2.W": ("thousand barrels per day", {"thousand barrels per day"}),
+        "NG.NW2_EPG0_SWO_R48_BCF.W": ("billion cubic feet", {"billion cubic feet"}),
+        "PET.RWTC.D": ("USD/barrel", {"dollars per barrel", "usd per barrel"}),
+        "PET.RBRTE.D": ("USD/barrel", {"dollars per barrel", "usd per barrel"}),
+        "NG.RNGWHHD.D": ("USD/MMBtu", {"dollars per million btu", "usd per mmbtu"}),
+    }
+
     def __init__(self, api_key: str | None = None, client: httpx.Client | None = None, timeout: float = 12.0):
         self.api_key = api_key if api_key is not None else os.getenv("EIA_API_KEY")
         self.client = client or httpx.Client(timeout=timeout)
@@ -102,9 +113,23 @@ class EiaSource:
                 value = float(row["value"])
             except (KeyError, TypeError, ValueError):
                 continue
-            if not math.isfinite(value) or not row.get("period"):
+            if not math.isfinite(value):
                 continue
-            observations.append({"observation_date": row["period"], "value": value, "unit": row.get("units")})
+            period = row.get("period")
+            try:
+                observation_date = datetime.strptime(period, "%Y-%m-%d").date().isoformat()
+            except (TypeError, ValueError):
+                raise SourceUnavailable("eia_invalid_observation_period") from None
+            canonical_unit, accepted_units = self.EXPECTED_UNITS[series_id]
+            provider_unit = row.get("units")
+            normalized_unit = " ".join(str(provider_unit or "").strip().casefold().split())
+            if normalized_unit not in accepted_units:
+                raise SourceUnavailable(f"eia_unit_mismatch:{series_id}")
+            observations.append({
+                "observation_date": observation_date,
+                "value": value,
+                "unit": canonical_unit,
+            })
         received_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
         for observation in observations:
             observation["received_at"] = received_at
