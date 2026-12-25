@@ -93,6 +93,7 @@ def test_live_goldprice_delayed_spot_feed(symbol):
 @pytest.mark.parametrize("series_id", [
     "PET.WGTSTUS1.W", "PET.WDISTUS1.W",
     "PET.WCRFPUS2.W", "NG.NW2_EPG0_SWO_R48_BCF.W",
+    "PET.RWTC.D", "PET.RBRTE.D", "NG.RNGWHHD.D",
 ])
 def test_live_eia_additional_energy_series(series_id):
     if not os.getenv("EIA_API_KEY"):
