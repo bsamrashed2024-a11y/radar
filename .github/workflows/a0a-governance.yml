@@ -101,4 +101,4 @@ jobs:
           git diff --stat origin/main...HEAD
           echo "FINAL_DIFF_STAT_END"
           git diff --exit-code origin/main...HEAD -- backend/requirements.txt
-          git diff --exit-code origin/main...HEAD -- 'backend/*/migrations/00[1-4]*.sql'
+          python scripts/d6_guard.py --base origin/main --a0a
