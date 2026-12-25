@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import math
 import sqlite3
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from radar.markets.market_normalizer import normalize_observation
 
@@ -22,18 +22,19 @@ class MarketHealth:
 
     def update_metrics(self, source_id: str, instrument_id: str) -> dict:
         rows = self.conn.execute(
-            """SELECT data_age_seconds, fetch_latency_ms, received_at, source_ts, sample_type
+            """SELECT data_age_seconds, fetch_latency_ms, received_at, source_ts,
+                      observation_date, sample_type
                FROM (
                  SELECT data_age_seconds, fetch_latency_ms, received_at, NULL AS source_ts,
-                        'quote' AS sample_type
+                        NULL AS observation_date, 'quote' AS sample_type
                  FROM external_quotes WHERE source_id=? AND instrument_id=?
                  UNION ALL
                  SELECT data_age_seconds, fetch_latency_ms, received_at, NULL AS source_ts,
-                        'ohlcv' AS sample_type
+                        NULL AS observation_date, 'ohlcv' AS sample_type
                  FROM external_ohlcv WHERE source_id=? AND instrument_id=?
                  UNION ALL
                  SELECT NULL AS data_age_seconds, NULL AS fetch_latency_ms, received_at,
-                        source_ts, 'macro' AS sample_type
+                        source_ts, observation_date, 'macro' AS sample_type
                  FROM macro_data WHERE source_id=? AND instrument_id=?
                )
                ORDER BY received_at DESC LIMIT ?""",
@@ -44,9 +45,20 @@ class MarketHealth:
         latencies = []
         for row in rows:
             if row["sample_type"] == "macro":
-                if row["source_ts"]:
+                source_ts = row["source_ts"]
+                if not source_ts and row["observation_date"]:
+                    # Providers often omit release timestamps. Use the period date
+                    # at UTC midnight as period age, not as feed-freshness time.
+                    try:
+                        period_date = date.fromisoformat(row["observation_date"])
+                        source_ts = datetime.combine(
+                            period_date, datetime.min.time(), tzinfo=timezone.utc
+                        ).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+                    except (TypeError, ValueError):
+                        source_ts = None
+                if source_ts:
                     age = normalize_observation(
-                        {"source_ts": row["source_ts"]}, received_at=row["received_at"]
+                        {"source_ts": source_ts}, received_at=row["received_at"]
                     )["data_age_seconds"]
                     if age is not None:
                         ages.append(float(age))

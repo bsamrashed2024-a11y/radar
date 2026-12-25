@@ -595,7 +595,6 @@ def test_engine_persists_macro_age_and_fetch_latency_metrics(db, source_id):
         def response(self):
             observation = {
                 "observation_date": "2026-01-01", "value": 1.0,
-                "source_ts": "2026-01-01T00:00:00Z",
                 "received_at": "2026-01-01T00:00:10Z",
             }
             if source_id == "fred":
