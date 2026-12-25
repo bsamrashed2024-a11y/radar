@@ -14,6 +14,7 @@ from radar.markets.market_health import MarketHealth
 from radar.markets.source_yahoo import YahooSource, SourceUnavailable as YahooUnavailable
 from radar.markets.source_fred import FredSource, SourceUnavailable as FredUnavailable
 from radar.markets.source_eia import EiaSource, SourceUnavailable as EiaUnavailable
+from radar.markets.source_goldprice import GoldPriceSource, SourceUnavailable as GoldPriceUnavailable
 from radar.markets.market_engine import MarketEngine, MarketScheduler
 
 
@@ -40,8 +41,14 @@ def test_registry_default_has_expected_market_families():
     registry = InstrumentRegistry()
     assert {i.market_type for i in registry.all()} == {"metals", "energy", "forex", "equities", "macro"}
     assert registry.get("us10y").coverage_status == "DISABLED"
-    assert registry.get("gold_spot").coverage_status == "ADAPTER_REQUIRED"
-    assert registry.get("silver_spot").coverage_status == "ADAPTER_REQUIRED"
+    assert registry.get("gold_spot").coverage_status == "PARTIAL"
+    assert registry.get("silver_spot").coverage_status == "PARTIAL"
+    assert registry.get("gold_spot").source_id == "goldprice_dev"
+    assert registry.get("gold_spot").expected_delay_seconds == 900
+    assert registry.get("silver_spot").source_symbol == "XAG-USD-SPOT"
+    assert registry.get("platinum_spot").source_symbol == "XPT-USD-SPOT"
+    assert registry.get("palladium_spot").source_symbol == "XPD-USD-SPOT"
+    assert registry.get("copper_spot").source_symbol == "HG-USD-SPOT"
     assert registry.get("gold_spot").instrument_type == "spot"
     assert registry.get("gold_future").instrument_type == "future"
     assert all(i.coverage_status == "PARTIAL" for i in registry.all()
@@ -198,6 +205,88 @@ def test_yahoo_requests_chart_endpoint_with_interval():
         return httpx.Response(200, json=yahoo_payload())
     YahooSource(client=httpx.Client(transport=httpx.MockTransport(handler))).fetch_chart("GC=F", interval="1h")
     assert seen["path"].endswith("/GC=F") and seen["interval"] == "1h"
+
+
+# Goldprice.dev free delayed spot metals — 10 cases
+def goldprice_payload(row=None, delay=15):
+    return {
+        "symbols": [row or {
+            "symbol": "XAU", "quote_currency": "USD", "unit": "troy_ounce",
+            "contract_type": "spot", "price": "4164.22", "is_stale": False,
+            "computed_at": "2026-10-19T12:45:06.720397+00:00",
+        }],
+        "delayed_minutes": delay,
+    }
+
+
+def goldprice_client(status=200, payload=None, seen=None):
+    def handler(request):
+        if seen is not None:
+            seen["path"] = request.url.path
+            seen["symbol"] = request.url.params.get("symbol")
+        return httpx.Response(status, json=payload if payload is not None else goldprice_payload())
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def test_goldprice_parses_spot_quote_as_delayed_and_non_realtime():
+    data = GoldPriceSource(client=goldprice_client()).fetch_spot("XAU-USD-SPOT")
+    assert data["source_id"] == "goldprice_dev"
+    assert data["price"] == 4164.22
+    assert data["delayed_minutes"] == 15
+    assert data["is_realtime"] is False
+    assert data["source_ts"] == "2026-10-19T12:45:06.720Z"
+    assert data["attribution_url"] == "https://goldprice.dev"
+
+
+def test_goldprice_requests_exact_spot_symbol():
+    seen = {}
+    GoldPriceSource(client=goldprice_client(seen=seen)).fetch_spot("XAG-USD-SPOT")
+    assert seen == {"path": "/v1/prices", "symbol": "XAG-USD-SPOT"}
+
+
+def test_goldprice_rejects_stale_quote():
+    row = {**goldprice_payload()["symbols"][0], "is_stale": True}
+    with pytest.raises(GoldPriceUnavailable, match="stale_data"):
+        GoldPriceSource(client=goldprice_client(payload=goldprice_payload(row))).fetch_spot("XAU-USD-SPOT")
+
+
+def test_goldprice_rejects_non_spot_contract():
+    row = {**goldprice_payload()["symbols"][0], "contract_type": "future"}
+    with pytest.raises(GoldPriceUnavailable, match="contract_type_mismatch"):
+        GoldPriceSource(client=goldprice_client(payload=goldprice_payload(row))).fetch_spot("XAU-USD-SPOT")
+
+
+def test_goldprice_rejects_wrong_quote_unit():
+    row = {**goldprice_payload()["symbols"][0], "unit": "gram"}
+    with pytest.raises(GoldPriceUnavailable, match="quote_unit_mismatch"):
+        GoldPriceSource(client=goldprice_client(payload=goldprice_payload(row))).fetch_spot("XAU-USD-SPOT")
+
+
+def test_goldprice_rejects_unexpected_delay():
+    with pytest.raises(GoldPriceUnavailable, match="unexpected_delay"):
+        GoldPriceSource(client=goldprice_client(payload=goldprice_payload(delay=0))).fetch_spot("XAU-USD-SPOT")
+
+
+def test_goldprice_rejects_non_finite_or_non_positive_price():
+    row = {**goldprice_payload()["symbols"][0], "price": "NaN"}
+    with pytest.raises(GoldPriceUnavailable, match="invalid_price"):
+        GoldPriceSource(client=goldprice_client(payload=goldprice_payload(row))).fetch_spot("XAU-USD-SPOT")
+
+
+def test_goldprice_rejects_naive_provider_timestamp():
+    row = {**goldprice_payload()["symbols"][0], "computed_at": "2026-10-19T12:45:06"}
+    with pytest.raises(GoldPriceUnavailable, match="naive_source_timestamp"):
+        GoldPriceSource(client=goldprice_client(payload=goldprice_payload(row))).fetch_spot("XAU-USD-SPOT")
+
+
+def test_goldprice_rate_limit_is_explicit():
+    with pytest.raises(GoldPriceUnavailable, match="rate_limited"):
+        GoldPriceSource(client=goldprice_client(status=429)).fetch_spot("XAU-USD-SPOT")
+
+
+def test_goldprice_http_403_is_not_inferred_as_geo_block():
+    with pytest.raises(GoldPriceUnavailable, match="http_status_403"):
+        GoldPriceSource(client=goldprice_client(status=403)).fetch_spot("XAU-USD-SPOT")
 
 
 # FRED / ALFRED — 8 cases
@@ -574,6 +663,45 @@ class FakeYahoo:
 class EmptySource:
     def close(self):
         pass
+
+
+def test_engine_collects_delayed_gold_spot_with_provenance(db):
+    class FakeGoldPrice:
+        def fetch_spot(self, symbol):
+            assert symbol == "XAU-USD-SPOT"
+            return {
+                "source_id": "goldprice_dev", "price": 2500.0,
+                "source_ts": "2026-01-01T00:00:00Z",
+                "received_at": "2026-01-01T00:00:01Z",
+                "fetch_latency_ms": 2.0, "is_realtime": False,
+                "delayed_minutes": 15,
+            }
+        def close(self):
+            pass
+
+    gold = instrument(
+        id="gold_delayed", symbol="XAUUSD", name="Gold spot",
+        source_id="goldprice_dev", source_symbol="XAU-USD-SPOT",
+        expected_delay_seconds=900, coverage_status="PARTIAL",
+    )
+    engine = MarketEngine(
+        db, registry=InstrumentRegistry([gold]), yahoo=EmptySource(),
+        fred=EmptySource(), eia=EmptySource(), goldprice=FakeGoldPrice(),
+    )
+    result = engine.run_once()
+    quote = db.execute("SELECT * FROM external_quotes").fetchone()
+    instrument_row = db.execute(
+        "SELECT coverage_status,expected_delay_seconds FROM external_instruments WHERE id='gold_delayed'"
+    ).fetchone()
+    status = db.execute(
+        "SELECT status FROM market_source_status WHERE source_id='goldprice_dev'"
+    ).fetchone()
+    assert result["quotes_written"] == 1 and result["failures"] == 0
+    assert quote["source_id"] == "goldprice_dev" and quote["is_realtime"] == 0
+    assert quote["price"] == 2500.0
+    assert instrument_row["coverage_status"] == "PARTIAL"
+    assert instrument_row["expected_delay_seconds"] == 900
+    assert status["status"] == "ok"
 
 
 def test_engine_batch_collection_writes_quote(db):
