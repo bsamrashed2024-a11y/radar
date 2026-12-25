@@ -44,7 +44,7 @@ These are daily observations, not intraday quotes.
 | Europe Brent spot price | `PET.RBRTE.D` | USD/barrel | daily |
 | Henry Hub natural-gas spot price | `NG.RNGWHHD.D` | USD/MMBtu | daily |
 
-These are configured as `spot` / `price` instruments with an expected daily cadence of 86,400 seconds and PARTIAL coverage. The engine stores them in the macro-data category `other`; they must not be classified as inventory or production. The EIA adapter validates each configured series' provider unit against its allowlisted unit and rejects malformed observation-period dates before persistence; provider units are normalized to the registry's canonical unit labels.
+These are configured as `spot` / `price` instruments with an expected daily cadence of 86,400 seconds and PARTIAL coverage. The engine stores them in the macro-data category `other`; they must not be classified as inventory or production. The EIA adapter validates each configured series' provider unit against its series-specific allowlist and rejects malformed observation-period dates before persistence. Live probes observed EIA v2 compact unit codes: `MBBL` (thousand barrels), `MBBL/D` (thousand barrels/day), `BCF` (billion cubic feet), `$/BBL` (USD/barrel), and `$/MMBTU` (USD/MMBtu). These exact codes are accepted only for the matching series families and normalized to the registry's canonical unit labels; unexpected units remain rejected.
 
 Additional regions, refined products, LNG flows, electricity, coal and renewable generation are outside the currently mapped EIA coverage and require separately validated series IDs, units, frequencies and source timestamps.
 
