@@ -90,6 +90,24 @@ def test_live_goldprice_delayed_spot_feed(symbol):
         source.close()
 
 
+@pytest.mark.parametrize("series_id", [
+    "PET.WGTSTUS1.W", "PET.WDISTUS1.W",
+    "PET.WCRFPUS2.W", "NG.NW2_EPG0_SWO_R48_BCF.W",
+])
+def test_live_eia_additional_energy_series(series_id):
+    if not os.getenv("EIA_API_KEY"):
+        pytest.skip("EIA_API_KEY is not configured")
+    source = EiaSource()
+    try:
+        result = source.fetch_series(series_id)
+        assert result["source_id"] == "eia"
+        assert result["observations"]
+        assert all(row["observation_date"] and isinstance(row["value"], float)
+                   for row in result["observations"])
+    finally:
+        source.close()
+
+
 def test_live_eia_crude_inventory_series():
     if not os.getenv("EIA_API_KEY"):
         pytest.skip("EIA_API_KEY is not configured")
