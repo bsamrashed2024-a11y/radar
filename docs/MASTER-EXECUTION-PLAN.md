@@ -82,3 +82,56 @@ A task may have different levels for different capabilities. Skipped tests do no
 - Cost report proving no unapproved paid dependency/service.
 - Backup/restore, incident response, monitoring and operational runbook.
 - User review and explicit approval before merge/release.
+
+## Detailed multi-file batch execution protocol
+
+### Fixed documentation inventory
+The target is exactly 32 documentation files: six shared reference documents plus 26 unit specifications (one per unit). Do not create a 33rd planning/specification file without explicit owner approval. Each unit file retains its own scope and acceptance contract.
+
+### Batch workflow
+1. Fetch the current branch head and each target file's latest blob SHA.
+2. Read the complete current contents and recover relevant historical requirements before editing.
+3. Define batch boundary, dependencies, target files, expected outputs and verification checks.
+4. Update several related files in one batch, preserving valid prior content and decisions.
+5. Perform sequential writes to repository contents; never race updates to the same path.
+6. Record resulting commit/blob SHAs and update the ledger.
+7. Compare branch against base; verify only intended files changed, file count remains 32, links/IDs resolve and cross-file requirements agree.
+8. Keep the PR draft until historical reconciliation and owner review are complete.
+
+### Planned batches
+- Batch 1: six shared reference documents, reviewed together.
+- Batch 2: unit specifications 01–06.
+- Batch 3: unit specifications 07–12.
+- Batch 4: unit specifications 13–18.
+- Batch 5: unit specifications 19–26.
+- Batch 6: cross-document consistency, inventory/count audit, traceability closure and AI handover simulation.
+These are work batches, not claims that exact unit titles/scopes have already been recovered. If historical scope is missing, mark HISTORICAL_RECOVERY_REQUIRED; never guess.
+
+### Mandatory structure of each unit specification
+Each unit file must define:
+1. Unit ID, exact title, purpose, scope and non-goals.
+2. Historical user requirements, decisions and evidence references.
+3. Dependencies, upstream contracts and downstream consumers.
+4. Inputs, outputs, schemas, units, identifiers and versioning.
+5. Components/services/modules and responsibilities.
+6. API, event and data contracts; state transitions and error semantics.
+7. Provider/source matrix, licensing, cost, quotas, delays and coverage.
+8. Data quality, provenance, freshness, trust and missing-data behavior.
+9. Security, privacy, permissions, secrets and audit requirements.
+10. UI surfaces and every user action/state, where applicable.
+11. Algorithms/formulas, assumptions and reproducibility requirements.
+12. Deterministic, contract, integration, regression and optional live tests.
+13. Acceptance criteria, observable evidence and exact commands/workflows.
+14. Failure modes, recovery, rollback and operational monitoring.
+15. Per-capability status: PLANNED, IMPLEMENTED, TESTED, PROVIDER_VERIFIED, PLATFORM_VERIFIED, COMPLETE, BLOCKED or UNVERIFIED.
+16. Open questions and owner decisions.
+
+### Global implementation gates
+- A — Specification: contracts reviewed; no unresolved blocking ambiguity.
+- B — Implementation: additive diff, review, migration safety and cost/secret checks.
+- C — Deterministic verification: tests and reports on exact SHA.
+- D — Provider verification: only when explicitly enabled and credentials/quotas permit; skipped is not passed.
+- E — Platform verification: actual browser/device evidence for UI claims.
+- F — Release: explicit owner approval; no automatic merge/deploy.
+
+Independent research/spec drafting may run in parallel. Shared contracts, migrations, overlapping files and sequential repository writes must be coordinated. Never claim a workflow was dispatched unless a permitted tool actually did so.
