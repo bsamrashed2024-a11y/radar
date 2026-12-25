@@ -21,6 +21,7 @@ class GoldPriceSource:
     SOURCE_ID = "goldprice_dev"
     BASE_URL = "https://api.goldprice.dev/v1/prices"
     DELAYED_MINUTES = 15
+    MAX_COMPUTED_AGE_SECONDS = 30 * 60
     SUPPORTED_UNITS = {
         "XAU": "troy_ounce",
         "XAG": "troy_ounce",
@@ -100,7 +101,14 @@ class GoldPriceSource:
             raise SourceUnavailable("goldprice_invalid_price")
 
         source_ts = self._utc_timestamp(row.get("computed_at"))
-        received_at = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        source_time = datetime.fromisoformat(source_ts.replace("Z", "+00:00"))
+        now = datetime.now(timezone.utc)
+        source_age = (now - source_time).total_seconds()
+        if source_age < -60:
+            raise SourceUnavailable("goldprice_future_source_timestamp")
+        if source_age > self.MAX_COMPUTED_AGE_SECONDS:
+            raise SourceUnavailable("goldprice_stale_data")
+        received_at = now.isoformat(timespec="milliseconds").replace("+00:00", "Z")
         return {
             "source_id": self.SOURCE_ID,
             "symbol": symbol,
