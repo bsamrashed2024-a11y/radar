@@ -76,3 +76,64 @@ For each source: provider and product; endpoint; auth/key requirement; free quot
 
 ## Conflict resolution
 If a code comment, issue, PR, old plan and locked specification disagree: stop, identify the exact conflict and evidence, preserve current behavior, and request a user decision. Do not silently select the newest or easiest interpretation.
+
+
+---
+
+# Extended mandatory instructions — Radar AI, specialist agents and batch work
+
+## Radar AI is a product capability, not a generic chatbot
+Before implementing chat, inspect the frontend, backend routes, schemas, persistence, provider adapters and current tests. Map each UI action to a backend contract. Never fake app context by inserting invented market values into a prompt. Market observations must be fetched through approved backend services and pass Data Trust/freshness checks.
+
+## Specialist agent contract
+No agent may return only an unstructured paragraph. Each response must include:
+- agent_id and agent_version;
+- request_id and trace_id;
+- status: SUCCESS / PARTIAL / UNAVAILABLE / STALE / ERROR;
+- inputs used, instrument identity and timeframes;
+- evidence references and source timestamps;
+- computed findings with units and method/version;
+- uncertainty and missing inputs;
+- warnings and failure codes;
+- generated_at and applicable validity/expiry.
+
+The orchestrator validates schemas and provenance before synthesis. An unavailable agent is reported as unavailable; it is never simulated as successful.
+
+## Orchestration rules
+- Route only the minimum required agent set for the request.
+- Enforce per-agent timeouts, bounded retries, concurrency limits and cancellation.
+- Do not send the full conversation to every agent/provider; pass minimum relevant context.
+- Run data-trust validation before using observations.
+- Run risk and counter-thesis review for material market scenarios.
+- Preserve disagreements; do not average incompatible results into a false consensus.
+- Distinguish model output from deterministic calculations.
+- Cache only with explicit key dimensions and freshness TTL; never serve stale data as current.
+- Record prompt/config/model versions without logging secrets or unnecessary private content.
+- No autonomous trading, wallet signing, order placement or fund movement.
+
+## Chat UX acceptance
+Test new/resumed conversation, context chips, asset/timeframe references, send/stop/retry, partial response, source cards, deep links, copy/share, error recovery, offline state, Arabic RTL, English LTR, mobile viewport, keyboard and screen reader. Test no provider, invalid credentials, quota exhaustion, timeout, provider outage and structured-output failure. Ensure user sees whether the failure is AI provider, Radar AI backend, market-data source or one specialist agent.
+
+## Memory and privacy
+Separate conversation history, session context, explicit user preferences, immutable analysis snapshots and forecast ledger. Define retention, export/deletion, access isolation and provider data handling before enabling persistence. Do not treat private conversations as training data by default. Do not infer sensitive attributes. Memory retrieval must be scoped and explainable.
+
+## Documentation batches — binding
+The agreed target is exactly 32 documentation files: six reference files plus 26 unit specifications. Keep them as separate files. Execute work in coherent batches of multiple related files rather than one file per cycle. Each batch must:
+1. Name all files and requirements included.
+2. Read the current version of every target file and relevant code/history.
+3. Preserve all existing content and add details without erasing unresolved history.
+4. Check cross-file consistency and requirement IDs.
+5. Validate links, headings, schemas and acceptance cases.
+6. Update the execution ledger with exact commit SHA and evidence.
+7. Leave the PR unmerged unless the user explicitly approves.
+
+Do not create additional permanent documentation files to accommodate detail. Put cross-cutting specifications in the six reference files and unit-specific detail in the corresponding one of 26 unit files. The file-count constraint is not permission to omit content.
+
+## Definition of done for a documentation batch
+- All user requirements touched by the batch have stable IDs.
+- Each requirement maps to one owning document, implementation area and test/acceptance case.
+- Every unresolved historical detail is labelled UNRESOLVED/CONFLICT rather than guessed.
+- No duplicate contradictory requirement remains unnoticed.
+- Unit names/order are sourced from approved history, not invented.
+- AI/chat/agent capabilities are marked SPECIFIED, ROADMAP, ADAPTER_REQUIRED or IMPLEMENTED with evidence.
+- No claim of application implementation is made from documentation-only work.
