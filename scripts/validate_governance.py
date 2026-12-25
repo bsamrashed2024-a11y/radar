@@ -42,10 +42,12 @@ def main():
     if not re.search(r"Baseline commit date \(UTC\):\s*\d{4}-\d{2}-\d{2}",ledger): errors.append("Baseline date missing/invalid")
     ids=exception_ids(exceptions)
     if not ids: errors.append("No numbered exceptions registered")
-    # Explicit semantic test: registered IDs pass; invented IDs fail closed.
-    registered="D6-001" in ids
-    unregistered="D6-999" in ids
-    if not registered or unregistered: errors.append("Exception allow/deny self-test failed")
+    # Explicit semantic test: a registered ID is accepted; an unknown ID fails closed.
+    synthetic = "| ID | Decision | Scope | Approval | Evidence | Status |\n|---|---|---|---|---|---|\n| D6-777 | fixture | isolated test | test approval | fixture evidence | Approved |\n"
+    if not is_registered("D6-777", synthetic) or is_registered("D6-999", synthetic):
+        errors.append("Exception allow/deny self-test failed")
+    if not is_registered("D6-001", exceptions):
+        errors.append("Registered exception D6-001 not recognized")
     required=["audit-baseline.md","EXECUTION-LEDGER.md","ACCEPTANCE-MATRIX.md","D6-EXCEPTIONS.md","adr/ADR-0001-a0a-governance-baseline.md",
       "maps/PRODUCT-REQUIREMENTS-MAP.md","maps/DATA-PROVENANCE-MAP.md","maps/QUALITY-ACCEPTANCE-MAP.md"]
     for item in required:
