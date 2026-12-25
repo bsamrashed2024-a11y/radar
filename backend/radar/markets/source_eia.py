@@ -55,15 +55,17 @@ class EiaSource:
         },
     }
 
+    # EIA v2 returns compact unit codes for these series. Keep aliases
+    # series-specific and normalize only to the registry's canonical units.
     EXPECTED_UNITS = {
-        "PET.WCESTUS1.W": ("thousand barrels", {"thousand barrels"}),
-        "PET.WGTSTUS1.W": ("thousand barrels", {"thousand barrels"}),
-        "PET.WDISTUS1.W": ("thousand barrels", {"thousand barrels"}),
-        "PET.WCRFPUS2.W": ("thousand barrels per day", {"thousand barrels per day"}),
-        "NG.NW2_EPG0_SWO_R48_BCF.W": ("billion cubic feet", {"billion cubic feet"}),
-        "PET.RWTC.D": ("USD/barrel", {"dollars per barrel", "usd per barrel"}),
-        "PET.RBRTE.D": ("USD/barrel", {"dollars per barrel", "usd per barrel"}),
-        "NG.RNGWHHD.D": ("USD/MMBtu", {"dollars per million btu", "usd per mmbtu"}),
+        "PET.WCESTUS1.W": ("thousand barrels", {"thousand barrels", "mbbl"}),
+        "PET.WGTSTUS1.W": ("thousand barrels", {"thousand barrels", "mbbl"}),
+        "PET.WDISTUS1.W": ("thousand barrels", {"thousand barrels", "mbbl"}),
+        "PET.WCRFPUS2.W": ("thousand barrels per day", {"thousand barrels per day", "mbbl/d"}),
+        "NG.NW2_EPG0_SWO_R48_BCF.W": ("billion cubic feet", {"billion cubic feet", "bcf"}),
+        "PET.RWTC.D": ("USD/barrel", {"dollars per barrel", "usd per barrel", "$/bbl"}),
+        "PET.RBRTE.D": ("USD/barrel", {"dollars per barrel", "usd per barrel", "$/bbl"}),
+        "NG.RNGWHHD.D": ("USD/MMBtu", {"dollars per million btu", "usd per mmbtu", "$/mmbtu"}),
     }
 
     def __init__(self, api_key: str | None = None, client: httpx.Client | None = None, timeout: float = 12.0):
