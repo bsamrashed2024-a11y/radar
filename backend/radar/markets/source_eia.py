@@ -120,6 +120,8 @@ class EiaSource:
                 observation_date = datetime.strptime(period, "%Y-%m-%d").date().isoformat()
             except (TypeError, ValueError):
                 raise SourceUnavailable("eia_invalid_observation_period") from None
+            if observation_date != period:
+                raise SourceUnavailable("eia_invalid_observation_period")
             canonical_unit, accepted_units = self.EXPECTED_UNITS[series_id]
             provider_unit = row.get("units")
             normalized_unit = " ".join(str(provider_unit or "").strip().casefold().split())
