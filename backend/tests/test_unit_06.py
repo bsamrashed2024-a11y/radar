@@ -213,7 +213,7 @@ def goldprice_payload(row=None, delay=15):
         "symbols": [row or {
             "symbol": "XAU", "quote_currency": "USD", "unit": "troy_ounce",
             "contract_type": "spot", "price": "4164.22", "is_stale": False,
-            "computed_at": "2026-10-19T12:45:06.720397+00:00",
+            "computed_at": (datetime.now(timezone.utc) - timedelta(minutes=16)).isoformat(timespec="milliseconds"),
         }],
         "delayed_minutes": delay,
     }
@@ -229,12 +229,13 @@ def goldprice_client(status=200, payload=None, seen=None):
 
 
 def test_goldprice_parses_spot_quote_as_delayed_and_non_realtime():
-    data = GoldPriceSource(client=goldprice_client()).fetch_spot("XAU-USD-SPOT")
+    payload = goldprice_payload()
+    data = GoldPriceSource(client=goldprice_client(payload=payload)).fetch_spot("XAU-USD-SPOT")
     assert data["source_id"] == "goldprice_dev"
     assert data["price"] == 4164.22
     assert data["delayed_minutes"] == 15
     assert data["is_realtime"] is False
-    assert data["source_ts"] == "2026-10-19T12:45:06.720Z"
+    assert data["source_ts"].endswith("Z")
     assert data["attribution_url"] == "https://goldprice.dev"
 
 
@@ -270,6 +271,13 @@ def test_goldprice_rejects_unexpected_delay():
 def test_goldprice_rejects_non_finite_or_non_positive_price():
     row = {**goldprice_payload()["symbols"][0], "price": "NaN"}
     with pytest.raises(GoldPriceUnavailable, match="invalid_price"):
+        GoldPriceSource(client=goldprice_client(payload=goldprice_payload(row))).fetch_spot("XAU-USD-SPOT")
+
+
+def test_goldprice_rejects_old_computed_at_even_if_provider_says_not_stale():
+    old_time = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    row = {**goldprice_payload()["symbols"][0], "computed_at": old_time, "is_stale": False}
+    with pytest.raises(GoldPriceUnavailable, match="stale_data"):
         GoldPriceSource(client=goldprice_client(payload=goldprice_payload(row))).fetch_spot("XAU-USD-SPOT")
 
 
