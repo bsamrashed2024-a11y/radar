@@ -111,3 +111,133 @@ Radar AI is intended to be a natural Arabic-capable conversational assistant, no
 
 ## 12. Delivery and authority
 This blueprint is the direction-setting source. Detailed contracts, ADRs, unit specs and execution ledger provide implementation-level authority. If documents conflict, stop and record the conflict; do not let an agent guess. The user is final authority for product decisions, paid services, breaking changes and merges.
+
+
+---
+
+# 12. RADAR AI — FULL PRODUCT AND SYSTEM SPECIFICATION (EXPANDED)
+
+## 12.1 Product boundary
+Radar AI is the in-app conversational intelligence layer. It is not the market-data provider, not the scoring engine, not an exchange connector, and not a claim that a language model independently knows live prices. It may explain and orchestrate capabilities only through authenticated, typed backend contracts. The UI must distinguish:
+- AI provider availability (none/Gemini/Groq and request status).
+- Radar AI application/orchestrator availability.
+- Market-data source availability and freshness.
+- Analysis-engine readiness and result status.
+
+A green AI-provider indicator must never imply that market data is current or that every specialist agent is available.
+
+## 12.2 Conversation surfaces and interaction contract
+The chat screen must specify and test:
+- New conversation, conversation list, search, rename, archive/delete subject to retention policy, and resume.
+- Message composer, send, cancel/stop generation, retry, copy, share, and clear error/retry states.
+- Streaming response where supported; otherwise an honest waiting/progress state.
+- Context chips for selected asset, timeframe, market, and active screen; user can inspect/remove contextual attachments.
+- Evidence cards with source name, observation time, retrieval time, delay/freshness, trust state, and a deep link to the originating Radar screen.
+- Structured answer blocks: short answer, evidence, counter-evidence, interpretation, scenario, invalidation, risks, missing data, and next useful question.
+- Explicit “not available” behavior when the backend has no authorized data or agent.
+- Arabic/English full localization, RTL/LTR, keyboard/screen-reader behavior, mobile layout and accessible focus states.
+- Loading, empty, offline, timeout, rate-limit, provider-error, malformed-response, and partial-agent-failure states.
+- No silent submission of private chat history or unrelated personal data to a provider.
+
+## 12.3 User intent and routing
+The orchestrator classifies each request into one or more typed intents: explain, asset_lookup, asset_analysis, compare_assets, market_overview, indicator_explanation, news_event_research, portfolio/risk education (read-only unless separately approved), alert_configuration, historical_comparison, forecast_review, and general_conversation.
+For every routed task it records: request ID, intent, selected asset(s), timeframe(s), locale, data requirements, selected agents, permissions, timeout budget, provider, and trace ID. Ambiguous requests trigger one concise clarification; they must not trigger a guessed trade or external action.
+
+## 12.4 Required agent catalogue and contracts
+Each agent must have a versioned contract containing: purpose; allowed intents; required inputs; output JSON schema; source/data dependencies; freshness threshold; timeout; retry policy; failure codes; confidence semantics; evidence references; prohibited actions; unit/integration tests; and fallback behavior. Agents return typed findings, not free-form untraceable claims.
+
+| Agent ID | Responsibility | Required output / guard |
+|---|---|---|
+| market_regime | Bull/bear/sideways/volatile/unclear regime | Regime, horizon, evidence, transition conditions; no certainty |
+| technical_analysis | Trend, structure, indicators, multi-timeframe agreement | Per-indicator values, formula/version, timeframe, missing inputs |
+| liquidity_orderbook | Spread, depth, imbalance, slippage, liquidity zones | Venue/instrument/time, depth window, limitations; spoofing is suspicion not fact |
+| whale_onchain | Large transfers, wallet flows, holder concentration | Chain, address/entity attribution quality, block/time, source; never guess wallet identity |
+| derivatives | OI, funding, basis, long/short, liquidations, squeeze | Venue/contract/settlement/time; do not mix spot and derivatives |
+| volume_flow | Volume anomalies, turnover, taker flow where available | Baseline window, normalized units, venue coverage |
+| news_event | News discovery, verification, event classification | Publisher, publication/retrieval time, fact/claim/opinion/rumor label |
+| macro_intelligence | Rates, inflation, employment, energy, metals, FX, equities | Series ID, unit, geography, period, release/vintage; no intraday misrepresentation |
+| meme_listing | New listings, token metadata, meme risk | Contract/network, listing venue/time, liquidity/ownership risks; unverified metadata flagged |
+| manipulation_risk | Wash-trading signals, spoofing patterns, abnormal prints | Observable evidence and alternative explanations; no unsupported accusation |
+| correlation | Cross-asset correlation and lead/lag exploration | Window, sampling, regime, caveat that correlation is not causation |
+| risk | Exposure-independent market risk and scenario invalidation | Risk factors, severity rationale, invalidation and missing evidence |
+| strategy_lab | Evaluate approved strategy definitions | Versioned rules, input set, costs/slippage, benchmark, out-of-sample metrics |
+| backtesting | Point-in-time replay and leakage controls | Dataset vintage, split, fees, slippage, survivorship/look-ahead checks |
+| data_trust | Freshness, completeness, provenance, consistency | Per-source trust dimensions and reasons; separate from directional score |
+| research | Multi-source research synthesis | Search scope, source list, contradiction map, claim provenance |
+| forecast_evaluation | Prospective forecast scoring/calibration/drift | Frozen forecast ID, horizon, outcome rule, calibration sample size |
+| counter_thesis | Challenge the leading interpretation | Strongest opposing evidence, alternate explanation, falsification conditions |
+| education | Explain indicators, concepts and app features | Educational framing; distinguish explanation from personalized financial advice |
+
+The 18 roles above are logical capabilities. They do not require 18 separate paid models or processes. They may be implemented as deterministic services, lightweight prompts, shared model calls, or adapters, provided each contract and evidence trail remains independently testable.
+
+## 12.5 Orchestration lifecycle
+1. Authenticate the user and apply access/consent policy.
+2. Parse language, intent, entities, timeframe and requested output.
+3. Load only relevant conversation memory and user-approved app context.
+4. Build a data requirement plan; query backend services, never fabricate missing observations.
+5. Run Data Trust checks before analytical interpretation.
+6. Select the smallest sufficient agent set; parallelize independent work and preserve dependency order.
+7. Collect typed agent results with trace IDs and evidence references.
+8. Run counter-thesis/risk review for consequential market interpretations.
+9. Detect disagreements, stale inputs, missing sources and incompatible instruments.
+10. Synthesize a localized answer; label facts, derived metrics, interpretation and scenarios separately.
+11. Persist conversation and audit metadata according to retention policy.
+12. Return answer plus evidence/deep links and capability limitations.
+
+## 12.6 Memory model
+Memory is divided into independently governed stores:
+- Conversation history: user-visible messages and timestamps.
+- Short-term session context: selected coin/timeframe/screen and recent turns.
+- User preferences: only explicit or permitted preferences; editable and deletable under policy.
+- Analysis memory: immutable references to prior analysis snapshots and input versions.
+- Forecast ledger: frozen forecast, horizon, invalidation and later outcome.
+- Agent evaluation memory: aggregate quality/error metrics, not private user content by default.
+
+Memory retrieval must be scoped to the current request, explainable, permission-checked and bounded. Deletion/retention must cover derived indexes and provider-side retention where controllable. No sensitive profile inference. “Learning” means measured evaluation and approved model/configuration updates; do not silently train on private conversations.
+
+## 12.7 Provider abstraction and cost control
+Define a provider interface for none/Gemini/Groq and future providers. It must expose capability metadata, model identifier, token/request limits, timeout, retry, structured-output support, streaming support, error mapping and cost estimate where known. API keys stay server-side. Default provider may be none until user configures an authorized key. No automatic paid fallback, model upgrade or billing activation. Provider status is not the same as agent readiness.
+
+## 12.8 Safety, financial and action boundaries
+Radar AI is decision support, not guaranteed prediction. It must not place orders, move funds, connect wallets for signing, or autonomously trade. Any future external action requires a separate explicit product decision, permission model and confirmation UX. It must never claim to be the user's financial advisor. No fabricated win rate, certainty, target or percentage probability. Recommendations/scenarios must show downside, invalidation and uncertainty; educational and informational answers remain available when evidence is insufficient.
+
+## 12.9 Radar AI acceptance matrix
+- AI-CHAT-001: Arabic dialect, spelling variation and English queries route to correct intent.
+- AI-CHAT-002: conversation resumes with correct scoped context and no cross-user leakage.
+- AI-CHAT-003: no-source question returns a clear limitation, not an invented fact.
+- AI-CHAT-004: every market claim links to typed evidence and source freshness.
+- AI-CHAT-005: spot, futures, chain, currency, unit and timeframe are never silently mixed.
+- AI-CHAT-006: partial agent failure produces a partial answer with explicit warning.
+- AI-CHAT-007: conflicting agents trigger counter-thesis and visible disagreement.
+- AI-CHAT-008: provider none/invalid key/quota/timeout/rate limit are handled safely.
+- AI-CHAT-009: switching provider does not change app data truth or scoring semantics.
+- AI-CHAT-010: no secrets or unrelated private data appear in client payloads/logs.
+- AI-CHAT-011: forecast is frozen before outcome and later evaluated without look-ahead.
+- AI-CHAT-012: UI passes Arabic RTL, English LTR, mobile, keyboard and accessibility tests.
+- AI-CHAT-013: user can inspect and manage conversation history under documented retention rules.
+- AI-CHAT-014: no trading/order/fund-transfer capability is exposed.
+A test is PASS only with exact command, fixture/provider mode, commit SHA and report evidence. Unimplemented capabilities remain ROADMAP or ADAPTER_REQUIRED.
+
+# 13. Alert and proactive intelligence contract
+Alerts are a separate backend capability consumed by Radar AI and UI. Every alert includes stable ID, rule/version, asset/instrument, trigger observation, source provenance, trigger time, severity, deduplication key, expiry/cancel condition, freshness state and explanation. Alert lifecycle: candidate → validated → delivered → acknowledged/muted → expired/cancelled/reversed. Repeated triggers must be deduplicated and cooldown rules documented. Delivery channels (in-app, sound, PWA/browser/device) are independently capability-tested; background/closed-app delivery is never claimed without real device/OS proof. User controls include per-asset/type priority, quiet hours, mute, sound, frequency and cancellation. AI may explain an alert but cannot manufacture its trigger.
+
+# 14. Screen and interaction inventory — required contract per screen
+For every screen, document: route/entry point; user goal; visible components; each button/card action; loading/empty/error/offline states; API request/response schema; permissions; localization; accessibility; analytics/privacy; navigation/back behavior; tests; screenshots or browser/device evidence.
+Minimum inventory to reconcile against the actual frontend:
+- Home/Radar overview and market status.
+- Full asset universe, search, filters, sort and new listings.
+- Asset detail and chart/timeframe selector.
+- Indicator explanation and analysis-school catalog.
+- Strategy catalog and strategy detail/performance.
+- Radar Score and Data Trust breakdown.
+- Alerts inbox, alert rules and notification settings.
+- Radar AI chat, history and evidence detail.
+- News/events and macro dashboard.
+- Exchange/source status and data coverage.
+- Favorites/watchlist.
+- Settings, language, privacy, data controls and AI provider configuration.
+- Help/education, diagnostics and offline/PWA install states.
+This is an inventory target, not proof all screens already exist. Compare every route against current frontend source before implementation.
+
+# 15. Documentation and batch execution policy
+The agreed documentation set is exactly 32 planned files: six reference documents plus one standalone specification for each Unit 01–26. Work is performed in coherent multi-file batches; the files remain separate and independently owned. A batch must list its files, requirement IDs, dependencies, intended changes, cross-file consistency checks and evidence. Do not create extra permanent documentation files without explicit user approval. Do not reduce content to preserve the file count: place every requirement in the appropriate one of the 32 files or an existing code/test artifact. Preserve the six reference-file roles and 26 unit-file roles. Batch completion requires review of all changed files together, links/IDs checked, no duplicated conflicting rule, and ledger update.
