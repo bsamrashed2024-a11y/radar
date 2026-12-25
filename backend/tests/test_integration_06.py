@@ -6,20 +6,21 @@ offline/mock suite and skip cleanly when a provider credential is absent.
 import os
 import pytest
 
-from radar.markets.source_yahoo import YahooSource
+from radar.markets.source_yahoo import YahooSource, SourceUnavailable as YahooUnavailable
 from radar.markets.source_fred import FredSource
-from radar.markets.source_eia import EiaSource, SourceUnavailable as EiaUnavailable
+from radar.markets.source_eia import EiaSource
 
 pytestmark = pytest.mark.integration
-
 RUN_LIVE = os.getenv("RADAR_RUN_LIVE_MARKET_TESTS") == "1"
 pytestmark = [pytest.mark.integration, pytest.mark.skipif(
     not RUN_LIVE, reason="set RADAR_RUN_LIVE_MARKET_TESTS=1 to enable live checks"
 )]
 
 
+# Live-verified Yahoo symbols. Gold/silver futures remain futures; they are not
+# substitutes for the separately probed spot instruments below.
 @pytest.mark.parametrize("symbol", [
-    "XAUUSD=X", "GC=F", "XAGUSD=X", "DX-Y.NYB", "^GSPC", "NVDA",
+    "GC=F", "DX-Y.NYB", "^GSPC", "NVDA",
 ])
 def test_live_yahoo_chart(symbol):
     source = YahooSource()
@@ -29,6 +30,29 @@ def test_live_yahoo_chart(symbol):
         assert result["price"] > 0
         assert result["source_ts"]
         assert result["fetch_latency_ms"] >= 0
+    finally:
+        source.close()
+
+
+# Probe each Yahoo spot candidate separately. A real 404 is reported as an
+# explicit skip (not converted into a quote or a passing availability check).
+# If Yahoo begins returning data, fail until instrument identity/units are
+# independently verified and registry coverage is deliberately updated.
+@pytest.mark.parametrize("symbol", ["XAUUSD=X", "XAGUSD=X"])
+def test_live_yahoo_spot_candidate_requires_verified_adapter(symbol):
+    source = YahooSource()
+    try:
+        try:
+            source.fetch_chart(symbol, interval="1d", range_="5d")
+        except YahooUnavailable as exc:
+            if "http_status_404" in str(exc):
+                pytest.skip(
+                    f"Yahoo returned HTTP 404 for {symbol}; spot coverage remains ADAPTER_REQUIRED"
+                )
+            raise
+        pytest.fail(
+            f"Yahoo returned data for {symbol}; verify spot identity, currency, and units before enabling"
+        )
     finally:
         source.close()
 

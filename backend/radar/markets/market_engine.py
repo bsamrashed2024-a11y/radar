@@ -53,6 +53,15 @@ class MarketEngine:
             totals["instruments_seen"] += 1
             if instrument.coverage_status == "DISABLED":
                 continue
+            if instrument.coverage_status == "ADAPTER_REQUIRED":
+                self.repo.log_ingestion(
+                    source_id=instrument.source_id, instrument_id=instrument.id,
+                    operation="collect", status="skipped", started_at=now_utc(),
+                    error_code="needs_adapter",
+                    error_message=f"adapter_required:{instrument.source_symbol}",
+                )
+                totals["skipped"] += 1
+                continue
             source_id = instrument.source_id
             if source_id in blocked_sources:
                 self.repo.log_ingestion(

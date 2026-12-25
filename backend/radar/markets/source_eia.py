@@ -28,7 +28,7 @@ class EiaSource:
     }
 
     def __init__(self, api_key: str | None = None, client: httpx.Client | None = None, timeout: float = 12.0):
-        self.api_key = api_key or os.getenv("EIA_API_KEY")
+        self.api_key = api_key if api_key is not None else os.getenv("EIA_API_KEY")
         self.client = client or httpx.Client(timeout=timeout)
         self._owns_client = client is None
 
@@ -54,12 +54,22 @@ class EiaSource:
             payload = response.json()
         except httpx.HTTPStatusError as exc:
             status = exc.response.status_code
-            raise SourceUnavailable(f"eia_request_failed:http_status_{status}") from exc
+            # HTTPX exceptions retain the full request URL, including api_key.
+            raise SourceUnavailable(f"eia_request_failed:http_status_{status}") from None
         except (httpx.HTTPError, ValueError) as exc:
-            raise SourceUnavailable(f"eia_request_failed:{type(exc).__name__}") from exc
-        rows = (payload.get("response") or {}).get("data") or []
+            raise SourceUnavailable(f"eia_request_failed:{type(exc).__name__}") from None
+        if not isinstance(payload, dict) or "error" in payload:
+            raise SourceUnavailable("eia_invalid_response:payload")
+        response_data = payload.get("response")
+        if not isinstance(response_data, dict):
+            raise SourceUnavailable("eia_invalid_response:response")
+        rows = response_data.get("data")
+        if not isinstance(rows, list):
+            raise SourceUnavailable("eia_invalid_response:data")
         observations = []
         for row in rows:
+            if not isinstance(row, dict):
+                continue
             try:
                 value = float(row["value"])
             except (KeyError, TypeError, ValueError):

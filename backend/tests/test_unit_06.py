@@ -1,5 +1,6 @@
 """Unit 06 — deterministic offline tests. No external network calls are made."""
 import sqlite3
+import traceback
 from datetime import datetime, timedelta, timezone
 
 import httpx
@@ -39,8 +40,13 @@ def test_registry_default_has_expected_market_families():
     registry = InstrumentRegistry()
     assert {i.market_type for i in registry.all()} == {"metals", "energy", "forex", "equities", "macro"}
     assert registry.get("us10y").coverage_status == "DISABLED"
+    assert registry.get("gold_spot").coverage_status == "ADAPTER_REQUIRED"
+    assert registry.get("silver_spot").coverage_status == "ADAPTER_REQUIRED"
+    assert registry.get("gold_spot").instrument_type == "spot"
+    assert registry.get("gold_future").instrument_type == "future"
     assert all(i.coverage_status == "PARTIAL" for i in registry.all()
-               if i.source_id == "yahoo_finance" and i.coverage_status != "DISABLED")
+               if i.source_id == "yahoo_finance"
+               and i.coverage_status not in {"DISABLED", "ADAPTER_REQUIRED"})
     assert all(i.reliability is None for i in registry.all()
                if i.source_id in {"yahoo_finance", "fred", "eia"})
     assert registry.get("stock_gold").name == "Barrick Mining"
@@ -167,6 +173,11 @@ def test_yahoo_http_error_is_wrapped():
         YahooSource(client=yahoo_client(status=503)).fetch_chart("GC=F")
 
 
+def test_yahoo_http_404_preserves_explicit_status():
+    with pytest.raises(YahooUnavailable, match="yahoo_request_failed:http_status_404"):
+        YahooSource(client=yahoo_client(status=404)).fetch_chart("XAUUSD=X")
+
+
 def test_yahoo_empty_result_is_rejected():
     payload = {"chart": {"result": [], "error": None}}
     with pytest.raises(YahooUnavailable, match="no_chart_data"):
@@ -201,7 +212,8 @@ def fred_client(status=200, payload=None, seen=None):
     return httpx.Client(transport=httpx.MockTransport(handler))
 
 
-def test_fred_requires_api_key():
+def test_fred_requires_api_key(monkeypatch):
+    monkeypatch.setenv("FRED_API_KEY", "configured-test-key")
     with pytest.raises(FredUnavailable, match="api_key_missing"):
         FredSource(api_key="", client=fred_client()).fetch_observations("FEDFUNDS")
 
@@ -278,6 +290,30 @@ def test_fred_http_failure_is_wrapped():
         FredSource(api_key="test", client=fred_client(status=503)).fetch_observations("FEDFUNDS")
 
 
+def test_fred_http_failure_traceback_does_not_expose_api_key():
+    secret = "private-fred-test-key"
+    with pytest.raises(FredUnavailable) as captured:
+        FredSource(api_key=secret, client=fred_client(status=503)).fetch_observations("FEDFUNDS")
+    rendered = "".join(traceback.format_exception(captured.value))
+    assert "http_status_503" in rendered
+    assert secret not in rendered
+
+
+def test_fred_rejects_error_payload_and_incomplete_pages():
+    error_payload = {"error_code": 400, "error_message": "invalid request"}
+    with pytest.raises(FredUnavailable, match="fred_invalid_response:payload"):
+        FredSource(api_key="test", client=fred_client(payload=error_payload)).fetch_observations("GDP")
+
+    def incomplete_handler(request):
+        if request.url.params["offset"] == "0":
+            return httpx.Response(200, json={"count": 2, "observations": [{"date": "2025-01-01", "value": "1"}]})
+        return httpx.Response(200, json={"count": 2, "observations": []})
+
+    client = httpx.Client(transport=httpx.MockTransport(incomplete_handler))
+    with pytest.raises(FredUnavailable, match="fred_incomplete_response"):
+        FredSource(api_key="test", client=client).fetch_observations("GDP")
+
+
 def test_fred_retains_vintage_fields():
     obs = FredSource(api_key="test", client=fred_client()).fetch_observations("FEDFUNDS")["observations"][0]
     assert obs["realtime_start"] == "2025-01-02" and obs["realtime_end"] == "9999-12-31"
@@ -298,7 +334,8 @@ def eia_client(status=200, payload=None, seen=None):
     return httpx.Client(transport=httpx.MockTransport(handler))
 
 
-def test_eia_requires_api_key():
+def test_eia_requires_api_key(monkeypatch):
+    monkeypatch.setenv("EIA_API_KEY", "configured-test-key")
     with pytest.raises(EiaUnavailable, match="api_key_missing"):
         EiaSource(api_key="", client=eia_client()).fetch_series("PET.WCESTUS1.W")
 
@@ -318,6 +355,15 @@ def test_eia_rate_limit_is_explicit():
         EiaSource(api_key="test", client=eia_client(status=429)).fetch_series("PET.WCESTUS1.W")
 
 
+def test_eia_http_failure_traceback_does_not_expose_api_key():
+    secret = "private-eia-test-key"
+    with pytest.raises(EiaUnavailable) as captured:
+        EiaSource(api_key=secret, client=eia_client(status=503)).fetch_series("PET.WCESTUS1.W")
+    rendered = "".join(traceback.format_exception(captured.value))
+    assert "http_status_503" in rendered
+    assert secret not in rendered
+
+
 def test_eia_uses_configured_v2_route():
     seen = {}
     EiaSource(api_key="test", client=eia_client(seen=seen)).fetch_series("PET.WCESTUS1.W")
@@ -333,6 +379,12 @@ def test_eia_skips_non_numeric_values():
     ]}}
     data = EiaSource(api_key="test", client=eia_client(payload=payload)).fetch_series("PET.WCESTUS1.W")
     assert data["observations"] == []
+
+
+@pytest.mark.parametrize("payload", [[], {}, {"error": "provider error"}, {"response": {"data": {}}}])
+def test_eia_rejects_malformed_response_envelopes(payload):
+    with pytest.raises(EiaUnavailable, match="eia_invalid_response"):
+        EiaSource(api_key="test", client=eia_client(payload=payload)).fetch_series("PET.WCESTUS1.W")
 
 
 # Repository — 5 cases
@@ -404,6 +456,27 @@ def test_repo_preserves_and_detects_macro_vintage_revisions(db):
         ("2025-04-01", "9999-12-31"),
     ]
     assert repo.latest_macro_vintage("macro_revision", "fred") == "2025-04-01"
+
+
+def test_repo_macro_as_of_excludes_future_revisions(db):
+    repo = MarketDataRepo(db)
+    macro = instrument(id="macro_as_of", market_type="macro", symbol="CPI",
+                       name="CPI", instrument_type="macro", price_type="macro_value",
+                       source_id="fred", source_symbol="CPIAUCSL")
+    repo.sync_registry(InstrumentRegistry([macro]))
+    repo.save_macro_observation("macro_as_of", "fred", "economic",
+        {"observation_date": "2025-01-01", "value": 310.2,
+         "realtime_start": "2025-02-01", "realtime_end": "9999-12-31"})
+    repo.save_macro_observation("macro_as_of", "fred", "economic",
+        {"observation_date": "2025-01-01", "value": 311.1,
+         "realtime_start": "2025-03-01", "realtime_end": "9999-12-31"})
+
+    assert repo.macro_observations_as_of("macro_as_of", "fred", "2025-01-31") == []
+    assert repo.macro_observations_as_of("macro_as_of", "fred", "2025-02-15")[0]["value"] == 310.2
+    assert repo.macro_observations_as_of("macro_as_of", "fred", "2025-03-15")[0]["value"] == 311.1
+    with pytest.raises(ValueError, match="macro_as_of_date_invalid"):
+        repo.macro_observations_as_of("macro_as_of", "fred", "not-a-date")
+
 
 def test_repo_eia_macro_without_vintage_is_idempotent_and_logs_status(db):
     repo = MarketDataRepo(db)
@@ -482,6 +555,26 @@ def test_engine_batch_collection_writes_quote(db):
                           yahoo=FakeYahoo(), fred=EmptySource(), eia=EmptySource())
     result = engine.run_once()
     assert result["quotes_written"] == 1 and result["failures"] == 0
+
+
+def test_engine_skips_adapter_required_instrument_without_fetching(db):
+    class UnexpectedYahoo:
+        def fetch_chart(self, *args, **kwargs):
+            raise AssertionError("must_not_fetch_adapter_required_instrument")
+        def close(self):
+            pass
+
+    gold_spot = InstrumentRegistry().get("gold_spot")
+    engine = MarketEngine(db, registry=InstrumentRegistry([gold_spot]),
+                          yahoo=UnexpectedYahoo(), fred=EmptySource(), eia=EmptySource())
+    result = engine.run_once()
+    row = db.execute(
+        "SELECT status,error_code,error_message FROM market_ingestion_log"
+    ).fetchone()
+    assert result["skipped"] == 1 and result["failures"] == 0
+    assert result["quotes_written"] == 0
+    assert row["status"] == "skipped" and row["error_code"] == "needs_adapter"
+    assert "XAUUSD=X" in row["error_message"]
 
 
 def test_engine_persists_http_geo_block_in_source_status(db):

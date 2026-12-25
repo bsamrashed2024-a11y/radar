@@ -21,7 +21,7 @@ class FredSource:
     VINTAGE_BATCH_SIZE = 500
 
     def __init__(self, api_key: str | None = None, client: httpx.Client | None = None, timeout: float = 12.0):
-        self.api_key = api_key or os.getenv("FRED_API_KEY")
+        self.api_key = api_key if api_key is not None else os.getenv("FRED_API_KEY")
         self.client = client or httpx.Client(timeout=timeout)
         self._owns_client = client is None
 
@@ -46,19 +46,31 @@ class FredSource:
                 raise
             except httpx.HTTPStatusError as exc:
                 status = exc.response.status_code
-                raise SourceUnavailable(f"fred_request_failed:http_status_{status}") from exc
+                # HTTPX exceptions retain the full request URL, including api_key.
+                raise SourceUnavailable(f"fred_request_failed:http_status_{status}") from None
             except (httpx.HTTPError, ValueError, TypeError) as exc:
-                raise SourceUnavailable(f"fred_request_failed:{type(exc).__name__}") from exc
+                # Do not leak query parameters from chained request exceptions.
+                raise SourceUnavailable(f"fred_request_failed:{type(exc).__name__}") from None
 
-            page = payload.get(collection_key, [])
-            if not isinstance(page, list):
+            if not isinstance(payload, dict) or "error_code" in payload or "error_message" in payload:
+                raise SourceUnavailable("fred_invalid_response:payload")
+            if collection_key not in payload or not isinstance(payload[collection_key], list):
                 raise SourceUnavailable(f"fred_invalid_response:{collection_key}")
+            page = payload[collection_key]
+            if collection_key == "observations" and any(not isinstance(item, dict) for item in page):
+                raise SourceUnavailable(f"fred_invalid_response:{collection_key}_row")
             items.extend(page)
             try:
                 total_count = int(payload.get("count", len(items)))
             except (TypeError, ValueError) as exc:
                 raise SourceUnavailable("fred_invalid_response:count") from exc
-            if not page or len(items) >= total_count:
+            if total_count < 0 or total_count < len(items):
+                raise SourceUnavailable("fred_invalid_response:count")
+            if not page:
+                if len(items) < total_count:
+                    raise SourceUnavailable("fred_incomplete_response")
+                break
+            if len(items) >= total_count:
                 break
             offset += len(page)
         return items, total_count if total_count is not None else len(items)

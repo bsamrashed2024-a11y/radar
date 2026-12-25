@@ -31,9 +31,9 @@ class Instrument:
 
 # Yahoo symbols ending in =F are futures contracts, never spot prices.
 DEFAULT_INSTRUMENTS: tuple[Instrument, ...] = (
-    Instrument("gold_spot", "metals", "XAUUSD", "Gold spot", "spot", "price", "yahoo_finance", "XAUUSD=X", "USD", "USD/oz", reliability=None, source_reference="Yahoo Finance chart endpoint; indicative, not an exchange feed"),
+    Instrument("gold_spot", "metals", "XAUUSD", "Gold spot", "spot", "price", "yahoo_finance", "XAUUSD=X", "USD", "USD/oz", coverage_status="ADAPTER_REQUIRED", reliability=None, source_reference="Yahoo returned HTTP 404 for XAUUSD=X; keep spot distinct from futures until a verified spot adapter is available."),
     Instrument("gold_future", "metals", "GC", "Gold futures continuous", "future", "price", "yahoo_finance", "GC=F", "USD", "USD/oz", reliability=None),
-    Instrument("silver_spot", "metals", "XAGUSD", "Silver spot", "spot", "price", "yahoo_finance", "XAGUSD=X", "USD", "USD/oz", reliability=None),
+    Instrument("silver_spot", "metals", "XAGUSD", "Silver spot", "spot", "price", "yahoo_finance", "XAGUSD=X", "USD", "USD/oz", coverage_status="ADAPTER_REQUIRED", reliability=None, source_reference="Yahoo returned HTTP 404 for XAGUSD=X; keep spot distinct from futures until a verified spot adapter is available."),
     Instrument("silver_future", "metals", "SI", "Silver futures continuous", "future", "price", "yahoo_finance", "SI=F", "USD", "USD/oz", reliability=None),
     Instrument("platinum_future", "metals", "PL", "Platinum futures continuous", "future", "price", "yahoo_finance", "PL=F", "USD", "USD/oz", reliability=None),
     Instrument("palladium_future", "metals", "PA", "Palladium futures continuous", "future", "price", "yahoo_finance", "PA=F", "USD", "USD/oz", reliability=None),

@@ -146,6 +146,32 @@ class MarketDataRepo:
         ).fetchone()
         return row["latest"] if row and row["latest"] else None
 
+    def macro_observations_as_of(self, instrument_id: str, source_id: str,
+                                 as_of_date: str) -> list[dict]:
+        """Return only FRED vintages that were available on the requested date."""
+        try:
+            cutoff = date.fromisoformat(as_of_date).isoformat()
+        except (TypeError, ValueError) as exc:
+            raise ValueError("macro_as_of_date_invalid") from exc
+        rows = self.conn.execute(
+            """SELECT current.* FROM macro_data AS current
+               WHERE current.instrument_id=? AND current.source_id=?
+                 AND current.realtime_start IS NOT NULL
+                 AND current.realtime_start != '0001-01-01'
+                 AND current.realtime_start <= ? AND current.realtime_end >= ?
+                 AND current.realtime_start = (
+                   SELECT MAX(candidate.realtime_start) FROM macro_data AS candidate
+                   WHERE candidate.instrument_id=current.instrument_id
+                     AND candidate.source_id=current.source_id
+                     AND candidate.observation_date=current.observation_date
+                     AND candidate.realtime_start <= ? AND candidate.realtime_end >= ?
+                     AND candidate.realtime_start != '0001-01-01'
+                 )
+               ORDER BY current.observation_date""",
+            (instrument_id, source_id, cutoff, cutoff, cutoff, cutoff),
+        ).fetchall()
+        return [dict(row) for row in rows]
+
     def save_macro_observation(self, instrument_id: str, source_id: str, category: str,
                                observation: dict, *, unit: str | None = None,
                                source_reliability: float | None = None) -> None:
