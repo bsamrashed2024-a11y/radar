@@ -1,0 +1,72 @@
+# Radar Execution Ledger
+
+**Project:** Radar Bsam Rashd ALAreeqi  
+**Governance:** BASELINE-MASTER-LOCKED + ADDITIVE ONLY  
+**Mode:** FREE-FIRST STUDENT MODE  
+**Baseline branch:** `main`  
+**Baseline HEAD verified:** `c8f2a713516c9b987d29a58334aaa54f14a5a22f`  
+**Baseline commit date (UTC):** 2026-12-24 (measured from the verified main commit metadata; CI execution date is recorded per run)  
+**Working branch:** `chore/a0a-governance-baseline`
+
+## Rules
+
+- Never delete, replace, weaken, or silently disable an accepted baseline capability.
+- No production implementation in A0a; governance and evidence only.
+- No paid service, paid package, hosting, or external dependency without explicit approval.
+- No merge to `main`, force push, or history rewrite.
+- A unit is complete only with implementation evidence, tests, integration evidence, and acceptance review.
+- Distinguish Mock, deterministic Integration, and Live provider evidence. Missing credentials, 403/451, unavailable endpoints, and skipped tests are **UNVERIFIED**, never PASS.
+- Every result must identify the exact commit, command, outcome, and evidence location.
+
+## Evidence baseline
+
+See [audit-baseline.md](audit-baseline.md). Baseline test run: GitHub Actions run `51688265729` (2026-12-24), full regression: **338 passed in 65.71s**. Unit 06 component/integration/package jobs failed because the referenced test files were absent; see baseline report. This is not a complete Unit 06 acceptance pass.
+
+## Unit register
+
+| Unit | Scope | Status at baseline | Mock | Integration | Live | Last verified | Approval Ref | Data Tier | Cost / External Dependency |
+|---|---|---|---:|---:|---:|---|---|---|---|
+| 01 | Foundation / settings / logging / API base | Previously implemented; revalidation required | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | Free-first |
+| 02 | Database / migrations / audit | Existing implementation; compatibility guard required | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | SQLite / Supabase Free target |
+| 03 | Data Trust / DataGate | Partial; critical gaps recorded | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | Free-first |
+| 04 | Exchange connectors / capability matrix | Partial; derivatives adapters unverified | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | Exchange public APIs |
+| 05 | Stream Engine / WebSocket | Merged to main; ticker scope only, continuity not proven | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | Exchange public WS |
+| 06 | Market Vision / external markets | Main regression passes; dedicated Unit 06 test paths absent in observed CI run | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | FRED/EIA credentials optional; no paid source |
+| 07 | Liquidity / order book | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 08 | Derivatives / leverage | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 09 | Whales / smart money | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 10 | Technical indicators | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 11 | Analysis schools | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 12 | Strategies | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 13 | Timeframes / multi-timeframe | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 14 | Backtesting / model validation | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 15 | News intelligence | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free RSS / GDELT where available |
+| 16 | Macro / economics | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free official sources |
+| 17 | Events / geopolitics | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free sources; provenance required |
+| 18 | Opportunity scanner | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 19 | Scoring / consensus | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Calibration required |
+| 20 | Radar memory / meme engine | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 21 | PWA / localization / RTL-LTR | Partial shell; API integration and full localization not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | Static hosting currently |
+| 22 | Context-aware Radar AI | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Provider adapter; free-first |
+| 23 | Alerts / notifications | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Push infrastructure may require adapter |
+| 24 | Quality / regression testing | Baseline evidence recorded; coverage gaps remain | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | GitHub Actions |
+| 25 | Security / governance | A0a governance baseline validated on dedicated branch; no merge to main | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | N/A | Free-first |
+| 26 | Packaging / APK / delivery | Not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Signing key custody; no paid build service |
+
+## Update protocol
+
+Append a dated evidence row after every execution batch. Never overwrite prior outcomes. A later passing run does not erase a previous failure; it supersedes it only with a linked explanation and exact commit.
+
+
+## A0a closure evidence — 2026-12-25
+
+- **Validated branch HEAD:** `cd3be609b3189b7d56720a1212d74aedf4160737`
+- **Workflow run:** [51846547123](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51846547123)
+- **Exact-main retrospective regression:** 338 passed in 65.22s against `c8f2a713516c9b987d29a58334aaa54f14a5a22f`.
+- **A0a branch deterministic regression:** 338 passed in 64.58s.
+- **D6 guard:** PASS; 12 governance-only files; no matching hard-coded credentials in added lines; dependency manifests unchanged; protected migrations 001–004 unchanged.
+- **Governance validator and isolated positive/negative D6 fixtures:** PASS.
+- **Final CI repository status:** clean; `git status --porcelain` empty.
+- **Reports:** [main baseline HTML](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51846547123/artifacts/17870889760) and [A0a regression HTML](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51846547123/artifacts/17870934983).
+- **Scope:** A0a is validated on `chore/a0a-governance-baseline` only. No merge to `main`; no local workstation state is asserted.
+- **Warnings:** pytest-asyncio configuration deprecation and GitHub Actions Node 20 deprecation were informational and did not fail the run.

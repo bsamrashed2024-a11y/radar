@@ -1,0 +1,106 @@
+name: A0a Governance Gate
+
+on:
+  push:
+    branches:
+      - chore/a0a-governance-baseline
+    paths:
+      - "docs/**"
+      - "scripts/d6_guard.py"
+      - "scripts/test_d6_guard.py"
+      - "scripts/validate_governance.py"
+      - ".github/workflows/a0a-governance.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: radar-a0a-governance-v2
+  cancel-in-progress: true
+
+jobs:
+  governance-and-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout full history for exact diff
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Fetch main comparison ref
+        run: git fetch origin main:refs/remotes/origin/main
+      - name: Run D6 governance guard
+        run: python scripts/d6_guard.py --base origin/main --a0a
+      - name: Run isolated positive and negative D6 fixtures
+        run: python scripts/test_d6_guard.py
+      - name: Validate governance ledger, maps, and exception registration
+        run: python scripts/validate_governance.py
+      - name: Record measured CI repository state
+        run: |
+          echo "UTC_DATE=$(date -u +%F)"
+          echo "HEAD=$(git rev-parse HEAD)"
+          echo "BRANCH=$(git branch --show-current)"
+          echo "STATUS_BEGIN"
+          git status --porcelain
+          echo "STATUS_END"
+          echo "DIFF_STAT_BEGIN"
+          git diff --stat origin/main...HEAD
+          echo "DIFF_STAT_END"
+          echo "DEPENDENCY_DIFF_BEGIN"
+          git diff --exit-code origin/main...HEAD -- backend/requirements.txt
+          echo "DEPENDENCY_DIFF_END"
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run retrospective regression on exact main baseline
+        run: |
+          git worktree add /tmp/radar-main origin/main
+          cd /tmp/radar-main/backend
+          PYTHONPATH=/tmp/radar-main/backend pytest tests -ra --tb=short --html=/tmp/a0a-main-baseline-report.html --self-contained-html
+      - name: Run complete deterministic backend regression
+        working-directory: backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
+          PYTEST_ASYNCIO_DEFAULT_FIXTURE_LOOP_SCOPE: function
+        run: pytest tests -ra --tb=short --html=a0a-regression-report.html --self-contained-html
+      - name: Upload retrospective main baseline report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a0a-main-baseline-report
+          path: /tmp/a0a-main-baseline-report.html
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload regression report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a0a-regression-report
+          path: backend/a0a-regression-report.html
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Final post-test repository integrity evidence
+        if: always()
+        run: |
+          rm -f backend/a0a-regression-report.html
+          find backend -type d -name __pycache__ -prune -exec rm -rf {} +
+          echo "FINAL_UTC_DATE=$(date -u +%F)"
+          echo "FINAL_HEAD=$(git rev-parse HEAD)"
+          echo "FINAL_BRANCH=$(git branch --show-current)"
+          echo "FINAL_STATUS_BEGIN"
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+          echo "FINAL_STATUS_END"
+          echo "FINAL_DIFF_STAT_BEGIN"
+          git diff --stat origin/main...HEAD
+          echo "FINAL_DIFF_STAT_END"
+          git diff --exit-code origin/main...HEAD -- backend/requirements.txt
+          python scripts/d6_guard.py --base origin/main --a0a
