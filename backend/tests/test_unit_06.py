@@ -49,6 +49,14 @@ def test_registry_default_has_expected_market_families():
     assert registry.get("platinum_spot").source_symbol == "XPT-USD-SPOT"
     assert registry.get("palladium_spot").source_symbol == "XPD-USD-SPOT"
     assert registry.get("copper_spot").source_symbol == "HG-USD-SPOT"
+    assert registry.get("eia_gasoline_inventory").source_symbol == "PET.WGTSTUS1.W"
+    assert registry.get("eia_distillate_inventory").source_symbol == "PET.WDISTUS1.W"
+    assert registry.get("eia_crude_production").source_symbol == "PET.WCRFPUS2.W"
+    assert registry.get("eia_natural_gas_storage").source_symbol == "NG.NW2_EPG0_SWO_R48_BCF.W"
+    assert all(registry.get(item).expected_delay_seconds == 604800 for item in (
+        "eia_gasoline_inventory", "eia_distillate_inventory",
+        "eia_crude_production", "eia_natural_gas_storage",
+    ))
     assert registry.get("gold_spot").instrument_type == "spot"
     assert registry.get("gold_future").instrument_type == "future"
     assert all(i.coverage_status == "PARTIAL" for i in registry.all()
@@ -484,10 +492,14 @@ def test_eia_http_failure_traceback_does_not_expose_api_key():
     assert secret not in rendered
 
 
-def test_eia_uses_configured_v2_route():
+@pytest.mark.parametrize("series_id", [
+    "PET.WCESTUS1.W", "PET.WGTSTUS1.W", "PET.WDISTUS1.W",
+    "PET.WCRFPUS2.W", "NG.NW2_EPG0_SWO_R48_BCF.W",
+])
+def test_eia_uses_only_explicit_configured_v2_series_routes(series_id):
     seen = {}
-    EiaSource(api_key="test", client=eia_client(seen=seen)).fetch_series("PET.WCESTUS1.W")
-    assert "/v2/seriesid/PET.WCESTUS1.W" in seen["path"]
+    EiaSource(api_key="test", client=eia_client(seen=seen)).fetch_series(series_id)
+    assert f"/v2/seriesid/{series_id}" in seen["path"]
 
 
 def test_eia_skips_non_numeric_values():
