@@ -9,7 +9,7 @@ import pytest
 from radar.markets.source_yahoo import YahooSource, SourceUnavailable as YahooUnavailable
 from radar.markets.source_fred import FredSource
 from radar.markets.source_eia import EiaSource
-from radar.markets.source_goldprice import GoldPriceSource
+from radar.markets.source_goldprice import GoldPriceSource, SourceUnavailable as GoldPriceUnavailable
 
 pytestmark = pytest.mark.integration
 RUN_LIVE = os.getenv("RADAR_RUN_LIVE_MARKET_TESTS") == "1"
@@ -79,7 +79,15 @@ def test_live_fred_series(series_id):
 def test_live_goldprice_delayed_spot_feed(symbol):
     source = GoldPriceSource()
     try:
-        result = source.fetch_spot(symbol)
+        try:
+            result = source.fetch_spot(symbol)
+        except GoldPriceUnavailable as exc:
+            # A stale provider quote is not an adapter success or a fresh quote.
+            # Treat it as unavailable for this point-in-time probe, preserving
+            # the stale-data guard and making the unverified status explicit.
+            if "goldprice_stale_data" in str(exc):
+                pytest.skip(f"Goldprice.dev returned stale data for {symbol}; freshness remains UNVERIFIED")
+            raise
         assert result["source_id"] == "goldprice_dev"
         assert result["price"] > 0
         assert result["source_ts"] and result["received_at"]
