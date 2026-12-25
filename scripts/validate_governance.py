@@ -13,7 +13,7 @@ def table_rows(path: Path):
 
 def exception_ids(text: str) -> set[str]:
     found=set()
-    for row in table_rows_from_text(text)[2:]:
+    for row in table_rows_from_text(text)[1:]:
         cells=[c.strip() for c in row.strip("|").split("|")]
         if cells and re.fullmatch(r"D6-\d{3}",cells[0]): found.add(cells[0])
     return found
@@ -21,7 +21,7 @@ def exception_ids(text: str) -> set[str]:
 def table_rows_from_text(text: str):
     return [line for line in text.splitlines() if line.startswith("|") and not re.match(r"\|\s*:?-{3,}",line)]
 
-def main():
+def is_registered(exception_id: str, text: str) -> bool:\n    return exception_id in exception_ids(text)\n\ndef main():
     errors=[]
     ledger=(DOCS/"EXECUTION-LEDGER.md").read_text(encoding="utf-8")
     matrix=(DOCS/"ACCEPTANCE-MATRIX.md").read_text(encoding="utf-8")
