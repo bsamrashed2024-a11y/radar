@@ -764,9 +764,13 @@ def test_engine_skips_adapter_required_instrument_without_fetching(db):
         def close(self):
             pass
 
-    gold_spot = InstrumentRegistry().get("gold_spot")
+    gold_spot = instrument(
+        id="gold_spot_required", source_id="unconfigured_provider",
+        source_symbol="XAUUSD=X", coverage_status="ADAPTER_REQUIRED",
+    )
     engine = MarketEngine(db, registry=InstrumentRegistry([gold_spot]),
-                          yahoo=UnexpectedYahoo(), fred=EmptySource(), eia=EmptySource())
+                          yahoo=UnexpectedYahoo(), fred=EmptySource(), eia=EmptySource(),
+                          goldprice=EmptySource())
     result = engine.run_once()
     row = db.execute(
         "SELECT status,error_code,error_message FROM market_ingestion_log"
