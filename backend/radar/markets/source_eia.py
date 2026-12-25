@@ -126,7 +126,12 @@ class EiaSource:
             provider_unit = row.get("units")
             normalized_unit = " ".join(str(provider_unit or "").strip().casefold().split())
             if normalized_unit not in accepted_units:
-                raise SourceUnavailable(f"eia_unit_mismatch:{series_id}")
+                # Report the provider's observed unit for diagnosis without exposing
+                # request URLs, credentials, or arbitrary control characters.
+                diagnostic_unit = " ".join(str(provider_unit or "<missing>").split())[:80]
+                raise SourceUnavailable(
+                    f"eia_unit_mismatch:{series_id}:provider_unit={diagnostic_unit!r}"
+                )
             observations.append({
                 "observation_date": observation_date,
                 "value": value,
