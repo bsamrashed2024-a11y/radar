@@ -35,6 +35,8 @@ jobs:
         run: git fetch origin main:refs/remotes/origin/main
       - name: Run D6 governance guard
         run: python scripts/d6_guard.py --base origin/main --a0a
+      - name: Run isolated positive and negative D6 fixtures
+        run: python scripts/test_d6_guard.py
       - name: Install backend dependencies
         working-directory: backend
         run: |
