@@ -69,6 +69,15 @@ def _fixture_writer(connection):
 async def test_worker_stores_ticker_and_raw_sample_atomically_on_one_sqlite_thread(tmp_path):
     db_path = tmp_path / "stream-fixture.db"
     _setup_database(db_path)
+    # A successful DB write must not manufacture a healthy source status.
+    setup_conn = open_connection(db_path)
+    setup_conn.execute(
+        """INSERT INTO source_status
+           (source_id, status, updated_at)
+           VALUES (?, 'degraded', ?)""",
+        (FIXTURE_SOURCE, FIXTURE_TS),
+    )
+    setup_conn.close()
     owner_threads = []
     closed_threads = []
 
@@ -121,6 +130,12 @@ async def test_worker_stores_ticker_and_raw_sample_atomically_on_one_sqlite_thre
     ).fetchall()
     assert ticker_count == 1
     assert len(samples) == 1
+    source_status = conn.execute(
+        "SELECT status, last_success_at FROM source_status WHERE source_id=?",
+        (FIXTURE_SOURCE,),
+    ).fetchone()
+    assert source_status["status"] == "degraded"
+    assert source_status["last_success_at"] is None
     assert json.loads(samples[0]["notes"])["raw"]["TEST_FIXTURE"] is True
     assert len(owner_threads) == 1
     assert closed_threads == owner_threads
@@ -442,6 +457,9 @@ async def test_engine_subscribes_only_to_an_exact_registered_market_symbol(tmp_p
             raise AssertionError("TEST_FIXTURE polling must not start")
 
     engine = StreamEngine(connectors={"binance": Connector()}, db_path=db_path)
+    assert engine.worker is not None
+    assert engine.worker.origin == "ADAPTER_REQUIRED"
+    assert engine.worker.state == "PARTIAL"
     with pytest.raises(ValueError, match="symbol_not_resolved"):
         engine.subscribe("binance", "BTC/USDT", FIXTURE_MARKET)
     assert engine.subscribe("binance", "TEST/USDT", FIXTURE_MARKET)
@@ -477,3 +495,15 @@ async def test_worker_persists_trade_and_ohlcv_fixture_items_without_loss(tmp_pa
     assert conn.execute("SELECT COUNT(*) FROM trades").fetchone()[0] == 1
     assert conn.execute("SELECT COUNT(*) FROM ohlcv").fetchone()[0] == 1
     conn.close()
+
+
+def test_write_worker_defaults_fail_closed_without_live_provenance(tmp_path):
+    worker = WriteWorker(
+        buffer=MarketDataBuffer(),
+        db_path=tmp_path / "default-provenance.db",
+    )
+    try:
+        assert worker.origin == "ADAPTER_REQUIRED"
+        assert worker.state == "PARTIAL"
+    finally:
+        worker.executor.shutdown(wait=True)

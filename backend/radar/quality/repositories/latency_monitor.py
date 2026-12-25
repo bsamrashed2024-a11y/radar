@@ -14,7 +14,7 @@ LATENCY_OK_MS = 2000
 LATENCY_CHANGE_PCT = 20.0
 CONSECUTIVE_ERRORS_THRESHOLD = 5
 
-GEO_BLOCK_HTTP = {403, 451}
+GEO_BLOCK_HTTP = {451}
 
 
 def _now_utc() -> str:
@@ -37,8 +37,11 @@ def should_record_latency(
 
 
 def classify_http_error(http_status: int) -> str:
-    if http_status in GEO_BLOCK_HTTP:
+    if http_status == 451:
         return "geo_blocked"
+    if http_status == 403:
+        # HTTP 403 means access denied; it is not proof of geographic restriction.
+        return "access_denied"
     return "degraded"
 
 

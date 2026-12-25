@@ -9,6 +9,7 @@ on:
       - "backend/tests/test_unit_06.py"
       - "backend/tests/test_unit_02.py"
       - "backend/pytest.ini"
+      - "backend/requirements.txt"
       - "backend/tests/test_integration_06.py"
       - ".github/workflows/unit06-market-vision.yml"
   push:
@@ -28,7 +29,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: unit06-market-vision-${{ github.ref }}
+  group: unit06-market-vision-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -63,6 +64,7 @@ jobs:
           retention-days: 14
 
   integration-tests:
+    needs: component-tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -90,6 +92,7 @@ jobs:
           retention-days: 14
 
   package-tests:
+    needs: integration-tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -115,8 +118,8 @@ jobs:
           path: backend/unit06-package-report.html
           if-no-files-found: warn
           retention-days: 14
-
   full-regression:
+    needs: package-tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -148,6 +151,7 @@ jobs:
 
   optional-live:
     if: github.event_name == 'workflow_dispatch' && inputs.run_live
+    needs: full-regression
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -167,4 +171,12 @@ jobs:
           RADAR_RUN_LIVE_MARKET_TESTS: "1"
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
-        run: pytest tests/test_integration_06.py -q --tb=short
+        run: pytest tests/test_integration_06.py -ra --tb=short --html=unit06-live-report.html --self-contained-html
+      - name: Upload live provider report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit06-live-report
+          path: backend/unit06-live-report.html
+          if-no-files-found: warn
+          retention-days: 14
