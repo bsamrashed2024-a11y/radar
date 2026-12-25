@@ -152,7 +152,7 @@ class MarketEngine:
                     data = self.eia.fetch_series(instrument.source_symbol)
                     fetch_latency_ms = data.get("fetch_latency_ms")
                     received = len(data["observations"])
-                    category = "inventory" if instrument.instrument_type == "inventory" else "production"
+                    category = {"inventory": "inventory", "production": "production"}.get(instrument.instrument_type, "other")
                     for obs in data["observations"]:
                         self.repo.save_macro_observation(
                             instrument.id, source_id, category, obs,
