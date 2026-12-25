@@ -255,7 +255,9 @@ def test_goldprice_reuses_recent_response_without_second_http_request():
 
 def test_goldprice_requests_exact_spot_symbol():
     seen = {}
-    GoldPriceSource(client=goldprice_client(seen=seen)).fetch_spot("XAG-USD-SPOT")
+    silver_row = {**goldprice_payload()["symbols"][0], "symbol": "XAG", "price": "50.25"}
+    payload = goldprice_payload(silver_row)
+    GoldPriceSource(client=goldprice_client(payload=payload, seen=seen)).fetch_spot("XAG-USD-SPOT")
     assert seen == {"path": "/v1/prices", "symbol": "XAG-USD-SPOT"}
 
 
