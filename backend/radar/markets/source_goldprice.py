@@ -60,7 +60,19 @@ class GoldPriceSource:
 
         cached = self._cache.get(symbol)
         if cached is not None and time.monotonic() - cached[0] < self.CACHE_TTL_SECONDS:
-            return {**cached[1], "cache_hit": True}
+            # A short cache TTL must never extend the provider timestamp's
+            # freshness window. Re-check age on every cache hit, not only on
+            # the original network response.
+            try:
+                cached_source_ts = datetime.fromisoformat(
+                    cached[1]["source_ts"].replace("Z", "+00:00")
+                )
+                cached_age = (datetime.now(timezone.utc) - cached_source_ts).total_seconds()
+            except (KeyError, TypeError, ValueError):
+                cached_age = self.MAX_COMPUTED_AGE_SECONDS + 1
+            if -60 <= cached_age <= self.MAX_COMPUTED_AGE_SECONDS:
+                return {**cached[1], "cache_hit": True}
+            self._cache.pop(symbol, None)
 
         started = time.perf_counter()
         try:
