@@ -267,6 +267,25 @@ def test_goldprice_reuses_recent_response_without_second_http_request():
     assert seen == ["XAU-USD-SPOT"]
 
 
+def test_goldprice_does_not_serve_cache_after_source_freshness_expires():
+    seen = []
+    def handler(request):
+        seen.append(request.url.params["symbol"])
+        return httpx.Response(200, json=goldprice_payload())
+    source = GoldPriceSource(client=httpx.Client(transport=httpx.MockTransport(handler)))
+    first = source.fetch_spot("XAU-USD-SPOT")
+    cached_at, cached_data = source._cache["XAU-USD-SPOT"]
+    cached_data = {**cached_data, "source_ts": (
+        datetime.now(timezone.utc) - timedelta(minutes=31)
+    ).isoformat(timespec="milliseconds").replace("+00:00", "Z")}
+    source._cache["XAU-USD-SPOT"] = (cached_at, cached_data)
+
+    second = source.fetch_spot("XAU-USD-SPOT")
+    assert first["cache_hit"] is False
+    assert second["cache_hit"] is False
+    assert len(seen) == 2
+
+
 def test_goldprice_requests_exact_spot_symbol():
     seen = {}
     silver_row = {**goldprice_payload()["symbols"][0], "symbol": "XAG", "price": "50.25"}
