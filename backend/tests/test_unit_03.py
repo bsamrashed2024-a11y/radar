@@ -524,18 +524,22 @@ def test_status_five_errors_becomes_degraded(db):
     assert row["status"] == "degraded"
 
 
-def test_status_http_403_geo_blocked(db):
+@pytest.mark.parametrize(("http_status", "expected"), [
+    (403, "access_denied"),
+    (451, "geo_blocked"),
+])
+def test_http_status_classification_does_not_infer_geo_from_403(db, http_status, expected):
     from radar.quality.latency_monitor import record_error
     sid = seed_source(db)
     seed_source_status(db, sid, status="ok", latency_ms=100)
-    r = record_error(db, source_id=sid, error_message="Forbidden",
-                     http_status=403)
-    assert r["status"] == "geo_blocked"
+    result = record_error(db, source_id=sid, error_message=f"HTTP {http_status}",
+                          http_status=http_status)
+    assert result["status"] == expected
     row = db.execute(
         "SELECT status FROM source_status WHERE source_id=?",
         (sid,),
     ).fetchone()
-    assert row["status"] == "geo_blocked"
+    assert row["status"] == expected
 
 
 def test_latency_previous_zero_handled():
