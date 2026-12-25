@@ -14,7 +14,9 @@ on:
       - "docs/UNIT-06-DATA-SOURCES.md"
       - ".github/workflows/unit06-market-vision.yml"
   push:
-    branches: [feature/unit-06-market-vision]
+    branches:
+      - feature/unit-06-market-vision
+      - feature/unit06-energy-prices
     paths:
       - "backend/**"
       - ".github/workflows/unit06-market-vision.yml"
@@ -151,7 +153,9 @@ jobs:
           retention-days: 14
 
   optional-live:
-    if: github.event_name == 'workflow_dispatch' && inputs.run_live
+    # Run authenticated free-tier provider checks on the dedicated Unit 06
+    # feature branch after each push; manual runs remain explicitly opt-in.
+    if: (github.event_name == 'workflow_dispatch' && inputs.run_live) || (github.event_name == 'push' && github.ref == 'refs/heads/feature/unit06-energy-prices')
     needs: full-regression
     runs-on: ubuntu-latest
     timeout-minutes: 10
