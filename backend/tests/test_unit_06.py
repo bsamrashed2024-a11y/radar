@@ -784,7 +784,6 @@ def test_engine_batch_collection_writes_quote(db):
     assert result["quotes_written"] == 1 and result["failures"] == 0
 
 
-@pytest.mark.parametrize("source_id", ["fred", "eia"])
 def test_engine_persists_eia_spot_prices_as_other_category(db):
     class FakeEia:
         def fetch_series(self, series_id):
@@ -817,6 +816,7 @@ def test_engine_persists_eia_spot_prices_as_other_category(db):
     assert row["value"] == 70.25
 
 
+@pytest.mark.parametrize("source_id", ["fred", "eia"])
 def test_engine_persists_macro_age_and_fetch_latency_metrics(db, source_id):
     instrument_type = "macro" if source_id == "fred" else "inventory"
     source_symbol = "GDP" if source_id == "fred" else "PET.WCESTUS1.W"
