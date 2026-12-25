@@ -649,6 +649,12 @@ def test_engine_skips_adapter_required_instrument_without_fetching(db):
     assert "XAUUSD=X" in row["error_message"]
 
 
+def test_engine_classifies_http_403_as_access_denied_not_geo():
+    assert MarketEngine._status_for_error(RuntimeError("http_status_403")) == "access_denied"
+    assert MarketEngine._status_for_error(RuntimeError("forbidden_403")) == "access_denied"
+    assert MarketEngine._status_for_error(RuntimeError("http_status_451")) == "geo_blocked"
+
+
 def test_engine_persists_http_geo_block_in_source_status(db):
     assert MarketEngine._status_for_error(FredUnavailable("fred_api_key_missing")) == "credentials_missing"
     assert MarketEngine._status_for_error(RuntimeError("adapter_required:unknown")) == "needs_adapter"
