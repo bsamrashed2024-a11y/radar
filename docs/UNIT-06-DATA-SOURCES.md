@@ -69,6 +69,22 @@ Live EIA reachability remains UNVERIFIED until the optional live probe passes wi
 - The FRED adapter requests ALFRED vintage dates, expands vintage observations, and the repository stores `realtime_start` / `realtime_end` intervals. The deterministic suite includes vintage-boundary, revision and as-of retrieval tests. Live FRED/ALFRED behavior still requires the optional authenticated provider checks.
 - EIA observations in this adapter do not include ALFRED-style vintage intervals. The repository therefore stores their revision state as unknown (`NULL`) unless the provider explicitly supplies it. Do not claim point-in-time EIA revision history or use revised EIA values in historical backtests without a separate source of vintage evidence.
 
+## Verified run record — 2026-12-25
+
+The dedicated-branch push run on commit `c664611db2e9498a8bd78d9260dc67b979fcdcdf` completed successfully:
+
+- GitHub Actions run: `51860572953` (all five jobs succeeded).
+- Deterministic Unit 06 component suite: 105 passed.
+- Package acceptance suite: 105 passed, 22 skipped (optional live checks intentionally disabled in this suite).
+- Full backend regression: 445 passed, 22 skipped.
+- Explicit live provider probe: 15 passed, 7 skipped.
+- Live EIA checks: all eight configured series passed, including the five weekly inventory/production/storage series and three daily spot-price series. The observed compact unit codes are now accepted only by their matching series routes.
+- Live FRED checks: all three configured probe series passed.
+- Live Yahoo checks: four configured chart/futures probes passed. Two Yahoo metal-spot candidates returned HTTP 404 and were skipped; they are not used as substitutes for the separate spot feed.
+- Goldprice.dev: all five spot symbols returned stale provider data and were skipped as UNVERIFIED. The adapter continues rejecting stale data; its five instruments remain PARTIAL and must not be represented as fresh or live.
+
+This run validates the EIA, FRED and Yahoo probes at the recorded time. It does not validate Goldprice.dev freshness, global coverage, or continuous streaming. Re-run live checks when the Goldprice.dev provider begins returning fresh quotes.
+
 ## Status and interpretation rules
 
 - `PARTIAL` means a source or instrument is configured with limited coverage; it does not mean its live feed has been verified.
