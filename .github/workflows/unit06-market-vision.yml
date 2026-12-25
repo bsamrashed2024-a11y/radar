@@ -11,6 +11,7 @@ on:
       - "backend/pytest.ini"
       - "backend/requirements.txt"
       - "backend/tests/test_integration_06.py"
+      - "docs/UNIT-06-DATA-SOURCES.md"
       - ".github/workflows/unit06-market-vision.yml"
   push:
     branches: [feature/unit-06-market-vision]
