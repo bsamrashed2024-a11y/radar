@@ -41,6 +41,18 @@ class EiaSource:
             "route": "seriesid/NG.NW2_EPG0_SWO_R48_BCF.W",
             "params": {},
         },
+        "PET.RWTC.D": {
+            "route": "seriesid/PET.RWTC.D",
+            "params": {},
+        },
+        "PET.RBRTE.D": {
+            "route": "seriesid/PET.RBRTE.D",
+            "params": {},
+        },
+        "NG.RNGWHHD.D": {
+            "route": "seriesid/NG.RNGWHHD.D",
+            "params": {},
+        },
     }
 
     def __init__(self, api_key: str | None = None, client: httpx.Client | None = None, timeout: float = 12.0):
