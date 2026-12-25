@@ -504,6 +504,18 @@ def test_eia_parses_series_value():
     assert data["observations"][0]["unit"] == "thousand barrels"
 
 
+def test_eia_unit_mismatch_reports_provider_unit_without_credentials():
+    secret = "private-eia-test-key"
+    payload = {"response": {"data": [
+        {"period": "2025-01-01", "value": "10", "units": "million barrels"}
+    ]}}
+    with pytest.raises(EiaUnavailable) as captured:
+        EiaSource(api_key=secret, client=eia_client(payload=payload)).fetch_series("PET.WCESTUS1.W")
+    rendered = "".join(traceback.format_exception(captured.value))
+    assert "provider_unit='million barrels'" in rendered
+    assert secret not in rendered
+
+
 def test_eia_rate_limit_is_explicit():
     with pytest.raises(EiaUnavailable, match="rate_limited"):
         EiaSource(api_key="test", client=eia_client(status=429)).fetch_series("PET.WCESTUS1.W")
