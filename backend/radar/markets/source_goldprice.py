@@ -22,6 +22,7 @@ class GoldPriceSource:
     BASE_URL = "https://api.goldprice.dev/v1/prices"
     DELAYED_MINUTES = 15
     MAX_COMPUTED_AGE_SECONDS = 30 * 60
+    CACHE_TTL_SECONDS = 300
     SUPPORTED_UNITS = {
         "XAU": "troy_ounce",
         "XAG": "troy_ounce",
@@ -33,6 +34,7 @@ class GoldPriceSource:
     def __init__(self, client: httpx.Client | None = None, timeout: float = 12.0):
         self.client = client or httpx.Client(timeout=timeout)
         self._owns_client = client is None
+        self._cache: dict[str, tuple[float, dict[str, Any]]] = {}
 
     def close(self) -> None:
         if self._owns_client:
@@ -55,6 +57,10 @@ class GoldPriceSource:
         expected_unit = self.SUPPORTED_UNITS.get(metal)
         if expected_unit is None or symbol != f"{metal}-USD-SPOT":
             raise SourceUnavailable(f"goldprice_unsupported_spot_symbol:{symbol}")
+
+        cached = self._cache.get(symbol)
+        if cached is not None and time.monotonic() - cached[0] < self.CACHE_TTL_SECONDS:
+            return {**cached[1], "cache_hit": True}
 
         started = time.perf_counter()
         try:
@@ -109,7 +115,7 @@ class GoldPriceSource:
         if source_age > self.MAX_COMPUTED_AGE_SECONDS:
             raise SourceUnavailable("goldprice_stale_data")
         received_at = now.isoformat(timespec="milliseconds").replace("+00:00", "Z")
-        return {
+        result = {
             "source_id": self.SOURCE_ID,
             "symbol": symbol,
             "price": float(price),
@@ -123,3 +129,5 @@ class GoldPriceSource:
             "provider": "Goldprice.dev free/keyless spot feed; delayed 15 minutes",
             "attribution_url": "https://goldprice.dev",
         }
+        self._cache[symbol] = (time.monotonic(), result)
+        return {**result, "cache_hit": False}
