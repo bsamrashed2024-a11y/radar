@@ -59,7 +59,7 @@ Official references:
 - Petroleum spot-price dashboard: https://www.eia.gov/opendata/petroleum_dashboard.php
 - Henry Hub spot-price series: https://www.eia.gov/opendata/v1/embed.php?series_id=NG.RNGWHHD.D&type=chart
 
-Live EIA reachability and observation freshness remain UNVERIFIED until the optional live probe passes with a valid free `EIA_API_KEY` secret.
+Live EIA reachability remains UNVERIFIED until the optional live probe passes with a valid free `EIA_API_KEY` secret. The EIA adapter currently receives the observation period but not a provider publication timestamp; source-health age therefore uses the period date at UTC midnight as an observation-period age proxy, not as proof of feed publication freshness or ingestion delay.
 
 ## FRED / ALFRED macro series
 
