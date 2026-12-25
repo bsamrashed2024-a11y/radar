@@ -174,6 +174,7 @@ class StreamEngine:
         poll_interval: float = 5.0, websocket_enabled: bool = True,
         websocket_adapters: dict[str, object] | None = None,
         reconnect_min_seconds: float = 1.0, reconnect_max_seconds: float = 30.0,
+        origin: str = "ADAPTER_REQUIRED", state: str = "PARTIAL",
     ):
         if poll_interval <= 0:
             raise ValueError("poll_interval must be positive")
@@ -210,7 +211,12 @@ class StreamEngine:
         self.health = StreamHealth()
         self.latency = LatencyTracker()
         self.scheduler = PollingScheduler(rate_limiter=self.rate_limiter)
-        self.worker = WriteWorker(buffer=self.buffer, db_path=db_path) if db_path else None
+        self.worker = (
+            WriteWorker(
+                buffer=self.buffer, db_path=db_path,
+                origin=origin, state=state,
+            ) if db_path else None
+        )
         self._subscription_market_ids: dict[tuple[str, str, str], str] = {}
         self._started = False
         self._stopped = False
