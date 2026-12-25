@@ -108,6 +108,15 @@ class MarketEngine:
                         written += 1
                 elif source_id == "goldprice_dev":
                     data = self.goldprice.fetch_spot(instrument.source_symbol)
+                    if data.get("cache_hit"):
+                        self.repo.log_ingestion(
+                            source_id=source_id, instrument_id=instrument.id,
+                            operation="collect", status="skipped", started_at=started,
+                            error_code="provider_cache_hit",
+                            error_message="cached provider response not re-persisted",
+                        )
+                        totals["skipped"] += 1
+                        continue
                     if not data.get("source_ts") or not data.get("received_at"):
                         raise ValueError("provider_source_timestamp_missing")
                     fetch_latency_ms = data.get("fetch_latency_ms")
