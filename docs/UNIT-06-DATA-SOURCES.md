@@ -44,3 +44,20 @@ Official references:
 - Distillate stocks: https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=W&n=PET&s=WDISTUS1
 - Crude production: https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=W&n=PET&s=WCRFPUS2
 - Natural-gas storage API dashboard: https://www.eia.gov/opendata/browser/natural-gas/stor/wkly
+
+
+## EIA daily spot energy prices
+
+The same explicit EIA v2 compatibility adapter also supports these daily spot-price series. They are daily observations, not intraday quotes:
+
+| Instrument | EIA series | Unit | Frequency |
+|---|---|---|---|
+| WTI Cushing spot | `PET.RWTC.D` | USD/barrel | daily |
+| Europe Brent spot | `PET.RBRTE.D` | USD/barrel | daily |
+| Henry Hub natural-gas spot | `NG.RNGWHHD.D` | USD/MMBtu | daily |
+
+These instruments are `spot` / `price` records, with 86,400 seconds expected daily cadence and PARTIAL coverage. They are stored under macro-data category `other`, not misclassified as production or inventory.
+
+Official references:
+- EIA petroleum dashboard documents WTI and Brent daily spot series: https://www.eia.gov/opendata/petroleum_dashboard.php
+- EIA Henry Hub series chart: https://www.eia.gov/opendata/v1/embed.php?series_id=NG.RNGWHHD.D&type=chart
