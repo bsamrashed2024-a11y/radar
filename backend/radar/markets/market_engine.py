@@ -34,8 +34,10 @@ class MarketEngine:
         message = str(error).lower()
         if "rate_limited" in message or "429" in message:
             return "rate_limited"
-        if "geo_block" in message or "451" in message or "403" in message:
+        if "geo_block" in message or "451" in message:
             return "geo_blocked"
+        if "403" in message or "access_denied" in message:
+            return "access_denied"
         if "api_key_missing" in message:
             return "credentials_missing"
         if "mapping_required" in message or "adapter_required" in message:
