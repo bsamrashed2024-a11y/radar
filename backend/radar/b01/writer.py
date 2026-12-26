@@ -31,6 +31,12 @@ class B01ObservationWriter:
         self.data_gate.validate_origin(origin, source_id, self.conn)
         validate_state(data_state)
 
+    @staticmethod
+    def _validate_identity(connection_epoch: str, sequence_id: str,
+                           profile_version: str, contract_version: str) -> None:
+        if not all((connection_epoch, sequence_id, profile_version, contract_version)):
+            raise B01WriteRejected("missing_observation_identity_or_version")
+
     def _market_is_spot(self, market_id: str) -> None:
         row = self.conn.execute(
             "SELECT market_type FROM markets WHERE id=?", (market_id,)
@@ -93,6 +99,7 @@ class B01ObservationWriter:
                       data_state: str = "LIVE") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
         self._market_is_derivative(market_id)
+        self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         observation_id = str(uuid4())
         with transaction(self.conn, immediate=True):
             self.conn.execute(
@@ -117,6 +124,7 @@ class B01ObservationWriter:
                             data_state: str = "LIVE", comparability_key: dict | None = None) -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
         self._market_is_derivative(market_id)
+        self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         observation_id = str(uuid4())
         with transaction(self.conn, immediate=True):
             self.conn.execute(
@@ -155,6 +163,7 @@ class B01ObservationWriter:
                          origin: str = "LIVE", data_state: str = "LIVE") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
         self._market_is_derivative(market_id)
+        self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         if not population_definition:
             raise B01WriteRejected("population_definition_required")
         values = [None if v is None else canonical_decimal(v, non_negative=True)
@@ -190,7 +199,8 @@ class B01ObservationWriter:
         self._market_is_derivative(market_id)
         if side not in {"LONG", "SHORT"}:
             raise B01WriteRejected("invalid_liquidation_side")
-        if not dedupe_key or not dedupe_method_version:
+        self._validate_identity(connection_epoch, dedupe_key, profile_version, contract_version)
+        if not dedupe_method_version:
             raise B01WriteRejected("liquidation_dedupe_identity_required")
         allowed_units = {"USD", "CONTRACTS", "BASE_ASSET", "QUOTE_ASSET", "OTHER"}
         if amount_unit not in allowed_units:
