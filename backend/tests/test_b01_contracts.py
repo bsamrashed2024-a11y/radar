@@ -141,7 +141,7 @@ def test_liquidation_identity_prefers_provider_id_and_hashes_fallback():
     from radar.b01.derivatives import liquidation_identity
     provider, method = liquidation_identity(source_id="binance", market_id="m", provider_event_id="evt-1",
         event_timestamp="t", side="LONG", amount="2", amount_unit="CONTRACTS")
-    assert provider == "provider:evt-1" and method == "provider-id-v1"
+    assert provider == "provider:m:evt-1" and method == "provider-id-v1"
     a = liquidation_identity(source_id="binance", market_id="m", provider_event_id=None,
         event_timestamp="t", side="LONG", amount="2.00", amount_unit="CONTRACTS")
     b = liquidation_identity(source_id="binance", market_id="m", provider_event_id=None,
