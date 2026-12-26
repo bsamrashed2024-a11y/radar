@@ -1,7 +1,10 @@
 """FastAPI application entry point for Radar's read-only public API."""
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 
 from radar.markets.source_gold_api import GoldApiSource, SourceUnavailable
 
@@ -27,3 +30,8 @@ def get_metal_spot(symbol: str):
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "radar-api"}
+
+
+# Serve the PWA and API from one origin; this avoids browser CORS/proxy setup.
+_FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
+app.mount("/", StaticFiles(directory=_FRONTEND_DIR, html=True), name="frontend")
