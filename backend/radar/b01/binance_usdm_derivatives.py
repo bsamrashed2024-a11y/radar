@@ -74,8 +74,8 @@ def _iso_utc(milliseconds: int) -> str:
 def normalize_symbol(symbol: str) -> str:
     if not isinstance(symbol, str):
         raise ValueError("symbol_required")
-    normalized = symbol.replace("/", "").upper()
-    if not normalized or not normalized.isalnum():
+    normalized = symbol.split(":", 1)[0].replace("/", "").upper()
+    if not normalized or any(ch not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" for ch in normalized):
         raise ValueError("invalid_binance_symbol")
     return normalized
 
@@ -218,6 +218,7 @@ class BinanceLiquidationRecord:
     provider_event_id: None
     dedupe_key: str
     dedupe_method_version: str
+    side_mapping_method: str = "opposite_order_side_v1"
     completeness: str = "SAMPLED_LARGEST_PER_SYMBOL_PER_1000MS"
     data_state: str = "PARTIAL"
 
@@ -228,7 +229,8 @@ def parse_liquidation_event(payload: dict, *, market_id: str, amount_unit: str) 
     if payload.get("e") != "forceOrder":
         raise BinanceDerivativesProtocolError("not_a_force_order_event")
     # After Binance's UM/CM stream merge, st=1 is USDⓈ-M and st=2 is COIN-M.
-    if payload.get("st") != 1:
+    symbol_type = payload.get("st")
+    if isinstance(symbol_type, bool) or not isinstance(symbol_type, int) or symbol_type != 1:
         raise BinanceDerivativesProtocolError("not_usdm_liquidation_event")
     order = payload.get("o")
     if not isinstance(order, dict):
@@ -346,10 +348,27 @@ class BinanceUSDMDerivativesAdapter:
                                  market_id_by_symbol: dict[str, str],
                                  connect=websockets.connect) -> AsyncIterator[BinanceLiquidationRecord]:
         """Yield partial sampled liquidation snapshots; not a complete event tape."""
+        normalized_market_map = {}
+        for raw_symbol, market_id in market_id_by_symbol.items():
+            symbol = normalize_symbol(raw_symbol)
+            if symbol in normalized_market_map and normalized_market_map[symbol] != market_id:
+                raise ValueError("duplicate_normalized_market_symbol")
+            normalized_market_map[symbol] = market_id
         async with connect(self.liquidation_stream_url, ping_interval=20,
                            ping_timeout=30, close_timeout=5, max_queue=256) as websocket:
             while not stop.is_set():
-                raw = await websocket.recv()
+                receive_task = asyncio.create_task(websocket.recv())
+                stop_task = asyncio.create_task(stop.wait())
+                done, pending = await asyncio.wait(
+                    {receive_task, stop_task}, return_when=asyncio.FIRST_COMPLETED
+                )
+                for task in pending:
+                    task.cancel()
+                if pending:
+                    await asyncio.gather(*pending, return_exceptions=True)
+                if stop_task in done:
+                    break
+                raw = receive_task.result()
                 if isinstance(raw, bytes):
                     raw = raw.decode("utf-8")
                 payload = json.loads(raw)
@@ -357,7 +376,7 @@ class BinanceUSDMDerivativesAdapter:
                     payload = payload["data"]
                 order = payload.get("o") if isinstance(payload, dict) else None
                 symbol = normalize_symbol(order.get("s")) if isinstance(order, dict) else ""
-                market_id = market_id_by_symbol.get(symbol)
+                market_id = normalized_market_map.get(symbol)
                 if market_id is None:
                     continue
                 yield parse_liquidation_event(payload, market_id=market_id, amount_unit=amount_unit)
