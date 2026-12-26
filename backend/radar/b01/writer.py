@@ -63,8 +63,8 @@ class B01ObservationWriter:
                         connection_epoch: str, sequence_id: str,
                         session: BookSession, source_ts: str | None,
                         received_at: str, as_of: str, profile_version: str,
-                        contract_version: str, observation_kind: str = "SNAPSHOT",
-                        connection_health: str = "CONNECTED",
+                        contract_version: str, observation_kind: str,
+                        connection_health: str,
                         origin: str = "LIVE", data_state: str = "PARTIAL") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
         if not received_at or not as_of:
