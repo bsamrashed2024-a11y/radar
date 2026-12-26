@@ -96,7 +96,10 @@ class MarketEngine:
                         "is_realtime": False, "is_derived": False,
                         "source_reliability": instrument.reliability,
                     }
-                    self.repo.save_quote(instrument.id, quote)
+                    self.repo.save_quote(
+                        instrument.id, quote,
+                        origin=data.get("origin", "ADAPTER_REQUIRED"),
+                    )
                     totals["quotes_written"] += 1
                     received += 1
                     written += 1
@@ -119,7 +122,7 @@ class MarketEngine:
                         "fetch_latency_ms": fetch_latency_ms, "is_realtime": False,
                         "is_revised": False, "is_derived": False,
                         "source_reliability": instrument.reliability,
-                    })
+                    }, origin=data.get("origin", "ADAPTER_REQUIRED"))
                     totals["quotes_written"] += 1
                     received += 1
                     written += 1
@@ -147,7 +150,7 @@ class MarketEngine:
                         "is_revised": False,
                         "is_derived": False,
                         "source_reliability": instrument.reliability,
-                    })
+                    }, origin=data.get("origin", "ADAPTER_REQUIRED"))
                     totals["quotes_written"] += 1
                     received += 1
                     written += 1

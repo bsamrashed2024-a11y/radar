@@ -129,6 +129,7 @@ class GoldPriceSource:
         received_at = now.isoformat(timespec="milliseconds").replace("+00:00", "Z")
         result = {
             "source_id": self.SOURCE_ID,
+            "origin": "LIVE",
             "symbol": symbol,
             "price": float(price),
             "source_ts": source_ts,

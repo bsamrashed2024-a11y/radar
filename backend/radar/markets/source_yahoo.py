@@ -73,6 +73,7 @@ class YahooSource:
             raise SourceUnavailable(f"yahoo_missing_price:{symbol}")
         return {
             "source_id": self.SOURCE_ID,
+            "origin": "LIVE",
             "symbol": symbol,
             "price": float(price),
             "currency": meta.get("currency"),

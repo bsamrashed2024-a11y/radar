@@ -1,6 +1,8 @@
 """FastAPI application entry point for Radar's read-only public API."""
 from __future__ import annotations
 
+import os
+import sqlite3
 import threading
 import time
 from datetime import datetime, timezone
@@ -10,7 +12,12 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 
+from radar.db.connection import DEFAULT_DB_PATH, open_connection
+from radar.markets.market_data_repo import MarketDataRepo
 from radar.markets.source_gold_api import GoldApiSource, SourceUnavailable
+from radar.markets.source_goldprice import GoldPriceSource
+from radar.markets.source_metalcharts import MetalChartsSource
+from radar.quality.external_origin import ExternalDataGate, ExternalDataViolation
 
 app = FastAPI(title="Radar API", version="0.1.0")
 
@@ -103,6 +110,70 @@ def get_metal_spot(symbol: str):
             detail={"code": "metal_quote_unavailable", "symbol": symbol.upper()},
         ) from None
 
+
+
+
+# Provider-specific maximum quote ages are explicit adapter contracts.
+# LIVE means validated provider provenance, not tick-by-tick streaming.
+_EXTERNAL_QUOTE_MAX_AGE_SECONDS = {
+    "metalcharts": MetalChartsSource.MAX_SOURCE_AGE_SECONDS,
+    "goldprice_dev": GoldPriceSource.MAX_COMPUTED_AGE_SECONDS,
+}
+
+
+def _open_external_quote_connection() -> sqlite3.Connection:
+    return open_connection(os.getenv("RADAR_DB_PATH") or DEFAULT_DB_PATH)
+
+
+@app.get("/api/v1/markets/external/quotes/{instrument_id}")
+def get_external_quote(instrument_id: str):
+    """Expose the newest external quote only after the independent M-01 gate."""
+    conn = None
+    try:
+        conn = _open_external_quote_connection()
+        quote = MarketDataRepo(conn).latest_quote(instrument_id)
+        if quote is None:
+            raise HTTPException(status_code=404, detail={
+                "code": "external_quote_not_found", "instrument_id": instrument_id
+            })
+        max_age = _EXTERNAL_QUOTE_MAX_AGE_SECONDS.get(quote["source_id"])
+        if max_age is None:
+            raise ExternalDataViolation("external_freshness_limit_missing")
+        valid = ExternalDataGate().validate_quote(
+            conn,
+            instrument_id=quote["instrument_id"],
+            source_id=quote["source_id"],
+            origin=quote["origin"],
+            source_ts=quote["source_ts"],
+            received_at=quote["received_at"],
+            price=quote["price"],
+            max_age_seconds=max_age,
+            source_reliability=quote["source_reliability"],
+            bid=quote["bid"],
+            ask=quote["ask"],
+        )
+        return {
+            "instrument_id": valid["instrument_id"], "symbol": quote["symbol"],
+            "name": quote["name"], "price": valid["price"], "unit": quote["unit"],
+            "quote_currency": quote["quote_currency"], "source_id": valid["source_id"],
+            "origin": valid["origin"], "freshness": valid["freshness"],
+            "source_ts": valid["source_ts"], "received_at": valid["received_at"],
+            "current_age_seconds": valid["current_age_seconds"],
+            "max_age_seconds": valid["max_age_seconds"],
+            "source_reliability": valid["source_reliability"],
+            "bid": valid["bid"], "ask": valid["ask"],
+        }
+    except ExternalDataViolation:
+        raise HTTPException(status_code=503, detail={
+            "code": "external_quote_unavailable", "instrument_id": instrument_id
+        }) from None
+    except sqlite3.Error:
+        raise HTTPException(status_code=503, detail={
+            "code": "external_quote_storage_unavailable", "instrument_id": instrument_id
+        }) from None
+    finally:
+        if conn is not None:
+            conn.close()
 
 @app.get("/health")
 def health():

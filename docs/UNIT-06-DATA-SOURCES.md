@@ -137,3 +137,13 @@ Provider references:
 - The independent `gold-api-live-proof` job performs a real point-in-time probe of all five configured symbols. Its failure is not converted to success. A successful result proves only that the five responses passed validation at that probe time; it does not prove continuous availability, streaming, or future scheduled-run success.
 - The separate `optional-live` pytest job remains opt-in and may be skipped. Its skipped state must be reported as SKIPPED / UNVERIFIED, never PASS.
 - CI summaries and evidence ledgers must preserve these distinctions: deterministic tests, fixture/mock tests, point-in-time external probes, and optional integration/live tests are separate evidence classes.
+
+
+## M-01 production read-boundary integration — PR pending CI
+
+- SQLite migration `006_external_quote_origin.sql` adds explicit `external_quotes.origin`. Existing rows default to `ADAPTER_REQUIRED`; historical rows are never retroactively labelled LIVE.
+- Successful validated MetalCharts, Goldprice.dev and Yahoo adapter responses carry an explicit `LIVE` provider-origin classification. The collector persists only the adapter-supplied classification; absent classification defaults to `ADAPTER_REQUIRED`.
+- `GET /api/v1/markets/external/quotes/{instrument_id}` reads the newest stored quote and calls `ExternalDataGate.validate_quote` before returning it. Non-LIVE origin, stale quote/source health, inactive or disabled instrument, missing mapping, invalid timestamps or invalid price fail closed with HTTP 503. Missing records return HTTP 404.
+- Explicit maximum ages come from existing adapter contracts: MetalCharts five-day maximum source age and Goldprice.dev 30-minute maximum computed age. Sources without an explicit supported freshness policy are not exposed by this endpoint.
+- `LIVE` describes provider-origin provenance only. It does not mean real-time/tick streaming, guaranteed availability, or continuous freshness beyond the checked timestamp.
+- The change does not modify `backend/radar/quality/origin.py` or the crypto `DataGate`. Integration tests cover accepted LIVE data and rejection of MOCK, TEST_FIXTURE, ADAPTER_REQUIRED, stale and unmapped rows.

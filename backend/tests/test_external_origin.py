@@ -7,6 +7,7 @@ import pytest
 from radar.db.migrations import apply_migrations
 from radar.markets.instrument_registry import Instrument, InstrumentRegistry
 from radar.markets.market_data_repo import MarketDataRepo
+from radar.markets.source_metalcharts import MetalChartsSource
 from radar.quality.external_origin import (
     ExternalDataGate,
     ExternalDataViolation,
@@ -159,3 +160,97 @@ def test_external_gate_rejects_stale_source_health(external_db):
     )
     with pytest.raises(ExternalDataViolation, match="external_source_status_stale"):
         ExternalDataGate().validate_quote(external_db, **valid_args())
+
+
+# Production read-boundary integration: API responses must pass the M-01 gate.
+def _prepare_external_quote_database(path, *, origin="LIVE", source_age_seconds=2,
+                                     include_mapping=True):
+    from radar.db.connection import open_connection
+    from radar.markets.instrument_registry import Instrument, InstrumentRegistry
+
+    conn = open_connection(path)
+    apply_migrations(conn)
+    instrument = Instrument(
+        id="gold_spot", market_type="metals", symbol="XAUUSD", name="Gold spot",
+        instrument_type="spot", price_type="price", source_id="metalcharts",
+        source_symbol="XAU-USD-SPOT", quote_currency="USD", unit="USD/oz",
+        coverage_status="PARTIAL", reliability=None,
+    )
+    repo = MarketDataRepo(conn)
+    repo.sync_registry(InstrumentRegistry([instrument]))
+    if not include_mapping:
+        conn.execute("DELETE FROM external_symbol_mappings WHERE instrument_id='gold_spot'")
+    now = datetime.now(timezone.utc)
+    source_ts = (now - timedelta(seconds=source_age_seconds)).isoformat().replace("+00:00", "Z")
+    received_at = now.isoformat().replace("+00:00", "Z")
+    repo.save_quote(
+        "gold_spot",
+        {"source_id": "metalcharts", "source_ts": source_ts,
+         "received_at": received_at, "price": 4321.5},
+        origin=origin,
+    )
+    repo.set_source_status("metalcharts", "ok")
+    conn.close()
+
+
+def test_external_quote_api_exposes_only_gate_validated_live_quote(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from radar import api
+    from radar.db.connection import open_connection
+
+    db_path = tmp_path / "radar.db"
+    _prepare_external_quote_database(db_path)
+    monkeypatch.setattr(api, "_open_external_quote_connection",
+                        lambda: open_connection(db_path))
+    response = TestClient(api.app).get("/api/v1/markets/external/quotes/gold_spot")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["origin"] == "LIVE"
+    assert body["freshness"] == "FRESH"
+    assert body["source_id"] == "metalcharts"
+    assert body["price"] == 4321.5
+
+
+@pytest.mark.parametrize("origin", ["MOCK", "TEST_FIXTURE", "ADAPTER_REQUIRED"])
+def test_external_quote_api_rejects_non_live_origins(tmp_path, monkeypatch, origin):
+    from fastapi.testclient import TestClient
+    from radar import api
+    from radar.db.connection import open_connection
+
+    db_path = tmp_path / f"{origin}.db"
+    _prepare_external_quote_database(db_path, origin=origin)
+    monkeypatch.setattr(api, "_open_external_quote_connection",
+                        lambda: open_connection(db_path))
+    response = TestClient(api.app).get("/api/v1/markets/external/quotes/gold_spot")
+    assert response.status_code == 503
+    assert response.json()["detail"]["code"] == "external_quote_unavailable"
+
+
+def test_external_quote_api_rejects_stale_latest_quote(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from radar import api
+    from radar.db.connection import open_connection
+
+    db_path = tmp_path / "stale.db"
+    _prepare_external_quote_database(
+        db_path, source_age_seconds=MetalChartsSource.MAX_SOURCE_AGE_SECONDS + 60
+    )
+    monkeypatch.setattr(api, "_open_external_quote_connection",
+                        lambda: open_connection(db_path))
+    response = TestClient(api.app).get("/api/v1/markets/external/quotes/gold_spot")
+    assert response.status_code == 503
+    assert response.json()["detail"]["code"] == "external_quote_unavailable"
+
+
+def test_external_quote_api_rejects_unmapped_latest_quote(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from radar import api
+    from radar.db.connection import open_connection
+
+    db_path = tmp_path / "unmapped.db"
+    _prepare_external_quote_database(db_path, include_mapping=False)
+    monkeypatch.setattr(api, "_open_external_quote_connection",
+                        lambda: open_connection(db_path))
+    response = TestClient(api.app).get("/api/v1/markets/external/quotes/gold_spot")
+    assert response.status_code == 503
+    assert response.json()["detail"]["code"] == "external_quote_unavailable"
