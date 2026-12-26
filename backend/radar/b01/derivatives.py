@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal
+from datetime import datetime, timezone
 from enum import Enum
 import hashlib
 import json
@@ -78,20 +79,68 @@ def aggregate_values(values: list[tuple[Decimal, Mapping[str, object]]]) -> Deci
 
 def leverage_result(*, venue_reported=None, computed=None, as_of=None,
                     source_id=None, formula_id=None, formula_version=None,
-                    inputs_fresh=False) -> dict:
-    if venue_reported is not None and as_of and source_id:
+                    input_source_ids=(), freshness_policy_id=None,
+                    source_timestamps=None, freshness_max_age_seconds=None) -> dict:
+    base = {"as_of": as_of, "source_id": source_id,
+            "formula_id": formula_id, "formula_version": formula_version}
+    if venue_reported is not None:
+        if not as_of or not source_id:
+            return {"status": LeverageStatus.UNAVAILABLE.value, "value": None,
+                    **base, "input_source_ids": [], "reason_code": "venue_leverage_provenance_missing"}
         return {"status": LeverageStatus.VENUE_REPORTED.value,
                 "value": canonical_decimal(venue_reported, positive=True),
-                "as_of": as_of, "source_id": source_id,
-                "formula_id": None, "formula_version": None}
-    if computed is not None and inputs_fresh and formula_id and formula_version and as_of and source_id:
-        return {"status": LeverageStatus.COMPUTED.value,
-                "value": canonical_decimal(computed, positive=True),
-                "as_of": as_of, "source_id": source_id,
-                "formula_id": formula_id, "formula_version": formula_version}
-    return {"status": LeverageStatus.UNAVAILABLE.value,
-            "value": None, "as_of": as_of, "source_id": source_id,
-            "formula_id": formula_id, "formula_version": formula_version}
+                **base, "input_source_ids": [source_id], "freshness_evidence": []}
+    if computed is None:
+        return {"status": LeverageStatus.UNAVAILABLE.value, "value": None,
+                **base, "input_source_ids": [], "reason_code": "leverage_source_unavailable"}
+    if not (as_of and source_id and formula_id and formula_version):
+        return {"status": LeverageStatus.UNAVAILABLE.value, "value": None,
+                **base, "input_source_ids": list(input_source_ids),
+                "reason_code": "computed_leverage_provenance_missing"}
+    if not freshness_policy_id:
+        return {"status": LeverageStatus.UNAVAILABLE.value, "value": None,
+                **base, "input_source_ids": list(input_source_ids),
+                "reason_code": "freshness_policy_missing"}
+    if not isinstance(source_timestamps, dict) or not isinstance(freshness_max_age_seconds, dict):
+        return {"status": LeverageStatus.UNAVAILABLE.value, "value": None,
+                **base, "input_source_ids": list(input_source_ids),
+                "reason_code": "freshness_evidence_missing"}
+    sources = sorted(set(input_source_ids))
+    if not sources or set(source_timestamps) != set(sources) or set(freshness_max_age_seconds) != set(sources):
+        return {"status": LeverageStatus.UNAVAILABLE.value, "value": None,
+                **base, "input_source_ids": sources,
+                "reason_code": "freshness_sources_mismatch"}
+    try:
+        evaluated_at = datetime.fromisoformat(as_of.replace("Z", "+00:00"))
+        if evaluated_at.tzinfo is None:
+            raise ValueError("timezone_required")
+        evaluated_at = evaluated_at.astimezone(timezone.utc)
+        evidence = []
+        for input_source in sources:
+            maximum = freshness_max_age_seconds[input_source]
+            if isinstance(maximum, bool) or not isinstance(maximum, int) or maximum <= 0:
+                raise ValueError("invalid_freshness_limit")
+            source_time = datetime.fromisoformat(source_timestamps[input_source].replace("Z", "+00:00"))
+            if source_time.tzinfo is None:
+                raise ValueError("timezone_required")
+            age = (evaluated_at - source_time.astimezone(timezone.utc)).total_seconds()
+            if age < 0:
+                raise ValueError("future_source_timestamp")
+            if age > maximum:
+                raise ValueError("stale_source")
+            evidence.append({"source_id": input_source, "source_ts": source_timestamps[input_source],
+                             "age_seconds": round(age, 6), "max_age_seconds": maximum})
+    except (AttributeError, TypeError, ValueError) as exc:
+        reason = str(exc) if str(exc) in {
+            "invalid_freshness_limit", "future_source_timestamp", "stale_source"
+        } else "invalid_freshness_evidence"
+        return {"status": LeverageStatus.UNAVAILABLE.value, "value": None,
+                **base, "input_source_ids": sources, "freshness_policy_id": freshness_policy_id,
+                "freshness_evidence": [], "reason_code": reason}
+    return {"status": LeverageStatus.COMPUTED.value,
+            "value": canonical_decimal(computed, positive=True), **base,
+            "input_source_ids": sources, "freshness_policy_id": freshness_policy_id,
+            "freshness_evidence": evidence}
 
 
 def liquidation_identity(*, source_id: str, market_id: str, provider_event_id: str | None,
