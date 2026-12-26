@@ -120,6 +120,18 @@ class BaseConnector(ABC):
     ) -> dict:
         """جلب دفتر الأوامر (bid, ask)."""
 
+    async def fetch_orderbook_snapshot(self, symbol: str, limit: int = 20):
+        """Fetch and normalize a REST-only point-in-time book.
+
+        The returned snapshot is UNVERIFIED/PARTIAL and carries no invented
+        sequence identity. Existing connector subclasses remain compatible.
+        """
+        raw = await self.fetch_orderbook(symbol, limit)
+        from radar.b01.rest_orderbooks import normalize_rest_snapshot
+        return normalize_rest_snapshot(
+            self.exchange_id, raw, expected_symbol=symbol, depth_limit=limit
+        )
+
     @abstractmethod
     async def fetch_derivatives(self, symbol: str | None = None) -> dict | None:
         """جلب بيانات المشتقات (funding, OI, ...) إن كانت مدعومة."""
