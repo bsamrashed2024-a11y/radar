@@ -40,10 +40,13 @@ jobs:
           import json
           import math
           import os
+          import time
           import urllib.request
           from datetime import datetime, timezone
 
           symbols = ("XAU", "XAG", "XPT", "XPD", "HG")
+          run_started = time.perf_counter()
+          request_attempts = 0
           now = datetime.now(timezone.utc)
           snapshot = {
               "schema_version": 1,
@@ -63,8 +66,11 @@ jobs:
                           "User-Agent": "Radar-Metals-Scheduled-Snapshot/1.0",
                       },
                   )
+                  request_started = time.perf_counter()
+                  request_attempts += 1
                   with urllib.request.urlopen(request, timeout=12) as response:
                       payload = json.loads(response.read().decode("utf-8"))
+                  fetch_latency_ms = round((time.perf_counter() - request_started) * 1000, 3)
 
                   if payload.get("symbol") != symbol or payload.get("currency") != "USD":
                       raise ValueError("identity_or_currency_mismatch")
@@ -88,8 +94,12 @@ jobs:
                       "updatedAt": stamp.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
                       "source_id": "gold_api",
                       "status": "available",
+                      "fetch_latency_ms": fetch_latency_ms,
                   }
-                  print(f"{symbol}: valid source quote; age={age:.1f}s")
+                  print(
+                      f"{symbol}: valid source quote; age={age:.1f}s; "
+                      f"fetch_latency={fetch_latency_ms:.1f}ms"
+                  )
               except Exception as exc:
                   # Do not publish exception details or fabricate a replacement value.
                   snapshot["quotes"][symbol] = {
@@ -102,6 +112,11 @@ jobs:
           available = sum(
               1 for quote in snapshot["quotes"].values()
               if quote.get("status") == "available"
+          )
+          elapsed_ms = round((time.perf_counter() - run_started) * 1000, 3)
+          print(
+              f"Gold API measured run: attempts={request_attempts}; "
+              f"available={available}/5; elapsed={elapsed_ms:.1f}ms"
           )
           os.makedirs("frontend/data", exist_ok=True)
           with open("frontend/data/metals.json", "w", encoding="utf-8") as output:
@@ -134,6 +149,7 @@ jobs:
                   assert quote["currency"] == "USD"
                   assert quote["source_id"] == "gold_api"
                   assert float(quote["price"]) > 0
+                  assert float(quote["fetch_latency_ms"]) >= 0
                   datetime.fromisoformat(quote["updatedAt"].replace("Z", "+00:00"))
           PY
 
