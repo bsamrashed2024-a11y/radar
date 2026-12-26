@@ -33,9 +33,9 @@
 ## Explicitly not delivered / not LIVE
 
 - Binance Spot has no independently proven live end-to-end depth synchronization or continuity evidence. No venue capability is marked SUPPORTED.
-- Binance USDⓈ-M derivatives parsing is fixture-tested but is not yet wired into a production collection/persistence worker. It is READY_FOR_TEST only, not SUPPORTED.
+- Binance USDⓈ-M REST metrics and sampled liquidation events now have a callable collector that writes through the B01 writer and records per-metric connection/integrity state. REST observations remain PARTIAL/UNVERIFIED; the collector is not scheduled or exposed through a production API. The venue remains READY_FOR_TEST, not SUPPORTED.
 - The other nine venues remain ADAPTER_REQUIRED for derivatives; their order-book profiles remain PROFILE_REQUIRED.
-- No production bounded resync worker, approved freshness/clock thresholds, retention/compaction policy, request-budget scheduler or capability-evidence revalidation scheduler is enabled.
+- No production bounded order-book resync worker, approved freshness/clock thresholds, retention/compaction policy, request-budget scheduler or capability-evidence revalidation scheduler is enabled. The Binance derivatives collector has no automatic retry/scheduler and does not claim continuous collection.
 - No venue-reported leverage adapter or calibrated computed leverage is enabled; the schema and writer can represent those states without inventing values.
 - No complete liquidation event tape, total liquidation-volume metric, or predicted funding claim is made.
 - No production public API or Radar AI tool is added.
