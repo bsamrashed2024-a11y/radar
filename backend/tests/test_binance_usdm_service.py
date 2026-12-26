@@ -109,6 +109,7 @@ async def test_collector_persists_public_rest_metrics_as_partial_and_unverified(
     assert len(oi_rows) == 2
     assert all(row["raw_unit"] == "OTHER" and row["data_state"] == "PARTIAL" for row in oi_rows)
     assert all(row["notional_currency"] is None for row in oi_rows)
+    assert [row["provider_notional_decimal"] for row in oi_rows] == [None, "13000000"]
     long_short = collector_db.execute(
         "SELECT population_definition,time_window_seconds,data_state FROM long_short_observations"
     ).fetchone()
