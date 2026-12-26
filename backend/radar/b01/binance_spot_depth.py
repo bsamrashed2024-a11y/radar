@@ -20,6 +20,15 @@ from radar.b01.liquidity import (
 from radar.b01.decimal_utils import decimal_value
 
 
+def normalize_symbol(symbol: str) -> str:
+    if not isinstance(symbol, str):
+        raise ValueError("symbol_required")
+    normalized = symbol.split(":", 1)[0].replace("/", "").upper()
+    if not normalized or any(ch not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" for ch in normalized):
+        raise ValueError("invalid_binance_symbol")
+    return normalized
+
+
 class BinanceDepthProtocolError(ValueError):
     pass
 
