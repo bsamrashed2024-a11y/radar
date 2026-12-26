@@ -75,7 +75,7 @@ def test_funding_interval_required_for_annualization():
     obs = FundingObservation.parse("0.0001")
     with pytest.raises(ValueError, match="funding_annualization_semantics_required"):
         obs.annualized_simple_rate()
-    assert FundingObservation.parse("0.0001", 28800, "per_interval").annualized_simple_rate() == Decimal("0.1095")
+    assert FundingObservation.parse("0.0001", 28800, "SIMPLE_PER_INTERVAL").annualized_simple_rate() == Decimal("0.1095")
 
 
 def test_open_interest_preserves_unit_and_notional_currency():
@@ -132,3 +132,24 @@ def test_b01_migration_is_additive_and_preserves_legacy_primary_keys(tmp_path):
             "funding_observations", "open_interest_observations", "long_short_observations",
             "liquidation_events", "capability_evidence"} <= names
     conn.close()
+
+
+def test_liquidation_identity_prefers_provider_id_and_hashes_fallback():
+    from radar.b01.derivatives import liquidation_identity
+    provider, method = liquidation_identity(source_id="binance", market_id="m", provider_event_id="evt-1",
+        event_timestamp="t", side="LONG", amount="2", amount_unit="CONTRACTS")
+    assert provider == "provider:evt-1" and method == "provider-id-v1"
+    a = liquidation_identity(source_id="binance", market_id="m", provider_event_id=None,
+        event_timestamp="t", side="LONG", amount="2.00", amount_unit="CONTRACTS")
+    b = liquidation_identity(source_id="binance", market_id="m", provider_event_id=None,
+        event_timestamp="t", side="LONG", amount="2", amount_unit="CONTRACTS")
+    assert a == b and a[0].startswith("heuristic:")
+
+
+def test_liquidity_metric_registry_and_metrics_are_exact():
+    from radar.b01.metrics import METRIC_REGISTRY, compute_spread_metrics, compute_depth_metrics, compute_slippage
+    book = normalize_book([("100", "2")], [("102", "2")])
+    assert compute_spread_metrics(book)["spread_bps"] == Decimal(10000) * Decimal(2) / Decimal(101)
+    assert compute_depth_metrics(book)["unit"] == "QUOTE_CURRENCY"
+    assert compute_slippage(book, "1000", side="BUY")["status"] == "insufficient_depth"
+    assert METRIC_REGISTRY["spread_bps"].formula_version == "1"
