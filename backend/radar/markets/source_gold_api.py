@@ -6,6 +6,7 @@ never describes periodic refresh as tick-by-tick streaming.
 """
 from __future__ import annotations
 
+import math
 import time
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
@@ -74,6 +75,9 @@ class GoldApiSource:
             raise SourceUnavailable("gold_api_price_invalid") from None
         if not price.is_finite() or price <= 0:
             raise SourceUnavailable("gold_api_price_invalid")
+        normalized_price = float(price)
+        if not math.isfinite(normalized_price) or normalized_price <= 0:
+            raise SourceUnavailable("gold_api_price_invalid")
 
         updated = self._utc(payload.get("updatedAt"))
         now = datetime.now(timezone.utc)
@@ -86,7 +90,7 @@ class GoldApiSource:
         return {
             "symbol": symbol,
             "currency": "USD",
-            "price": float(price),
+            "price": normalized_price,
             "updatedAt": updated.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
             "source_id": self.SOURCE_ID,
             "source_name": "Gold API",
