@@ -54,7 +54,7 @@ jobs:
           grep -q "METAL_REFRESH_MS = 30_000" frontend/js/router.js
           grep -q "METAL_MAX_AGE_MS = 90_000" frontend/js/router.js
           grep -q "https://gold-api.com" frontend/js/views/home.js
-          grep -q "platinum" frontend/js/router.js
+          grep -q "XPT" frontend/js/router.js
   component-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
