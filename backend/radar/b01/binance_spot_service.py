@@ -167,6 +167,11 @@ class BinanceSpotBookCollector:
                     symbol, limit=snapshot_limit, client=client
                 )
                 accept_snapshot(session, snapshot)
+                snapshot_session = build_session(
+                    market_id=market_id, source_id=SOURCE_ID,
+                    connection_epoch=self.connection_epoch,
+                )
+                accept_snapshot(snapshot_session, snapshot)
             except Exception as exc:
                 health, integrity, reason = self._error_state(exc)
                 return {
@@ -201,12 +206,6 @@ class BinanceSpotBookCollector:
                         health, integrity, reason = "CONNECTED", "GAP_DETECTED", "snapshot_diff_boundary_gap"
                         stop.set()
                         break
-                    self._write_book(
-                        market_id=market_id, session=session,
-                        sequence_id=snapshot_sequence, source_ts=None, kind="SNAPSHOT",
-                    )
-                    written += 1
-                    bridged = True
                 try:
                     outcome = apply_event(session, event)
                 except (BookValidationError, BinanceDepthProtocolError) as exc:
@@ -216,6 +215,15 @@ class BinanceSpotBookCollector:
                 if outcome == "STALE_IGNORED":
                     continue
                 source_ts = _source_iso(event.event_time_ms)
+                if not bridged:
+                    # Persist the original snapshot only after the first bridging diff
+                    # has produced a valid candidate book.
+                    self._write_book(
+                        market_id=market_id, session=snapshot_session,
+                        sequence_id=snapshot_sequence, source_ts=None, kind="SNAPSHOT",
+                    )
+                    written += 1
+                    bridged = True
                 self._write_book(
                     market_id=market_id, session=session,
                     sequence_id=event.sequence_id, source_ts=source_ts, kind="DIFF",
