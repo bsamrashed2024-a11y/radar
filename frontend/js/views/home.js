@@ -22,10 +22,10 @@ export function renderHome() {
 
       <section class="card metals-card" aria-labelledby="metals-title">
         <div class="card-head">
-          <h2 id="metals-title">أسعار المعادن الفورية</h2>
+          <h2 id="metals-title">أسعار المعادن — تحديث دوري</h2>
           <span id="metals-status" class="status-badge pending" role="status" aria-live="polite" aria-atomic="true">جارٍ الاتصال</span>
         </div>
-        <p class="metals-intro">أسعار السوق الفورية بالدولار الأمريكي، وليست أسعار العقود الآجلة.</p>
+        <p class="metals-intro">أسعار السوق بالدولار الأمريكي بتحديث دوري، وليست أسعار العقود الآجلة.</p>
         <div id="metals-grid" class="metals-grid">
           <div class="empty metals-loading">جارٍ جلب الأسعار من المصدر…</div>
         </div>
