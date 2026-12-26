@@ -92,3 +92,20 @@ This run validates the EIA, FRED and Yahoo probes at the recorded time. It does 
 - A successful deterministic test run proves only the tested software behavior under its test conditions.
 - Yahoo symbols ending in `=F` are futures contracts, not spot prices. Do not substitute futures for spot instruments.
 - Unit 06 is ingestion, source provenance and storage. It does not establish trading signals, forecasts, probabilities or investment recommendations.
+
+
+## MetalCharts free-tier fallback for spot metals
+
+- Added as the preferred spot-metal provider after Goldprice.dev returned stale quotes in the recorded live verification.
+- Endpoint: `GET https://api.metalcharts.org/v1/prices`; one response contains keyed spot quotes under `data.XAU`, `data.XAG`, `data.XPT`, `data.XPD`, and `data.HG` where available.
+- A free account key is required for all metals except keyless XAU at `GET /v1/gold`. No paid plan is required or configured. The adapter reads `METALCHARTS_API_KEY` only from the backend environment and never exposes it to the frontend.
+- Free-tier allowance documented by provider: 200 requests/month. Plan quota must be observed; no high-frequency polling or continuous/live claim is made.
+- Free-tier public display requires visible attribution to https://metalcharts.org near displayed prices.
+- The adapter validates exact symbol, USD currency, provider-declared unit, positive finite price, timestamp timezone, stale flag and maximum five-day timestamp age. It records quotes as non-realtime.
+- Spot and futures remain separate. MetalCharts is a third-party provider, not an official exchange benchmark or settlement-grade reference.
+- If `METALCHARTS_API_KEY` is absent, XAU may use the keyless endpoint; XAG/XPT/XPD/HG remain unavailable and must be reported as credentials missing, never fabricated. Existing Goldprice.dev remains available as a secondary provider and its stale guard is unchanged.
+- Live validation requires a free MetalCharts key in GitHub Actions secret `METALCHARTS_API_KEY`; absence causes explicit skips for non-gold symbols, not a pass.
+
+Provider references:
+- https://metalcharts.org/metals-api/docs (API response contract, free-tier quota and attribution)
+- https://api.metalcharts.org/v1/gold (keyless gold endpoint)
