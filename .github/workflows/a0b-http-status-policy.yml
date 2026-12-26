@@ -1,5 +1,6 @@
 name: A0b HTTP Status Policy
 on:
+  # PR path filters intentionally limit these expensive suites; do not mark this job Required until filters are removed or an always-running stable job is added.
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
