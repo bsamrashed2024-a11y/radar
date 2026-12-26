@@ -1079,10 +1079,18 @@ def metalcharts_client(payload=None, status=200, seen=None):
         if seen is not None:
             seen["url"] = str(request.url)
             seen["authorization"] = request.headers.get("Authorization")
-        default = {"success": True, "data": {"XAU": {
-            "symbol": "XAU", "price": 4200.5, "currency": "USD", "unit": "toz",
-            "timestamp": datetime.now(timezone.utc).isoformat(), "stale": False}},
-            "currency": "USD", "isStale": False}
+        if request.url.path.endswith("/gold"):
+            default = {
+                "symbol": "XAU", "name": "Gold", "price": 4200.5,
+                "currency": "USD", "unit": "toz",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "stale": False, "attribution": "Metal prices by MetalCharts",
+            }
+        else:
+            default = {"success": True, "data": {"XAU": {
+                "symbol": "XAU", "price": 4200.5, "currency": "USD", "unit": "toz",
+                "timestamp": datetime.now(timezone.utc).isoformat(), "stale": False}},
+                "currency": "USD", "isStale": False}
         return httpx.Response(status, json=payload if payload is not None else default)
     return httpx.Client(transport=httpx.MockTransport(handler))
 
