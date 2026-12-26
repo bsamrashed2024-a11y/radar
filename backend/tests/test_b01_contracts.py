@@ -186,3 +186,74 @@ def test_ten_venue_profile_registry_is_complete_and_fail_closed():
     assert set(validated) == REQUIRED_VENUES
     assert all(v["orderbook"] == "PROFILE_REQUIRED" for v in validated.values())
     assert all(v["derivatives"] == "ADAPTER_REQUIRED" for v in validated.values())
+
+
+def test_binance_spot_depth_snapshot_diff_and_checksum_state():
+    from radar.b01.binance_spot_depth import build_session, accept_snapshot, parse_depth_event, apply_event
+    snapshot = {"lastUpdateId": 100, "bids": [["100", "2"], ["99", "3"]],
+                "asks": [["102", "2"], ["103", "3"]]}
+    session = build_session(market_id="m", source_id="binance", connection_epoch="epoch-1")
+    accept_snapshot(session, snapshot)
+    assert session.integrity is BookIntegrity.SYNCED
+    assert session.checksum_status == "UNSUPPORTED"
+    event = parse_depth_event({"e":"depthUpdate", "E":123, "s":"BTCUSDT", "U":101, "u":102,
+        "b":[["100", "0"], ["99.5", "1"]], "a":[["102", "1"]]}, expected_symbol="BTCUSDT")
+    assert apply_event(session, event) == "APPLIED"
+    assert session.book.best_bid == Decimal("99.5")
+    assert session.last_sequence == "101:102"
+    assert apply_event(session, parse_depth_event({"e":"depthUpdate", "s":"BTCUSDT", "U":100, "u":102,
+        "b":[], "a":[]})) == "STALE_IGNORED"
+
+
+def test_binance_spot_depth_gap_invalidates_local_book():
+    from radar.b01.binance_spot_depth import build_session, accept_snapshot, parse_depth_event, apply_event
+    session = build_session(market_id="m", source_id="binance", connection_epoch="epoch-1")
+    accept_snapshot(session, {"lastUpdateId": 100, "bids":[["100","1"]], "asks":[["101","1"]]})
+    apply_event(session, parse_depth_event({"e":"depthUpdate", "s":"BTCUSDT", "U":101, "u":102,
+        "b":[], "a":[]}))
+    with pytest.raises(BookValidationError, match="sequence_gap"):
+        apply_event(session, parse_depth_event({"e":"depthUpdate", "s":"BTCUSDT", "U":104, "u":104,
+            "b":[], "a":[]}))
+    assert session.integrity is BookIntegrity.GAP_DETECTED and session.book is None
+
+
+def test_binance_spot_snapshot_resync_reconciles_buffered_events():
+    from radar.b01.binance_spot_depth import reconcile_buffered_events
+    book, sequence = reconcile_buffered_events(
+        {"lastUpdateId":100, "bids":[["100","2"],["99","3"]], "asks":[["102","2"]]},
+        [
+            {"e":"depthUpdate", "s":"BTCUSDT", "U":101, "u":102,
+             "b":[["100","0"],["99.5","1"]], "a":[]},
+            {"e":"depthUpdate", "s":"BTCUSDT", "U":103, "u":104,
+             "b":[], "a":[["101.5","2"]]},
+        ],
+    )
+    assert sequence == "103:104"
+    assert book.best_bid == Decimal("99.5") and book.best_ask == Decimal("101.5")
+
+
+def test_binance_spot_protocol_rejects_bad_payloads_and_classifies_http():
+    from radar.b01.binance_spot_depth import (parse_depth_event, validate_snapshot_limit,
+        classify_http_error, BinanceDepthProtocolError)
+    with pytest.raises(BinanceDepthProtocolError, match="symbol_mismatch"):
+        parse_depth_event({"e":"depthUpdate", "s":"ETHUSDT", "U":1, "u":1, "b":[], "a":[]},
+                          expected_symbol="BTCUSDT")
+    with pytest.raises(BinanceDepthProtocolError, match="decimal_strings_required"):
+        parse_depth_event({"e":"depthUpdate", "s":"BTCUSDT", "U":1, "u":1,
+                           "b":[[100, 1]], "a":[]})
+    assert validate_snapshot_limit(7500) == 7500
+    with pytest.raises(ValueError):
+        validate_snapshot_limit(7501)
+    assert classify_http_error(429) == "RATE_LIMITED"
+    assert classify_http_error(403) == "ACCESS_DENIED"
+    assert classify_http_error(451) == "GEO_BLOCKED"
+
+
+def test_binance_fixture_verified_is_not_live_supported():
+    import json
+    from pathlib import Path
+    from radar.b01.profiles import validate_profile_registry
+    path = Path(__file__).resolve().parents[1] / "radar" / "b01" / "profiles" / "registry.json"
+    registry = validate_profile_registry(json.loads(path.read_text(encoding="utf-8")))
+    assert registry["binance"]["orderbook"] == "FIXTURE_VERIFIED"
+    assert registry["binance"]["derivatives"] == "ADAPTER_REQUIRED"
