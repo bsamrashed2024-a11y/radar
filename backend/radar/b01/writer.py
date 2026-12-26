@@ -84,7 +84,7 @@ class B01ObservationWriter:
         if session.checksum_status not in {"VERIFIED", "UNSUPPORTED"}:
             raise B01WriteRejected("checksum_not_acceptable")
         observation_id = str(uuid4())
-        with transaction(self.conn, immediate=True):
+        with self._transaction():
             self.conn.execute(
                 """INSERT INTO orderbook_observations(
                     observation_id,market_id,source_id,connection_epoch,sequence_id,
@@ -137,7 +137,7 @@ class B01ObservationWriter:
         self._market_is_derivative(market_id)
         self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         observation_id = str(uuid4())
-        with transaction(self.conn, immediate=True):
+        with self._transaction():
             self.conn.execute(
                 """INSERT INTO funding_observations(
                     observation_id,market_id,source_id,connection_epoch,sequence_id,
@@ -164,7 +164,7 @@ class B01ObservationWriter:
         self._market_is_derivative(market_id)
         self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         observation_id = str(uuid4())
-        with transaction(self.conn, immediate=True):
+        with self._transaction():
             self.conn.execute(
                 """INSERT INTO open_interest_observations(
                     observation_id,market_id,source_id,connection_epoch,sequence_id,
@@ -217,7 +217,7 @@ class B01ObservationWriter:
             if pct is not None and not (Decimal("0") <= Decimal(pct) <= Decimal("100")):
                 raise B01WriteRejected("percentage_out_of_range")
         observation_id = str(uuid4())
-        with transaction(self.conn, immediate=True):
+        with self._transaction():
             self.conn.execute(
                 """INSERT INTO long_short_observations(
                     observation_id,market_id,source_id,connection_epoch,sequence_id,
@@ -256,7 +256,7 @@ class B01ObservationWriter:
         if integrity_status not in allowed_integrity:
             raise B01WriteRejected("invalid_liquidation_integrity_status")
         event_id = str(uuid4())
-        with transaction(self.conn, immediate=True):
+        with self._transaction():
             self.conn.execute(
                 """INSERT INTO liquidation_events(
                     event_id,market_id,source_id,connection_epoch,provider_event_id,
