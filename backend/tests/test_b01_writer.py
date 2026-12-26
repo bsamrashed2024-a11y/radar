@@ -83,6 +83,7 @@ def test_writer_rejects_fixture_origin(writer_db):
             market_id="market-1", source_id="binance", connection_epoch="e",
             sequence_id="1", session=session, source_ts=None, received_at="r", as_of="a",
             profile_version="p1", contract_version="c1",
+            observation_kind="SNAPSHOT", connection_health="CONNECTED",
             origin="TEST_FIXTURE", data_state="TEST_FIXTURE",
         )
 
