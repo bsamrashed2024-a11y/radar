@@ -121,6 +121,15 @@ Provider references:
 - Deterministic tests cover symbol/currency/price/timestamp validation, stale rejection and HTTP response behavior. Static CI alone does not prove provider reachability or quote accuracy.
 
 
+## M-01 — independent external-market provenance gate
+
+- `backend/radar/quality/external_origin.py` defines `ExternalDataGate` and a separate `ExternalOrigin` classification for Unit 06 external-market observations. It does not change, wrap, weaken, or bypass the crypto `DataGate` in `quality/origin.py`.
+- Before any future API/UI binding of `external_quotes`, the read boundary must call `ExternalDataGate.validate_quote` and reject the record unless origin is explicitly `LIVE`, the instrument is active and enabled, the source-to-instrument mapping exists, and `market_source_status` is `ok` with a fresh timezone-aware `checked_at`.
+- The gate requires timezone-aware provider and receive timestamps, rejects material future-clock skew, requires an explicit positive `max_age_seconds` policy, rejects stale observations, and validates finite positive price, optional bid/ask ordering, and optional reliability in the inclusive range 0–1.
+- Missing reliability remains unknown (`None`); it is not silently converted to a score. A configured instrument with no provider-specific freshness limit is not displayable through this gate.
+- This PR adds the contract and focused deterministic tests only. It does not bind `external_quotes` to the frontend, alter exchange crypto ingestion, or claim that a provider is live merely because a unit test passes. The caller must classify the result from the actual adapter outcome and supply the provider-specific freshness limit.
+
+
 ## CI evidence classification and skipped live checks — 2026-12-26
 
 - The A0a Governance Gate run `51993410792` reported 27 skipped tests in its recorded regression output. Those skips are optional provider/live checks that were not executed under that run's configuration; **a skipped test is not a pass and provides no provider-reachability evidence**. The count is specific to that run and must not be treated as a permanent test count.
