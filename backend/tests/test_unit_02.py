@@ -75,10 +75,10 @@ def seed_market(conn, ex="binance", base="BTC", quote="USDT"):
     return mid, b, q
 
 
-def test_schema_table_count_is_58_after_unit_06(db):
+def test_schema_table_count_includes_b01_observation_tables(db):
     rows = db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
     names = {r["name"] for r in rows if not r["name"].startswith("sqlite_")}
-    assert len(names) == EXPECTED_TABLE_COUNT == 58
+    assert len(names) == EXPECTED_TABLE_COUNT == 66
 
 
 def test_all_tables_created_by_name(db):
@@ -137,12 +137,12 @@ def test_audit_chain_valid_after_5_inserts(db):
 def test_migrations_apply_in_order(tmp_path):
     p = tmp_path / "m.db"
     applied = reset_and_apply(str(p))
-    assert applied == [1, 2, 3, 4, 5, 6]
+    assert applied == [1, 2, 3, 4, 5, 6, 7]
     conn = open_connection(str(p))
     rows = conn.execute(
         "SELECT version FROM schema_version ORDER BY version"
     ).fetchall()
-    assert [r[0] for r in rows] == [1, 2, 3, 4, 5, 6]
+    assert [r[0] for r in rows] == [1, 2, 3, 4, 5, 6, 7]
     assert apply_migrations(conn) == []
     conn.close()
 
@@ -172,7 +172,7 @@ def test_migration_005_preserves_existing_source_status_rows():
         ("existing_source", "degraded", "2026-01-01T00:00:00Z",
          "2026-01-02T00:00:00Z", "previous provider issue", "2026-01-02T00:00:00Z"),
     )
-    assert apply_migrations(conn) == [5, 6]
+    assert apply_migrations(conn) == [5, 6, 7]
     preserved = conn.execute(
         """SELECT status,last_success_at,last_error_at,last_error,checked_at
            FROM market_source_status WHERE source_id='existing_source'"""
