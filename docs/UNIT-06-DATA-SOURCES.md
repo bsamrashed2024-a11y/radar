@@ -119,3 +119,12 @@ Provider references:
 - Gold API is keyless for current-price endpoints; no secret or paid API is required. The browser never receives provider credentials. The five symbols are requested concurrently, remaining below the documented six-request-per-second rate limit under a single refresh.
 - Gold API display data is a presentation feed. It is not silently merged into the MetalCharts/EIA/FRED/Yahoo ingestion records, is not an official exchange benchmark, and must not be substituted for futures or local dealer prices.
 - Deterministic tests cover symbol/currency/price/timestamp validation, stale rejection and HTTP response behavior. Static CI alone does not prove provider reachability or quote accuracy.
+
+
+## CI evidence classification and skipped live checks — 2026-12-26
+
+- The A0a Governance Gate run `51993410792` reported 27 skipped tests in its recorded regression output. Those skips are optional provider/live checks that were not executed under that run's configuration; **a skipped test is not a pass and provides no provider-reachability evidence**. The count is specific to that run and must not be treated as a permanent test count.
+- The Unit 06 browser smoke test deliberately intercepts the same-origin metals API with HTTP 503 and serves a deterministic snapshot fixture. This is a `TEST_FIXTURE` exercise of fallback rendering only; it is not an external request and cannot establish LIVE status.
+- The independent `gold-api-live-proof` job performs a real point-in-time probe of all five configured symbols. Its failure is not converted to success. A successful result proves only that the five responses passed validation at that probe time; it does not prove continuous availability, streaming, or future scheduled-run success.
+- The separate `optional-live` pytest job remains opt-in and may be skipped. Its skipped state must be reported as SKIPPED / UNVERIFIED, never PASS.
+- CI summaries and evidence ledgers must preserve these distinctions: deterministic tests, fixture/mock tests, point-in-time external probes, and optional integration/live tests are separate evidence classes.
