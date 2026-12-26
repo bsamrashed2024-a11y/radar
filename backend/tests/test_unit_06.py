@@ -854,7 +854,6 @@ def test_engine_does_not_repersist_goldprice_cache_hit(db):
     assert log["status"] == "skipped" and log["error_code"] == "provider_cache_hit"
 
 
-
 def test_engine_persists_access_denied_and_blocks_retries_for_source(db):
     class ForbiddenYahoo:
         def __init__(self):
@@ -879,7 +878,7 @@ def test_engine_persists_access_denied_and_blocks_retries_for_source(db):
 
     result = engine.run_once()
 
-    assert source.calls == ["GC=F"]
+    assert source.calls == ["XAUUSD=X"]
     assert result["failures"] == 1
     assert result["skipped"] == 1
     assert result["sources"] == {"yahoo_finance": "access_denied"}
