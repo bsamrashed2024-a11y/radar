@@ -95,3 +95,31 @@ For every requirement record: stable ID; exact user wording or faithful paraphra
 - Recover complete provider/source list, attribution, quota, regional restrictions and live-verification history.
 - Recover prior decisions and corrections; retain conflicts as unresolved until the owner decides.
 - Do not close this backlog until every recovered item has a target file and traceability ID.
+
+
+## Unit 06 — recovered implementation trace (2026-12-26)
+
+The following Unit 06 requirements are now mapped to a standalone unit specification, implementation paths and exact evidence. These entries close only the bounded Unit 06 scope; they do not close the broader historical-recovery backlog above.
+
+| Trace ID | Requirement / interpretation | Implementation target | Evidence | Status / limitation |
+|---|---|---|---|---|
+| U06-SRC-01 | Source registry and instrument identity with explicit partial/adapter-required coverage | backend/radar/markets/instrument_registry.py | PR #9 tested head 39c906ac3e4c5ba7b473ccc109e8710f1e6f31b7; run 51899003708 | IMPLEMENTED + TESTED; PARTIAL coverage |
+| U06-SRC-02 | EIA configured daily/weekly series validate series-specific units, periods and categories | backend/radar/markets/source_eia.py; market_engine.py | 8/8 live probes at recorded time; deterministic and regression suites | PROVIDER_VERIFIED at probe time; no provider publication timestamp or revision history |
+| U06-SRC-03 | FRED/ALFRED macro observations retain vintage intervals and as-of semantics | backend/radar/markets/source_fred.py; market_data_repo.py | 3/3 live probes at recorded time; deterministic vintage/as-of tests | PROVIDER_VERIFIED at probe time; series coverage PARTIAL |
+| U06-SRC-04 | MetalCharts spot-metal ingestion preserves provider provenance and attribution without invented delay | backend/radar/markets/source_metalcharts.py; registry; source docs | 5 configured probes passed at recorded time; PR #9 | PROVIDER_VERIFIED at probe time; no real-time SLA; free key required except XAU |
+| U06-SRC-05 | Retained Goldprice.dev fallback rejects stale observations and remains distinct from active registry provider | backend/radar/markets/source_goldprice.py | Five symbols stale in latest recorded probe; stale guard tests | SAFE-FAILURE TESTED; live freshness UNVERIFIED |
+| U06-SRC-06 | Five Gold API metal display quotes pass through same-origin validated FastAPI endpoint | backend/radar/markets/source_gold_api.py; backend/radar/api.py | PR #12 run 51903785478; five-symbol live smoke passed at probe time | TESTED + PROVIDER-VERIFIED at probe time |
+| U06-UI-01 | Five accessible spot-metal cards, correct units, source timestamp and attribution | frontend/js/metals.js; frontend/js/views/home.js | Chromium Playwright browser smoke in run 51903785478 | PLATFORM-VERIFIED in CI Chromium; not a user-owned physical device test |
+| U06-UI-02 | Periodic 30-second refresh, pause while hidden, stale/unavailable state, scoped live region | frontend/js/metals.js; home.js; service-worker.js | Frontend validation and Playwright smoke; PR #12 | TESTED; periodic not tick-by-tick |
+| U06-OPS-01 | Main Pages workflow runs after the merged Unit 06 change | .github/workflows/static.yml | run 51904105384 on main SHA 7d89e9ea920da195dad0663a4a5b6b7e09482bed | WORKFLOW SUCCESS; not independent device acceptance |
+
+### Explicit unresolved / non-claims
+- U06-LIMIT-01: EIA revision/vintage capture is absent; point-in-time backtests using revised EIA data remain prohibited.
+- U06-LIMIT-02: Goldprice.dev freshness remains UNVERIFIED because its five latest probe values were stale.
+- U06-LIMIT-03: source coverage is PARTIAL, not global; missing adapters remain ADAPTER_REQUIRED/UNVERIFIED.
+- U06-LIMIT-04: provider checks are point-in-time and do not promise future uptime or accuracy.
+- U06-LIMIT-05: Gold API cards refresh periodically; no tick-by-tick streaming is claimed.
+- U06-LIMIT-06: Unit 06 does not implement analysis, Radar Score, forecast, trading signal or probability.
+- U06-HISTORY-01: the exact full historical Unit 01–26 catalogue, 50-school names and strategy catalog remain in the archive backlog; this does not erase the bounded Unit 06 implementation evidence.
+
+See docs/UNIT-06-MARKET-VISION.md for the full source matrix, acceptance matrix, test record, and bounded completion decision. See docs/EXECUTION-LEDGER.md for exact PR, merge, workflow and artifact identifiers.
