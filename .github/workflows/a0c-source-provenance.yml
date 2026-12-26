@@ -1,5 +1,11 @@
 name: A0c Source Provenance Gate
 on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "backend/**"
+      - ".github/workflows/a0c-source-provenance.yml"
   push:
     branches: [fix/a0c-source-provenance-gate]
     paths:
