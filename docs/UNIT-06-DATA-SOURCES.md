@@ -103,7 +103,7 @@ This run validates the EIA, FRED and Yahoo probes at the recorded time. It does 
 - Free-tier public display requires visible attribution to https://metalcharts.org near displayed prices.
 - The adapter validates exact symbol, USD currency, provider-declared unit, positive finite price, timestamp timezone, stale flag and maximum five-day timestamp age. It records quotes as non-realtime.
 - Spot and futures remain separate. MetalCharts is a third-party provider, not an official exchange benchmark or settlement-grade reference.
-- If `METALCHARTS_API_KEY` is absent, XAU may use the keyless endpoint; XAG/XPT/XPD/HG remain unavailable and must be reported as credentials missing, never fabricated. Existing Goldprice.dev remains available as a secondary provider and its stale guard is unchanged.
+- If `METALCHARTS_API_KEY` is absent, XAU may use the keyless endpoint; XAG/XPT/XPD/HG remain unavailable and must be reported as credentials missing, never fabricated. Goldprice.dev adapter and stale-data guard remain in the codebase for a separately reviewed fallback path; the current registry routes configured spot instruments to MetalCharts.
 - Live validation requires a free MetalCharts key in GitHub Actions secret `METALCHARTS_API_KEY`; absence causes explicit skips for non-gold symbols, not a pass.
 
 Provider references:
