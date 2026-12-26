@@ -1,4 +1,5 @@
 import pytest
+from dataclasses import replace
 
 from radar.db.connection import open_connection
 from radar.db.migrations import reset_and_apply
@@ -91,6 +92,6 @@ def test_rest_snapshot_writer_rejects_live_or_synchronized_claims(rest_db):
     )
     with pytest.raises(B01WriteRejected, match="rest_snapshot_must_remain_partial"):
         writer.write_rest_snapshot(**common, data_state="LIVE")
-    snapshot.integrity_status = "SYNCED"
+    snapshot = replace(snapshot, integrity_status="SYNCED")
     with pytest.raises(B01WriteRejected, match="rest_snapshot_integrity_must_remain_unverified"):
         writer.write_rest_snapshot(**common)
