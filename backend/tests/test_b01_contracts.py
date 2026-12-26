@@ -378,3 +378,30 @@ def test_snapshot_requires_nonempty_sequence_and_checksum_verdict_type():
     with pytest.raises(BookValidationError, match="invalid_checksum_verdict"):
         session.accept_snapshot("1", [("100","1")], [("101","1")])
     assert session.integrity is BookIntegrity.UNVERIFIED and session.book is None
+
+
+def test_invalid_checksum_verdict_on_diff_invalidates_previous_book():
+    calls = {"count": 0}
+    def checksum(_book, _checksum):
+        calls["count"] += 1
+        return True if calls["count"] == 1 else 1
+    p = VenueBookProfile("strict-checksum-v1", lambda old,new: int(new) == int(old) + 1,
+                         lambda snap,diff: int(diff) >= int(snap), checksum,
+                         lambda book,bids,asks: (bids,asks))
+    session = BookSession("m", "binance", "e", p)
+    session.accept_snapshot("1", [("100","1")], [("101","1")])
+    with pytest.raises(BookValidationError, match="invalid_checksum_verdict"):
+        session.apply_diff("2", [("100.5","1")], [])
+    assert session.book is None
+    assert session.integrity is BookIntegrity.UNVERIFIED
+
+
+def test_resync_rejects_non_boolean_checksum_verdict():
+    from radar.b01.liquidity import reconcile_snapshot_and_diffs
+    p = VenueBookProfile("strict-checksum-v1", lambda old,new: True,
+                         lambda snap,diff: True, lambda book,checksum: 1,
+                         lambda book,bids,asks: (bids,asks))
+    with pytest.raises(BookValidationError, match="invalid_checksum_verdict"):
+        reconcile_snapshot_and_diffs(
+            p, "1", [("100","1")], [("101","1")], [], checksum=None
+        )
