@@ -39,6 +39,7 @@ def test_funding_record_preserves_raw_settled_rate_and_interval_semantics():
     assert record.observation.convention == "SIMPLE_PER_INTERVAL"
     assert record.mark_price == Decimal("65000.125")
     assert record.rate_type == "Regular"
+    assert record.rate_kind == "SETTLED"
     assert record.source_ts.endswith("Z")
 
 
