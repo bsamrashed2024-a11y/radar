@@ -35,7 +35,7 @@ class B01ObservationWriter:
     @contextmanager
     def _transaction(self):
         try:
-            with self._transaction():
+            with transaction(self.conn, immediate=True):
                 yield
         except sqlite3.IntegrityError as exc:
             if "UNIQUE constraint failed" in str(exc):
