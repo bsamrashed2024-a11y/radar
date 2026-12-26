@@ -120,20 +120,19 @@ class BookSession:
     last_sequence: str | None = None
     book: NormalizedBook | None = None
     reason: str | None = "initial_snapshot_required"
+    checksum_status: str = "UNVERIFIED"
 
     def accept_snapshot(self, sequence: str, bids, asks, *, checksum: str | None = None) -> None:
         if self.profile is None:
             self.integrity, self.reason = BookIntegrity.UNVERIFIED, "PROFILE_REQUIRED"
             raise BookValidationError("PROFILE_REQUIRED")
         candidate = normalize_book(bids, asks)
-        if checksum is None:
-            self.integrity, self.reason = BookIntegrity.UNVERIFIED, "checksum_unavailable"
-            raise BookValidationError("checksum_unavailable")
         check = self.profile.checksum_valid(candidate, checksum)
-        if check is not True:
-            self.integrity = BookIntegrity.UNVERIFIED if check is None else BookIntegrity.GAP_DETECTED
-            self.reason = "checksum_unsupported" if check is None else "checksum_mismatch"
-            raise BookValidationError(self.reason)
+        if check is False:
+            self.integrity, self.reason = BookIntegrity.GAP_DETECTED, "checksum_mismatch"
+            self.checksum_status = "MISMATCH"
+            raise BookValidationError("checksum_mismatch")
+        self.checksum_status = "VERIFIED" if check is True else "UNSUPPORTED"
         self.book, self.last_sequence = candidate, str(sequence)
         self.integrity, self.reason = BookIntegrity.SYNCED, None
 
@@ -151,10 +150,6 @@ class BookSession:
             self.integrity, self.reason = BookIntegrity.UNVERIFIED, "venue_diff_mutator_required"
             self.book = None
             raise BookValidationError("venue_diff_mutator_required")
-        if checksum is None:
-            self.integrity, self.reason = BookIntegrity.UNVERIFIED, "checksum_unavailable"
-            self.book = None
-            raise BookValidationError("checksum_unavailable")
         try:
             next_bids, next_asks = self.profile.apply_diff(self.book, bids, asks)
             candidate = normalize_book(next_bids, next_asks)
@@ -163,11 +158,12 @@ class BookSession:
             self.book = None
             raise
         check = self.profile.checksum_valid(candidate, checksum)
-        if check is not True:
-            self.integrity = BookIntegrity.UNVERIFIED if check is None else BookIntegrity.GAP_DETECTED
-            self.reason = "checksum_unsupported" if check is None else "checksum_mismatch"
+        if check is False:
+            self.integrity, self.reason = BookIntegrity.GAP_DETECTED, "checksum_mismatch"
+            self.checksum_status = "MISMATCH"
             self.book = None
-            raise BookValidationError(self.reason)
+            raise BookValidationError("checksum_mismatch")
+        self.checksum_status = "VERIFIED" if check is True else "UNSUPPORTED"
         self.book, self.last_sequence = candidate, str(sequence)
         self.integrity, self.reason = BookIntegrity.SYNCED, None
 
@@ -194,11 +190,10 @@ def reconcile_snapshot_and_diffs(profile: VenueBookProfile | None, snapshot_sequ
         raise BookValidationError("PROFILE_REQUIRED")
     if profile.apply_diff is None:
         raise BookValidationError("venue_diff_mutator_required")
-    if checksum is None:
-        raise BookValidationError("checksum_unavailable")
     candidate = normalize_book(snapshot_bids, snapshot_asks)
-    if profile.checksum_valid(candidate, checksum) is not True:
-        raise BookValidationError("checksum_not_verified")
+    snapshot_check = profile.checksum_valid(candidate, checksum)
+    if snapshot_check is False:
+        raise BookValidationError("checksum_mismatch")
     pending = list(diffs)
     if pending and not profile.snapshot_covers_first_diff(snapshot_sequence, str(pending[0][0])):
         raise BookValidationError("snapshot_diff_boundary_mismatch")
@@ -207,14 +202,12 @@ def reconcile_snapshot_and_diffs(profile: VenueBookProfile | None, snapshot_sequ
         sequence = str(sequence)
         if index > 0 and not profile.is_next_sequence(last_sequence, sequence):
             raise BookValidationError("sequence_gap")
-        if not diff_checksum:
-            raise BookValidationError("checksum_unavailable")
         try:
             next_bids, next_asks = profile.apply_diff(candidate, bid_delta, ask_delta)
             candidate = normalize_book(next_bids, next_asks)
         except Exception as exc:
             raise BookValidationError("diff_rejected") from exc
-        if profile.checksum_valid(candidate, diff_checksum) is not True:
-            raise BookValidationError("checksum_not_verified")
+        if profile.checksum_valid(candidate, diff_checksum) is False:
+            raise BookValidationError("checksum_mismatch")
         last_sequence = sequence
     return candidate, last_sequence
