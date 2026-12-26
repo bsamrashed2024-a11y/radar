@@ -257,3 +257,45 @@ def test_binance_fixture_verified_is_not_live_supported():
     registry = validate_profile_registry(json.loads(path.read_text(encoding="utf-8")))
     assert registry["binance"]["orderbook"] == "FIXTURE_VERIFIED"
     assert registry["binance"]["derivatives"] == "ADAPTER_REQUIRED"
+
+
+@pytest.mark.asyncio
+async def test_binance_snapshot_transport_uses_explicit_limit_and_parses_response():
+    import httpx
+    from radar.b01.binance_spot_depth import BinanceSpotDepthAdapter
+    requests = []
+    async def handler(request):
+        requests.append(request)
+        return httpx.Response(200, json={"lastUpdateId": 5,
+            "bids":[["100", "1"]], "asks":[["101", "1"]]})
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    try:
+        payload = await BinanceSpotDepthAdapter().fetch_snapshot("BTC/USDT", limit=100, client=client)
+    finally:
+        await client.aclose()
+    assert payload["lastUpdateId"] == 5
+    assert requests[0].url.path == "/api/v3/depth"
+    assert requests[0].url.params["limit"] == "100"
+
+
+@pytest.mark.asyncio
+async def test_binance_snapshot_transport_preserves_rate_limit_state():
+    import httpx
+    from radar.b01.binance_spot_depth import BinanceSpotDepthAdapter, BinanceHttpStateError
+    async def handler(request):
+        return httpx.Response(429, headers={"Retry-After":"3"}, json={"code":-1003})
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    try:
+        with pytest.raises(BinanceHttpStateError) as error:
+            await BinanceSpotDepthAdapter().fetch_snapshot("BTCUSDT", limit=100, client=client)
+    finally:
+        await client.aclose()
+    assert error.value.state == "RATE_LIMITED" and error.value.retry_after == "3"
+
+
+def test_binance_depth_stream_url_is_explicit_and_symbol_normalized():
+    from radar.b01.binance_spot_depth import BinanceSpotDepthAdapter
+    adapter = BinanceSpotDepthAdapter()
+    assert adapter.depth_stream_url("BTC/USDT") == "wss://stream.binance.com:9443/ws/btcusdt@depth@100ms"
+    with pytest.raises(ValueError, match="unsupported_depth_update_speed"):
+        adapter.depth_stream_url("BTCUSDT", update_speed="250ms")
