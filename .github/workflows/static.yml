@@ -121,7 +121,7 @@ jobs:
           os.makedirs("frontend/data", exist_ok=True)
           with open("frontend/data/metals.json", "w", encoding="utf-8") as output:
               json.dump(snapshot, output, ensure_ascii=False, separators=(",", ":"))
-              output.write("\\n")
+              output.write("\n")
 
           print(f"Snapshot generated: {available}/5 symbols available")
           if available == 0:
