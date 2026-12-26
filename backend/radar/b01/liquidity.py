@@ -173,12 +173,21 @@ class BookSession:
             self.integrity, self.reason = BookIntegrity.GAP_DETECTED, "diff_rejected"
             self.book = None
             raise
-        check = self.profile.checksum_valid(candidate, checksum)
+        try:
+            check = self.profile.checksum_valid(candidate, checksum)
+        except Exception as exc:
+            self.integrity, self.reason = BookIntegrity.UNVERIFIED, "checksum_validation_failed"
+            self.book = None
+            raise BookValidationError("checksum_validation_failed") from exc
         if check is False:
             self.integrity, self.reason = BookIntegrity.GAP_DETECTED, "checksum_mismatch"
             self.checksum_status = "MISMATCH"
             self.book = None
             raise BookValidationError("checksum_mismatch")
+        if check is not True and check is not None:
+            self.integrity, self.reason = BookIntegrity.UNVERIFIED, "invalid_checksum_verdict"
+            self.book = None
+            raise BookValidationError("invalid_checksum_verdict")
         self.checksum_status = "VERIFIED" if check is True else "UNSUPPORTED"
         self.book, self.last_sequence = candidate, str(sequence)
         self.integrity, self.reason = BookIntegrity.SYNCED, None
@@ -207,9 +216,14 @@ def reconcile_snapshot_and_diffs(profile: VenueBookProfile | None, snapshot_sequ
     if profile.apply_diff is None:
         raise BookValidationError("venue_diff_mutator_required")
     candidate = normalize_book(snapshot_bids, snapshot_asks)
-    snapshot_check = profile.checksum_valid(candidate, checksum)
+    try:
+        snapshot_check = profile.checksum_valid(candidate, checksum)
+    except Exception as exc:
+        raise BookValidationError("checksum_validation_failed") from exc
     if snapshot_check is False:
         raise BookValidationError("checksum_mismatch")
+    if snapshot_check is not True and snapshot_check is not None:
+        raise BookValidationError("invalid_checksum_verdict")
     pending = list(diffs)
     if pending and not profile.snapshot_covers_first_diff(snapshot_sequence, str(pending[0][0])):
         raise BookValidationError("snapshot_diff_boundary_mismatch")
@@ -223,7 +237,13 @@ def reconcile_snapshot_and_diffs(profile: VenueBookProfile | None, snapshot_sequ
             candidate = normalize_book(next_bids, next_asks)
         except Exception as exc:
             raise BookValidationError("diff_rejected") from exc
-        if profile.checksum_valid(candidate, diff_checksum) is False:
+        try:
+            diff_check = profile.checksum_valid(candidate, diff_checksum)
+        except Exception as exc:
+            raise BookValidationError("checksum_validation_failed") from exc
+        if diff_check is False:
             raise BookValidationError("checksum_mismatch")
+        if diff_check is not True and diff_check is not None:
+            raise BookValidationError("invalid_checksum_verdict")
         last_sequence = sequence
     return candidate, last_sequence
