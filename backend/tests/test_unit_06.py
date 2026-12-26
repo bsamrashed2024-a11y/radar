@@ -45,7 +45,10 @@ def test_registry_default_has_expected_market_families():
     assert registry.get("gold_spot").coverage_status == "PARTIAL"
     assert registry.get("silver_spot").coverage_status == "PARTIAL"
     assert registry.get("gold_spot").source_id == "metalcharts"
-    assert registry.get("gold_spot").expected_delay_seconds == 900
+    assert registry.get("gold_spot").expected_delay_seconds is None
+    assert all(registry.get(item).expected_delay_seconds is None for item in (
+        "gold_spot", "silver_spot", "platinum_spot", "palladium_spot", "copper_spot",
+    ))
     assert registry.get("silver_spot").source_symbol == "XAG-USD-SPOT"
     assert registry.get("platinum_spot").source_symbol == "XPT-USD-SPOT"
     assert registry.get("palladium_spot").source_symbol == "XPD-USD-SPOT"
