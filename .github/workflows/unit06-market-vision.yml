@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - "backend/radar/markets/**"
+      - "backend/radar/quality/external_origin.py"
       - "backend/radar/api.py"
       - "backend/main.py"
       - "backend/tests/test_gold_api_endpoint.py"
       - "backend/radar/db/**"
       - "backend/tests/test_unit_06.py"
+      - "backend/tests/test_external_origin.py"
       - "backend/tests/test_unit_02.py"
       - "backend/pytest.ini"
       - "backend/requirements.txt"
@@ -71,8 +73,8 @@ jobs:
           grep -q "SNAPSHOT_MAX_AGE_MS = 900_000" frontend/js/metals.js
           grep -q "data/metals.json" frontend/js/metals.js
           grep -q "https://gold-api.com" frontend/js/views/home.js
-          grep -q "أسعار المعادن — تحديث دوري" frontend/js/views/home.js
           ! grep -q "الفورية" frontend/js/views/home.js
+          grep -q "أسعار المعادن — تحديث دوري" frontend/js/views/home.js
           grep -q "XPT" frontend/js/metals.js
           grep -q "*/5 * * * *" .github/workflows/static.yml
           grep -q "GoldApiSource" backend/radar/api.py
@@ -185,7 +187,7 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/backend
           PYTEST_ASYNCIO_DEFAULT_FIXTURE_LOOP_SCOPE: function
-        run: pytest tests/test_unit_06.py -ra --tb=short --html=unit06-report.html --self-contained-html
+        run: pytest tests/test_unit_06.py tests/test_external_origin.py -ra --tb=short --html=unit06-report.html --self-contained-html
       - name: Upload Unit 06 report
         if: always()
         uses: actions/upload-artifact@v4
@@ -241,7 +243,7 @@ jobs:
         working-directory: backend
         env:
           PYTHONPATH: ${{ github.workspace }}/backend
-        run: pytest tests/test_unit_06.py tests/test_integration_06.py -ra --tb=short --html=unit06-package-report.html --self-contained-html
+        run: pytest tests/test_unit_06.py tests/test_external_origin.py tests/test_integration_06.py -ra --tb=short --html=unit06-package-report.html --self-contained-html
       - name: Upload package report
         if: always()
         uses: actions/upload-artifact@v4
