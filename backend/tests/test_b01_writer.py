@@ -3,7 +3,7 @@ from uuid import uuid4
 
 import pytest
 
-from radar.db.migrations import reset_and_apply
+from radar.db.migrations import reset_and_apply, apply_migrations
 from radar.db.connection import open_connection
 from radar.b01.liquidity import normalize_book, BookSession, VenueBookProfile
 from radar.b01.writer import B01ObservationWriter, B01WriteRejected
@@ -273,3 +273,38 @@ def test_leverage_writer_rejects_computed_value_with_stale_inputs(derivatives_wr
             source_ts=None, received_at="r", as_of="a", profile_version="p1",
             contract_version="c1",
         )
+
+
+def test_migration_008_does_not_guess_existing_funding_rate_kind():
+    conn = sqlite3.connect(":memory:", isolation_level=None)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    conn.execute(
+        """CREATE TABLE schema_version (
+             version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL, description TEXT
+           )"""
+    )
+    schema_dir = __import__("pathlib").Path(__file__).resolve().parents[1] / "radar" / "db" / "schema" / "sqlite"
+    for version in range(1, 8):
+        path = next(schema_dir.glob(f"{version:03d}_*.sql"))
+        conn.executescript(path.read_text(encoding="utf-8"))
+        conn.execute(
+            "INSERT INTO schema_version(version,applied_at,description) VALUES(?,?,?)",
+            (version, "2026-12-27T00:00:00Z", path.name),
+        )
+    _seed(conn, market_type="swap")
+    conn.execute(
+        """INSERT INTO funding_observations(
+            observation_id,market_id,source_id,connection_epoch,sequence_id,source_ts,
+            received_at,as_of,funding_rate_decimal,funding_interval_seconds,next_funding_ts,
+            funding_convention,exchange_profile_version,contract_version,origin,data_state)
+           VALUES('legacy-funding','market-1','binance','epoch','seq',NULL,?,?, '0.0001',
+                  28800,NULL,'SIMPLE_PER_INTERVAL','profile-v1','b01-v1','LIVE','PARTIAL')""",
+        ("2026-12-27T00:00:00Z", "2026-12-27T00:00:01Z"),
+    )
+    assert apply_migrations(conn) == [8]
+    row = conn.execute(
+        "SELECT rate_kind FROM funding_observations WHERE observation_id='legacy-funding'"
+    ).fetchone()
+    assert row["rate_kind"] == "UNCLASSIFIED"
+    conn.close()
