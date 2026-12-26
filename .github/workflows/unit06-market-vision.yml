@@ -25,6 +25,7 @@ on:
       - feature/unit-06-market-vision
       - feature/unit06-energy-prices
       - feature/unit06-metals-pages-snapshot
+      - fix/h04-live-proof-separation
     paths:
       - "backend/**"
       - "frontend/**"
