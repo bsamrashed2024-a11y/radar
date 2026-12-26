@@ -11,7 +11,7 @@ from uuid import uuid4
 from decimal import Decimal
 
 from radar.b01.decimal_utils import canonical_decimal
-from radar.b01.liquidity import NormalizedBook, BookIntegrity
+from radar.b01.liquidity import BookSession, BookIntegrity
 from radar.b01.derivatives import FundingObservation, OpenInterestObservation
 from radar.connectors.data_states import validate_state
 from radar.quality.origin import DataGate
@@ -42,15 +42,21 @@ class B01ObservationWriter:
 
     def write_orderbook(self, *, market_id: str, source_id: str,
                         connection_epoch: str, sequence_id: str,
-                        book: NormalizedBook, source_ts: str | None,
+                        session: BookSession, source_ts: str | None,
                         received_at: str, as_of: str, profile_version: str,
-                        contract_version: str, checksum_status: str,
+                        contract_version: str,
                         origin: str = "LIVE", data_state: str = "LIVE") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
         self._market_is_spot(market_id)
+        if (session.market_id != market_id or session.source_id != source_id
+                or session.connection_epoch != connection_epoch
+                or session.last_sequence != str(sequence_id)
+                or session.integrity is not BookIntegrity.SYNCED or session.book is None):
+            raise B01WriteRejected("book_session_not_synced_or_identity_mismatch")
+        book = session.book
         if not connection_epoch or not sequence_id or not profile_version or not contract_version:
             raise B01WriteRejected("missing_observation_identity_or_version")
-        if checksum_status not in {"VERIFIED", "UNSUPPORTED"}:
+        if session.checksum_status not in {"VERIFIED", "UNSUPPORTED"}:
             raise B01WriteRejected("checksum_not_acceptable")
         observation_id = str(uuid4())
         with transaction(self.conn, immediate=True):
@@ -63,7 +69,7 @@ class B01ObservationWriter:
                     top_bid_price,top_bid_quantity,top_ask_price,top_ask_quantity)
                    VALUES(?,?,?,?,?,'SNAPSHOT',?,?,?,'CONNECTED','SYNCED',?,?,?,?,?,?,?,?,?)""",
                 (observation_id, market_id, source_id, connection_epoch, sequence_id,
-                 source_ts, received_at, as_of, checksum_status, origin, data_state,
+                 source_ts, received_at, as_of, session.checksum_status, origin, data_state,
                  profile_version, contract_version, canonical_decimal(book.best_bid),
                  canonical_decimal(book.bids[0].quantity),
                  canonical_decimal(book.best_ask), canonical_decimal(book.asks[0].quantity)),
