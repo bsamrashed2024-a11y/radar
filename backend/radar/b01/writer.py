@@ -131,11 +131,13 @@ class B01ObservationWriter:
                       connection_epoch: str, sequence_id: str,
                       observation: FundingObservation, source_ts: str | None,
                       received_at: str, as_of: str, profile_version: str,
-                      contract_version: str, origin: str = "LIVE",
-                      data_state: str = "PARTIAL") -> str:
+                      contract_version: str, rate_kind: str,
+                      origin: str = "LIVE", data_state: str = "PARTIAL") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
         if not received_at or not as_of:
             raise B01WriteRejected("observation_timestamps_required")
+        if rate_kind not in {"SETTLED", "PREDICTED"}:
+            raise B01WriteRejected("invalid_funding_rate_kind")
         self._market_is_derivative(market_id, source_id)
         self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         observation_id = str(uuid4())
@@ -145,12 +147,12 @@ class B01ObservationWriter:
                     observation_id,market_id,source_id,connection_epoch,sequence_id,
                     source_ts,received_at,as_of,funding_rate_decimal,
                     funding_interval_seconds,next_funding_ts,funding_convention,
-                    exchange_profile_version,contract_version,origin,data_state)
-                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    exchange_profile_version,contract_version,origin,data_state,rate_kind)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (observation_id, market_id, source_id, connection_epoch, sequence_id,
                  source_ts, received_at, as_of, canonical_decimal(observation.rate),
                  observation.interval_seconds, observation.next_funding_ts,
-                 observation.convention, profile_version, contract_version, origin, data_state),
+                 observation.convention, profile_version, contract_version, origin, data_state, rate_kind),
             )
         return observation_id
 
@@ -277,6 +279,65 @@ class B01ObservationWriter:
             )
         return event_id
 
+
+    def write_leverage(self, *, market_id: str, source_id: str,
+                       connection_epoch: str, sequence_id: str, status: str,
+                       value, source_ts: str | None, received_at: str, as_of: str,
+                       profile_version: str, contract_version: str,
+                       input_source_ids: list[str] | tuple[str, ...] = (),
+                       formula_id: str | None = None, formula_version: str | None = None,
+                       reason_code: str | None = None, inputs_fresh: bool = False,
+                       origin: str = "LIVE", data_state: str = "PARTIAL") -> str:
+        self._validate(source_id=source_id, origin=origin, data_state=data_state)
+        if not received_at or not as_of:
+            raise B01WriteRejected("observation_timestamps_required")
+        self._market_is_derivative(market_id, source_id)
+        self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
+        if status not in {"VENUE_REPORTED", "COMPUTED", "UNAVAILABLE"}:
+            raise B01WriteRejected("invalid_leverage_status")
+        sources = sorted(set(input_source_ids))
+        if status == "VENUE_REPORTED":
+            if value is None or formula_id is not None or formula_version is not None:
+                raise B01WriteRejected("invalid_venue_reported_leverage")
+            if not sources:
+                sources = [source_id]
+            if source_id not in sources:
+                raise B01WriteRejected("venue_leverage_source_required")
+        elif status == "COMPUTED":
+            if value is None or not formula_id or not formula_version:
+                raise B01WriteRejected("computed_leverage_formula_required")
+            if not sources:
+                raise B01WriteRejected("computed_leverage_inputs_required")
+            if not inputs_fresh:
+                raise B01WriteRejected("computed_leverage_inputs_not_fresh")
+        else:
+            if value is not None or not reason_code:
+                raise B01WriteRejected("unavailable_leverage_reason_required")
+            if formula_id is not None and not formula_version:
+                raise B01WriteRejected("leverage_formula_version_required")
+        for input_source in sources:
+            exists = self.conn.execute(
+                "SELECT 1 FROM data_sources WHERE id=?", (input_source,)
+            ).fetchone()
+            if exists is None:
+                raise B01WriteRejected("unknown_leverage_input_source")
+        value_text = None if value is None else canonical_decimal(value, positive=True)
+        sources_json = json.dumps(sources, sort_keys=True, separators=(",", ":"))
+        observation_id = str(uuid4())
+        with self._transaction():
+            self.conn.execute(
+                """INSERT INTO leverage_observations(
+                    observation_id,market_id,source_id,connection_epoch,sequence_id,
+                    source_ts,received_at,as_of,status,value_decimal,input_source_ids_json,
+                    formula_id,formula_version,reason_code,exchange_profile_version,
+                    contract_version,origin,data_state)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (observation_id, market_id, source_id, connection_epoch, sequence_id,
+                 source_ts, received_at, as_of, status, value_text, sources_json,
+                 formula_id, formula_version, reason_code, profile_version,
+                 contract_version, origin, data_state),
+            )
+        return observation_id
 
     def write_stream_state(self, *, market_id: str, source_id: str, metric_id: str,
                            connection_epoch: str | None, connection_health: str,
