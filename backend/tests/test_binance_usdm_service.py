@@ -170,7 +170,7 @@ async def test_collector_isolates_rate_limit_to_funding_metric(collector_db):
 
 
 @pytest.mark.asyncio
-async def test_collector_persists_liquidation_stream_as_partial_unverified_and_stops():
+async def test_collector_persists_liquidation_stream_as_partial_unverified_and_stops(tmp_path):
     class FakeAdapter:
         async def liquidation_events(self, stop, *, amount_unit, market_id_by_symbol):
             yield BinanceLiquidationRecord(
@@ -182,9 +182,7 @@ async def test_collector_persists_liquidation_stream_as_partial_unverified_and_s
             )
             stop.set()
 
-    import tempfile
-    from pathlib import Path
-    path = Path(tempfile.gettempdir()) / "radar-b01-liquidation-service-test.db"
+    path = tmp_path / "radar-b01-liquidation-service-test.db"
     reset_and_apply(str(path))
     conn = open_connection(path)
     _seed_derivatives_market(conn)
