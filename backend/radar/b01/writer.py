@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import datetime, timezone
 from contextlib import contextmanager
 from uuid import uuid4
 from decimal import Decimal
@@ -24,9 +25,18 @@ class B01WriteRejected(ValueError):
 
 
 class B01ObservationWriter:
-    def __init__(self, conn: sqlite3.Connection, data_gate: DataGate | None = None):
+    def __init__(self, conn: sqlite3.Connection, data_gate: DataGate | None = None,
+                 freshness_policies: dict[str, dict[str, int]] | None = None):
         self.conn = conn
         self.data_gate = data_gate or DataGate()
+        self.freshness_policies = {}
+        for policy_id, limits in (freshness_policies or {}).items():
+            if not policy_id or not isinstance(limits, dict) or not limits:
+                raise ValueError("invalid_leverage_freshness_policy_registry")
+            for source_id, maximum in limits.items():
+                if not isinstance(source_id, str) or not source_id or isinstance(maximum, bool) or not isinstance(maximum, int) or maximum <= 0:
+                    raise ValueError("invalid_leverage_freshness_policy_limit")
+            self.freshness_policies[policy_id] = dict(limits)
 
     def _validate(self, *, source_id: str, origin: str, data_state: str) -> None:
         self.data_gate.validate_origin(origin, source_id, self.conn)
@@ -131,11 +141,13 @@ class B01ObservationWriter:
                       connection_epoch: str, sequence_id: str,
                       observation: FundingObservation, source_ts: str | None,
                       received_at: str, as_of: str, profile_version: str,
-                      contract_version: str, origin: str = "LIVE",
-                      data_state: str = "PARTIAL") -> str:
+                      contract_version: str, rate_kind: str,
+                      origin: str = "LIVE", data_state: str = "PARTIAL") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
         if not received_at or not as_of:
             raise B01WriteRejected("observation_timestamps_required")
+        if rate_kind not in {"SETTLED", "PREDICTED"}:
+            raise B01WriteRejected("invalid_funding_rate_kind")
         self._market_is_derivative(market_id, source_id)
         self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         observation_id = str(uuid4())
@@ -145,12 +157,12 @@ class B01ObservationWriter:
                     observation_id,market_id,source_id,connection_epoch,sequence_id,
                     source_ts,received_at,as_of,funding_rate_decimal,
                     funding_interval_seconds,next_funding_ts,funding_convention,
-                    exchange_profile_version,contract_version,origin,data_state)
-                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    exchange_profile_version,contract_version,origin,data_state,rate_kind)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (observation_id, market_id, source_id, connection_epoch, sequence_id,
                  source_ts, received_at, as_of, canonical_decimal(observation.rate),
                  observation.interval_seconds, observation.next_funding_ts,
-                 observation.convention, profile_version, contract_version, origin, data_state),
+                 observation.convention, profile_version, contract_version, origin, data_state, rate_kind),
             )
         return observation_id
 
@@ -277,6 +289,104 @@ class B01ObservationWriter:
             )
         return event_id
 
+
+    def write_leverage(self, *, market_id: str, source_id: str,
+                       connection_epoch: str, sequence_id: str, status: str,
+                       value, source_ts: str | None, received_at: str, as_of: str,
+                       profile_version: str, contract_version: str,
+                       input_source_ids: list[str] | tuple[str, ...] = (),
+                       formula_id: str | None = None, formula_version: str | None = None,
+                       reason_code: str | None = None, freshness_policy_id: str | None = None,
+                       source_timestamps: dict[str, str] | None = None,
+                       origin: str = "LIVE", data_state: str = "PARTIAL") -> str:
+        self._validate(source_id=source_id, origin=origin, data_state=data_state)
+        if not received_at or not as_of:
+            raise B01WriteRejected("observation_timestamps_required")
+        self._market_is_derivative(market_id, source_id)
+        self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
+        if status not in {"VENUE_REPORTED", "COMPUTED", "UNAVAILABLE"}:
+            raise B01WriteRejected("invalid_leverage_status")
+        if any(not isinstance(item, str) or not item for item in input_source_ids):
+            raise B01WriteRejected("invalid_leverage_input_source")
+        sources = sorted(set(input_source_ids))
+        freshness_evidence = []
+        if bool(formula_id) != bool(formula_version):
+            raise B01WriteRejected("leverage_formula_version_required")
+        if status == "VENUE_REPORTED":
+            if value is None or formula_id is not None or formula_version is not None:
+                raise B01WriteRejected("invalid_venue_reported_leverage")
+            if not sources:
+                sources = [source_id]
+            if source_id not in sources:
+                raise B01WriteRejected("venue_leverage_source_required")
+        elif status == "COMPUTED":
+            if value is None or not formula_id or not formula_version:
+                raise B01WriteRejected("computed_leverage_formula_required")
+            if not sources:
+                raise B01WriteRejected("computed_leverage_inputs_required")
+            if not freshness_policy_id:
+                raise B01WriteRejected("computed_leverage_freshness_policy_required")
+            policy_limits = self.freshness_policies.get(freshness_policy_id)
+            if policy_limits is None:
+                raise B01WriteRejected("computed_leverage_freshness_policy_unapproved")
+            if not isinstance(source_timestamps, dict) or set(source_timestamps) != set(sources):
+                raise B01WriteRejected("computed_leverage_freshness_evidence_required")
+            if not set(sources).issubset(policy_limits):
+                raise B01WriteRejected("computed_leverage_freshness_sources_mismatch")
+            try:
+                evaluated_at = datetime.fromisoformat(as_of.replace("Z", "+00:00"))
+                if evaluated_at.tzinfo is None:
+                    raise ValueError("timezone_required")
+                evaluated_at = evaluated_at.astimezone(timezone.utc)
+            except (AttributeError, ValueError) as exc:
+                raise B01WriteRejected("invalid_leverage_as_of") from exc
+            for input_source in sources:
+                max_age = policy_limits[input_source]
+                source_ts = source_timestamps[input_source]
+                try:
+                    source_time = datetime.fromisoformat(source_ts.replace("Z", "+00:00"))
+                    if source_time.tzinfo is None:
+                        raise ValueError("timezone_required")
+                    source_time = source_time.astimezone(timezone.utc)
+                except (AttributeError, ValueError) as exc:
+                    raise B01WriteRejected("invalid_leverage_source_timestamp") from exc
+                age_seconds = (evaluated_at - source_time).total_seconds()
+                if age_seconds < 0:
+                    raise B01WriteRejected("leverage_input_timestamp_in_future")
+                if age_seconds > max_age:
+                    raise B01WriteRejected("computed_leverage_inputs_stale")
+                freshness_evidence.append({
+                    "source_id": input_source, "source_ts": source_ts,
+                    "age_seconds": round(age_seconds, 6), "max_age_seconds": max_age,
+                })
+        else:
+            if value is not None or not reason_code:
+                raise B01WriteRejected("unavailable_leverage_reason_required")
+        for input_source in sources:
+            exists = self.conn.execute(
+                "SELECT 1 FROM data_sources WHERE id=?", (input_source,)
+            ).fetchone()
+            if exists is None:
+                raise B01WriteRejected("unknown_leverage_input_source")
+        value_text = None if value is None else canonical_decimal(value, positive=True)
+        sources_json = json.dumps(sources, sort_keys=True, separators=(",", ":"))
+        freshness_json = json.dumps(freshness_evidence, sort_keys=True, separators=(",", ":"))
+        observation_id = str(uuid4())
+        with self._transaction():
+            self.conn.execute(
+                """INSERT INTO leverage_observations(
+                    observation_id,market_id,source_id,connection_epoch,sequence_id,
+                    source_ts,received_at,as_of,status,value_decimal,input_source_ids_json,
+                    formula_id,formula_version,reason_code,freshness_policy_id,
+                    freshness_evidence_json,exchange_profile_version,contract_version,
+                    origin,data_state)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (observation_id, market_id, source_id, connection_epoch, sequence_id,
+                 source_ts, received_at, as_of, status, value_text, sources_json,
+                 formula_id, formula_version, reason_code, freshness_policy_id,
+                 freshness_json, profile_version, contract_version, origin, data_state),
+            )
+        return observation_id
 
     def write_stream_state(self, *, market_id: str, source_id: str, metric_id: str,
                            connection_epoch: str | None, connection_health: str,

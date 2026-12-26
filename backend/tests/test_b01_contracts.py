@@ -84,8 +84,11 @@ def test_funding_interval_required_for_annualization():
 def test_open_interest_preserves_unit_and_notional_currency():
     oi = OpenInterestObservation.parse("123.4500", "CONTRACTS", "9876.5", "USD")
     assert oi.raw_value == Decimal("123.4500") and oi.raw_unit == "CONTRACTS"
-    with pytest.raises(ValueError, match="notional_currency_required"):
-        OpenInterestObservation.parse("10", "USD", "10")
+    untyped = OpenInterestObservation.parse("10", "OTHER", "10")
+    assert untyped.provider_notional == Decimal("10")
+    assert untyped.notional_currency is None
+    with pytest.raises(ValueError, match="open_interest_notional_value_required_for_currency"):
+        OpenInterestObservation.parse("10", "OTHER", None, "USDT")
 
 
 def test_comparability_blocks_mismatched_populations_and_units():
@@ -98,7 +101,7 @@ def test_comparability_blocks_mismatched_populations_and_units():
 
 
 def test_leverage_never_invents_missing_inputs():
-    assert leverage_result(computed="5", inputs_fresh=False, formula_id="f1", as_of="t")['status'] == "UNAVAILABLE"
+    assert leverage_result(computed="5", formula_id="f1", as_of="t")['status'] == "UNAVAILABLE"
     assert leverage_result(venue_reported="3", as_of="t", source_id="binance")['status'] == "VENUE_REPORTED"
 
 
@@ -118,7 +121,7 @@ def test_b01_migration_is_additive_and_preserves_legacy_primary_keys(tmp_path):
     from radar.db.migrations import reset_and_apply
     from radar.db.connection import open_connection
     db_path = tmp_path / "b01.db"
-    assert reset_and_apply(str(db_path)) == [1, 2, 3, 4, 5, 6, 7]
+    assert reset_and_apply(str(db_path)) == [1, 2, 3, 4, 5, 6, 7, 8]
     conn = open_connection(db_path)
     expected_pk = {
         "orderbook_snapshots": ["market_id", "ts_utc"],
@@ -133,7 +136,7 @@ def test_b01_migration_is_additive_and_preserves_legacy_primary_keys(tmp_path):
     names = {r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert {"orderbook_observations", "orderbook_observation_levels", "orderbook_stream_state",
             "funding_observations", "open_interest_observations", "long_short_observations",
-            "liquidation_events", "capability_evidence"} <= names
+            "liquidation_events", "capability_evidence", "leverage_observations"} <= names
     conn.close()
 
 
@@ -354,8 +357,24 @@ def test_funding_annualization_rejects_unknown_convention():
 
 def test_leverage_requires_source_and_versioned_formula_provenance():
     assert leverage_result(venue_reported="3", as_of="t")["status"] == "UNAVAILABLE"
-    assert leverage_result(computed="5", inputs_fresh=True, formula_id="f1",
-                           formula_version="1", as_of="t", source_id="binance")["status"] == "COMPUTED"
+    result = leverage_result(
+        computed="5", formula_id="f1", formula_version="1",
+        as_of="2026-12-27T00:00:01Z", source_id="binance",
+        input_source_ids=["binance"], freshness_policy_id="test-policy-v1",
+        source_timestamps={"binance": "2026-12-27T00:00:00Z"},
+        freshness_max_age_seconds={"binance": 60},
+    )
+    assert result["status"] == "COMPUTED"
+    assert result["freshness_evidence"][0]["age_seconds"] == 1.0
+    stale = leverage_result(
+        computed="5", formula_id="f1", formula_version="1",
+        as_of="2026-12-27T00:00:01Z", source_id="binance",
+        input_source_ids=["binance"], freshness_policy_id="test-policy-v1",
+        source_timestamps={"binance": "2026-12-26T23:59:00Z"},
+        freshness_max_age_seconds={"binance": 30},
+    )
+    assert stale["status"] == "UNAVAILABLE"
+    assert stale["reason_code"] == "stale_source"
 
 
 def test_rejected_replacement_snapshot_never_leaves_old_book_readable():
@@ -434,3 +453,17 @@ def test_binance_spot_symbol_normalization_supports_ccxt_settlement_suffix():
     from radar.b01.binance_spot_depth import BinanceSpotDepthAdapter
     adapter = BinanceSpotDepthAdapter()
     assert adapter.depth_stream_url("BTC/USDT:USDT") == "wss://stream.binance.com:9443/ws/btcusdt@depth@100ms"
+
+
+def test_migration_008_preserves_legacy_funding_kind_as_unclassified(tmp_path):
+    from radar.db.migrations import reset_and_apply
+    from radar.db.connection import open_connection
+    path = tmp_path / "migration-008.db"
+    assert reset_and_apply(str(path)) == [1, 2, 3, 4, 5, 6, 7, 8]
+    conn = open_connection(path)
+    columns = {row["name"]: row for row in conn.execute("PRAGMA table_info(funding_observations)")}
+    assert columns["rate_kind"]["dflt_value"] == "'UNCLASSIFIED'"
+    assert "leverage_observations" in {
+        row["name"] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
+    }
+    conn.close()

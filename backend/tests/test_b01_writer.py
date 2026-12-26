@@ -3,7 +3,7 @@ from uuid import uuid4
 
 import pytest
 
-from radar.db.migrations import reset_and_apply
+from radar.db.migrations import reset_and_apply, apply_migrations
 from radar.db.connection import open_connection
 from radar.b01.liquidity import normalize_book, BookSession, VenueBookProfile
 from radar.b01.writer import B01ObservationWriter, B01WriteRejected
@@ -96,6 +96,7 @@ def test_writer_rejects_derivatives_data_in_spot_market(writer_db):
             market_id="market-1", source_id="binance", connection_epoch="e", sequence_id="1",
             observation=FundingObservation.parse("0.001"), source_ts=None,
             received_at="r", as_of="a", profile_version="p1", contract_version="c1",
+            rate_kind="SETTLED",
         )
 
 
@@ -117,16 +118,32 @@ def test_derivatives_writer_persists_semantics_and_rejects_replay(derivatives_wr
                   as_of="2026-12-27T00:00:01Z", profile_version="profile-v1",
                   contract_version="b01-v1")
     funding = FundingObservation.parse("0.0001", 28800, "SIMPLE_PER_INTERVAL")
-    funding_id = writer.write_funding(**common, observation=funding)
+    funding_id = writer.write_funding(**common, observation=funding, rate_kind="SETTLED")
     row = derivatives_writer_db.execute(
-        "SELECT funding_rate_decimal,funding_interval_seconds,funding_convention,data_state "
+        "SELECT funding_rate_decimal,funding_interval_seconds,funding_convention,data_state,rate_kind "
         "FROM funding_observations WHERE observation_id=?", (funding_id,)
     ).fetchone()
-    assert tuple(row) == ("0.0001", 28800, "SIMPLE_PER_INTERVAL", "PARTIAL")
+    assert tuple(row) == ("0.0001", 28800, "SIMPLE_PER_INTERVAL", "PARTIAL", "SETTLED")
     with pytest.raises(B01WriteRejected, match="duplicate_observation_identity"):
-        writer.write_funding(**common, observation=funding)
+        writer.write_funding(**common, observation=funding, rate_kind="SETTLED")
+    predicted_id = writer.write_funding(
+        **{**common, "sequence_id": "seq-predicted"}, observation=funding, rate_kind="PREDICTED"
+    )
+    assert derivatives_writer_db.execute(
+        "SELECT rate_kind FROM funding_observations WHERE observation_id=?", (predicted_id,)
+    ).fetchone()["rate_kind"] == "PREDICTED"
 
     oi = OpenInterestObservation.parse("123.4500", "CONTRACTS", "9000", "USDT")
+    untyped_oi = OpenInterestObservation.parse("123.4500", "OTHER", "9000")
+    untyped_id = writer.write_open_interest(
+        **{**common, "sequence_id":"seq-oi-untyped"}, observation=untyped_oi,
+        comparability_key={"unit": "OTHER"},
+    )
+    untyped_row = derivatives_writer_db.execute(
+        "SELECT provider_notional_decimal,notional_currency FROM open_interest_observations "
+        "WHERE observation_id=?", (untyped_id,)
+    ).fetchone()
+    assert tuple(untyped_row) == ("9000", None)
     oi_id = writer.write_open_interest(**{**common, "sequence_id":"seq-2"}, observation=oi,
                                         comparability_key={"metric_id":"open_interest","unit":"CONTRACTS"})
     row = derivatives_writer_db.execute(
@@ -221,3 +238,124 @@ def test_writer_rejects_source_from_different_exchange(writer_db):
             profile_version="profile-v1", contract_version="c1",
             observation_kind="SNAPSHOT", connection_health="CONNECTED",
         )
+
+
+def test_leverage_writer_persists_reported_computed_and_unavailable_states(derivatives_writer_db):
+    writer = B01ObservationWriter(
+        derivatives_writer_db, freshness_policies={"test-policy-v1": {"binance": 60}}
+    )
+    common = dict(
+        market_id="market-1", source_id="binance", connection_epoch="epoch-l",
+        source_ts=None, received_at="2026-12-27T00:00:00Z", as_of="2026-12-27T00:00:01Z",
+        profile_version="profile-v1", contract_version="b01-v1",
+    )
+    reported_id = writer.write_leverage(
+        **common, sequence_id="reported-1", status="VENUE_REPORTED", value="3",
+        input_source_ids=["binance"],
+    )
+    reported = derivatives_writer_db.execute(
+        "SELECT status,value_decimal,input_source_ids_json,formula_id,formula_version "
+        "FROM leverage_observations WHERE observation_id=?", (reported_id,)
+    ).fetchone()
+    assert tuple(reported) == ("VENUE_REPORTED", "3", '["binance"]', None, None)
+
+    computed_id = writer.write_leverage(
+        **common, sequence_id="computed-1", status="COMPUTED", value="5",
+        input_source_ids=["binance"], formula_id="margin-ratio", formula_version="1",
+        freshness_policy_id="test-policy-v1",
+        source_timestamps={"binance": "2026-12-27T00:00:00Z"},
+    )
+    computed = derivatives_writer_db.execute(
+        "SELECT status,value_decimal,formula_id,formula_version,freshness_policy_id,freshness_evidence_json "
+        "FROM leverage_observations WHERE observation_id=?", (computed_id,)
+    ).fetchone()
+    assert tuple(computed)[:5] == ("COMPUTED", "5", "margin-ratio", "1", "test-policy-v1")
+    assert '"age_seconds":1.0' in computed["freshness_evidence_json"]
+
+    unavailable_id = writer.write_leverage(
+        **common, sequence_id="unavailable-1", status="UNAVAILABLE", value=None,
+        reason_code="venue_leverage_adapter_missing",
+    )
+    unavailable = derivatives_writer_db.execute(
+        "SELECT status,value_decimal,reason_code FROM leverage_observations "
+        "WHERE observation_id=?", (unavailable_id,)
+    ).fetchone()
+    assert tuple(unavailable) == ("UNAVAILABLE", None, "venue_leverage_adapter_missing")
+
+
+def test_leverage_writer_rejects_computed_value_with_stale_inputs(derivatives_writer_db):
+    writer = B01ObservationWriter(
+        derivatives_writer_db, freshness_policies={"test-policy-v1": {"binance": 30}}
+    )
+    with pytest.raises(B01WriteRejected, match="computed_leverage_inputs_stale"):
+        writer.write_leverage(
+            market_id="market-1", source_id="binance", connection_epoch="e",
+            sequence_id="s1", status="COMPUTED", value="4", input_source_ids=["binance"],
+            formula_id="f1", formula_version="1", freshness_policy_id="test-policy-v1",
+            source_timestamps={"binance": "2026-12-26T23:59:00Z"},
+                source_ts=None, received_at="2026-12-27T00:00:00Z",
+            as_of="2026-12-27T00:00:01Z", profile_version="p1", contract_version="c1",
+        )
+
+
+def test_leverage_writer_rejects_computed_value_without_freshness_policy(derivatives_writer_db):
+    writer = B01ObservationWriter(derivatives_writer_db)
+    with pytest.raises(B01WriteRejected, match="computed_leverage_freshness_policy_unapproved"):
+        writer.write_leverage(
+            market_id="market-1", source_id="binance", connection_epoch="e",
+            sequence_id="s2", status="COMPUTED", value="4", input_source_ids=["binance"],
+            formula_id="f1", formula_version="1", freshness_policy_id="test-policy-v1",
+            source_timestamps={"binance": "2026-12-27T00:00:00Z"},
+            source_ts=None, received_at="r", as_of="2026-12-27T00:00:01Z",
+            profile_version="p1", contract_version="c1",
+        )
+
+
+def test_leverage_writer_rejects_future_input_timestamp(derivatives_writer_db):
+    writer = B01ObservationWriter(
+        derivatives_writer_db, freshness_policies={"test-policy-v1": {"binance": 30}}
+    )
+    with pytest.raises(B01WriteRejected, match="leverage_input_timestamp_in_future"):
+        writer.write_leverage(
+            market_id="market-1", source_id="binance", connection_epoch="e",
+            sequence_id="s3", status="COMPUTED", value="4", input_source_ids=["binance"],
+            formula_id="f1", formula_version="1", freshness_policy_id="test-policy-v1",
+            source_timestamps={"binance": "2026-12-27T00:00:02Z"},
+            source_ts=None, received_at="r", as_of="2026-12-27T00:00:01Z",
+            profile_version="p1", contract_version="c1",
+        )
+
+
+def test_migration_008_does_not_guess_existing_funding_rate_kind():
+    conn = sqlite3.connect(":memory:", isolation_level=None)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    conn.execute(
+        """CREATE TABLE schema_version (
+             version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL, description TEXT
+           )"""
+    )
+    schema_dir = __import__("pathlib").Path(__file__).resolve().parents[1] / "radar" / "db" / "schema" / "sqlite"
+    for version in range(1, 8):
+        path = next(schema_dir.glob(f"{version:03d}_*.sql"))
+        conn.executescript(path.read_text(encoding="utf-8"))
+        conn.execute(
+            "INSERT INTO schema_version(version,applied_at,description) VALUES(?,?,?)",
+            (version, "2026-12-27T00:00:00Z", path.name),
+        )
+    _seed(conn, market_type="swap")
+    conn.execute(
+        """INSERT INTO funding_observations(
+            observation_id,market_id,source_id,connection_epoch,sequence_id,source_ts,
+            received_at,as_of,funding_rate_decimal,funding_interval_seconds,next_funding_ts,
+            funding_convention,exchange_profile_version,contract_version,origin,data_state)
+           VALUES('legacy-funding','market-1','binance','epoch','seq',NULL,?,?, '0.0001',
+                  28800,NULL,'SIMPLE_PER_INTERVAL','profile-v1','b01-v1','LIVE','PARTIAL')""",
+        ("2026-12-27T00:00:00Z", "2026-12-27T00:00:01Z"),
+    )
+    assert apply_migrations(conn) == [8]
+    row = conn.execute(
+        "SELECT rate_kind FROM funding_observations WHERE observation_id='legacy-funding'"
+    ).fetchone()
+    assert row["rate_kind"] == "UNCLASSIFIED"
+    conn.close()

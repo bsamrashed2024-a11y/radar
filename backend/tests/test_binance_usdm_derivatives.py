@@ -39,6 +39,7 @@ def test_funding_record_preserves_raw_settled_rate_and_interval_semantics():
     assert record.observation.convention == "SIMPLE_PER_INTERVAL"
     assert record.mark_price == Decimal("65000.125")
     assert record.rate_type == "Regular"
+    assert record.rate_kind == "SETTLED"
     assert record.source_ts.endswith("Z")
 
 
@@ -66,12 +67,16 @@ def test_open_interest_preserves_unspecified_native_units_and_explicit_value_cur
     assert historical.observation.raw_unit == "OTHER"
     assert historical.provider_notional_raw == Decimal("176196512.12")
     assert historical.notional_currency is None
+    assert historical.observation.provider_notional == Decimal("176196512.12")
+    assert historical.observation.notional_currency is None
 
     explicitly_typed = parse_open_interest_history({
         "symbol": "BTCUSDT", "sumOpenInterest": "20403.123",
         "sumOpenInterestValue": "176196512.12", "timestamp": 1_700_000_000_000,
     }, notional_currency="USDT")
     assert explicitly_typed.notional_currency == "USDT"
+    assert explicitly_typed.observation.provider_notional == Decimal("176196512.12")
+    assert explicitly_typed.observation.notional_currency == "USDT"
 
 
 def test_global_long_short_accounts_are_population_labeled_and_time_windowed():

@@ -38,8 +38,8 @@ TABLES: tuple[str, ...] = (
     # B01 — provenance-complete observation storage (legacy tables preserved)
     "orderbook_observations", "orderbook_observation_levels", "orderbook_stream_state",
     "funding_observations", "open_interest_observations", "long_short_observations",
-    "liquidation_events", "capability_evidence",
+    "liquidation_events", "capability_evidence", "leverage_observations",
 )
 
 TABLES_SET: frozenset[str] = frozenset(TABLES)
-EXPECTED_TABLE_COUNT: int = 66
+EXPECTED_TABLE_COUNT: int = 67
