@@ -191,7 +191,13 @@ def normalize_rest_snapshot(
         source_ts = _iso_ms(body.get("timestamp")) if body.get("timestamp") is not None else None
         snapshot_ref = body.get("lastUpdateId", body.get("version"))
 
-    normalized = normalize_book(_levels(bids, "bids"), _levels(asks, "asks"))
+    full_book = normalize_book(_levels(bids, "bids"), _levels(asks, "asks"))
+    selected_bids = full_book.bids[:depth_limit]
+    selected_asks = full_book.asks[:depth_limit]
+    normalized = NormalizedBook(
+        bids=selected_bids, asks=selected_asks,
+        best_bid=selected_bids[0].price, best_ask=selected_asks[0].price,
+    )
     return RestOrderbookSnapshot(
         exchange_id=exchange_id,
         profile_version=PROFILE_VERSIONS[exchange_id],
