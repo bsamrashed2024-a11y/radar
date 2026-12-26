@@ -63,7 +63,13 @@ def validate_profile_registry(payload: dict) -> dict[str, dict[str, str]]:
             raise ValueError("invalid_orderbook_profile_state")
         if derivatives not in {"ADAPTER_REQUIRED", "READY_FOR_TEST"}:
             raise ValueError("invalid_derivatives_profile_state")
-        result[exchange_id] = {"orderbook": orderbook, "derivatives": derivatives}
+        rest_snapshot = venue.get("rest_snapshot")
+        if rest_snapshot not in {"ADAPTER_REQUIRED", "PARSER_FIXTURE_TESTED"}:
+            raise ValueError("invalid_rest_snapshot_profile_state")
+        result[exchange_id] = {
+            "orderbook": orderbook, "derivatives": derivatives,
+            "rest_snapshot": rest_snapshot,
+        }
     if set(result) != REQUIRED_VENUES:
         raise ValueError("profile_registry_must_cover_all_required_venues")
     return result
