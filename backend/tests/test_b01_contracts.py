@@ -186,7 +186,9 @@ def test_ten_venue_profile_registry_is_complete_and_fail_closed():
     assert set(validated) == REQUIRED_VENUES
     assert validated["binance"]["orderbook"] == "FIXTURE_VERIFIED"
     assert all(v["orderbook"] == "PROFILE_REQUIRED" for k, v in validated.items() if k != "binance")
-    assert all(v["derivatives"] == "ADAPTER_REQUIRED" for v in validated.values())
+    assert validated["binance"]["derivatives"] == "READY_FOR_TEST"
+    assert all(v["derivatives"] == "ADAPTER_REQUIRED" for venue, v in validated.items()
+               if venue != "binance")
 
 
 def test_binance_spot_depth_snapshot_diff_and_checksum_state():
