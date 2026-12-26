@@ -8,7 +8,7 @@ import hashlib
 import json
 from typing import Mapping
 
-from radar.b01.decimal_utils import decimal_value
+from radar.b01.decimal_utils import decimal_value, canonical_decimal
 
 
 class LeverageStatus(str, Enum):
@@ -100,13 +100,13 @@ def liquidation_identity(*, source_id: str, market_id: str, provider_event_id: s
     if not source_id or not market_id or not event_timestamp:
         raise ValueError("liquidation_identity_fields_required")
     if provider_event_id:
-        return f"provider:{provider_event_id}", "provider-id-v1"
+        return f"provider:{market_id}:{provider_event_id}", "provider-id-v1"
     payload = {
         "source_id": source_id, "market_id": market_id,
         "event_timestamp": event_timestamp, "side": side,
-        "amount": str(decimal_value(amount, non_negative=True)),
+        "amount": canonical_decimal(amount, non_negative=True),
         "amount_unit": amount_unit,
-        "price": None if price is None else str(decimal_value(price, positive=True)),
+        "price": None if price is None else canonical_decimal(price, positive=True),
         "provider_sequence": provider_sequence,
     }
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
