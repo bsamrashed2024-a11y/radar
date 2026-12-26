@@ -109,6 +109,7 @@ class BinanceFundingRecord:
     source_ts: str
     mark_price: Decimal | None
     rate_type: str
+    rate_kind: str = "SETTLED"
 
 
 def parse_funding_record(payload: dict, *, interval_seconds: int | None = None) -> BinanceFundingRecord:
