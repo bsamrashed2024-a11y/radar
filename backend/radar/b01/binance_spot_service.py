@@ -237,14 +237,13 @@ class BinanceSpotBookCollector:
             )
 
         return {
-            "status": "SYNCED" if bridged and integrity == "STALE" and written > 0
-                      else ("GAP_DETECTED" if integrity == "GAP_DETECTED" else
-                            ("PARTIAL" if bridged and written > 0 else "UNAVAILABLE")),
+            "status": "GAP_DETECTED" if integrity == "GAP_DETECTED"
+                      else ("PARTIAL" if bridged and written > 0 else "UNAVAILABLE"),
             "reason": reason,
             "written": written,
             "connection_epoch": self.connection_epoch,
             "last_sequence_id": last_sequence,
-            "continuity": "UNVERIFIED_AFTER_STOP" if bridged else "NOT_ESTABLISHED",
+            "continuity": "CONTIGUOUS_UNTIL_STOP" if bridged and integrity != "GAP_DETECTED" else "NOT_ESTABLISHED",
             "data_state": "PARTIAL",
             "checksum_status": session.checksum_status,
         }
