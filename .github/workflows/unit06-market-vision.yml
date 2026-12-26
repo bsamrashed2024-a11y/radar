@@ -71,6 +71,8 @@ jobs:
           grep -q "SNAPSHOT_MAX_AGE_MS = 900_000" frontend/js/metals.js
           grep -q "data/metals.json" frontend/js/metals.js
           grep -q "https://gold-api.com" frontend/js/views/home.js
+          grep -q "أسعار المعادن — تحديث دوري" frontend/js/views/home.js
+          ! grep -q "الفورية" frontend/js/views/home.js
           grep -q "XPT" frontend/js/metals.js
           grep -q "*/5 * * * *" .github/workflows/static.yml
           grep -q "GoldApiSource" backend/radar/api.py
