@@ -220,3 +220,39 @@ AI context is declarative and read-only. It must explain what spread/depth/slipp
 7. Add tests and reports; verify no regression to Units 03–06.
 8. Add independent live probe only where feasible and approved.
 9. Update acceptance matrix and append-only execution ledger; request review before merge.
+
+
+## 13. Approved integrity and operations amendments (normative)
+
+### 13.1 Exchange profile and sequence epochs
+- Require a declarative, versioned profile per venue × market type × feature. The profile defines snapshot/diff protocol, sequence start/end/previous-sequence rules, ordering, checksum algorithm/support, depth limits, race-safe resync and rate-limit behavior. Missing profile => `PROFILE_REQUIRED` and fail-closed; do not apply a generic exchange protocol.
+- Radar generates `connection_epoch` per connection session (UUID or monotonic generation). Persist it on every snapshot/diff. Sequence comparison is valid only inside the same epoch. Every reconnect starts a new epoch; discard pre-epoch buffered diffs and require a fresh initial snapshot before declaring `SYNCED`. Do not use exchange-provided session identifiers as Radar's epoch.
+- Record `capability_evidence` for each venue × capability × `exchange_profile_version` × tested SHA × evidence date. A capability is `SUPPORTED` only while evidence is valid; profile change or expired evidence downgrades it to `UNTESTED`. Revalidation period is `OWNER_DECISION_REQUIRED`.
+
+### 13.2 Separate transport health from book integrity
+- `connection_health` is one of `CONNECTED / DEGRADED / DISCONNECTED / RATE_LIMITED / ACCESS_DENIED / GEO_BLOCKED`.
+- `orderbook_integrity` is one of `SYNCING / SYNCED / GAP_DETECTED / STALE / LEGACY_UNVERIFIED / UNVERIFIED`.
+- Readable/current book requires both a valid connection state and `orderbook_integrity=SYNCED`, plus freshness and all structural checks. A connected socket does not prove a valid book.
+- Scope failures and recovery independently per source × market × metric. No global circuit breaker. Resync retry count/duration limits are owner decisions; exhaustion results in `STALE` or `DISABLED` with reason.
+
+### 13.3 Validation, checksum and clock
+- Reject non-finite numeric values (NaN/±Inf), non-positive prices, invalid quantities, duplicate price levels, invalid ordering and crossed books. Use exact decimal semantics and venue tick/lot rules from the profile; do not infer missing precision rules.
+- `checksum_status`: `VERIFIED / MISMATCH / UNSUPPORTED / UNVERIFIED`. `VERIFIED` only when the venue supports the defined checksum and the actual payload passes it. Unsupported venue checksum => `UNSUPPORTED`, not success.
+- Use an injectable clock provider; UTC wall clock for timestamps and monotonic time for elapsed receive/fetch/latency measurements. Preserve source timestamp, receive timestamp and evaluation `as_of` separately. Clock-skew and freshness thresholds remain `OWNER_DECISION_REQUIRED`.
+- Partial depth must be explicitly tagged `PARTIAL`. A slippage estimate requiring unavailable depth returns `null` with `insufficient_depth`, never extrapolated certainty.
+
+### 13.4 Resynchronization, persistence and historical reads
+- Resync must buffer incoming diffs while obtaining a REST snapshot, reconcile the snapshot boundary against buffered sequence ranges according to the venue profile, apply only a contiguous valid chain, validate the resulting book, and publish it only after all checks pass. Any race/gap/overflow invalidates the candidate and restarts bounded resync. Record gap/resync evidence in the existing gap mechanism where its schema supports it; any schema extension requires the approved forward migration.
+- A dropped diff invalidates the whole book; never silently continue after drop-oldest. Preserve idempotency and uniqueness with source/market/epoch/sequence identity and provider event IDs where available. Never use silent `INSERT OR REPLACE` semantics.
+- Snapshot/diff retention, compaction and reuse of existing hourly summary storage are `OWNER_DECISION_REQUIRED`; do not introduce unbounded storage or choose retention values without approval.
+- Pre-007 rows default to `integrity_status=LEGACY_UNVERIFIED` without fabricated source_id/sequence/epoch and without destructive backfill. Preserve `origin=ADAPTER_REQUIRED` until actual source provenance exists.
+- Historical reads report the integrity/freshness of that historical period; a later healthy snapshot must not mask a prior gap.
+
+### 13.5 Capability and operational telemetry
+- Distinguish HTTP 429 (`RATE_LIMITED`), 403 (`ACCESS_DENIED`) and 451 (`GEO_BLOCKED`). Honor `Retry-After`, bounded backoff and the existing rate limiter; 429 must never be classified as geographic blocking. Never bypass provider restrictions.
+- Expose read-only counts/status for sequence gaps, resync attempts/results, rejected payloads, stale periods and 429 responses. Structured logs must not expose credentials or sensitive headers.
+- Use recorded per-venue payload samples and deterministic standard-library property/fuzz-style tests, including reconnect/epoch reset, duplicate/replay, crossed/non-finite levels, checksum mismatch, diff overflow and snapshot/diff race. No new dependency.
+- All request, resync, age, clock-skew, retention and storage limits remain `OWNER_DECISION_REQUIRED`. Do not weaken Unit 02 tests.
+
+### 13.6 Metric contract and AI output
+Every metric has a registry entry: `metric_id`, unit, `formula_id/version`, rounding and `comparability_key`. API/AI output includes `exchange_profile_version`, `formula_version`, `contract_version`, `tool_contract_version`, source/provenance, epoch, integrity, freshness and `as_of`. AI access remains read-only and must disclose `PROFILE_REQUIRED`, `LEGACY_UNVERIFIED`, `GAP_DETECTED`, `STALE` and other unavailable states rather than filling gaps.
