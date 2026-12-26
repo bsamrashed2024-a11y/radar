@@ -48,12 +48,14 @@ class B01ObservationWriter:
         if not all((connection_epoch, sequence_id, profile_version, contract_version)):
             raise B01WriteRejected("missing_observation_identity_or_version")
 
-    def _market_is_spot(self, market_id: str) -> None:
+    def _market_is_spot(self, market_id: str, source_id: str) -> None:
         row = self.conn.execute(
-            "SELECT market_type FROM markets WHERE id=?", (market_id,)
+            "SELECT market_type,exchange_id FROM markets WHERE id=?", (market_id,)
         ).fetchone()
         if row is None:
             raise B01WriteRejected("unknown_market")
+        if row["exchange_id"] != source_id:
+            raise B01WriteRejected("market_source_exchange_mismatch")
         if row["market_type"] != "spot":
             raise B01WriteRejected("unit_07_accepts_spot_only")
 
@@ -67,7 +69,7 @@ class B01ObservationWriter:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
         if not received_at or not as_of:
             raise B01WriteRejected("observation_timestamps_required")
-        self._market_is_spot(market_id)
+        self._market_is_spot(market_id, source_id)
         self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         if session.profile is None or session.profile.profile_version != profile_version:
             raise B01WriteRejected("exchange_profile_version_mismatch")
@@ -134,7 +136,7 @@ class B01ObservationWriter:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
         if not received_at or not as_of:
             raise B01WriteRejected("observation_timestamps_required")
-        self._market_is_derivative(market_id)
+        self._market_is_derivative(market_id, source_id)
         self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         observation_id = str(uuid4())
         with self._transaction():
@@ -182,12 +184,14 @@ class B01ObservationWriter:
             )
         return observation_id
 
-    def _market_is_derivative(self, market_id: str) -> None:
+    def _market_is_derivative(self, market_id: str, source_id: str) -> None:
         row = self.conn.execute(
-            "SELECT market_type FROM markets WHERE id=?", (market_id,)
+            "SELECT market_type,exchange_id FROM markets WHERE id=?", (market_id,)
         ).fetchone()
         if row is None:
             raise B01WriteRejected("unknown_market")
+        if row["exchange_id"] != source_id:
+            raise B01WriteRejected("market_source_exchange_mismatch")
         if row["market_type"] not in {"futures", "swap"}:
             raise B01WriteRejected("derivatives_market_required")
 
@@ -293,8 +297,15 @@ class B01ObservationWriter:
         source = self.conn.execute(
             "SELECT kind FROM data_sources WHERE id=?", (source_id,)
         ).fetchone()
+        market = self.conn.execute(
+            "SELECT exchange_id FROM markets WHERE id=?", (market_id,)
+        ).fetchone()
         if source is None or source["kind"] != "exchange":
             raise B01WriteRejected("exchange_source_required")
+        if market is None:
+            raise B01WriteRejected("unknown_market")
+        if market["exchange_id"] != source_id:
+            raise B01WriteRejected("market_source_exchange_mismatch")
         with self._transaction():
             self.conn.execute(
                 """INSERT INTO orderbook_stream_state(
