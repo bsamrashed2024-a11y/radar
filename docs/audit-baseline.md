@@ -37,7 +37,9 @@ The workflow `.github/workflows/unit06-market-vision.yml`:
 
 No manual dispatch API action was available in the connected GitHub tools during this execution. No CI run has been falsely marked as newly executed.
 
-## 3. Baseline constraints and known gaps
+## 3. Historical baseline constraints and known gaps — `c8f2a71` only
+
+**Historical-snapshot warning:** The observations in this section describe the initial audit checkout `c8f2a713516c9b987d29a58334aaa54f14a5a22f` and its workflow context only. In particular, the statement that dedicated Unit 06 test files were absent must not be attributed to current `main @ cec9d30`. Section 7 is the current reconciliation.
 
 1. The dedicated Unit 06 test files referenced by CI are absent at the observed checkout.
 2. Full regression passing does not validate external-provider access or continuous WebSocket delivery.
@@ -64,7 +66,9 @@ Re-measure the baseline if:
 - Python/dependency versions change;
 - any baseline failure is fixed or the full regression is rerun.
 
-## 6. Evidence references
+## 6. Historical evidence references — initial audit `c8f2a71`
+
+**Historical-only:** These links support the initial audit snapshot and are not current-main evidence. The `338` test count belongs only to the historical run context described in sections 1 and 6; it is not a test count for `cec9d30`.
 
 - Main commit: https://github.com/bsamrashed2024-a11y/radar/commit/c8f2a713516c9b987d29a58334aaa54f14a5a22f
 - Actions run: https://github.com/bsamrashed2024-a11y/radar/actions/runs/51688265729
