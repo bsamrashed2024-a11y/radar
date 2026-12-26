@@ -7,7 +7,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Iterable, Any, AsyncIterator\nimport asyncio\nimport json\nimport httpx\nimport websockets
+from typing import Iterable, Any, AsyncIterator
+import asyncio
+import json
+import httpx
+import websockets
 
 from radar.b01.liquidity import (
     BookSession, BookIntegrity, BookValidationError, Level, NormalizedBook,
