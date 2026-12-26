@@ -227,7 +227,7 @@ def test_binance_spot_snapshot_resync_reconciles_buffered_events():
              "b":[["100","0"],["99.5","1"]], "a":[]},
             {"e":"depthUpdate", "s":"BTCUSDT", "U":103, "u":104,
              "b":[], "a":[["101.5","2"]]},
-        ],
+        ], expected_symbol="BTCUSDT",
     )
     assert sequence == "103:104"
     assert book.best_bid == Decimal("99.5") and book.best_ask == Decimal("101.5")
@@ -300,3 +300,16 @@ def test_binance_depth_stream_url_is_explicit_and_symbol_normalized():
     assert adapter.depth_stream_url("BTC/USDT") == "wss://stream.binance.com:9443/ws/btcusdt@depth@100ms"
     with pytest.raises(ValueError, match="unsupported_depth_update_speed"):
         adapter.depth_stream_url("BTCUSDT", update_speed="250ms")
+
+
+def test_binance_buffer_resync_rejects_sequence_gap_and_symbol_mix():
+    from radar.b01.binance_spot_depth import reconcile_buffered_events, BinanceDepthProtocolError
+    snapshot = {"lastUpdateId":100, "bids":[["100","1"]], "asks":[["101","1"]]}
+    gap_events = [
+        {"e":"depthUpdate", "s":"BTCUSDT", "U":101, "u":102, "b":[], "a":[]},
+        {"e":"depthUpdate", "s":"BTCUSDT", "U":104, "u":105, "b":[], "a":[]},
+    ]
+    with pytest.raises(BookValidationError, match="sequence_gap"):
+        reconcile_buffered_events(snapshot, gap_events, expected_symbol="BTCUSDT")
+    with pytest.raises(BinanceDepthProtocolError, match="symbol_mismatch"):
+        reconcile_buffered_events(snapshot, [dict(gap_events[0], s="ETHUSDT")], expected_symbol="BTCUSDT")
