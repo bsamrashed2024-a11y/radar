@@ -79,3 +79,40 @@ Every new entry must include: UTC timestamp, unit/PR/branch, exact SHA, test com
 | Date | Batch/unit | Branch + exact SHA | Files changed | Checks and result | Live/platform status | Decision/next action |
 |---|---|---|---|---|---|---|
 | YYYY-MM-DD | BATCH-N / UNIT-NN | branch @ SHA | paths | command/workflow and passed/failed/skipped counts | VERIFIED / UNVERIFIED / SKIPPED | owner approval or blocker |
+
+
+## Append-only correction — Unit 06 final evidence (2026-12-26)
+
+The older PR #9 rows above are retained as historical snapshots and are superseded by this verified final record:
+
+| Work item | Exact tested head | Final state | Merge / evidence |
+|---|---|---|---|
+| Unit 06 source ingestion (PR #9) | 39c906ac3e4c5ba7b473ccc109e8710f1e6f31b7 | CLOSED, MERGED | Merge commit 4b2812a98c0f170a3b51113bcef9225f9a476040; merged 2026-12-26T04:54:14Z |
+| Unit 06 home-screen metals prices (PR #12) | 42abe7aec9046985f2006384f8bf27bc698a9378 | CLOSED, MERGED | Merge commit 7d89e9ea920da195dad0663a4a5b6b7e09482bed; merged 2026-12-26T05:38:48Z |
+| Main Pages publication workflow | 7d89e9ea920da195dad0663a4a5b6b7e09482bed | SUCCESS | Run 51904105384; push event on main; completed 2026-12-26T05:39:14Z |
+
+### PR #9 — final corrected ingestion branch
+- Final tested head: 39c906ac3e4c5ba7b473ccc109e8710f1e6f31b7; PR #9 merged by squash to 4b2812a98c0f170a3b51113bcef9225f9a476040.
+- Workflow run 51899003708: component 110 passed; integration success; package 110 passed / 27 skipped; full regression 450 passed / 27 skipped; optional live 20 passed / 7 skipped. Skips are opt-in/live cases and are not treated as passes.
+- Live probes at that time: EIA 8 configured probes passed; FRED 3 passed; MetalCharts 5 configured spot-metal probes passed. Yahoo 4 probes passed; 2 unverified metal spot candidates returned HTTP 404 and were skipped, not substituted for spot. Goldprice.dev five symbols were stale and correctly remained UNVERIFIED.
+- The earlier incorrect assumption of a 900-second MetalCharts delay was removed; no fixed MetalCharts delay is claimed. Goldprice.dev's documented 15-minute delay applies only to that retained fallback.
+
+### PR #12 — final metals display branch
+- Exact tested head 42abe7aec9046985f2006384f8bf27bc698a9378; merged to main as 7d89e9ea920da195dad0663a4a5b6b7e09482bed.
+- Workflow run 51903785478: component, Gold API live smoke, frontend validation, integration, package and full regression jobs succeeded. The optional-live job was skipped on this event; this is not a pass.
+- Browser validation included an actual Chromium Playwright smoke test: five cards, live-region scope and no uncaught page errors.
+- Gold API smoke probe validated all five public symbols at probe time. It is point-in-time evidence, not an uptime or price-accuracy guarantee.
+- Unit 04 companion run 51903785494: backend regression and live REST/WebSocket connectivity jobs succeeded.
+- Retained artifacts: component 17894677527; integration 17893804015; package 17895195760; full regression 17894797507; Unit 04 backend 17893948775; live connectivity 17894797266.
+- Main Pages workflow run 51904105384 completed success on the merge commit. This establishes workflow publication success, not independent end-user/device verification.
+
+### Unit 06 closure decision
+- Standalone bounded specification and acceptance matrix: docs/UNIT-06-MARKET-VISION.md (authored in the documentation branch; pending PR #11 review/merge).
+- Source mapping and limitations: docs/UNIT-06-DATA-SOURCES.md on main, blob 489c505bfebbb86460c250a6bc596970519af676.
+- Implementation status for the recovered bounded scope: COMPLETE; PR #9 and PR #12 merged; exact tested heads green; Pages workflow on main green.
+- Residual limits remain explicit: market-data coverage PARTIAL; Goldprice.dev fallback freshness UNVERIFIED; EIA revision/vintage capture absent; all live probes are point-in-time; no tick-by-tick metal stream; no analysis/forecast/signal/probability is part of Unit 06.
+- Do not expand this closure into a claim that the historical 26-unit catalogue or whole project archive is complete.
+
+### Documentation branch status
+- PR #11 remains OPEN and DRAFT; branch docs/radar-master-blueprint. This Unit 06 specification and ledger reconciliation are documentation-only additions on that branch.
+- No merge to main is performed by this update. Owner review/approval remains required for PR #11.
