@@ -73,7 +73,7 @@ class ExternalDataGate:
             raise ExternalDataViolation("external_source_mapping_missing")
 
         status = conn.execute(
-            "SELECT status FROM market_source_status WHERE source_id=? LIMIT 1",
+            "SELECT status,checked_at FROM market_source_status WHERE source_id=? LIMIT 1",
             (source_id,),
         ).fetchone()
         if status is None:
@@ -99,6 +99,15 @@ class ExternalDataGate:
             raise ExternalDataViolation("external_freshness_limit_invalid") from exc
         if not math.isfinite(max_age) or max_age <= 0:
             raise ExternalDataViolation("external_freshness_limit_invalid")
+        try:
+            status_checked_at = parse_utc(status["checked_at"])
+        except (TypeError, ValueError) as exc:
+            raise ExternalDataViolation("external_source_status_timestamp_invalid") from exc
+        status_age = (now_time - status_checked_at).total_seconds()
+        if status_age < -5.0:
+            raise ExternalDataViolation("external_source_status_timestamp_in_future")
+        if status_age > max_age:
+            raise ExternalDataViolation("external_source_status_stale")
         current_age = (now_time - source_time).total_seconds()
         if current_age < -5.0:
             raise ExternalDataViolation("external_source_timestamp_in_future")
@@ -134,6 +143,7 @@ class ExternalDataGate:
             "received_at": received_time.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
             "data_age_seconds": max(0.0, age_at_receipt),
             "current_age_seconds": max(0.0, current_age),
+            "source_status_age_seconds": max(0.0, status_age),
             "max_age_seconds": max_age,
             "freshness": "FRESH",
             "price": numeric_price,
