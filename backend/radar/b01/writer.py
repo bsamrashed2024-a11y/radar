@@ -206,6 +206,11 @@ class B01ObservationWriter:
         self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         if not population_definition:
             raise B01WriteRejected("population_definition_required")
+        if time_window_seconds is not None and (
+            isinstance(time_window_seconds, bool) or not isinstance(time_window_seconds, int)
+            or time_window_seconds <= 0
+        ):
+            raise B01WriteRejected("invalid_long_short_time_window")
         values = [None if v is None else canonical_decimal(v, non_negative=True)
                   for v in (long_pct, short_pct, ratio)]
         for pct in values[:2]:
@@ -247,6 +252,9 @@ class B01ObservationWriter:
         allowed_units = {"USD", "CONTRACTS", "BASE_ASSET", "QUOTE_ASSET", "OTHER"}
         if amount_unit not in allowed_units:
             raise B01WriteRejected("invalid_liquidation_amount_unit")
+        allowed_integrity = {"SYNCING", "SYNCED", "GAP_DETECTED", "STALE", "LEGACY_UNVERIFIED", "UNVERIFIED"}
+        if integrity_status not in allowed_integrity:
+            raise B01WriteRejected("invalid_liquidation_integrity_status")
         event_id = str(uuid4())
         with transaction(self.conn, immediate=True):
             self.conn.execute(
@@ -264,3 +272,42 @@ class B01ObservationWriter:
                  integrity_status, origin, data_state),
             )
         return event_id
+
+
+    def write_stream_state(self, *, market_id: str, source_id: str, metric_id: str,
+                           connection_epoch: str | None, connection_health: str,
+                           integrity_status: str, last_sequence_id: str | None,
+                           last_source_ts: str | None, reason_code: str | None,
+                           updated_at: str) -> None:
+        """Persist connection health separately from book integrity per source/market/metric."""
+        allowed_health = {"CONNECTED", "DEGRADED", "DISCONNECTED", "RATE_LIMITED",
+                          "ACCESS_DENIED", "GEO_BLOCKED"}
+        allowed_integrity = {"SYNCING", "SYNCED", "GAP_DETECTED", "STALE",
+                             "LEGACY_UNVERIFIED", "UNVERIFIED"}
+        if connection_health not in allowed_health:
+            raise B01WriteRejected("invalid_connection_health")
+        if integrity_status not in allowed_integrity:
+            raise B01WriteRejected("invalid_orderbook_integrity")
+        if not market_id or not source_id or not metric_id or not updated_at:
+            raise B01WriteRejected("stream_state_identity_required")
+        source = self.conn.execute(
+            "SELECT kind FROM data_sources WHERE id=?", (source_id,)
+        ).fetchone()
+        if source is None or source["kind"] != "exchange":
+            raise B01WriteRejected("exchange_source_required")
+        with self._transaction():
+            self.conn.execute(
+                """INSERT INTO orderbook_stream_state(
+                    market_id,source_id,metric_id,connection_epoch,connection_health,
+                    integrity_status,last_sequence_id,last_source_ts,reason_code,updated_at)
+                   VALUES(?,?,?,?,?,?,?,?,?,?)
+                   ON CONFLICT(market_id,source_id,metric_id) DO UPDATE SET
+                    connection_epoch=excluded.connection_epoch,
+                    connection_health=excluded.connection_health,
+                    integrity_status=excluded.integrity_status,
+                    last_sequence_id=excluded.last_sequence_id,
+                    last_source_ts=excluded.last_source_ts,
+                    reason_code=excluded.reason_code,updated_at=excluded.updated_at""",
+                (market_id, source_id, metric_id, connection_epoch, connection_health,
+                 integrity_status, last_sequence_id, last_source_ts, reason_code, updated_at),
+            )
