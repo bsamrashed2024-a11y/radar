@@ -134,6 +134,16 @@ def test_derivatives_writer_persists_semantics_and_rejects_replay(derivatives_wr
     ).fetchone()["rate_kind"] == "PREDICTED"
 
     oi = OpenInterestObservation.parse("123.4500", "CONTRACTS", "9000", "USDT")
+    untyped_oi = OpenInterestObservation.parse("123.4500", "OTHER", "9000")
+    untyped_id = writer.write_open_interest(
+        **{**common, "sequence_id":"seq-oi-untyped"}, observation=untyped_oi,
+        comparability_key={"unit": "OTHER"},
+    )
+    untyped_row = derivatives_writer_db.execute(
+        "SELECT provider_notional_decimal,notional_currency FROM open_interest_observations "
+        "WHERE observation_id=?", (untyped_id,)
+    ).fetchone()
+    assert tuple(untyped_row) == ("9000", None)
     oi_id = writer.write_open_interest(**{**common, "sequence_id":"seq-2"}, observation=oi,
                                         comparability_key={"metric_id":"open_interest","unit":"CONTRACTS"})
     row = derivatives_writer_db.execute(
