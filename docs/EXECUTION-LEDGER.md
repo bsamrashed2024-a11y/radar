@@ -116,3 +116,15 @@ The older PR #9 rows above are retained as historical snapshots and are supersed
 ### Documentation branch status
 - PR #11 remains OPEN and DRAFT; branch docs/radar-master-blueprint. This Unit 06 specification and ledger reconciliation are documentation-only additions on that branch.
 - No merge to main is performed by this update. Owner review/approval remains required for PR #11.
+
+
+## Superseding deployment finding — Unit 06 public UI (2026-12-26)
+
+A post-merge architecture audit found that the successful Pages workflow is static-only and must not be treated as end-to-end deployment proof:
+
+- .github/workflows/static.yml uploads only ./frontend to GitHub Pages.
+- frontend/js/metals.js requests the absolute same-origin path /api/v1/markets/metals/spot/{symbol}.
+- That route is implemented only by backend/radar/api.py under FastAPI. GitHub Pages does not run this Python backend.
+- Thus run 51904105384 proves static artifact publication on main SHA 7d89e9ea920da195dad0663a4a5b6b7e09482bed, not successful public price-card API availability. The Playwright smoke test in run 51903785478 exercised the FastAPI-served application in CI, not the GitHub Pages origin.
+
+**Corrected Unit 06 status:** source ingestion/provider adapters and FastAPI/UI implementation are merged and tested; public GitHub Pages price-card end-to-end availability is BLOCKED / NOT VERIFIED until a free backend host/routing architecture is approved, deployed and tested. No paid host, direct-provider browser bypass or secret exposure is authorized by this finding. Overall public-release closure must remain BLOCKED pending that deployment and actual public-origin browser/API proof. This correction supersedes any prior ledger wording that implied Pages workflow success equals complete public price-card operation.
