@@ -12,7 +12,8 @@ from radar.b01.profiles import ExchangeProfile
 def profile():
     return VenueBookProfile("test-v1", lambda old, new: int(new) == int(old) + 1,
                             lambda snap, diff: int(diff) >= int(snap),
-                            lambda book, checksum: checksum == "ok")
+                            lambda book, checksum: checksum == "ok",
+                            lambda book, bids, asks: (bids, asks))
 
 
 def test_decimal_exact_and_canonical():
@@ -52,6 +53,9 @@ def test_book_epoch_gap_and_no_cross_epoch_sequence_comparison():
     assert session.integrity is BookIntegrity.SYNCING and session.last_sequence is None
     with pytest.raises(BookValidationError, match="initial_snapshot_required"):
         session.apply_diff("101", [], [])
+    session.accept_snapshot("1", [("100", "1")], [("101", "1")], checksum="ok")
+    session.apply_diff("2", [("100.5", "2")], [("101.5", "2")], checksum="ok")
+    assert session.last_sequence == "2" and session.integrity is BookIntegrity.SYNCED
 
 
 def test_gap_invalidates_book():
@@ -99,3 +103,32 @@ def test_exchange_profile_requires_explicit_protocol_details():
     p = ExchangeProfile("binance", "spot", "v1", None, None, None, None, None)
     with pytest.raises(ValueError, match="PROFILE_REQUIRED"):
         p.validate_for_orderbook()
+
+
+def test_slippage_computes_price_impact_for_filled_depth():
+    levels = normalize_book([("100", "2")], [("101", "1"), ("102", "2")]).asks
+    impact = slippage_bps(levels, "150", side="BUY")
+    assert impact is not None and impact > 0
+
+
+def test_b01_migration_is_additive_and_preserves_legacy_primary_keys(tmp_path):
+    from radar.db.migrations import reset_and_apply
+    from radar.db.connection import open_connection
+    db_path = tmp_path / "b01.db"
+    assert reset_and_apply(str(db_path)) == [1, 2, 3, 4, 5, 6, 7]
+    conn = open_connection(db_path)
+    expected_pk = {
+        "orderbook_snapshots": ["market_id", "ts_utc"],
+        "funding_rates": ["market_id", "ts_utc"],
+        "open_interest": ["market_id", "ts_utc"],
+        "long_short": ["market_id", "ts_utc"],
+    }
+    for table, expected in expected_pk.items():
+        rows = conn.execute(f"PRAGMA table_info({table})").fetchall()
+        actual = [row["name"] for row in sorted((r for r in rows if r["pk"]), key=lambda r: r["pk"])]
+        assert actual == expected
+    names = {r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    assert {"orderbook_observations", "orderbook_observation_levels", "orderbook_stream_state",
+            "funding_observations", "open_interest_observations", "long_short_observations",
+            "liquidation_events", "capability_evidence"} <= names
+    conn.close()
