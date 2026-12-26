@@ -36,13 +36,16 @@ def test_book_validates_order_duplicates_and_crossed():
         normalize_book([("102", "1")], [("102", "1")])
 
 
-def test_book_fails_closed_without_profile_or_checksum():
+def test_book_fails_closed_without_profile_and_labels_unsupported_checksum():
     session = BookSession("m", "binance", "epoch-1")
     with pytest.raises(BookValidationError, match="PROFILE_REQUIRED"):
         session.accept_snapshot("1", [("100", "1")], [("101", "1")], checksum="ok")
-    session = BookSession("m", "binance", "epoch-1", profile())
-    with pytest.raises(BookValidationError, match="checksum_unavailable"):
-        session.accept_snapshot("1", [("100", "1")], [("101", "1")])
+    unsupported = VenueBookProfile("no-checksum-v1", lambda old, new: int(new) == int(old) + 1,
+        lambda snap, diff: int(diff) >= int(snap), lambda book, checksum: None)
+    session = BookSession("m", "binance", "epoch-1", unsupported)
+    session.accept_snapshot("1", [("100", "1")], [("101", "1")])
+    assert session.integrity is BookIntegrity.SYNCED
+    assert session.checksum_status == "UNSUPPORTED"
 
 
 def test_book_epoch_gap_and_no_cross_epoch_sequence_comparison():
