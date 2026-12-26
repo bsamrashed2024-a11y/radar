@@ -23,7 +23,7 @@ on:
   workflow_dispatch:
     inputs:
       run_live:
-        description: "Run optional live provider checks (requires free EIA/FRED keys; MetalCharts key optional for non-gold metals)"
+        description: "Run optional live EIA/FRED/Yahoo/Goldprice/MetalCharts provider checks (requires free EIA/FRED keys; MetalCharts key optional for non-gold metals)"
         required: false
         type: boolean
         default: false
