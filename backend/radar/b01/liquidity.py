@@ -182,15 +182,18 @@ class BookSession:
 
 def reconcile_snapshot_and_diffs(profile: VenueBookProfile | None, snapshot_sequence: str,
                                   snapshot_bids, snapshot_asks,
-                                  diffs: Iterable[tuple[str, object, object]], *,
+                                  diffs: Iterable[tuple[str, object, object, str]], *,
                                   checksum: str | None) -> tuple[NormalizedBook, str]:
-    """Validate a REST snapshot boundary; returns safe snapshot only.
+    """Reconcile a snapshot with a buffered contiguous diff chain.
 
-    Applying venue-specific diff payloads is intentionally unavailable until a
-    profile supplies a tested mutator. No partial candidate is published.
+    Each buffered diff is (sequence, bid_delta, ask_delta, checksum). The
+    profile supplies the venue-specific boundary, sequence and mutation rules.
+    No candidate is returned unless every step validates.
     """
     if profile is None:
         raise BookValidationError("PROFILE_REQUIRED")
+    if profile.apply_diff is None:
+        raise BookValidationError("venue_diff_mutator_required")
     if checksum is None:
         raise BookValidationError("checksum_unavailable")
     candidate = normalize_book(snapshot_bids, snapshot_asks)
@@ -199,6 +202,19 @@ def reconcile_snapshot_and_diffs(profile: VenueBookProfile | None, snapshot_sequ
     pending = list(diffs)
     if pending and not profile.snapshot_covers_first_diff(snapshot_sequence, str(pending[0][0])):
         raise BookValidationError("snapshot_diff_boundary_mismatch")
-    if pending:
-        raise BookValidationError("venue_diff_mutator_required")
-    return candidate, str(snapshot_sequence)
+    last_sequence = str(snapshot_sequence)
+    for index, (sequence, bid_delta, ask_delta, diff_checksum) in enumerate(pending):
+        sequence = str(sequence)
+        if index > 0 and not profile.is_next_sequence(last_sequence, sequence):
+            raise BookValidationError("sequence_gap")
+        if not diff_checksum:
+            raise BookValidationError("checksum_unavailable")
+        try:
+            next_bids, next_asks = profile.apply_diff(candidate, bid_delta, ask_delta)
+            candidate = normalize_book(next_bids, next_asks)
+        except Exception as exc:
+            raise BookValidationError("diff_rejected") from exc
+        if profile.checksum_valid(candidate, diff_checksum) is not True:
+            raise BookValidationError("checksum_not_verified")
+        last_sequence = sequence
+    return candidate, last_sequence
