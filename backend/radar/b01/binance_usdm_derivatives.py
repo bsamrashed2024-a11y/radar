@@ -174,8 +174,8 @@ def parse_open_interest_history(payload: dict, *, notional_currency: str | None 
     typed_currency = notional_currency if notional is not None else None
     observation = OpenInterestObservation.parse(
         canonical_decimal(raw), "OTHER",
-        provider_notional=canonical_decimal(notional) if notional is not None and typed_currency else None,
-        notional_currency=typed_currency if typed_currency else None,
+        provider_notional=canonical_decimal(notional) if notional is not None else None,
+        notional_currency=typed_currency,
     )
     return BinanceOpenInterestRecord(
         symbol, observation, timestamp, _iso_utc(timestamp), notional, typed_currency,
