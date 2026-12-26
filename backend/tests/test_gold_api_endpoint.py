@@ -87,6 +87,9 @@ def test_gold_api_rejects_timestamp_without_timezone():
 
 def test_endpoint_returns_validated_quote(monkeypatch):
     class FakeSource:
+        UNITS = {"XAU": "USD per troy ounce"}
+        MAX_AGE_SECONDS = 90
+
         def fetch_spot(self, symbol):
             return {"symbol": symbol.upper(), "price": 10.0, "source_id": "gold_api"}
 
@@ -97,10 +100,78 @@ def test_endpoint_returns_validated_quote(monkeypatch):
     response = TestClient(api.app).get("/api/v1/markets/metals/spot/XAU")
     assert response.status_code == 200
     assert response.json()["source_id"] == "gold_api"
+    assert response.json()["cache_hit"] is False
+
+
+def test_endpoint_caches_only_within_provider_refresh_and_quote_freshness(monkeypatch):
+    calls = []
+
+    class FakeSource:
+        UNITS = {"XAU": "USD per troy ounce"}
+        MAX_AGE_SECONDS = 90
+
+        def fetch_spot(self, symbol):
+            calls.append(symbol)
+            return {
+                "symbol": symbol,
+                "price": 4321.5,
+                "source_id": "gold_api",
+                "updatedAt": datetime.now(timezone.utc).isoformat(),
+                "refresh_interval_seconds": 30,
+            }
+
+        def close(self):
+            pass
+
+    api._GOLD_QUOTE_CACHE.clear()
+    monkeypatch.setattr(api, "GoldApiSource", FakeSource)
+    client = TestClient(api.app)
+    first = client.get("/api/v1/markets/metals/spot/XAU")
+    second = client.get("/api/v1/markets/metals/spot/XAU")
+
+    assert first.status_code == second.status_code == 200
+    assert first.json()["cache_hit"] is False
+    assert second.json()["cache_hit"] is True
+    assert 0 <= second.json()["cache_age_seconds"] < 30
+    assert calls == ["XAU"]
+    api._GOLD_QUOTE_CACHE.clear()
+
+
+def test_endpoint_cache_isolated_by_symbol(monkeypatch):
+    calls = []
+
+    class FakeSource:
+        UNITS = {"XAU": "USD per troy ounce", "XAG": "USD per troy ounce"}
+        MAX_AGE_SECONDS = 90
+
+        def fetch_spot(self, symbol):
+            calls.append(symbol)
+            return {
+                "symbol": symbol,
+                "price": 10.0,
+                "source_id": "gold_api",
+                "updatedAt": datetime.now(timezone.utc).isoformat(),
+                "refresh_interval_seconds": 30,
+            }
+
+        def close(self):
+            pass
+
+    api._GOLD_QUOTE_CACHE.clear()
+    monkeypatch.setattr(api, "GoldApiSource", FakeSource)
+    client = TestClient(api.app)
+    gold = client.get("/api/v1/markets/metals/spot/XAU")
+    silver = client.get("/api/v1/markets/metals/spot/XAG")
+
+    assert gold.status_code == silver.status_code == 200
+    assert calls == ["XAU", "XAG"]
+    api._GOLD_QUOTE_CACHE.clear()
 
 
 def test_endpoint_hides_unavailable_quote(monkeypatch):
     class FakeSource:
+        UNITS = {"XAU": "USD per troy ounce"}
+
         def fetch_spot(self, symbol):
             raise SourceUnavailable("provider failure details")
 
