@@ -41,7 +41,7 @@ def test_orderbook_writer_persists_exact_decimal_levels(writer_db):
         market_id="market-1", source_id="binance", connection_epoch="epoch-a",
         sequence_id="101", session=session, source_ts=None,
         received_at="2026-12-27T00:00:00Z", as_of="2026-12-27T00:00:01Z",
-        profile_version="fixture-v1", contract_version="b01-v1",
+        profile_version="test-v1", contract_version="b01-v1",
     )
     row = writer_db.execute(
         "SELECT top_bid_price,top_ask_price,integrity_status FROM orderbook_observations WHERE observation_id=?",
@@ -53,6 +53,18 @@ def test_orderbook_writer_persists_exact_decimal_levels(writer_db):
     assert writer_db.execute(
         "SELECT COUNT(*) FROM orderbook_observation_levels WHERE observation_id=?", (obs_id,)
     ).fetchone()[0] == 2
+    state = writer_db.execute(
+        "SELECT connection_health,integrity_status,last_sequence_id FROM orderbook_stream_state "
+        "WHERE market_id='market-1' AND source_id='binance' AND metric_id='orderbook'"
+    ).fetchone()
+    assert tuple(state) == ("CONNECTED", "SYNCED", "101")
+    with pytest.raises(B01WriteRejected, match="duplicate_observation_identity"):
+        writer.write_orderbook(
+            market_id="market-1", source_id="binance", connection_epoch="epoch-a",
+            sequence_id="101", session=session, source_ts=None,
+            received_at="2026-12-27T00:00:00Z", as_of="2026-12-27T00:00:01Z",
+            profile_version="test-v1", contract_version="b01-v1",
+        )
 
 
 def test_writer_rejects_fixture_origin(writer_db):
@@ -78,4 +90,112 @@ def test_writer_rejects_derivatives_data_in_spot_market(writer_db):
             market_id="market-1", source_id="binance", connection_epoch="e", sequence_id="1",
             observation=FundingObservation.parse("0.001"), source_ts=None,
             received_at="r", as_of="a", profile_version="p1", contract_version="c1",
+        )
+
+
+@pytest.fixture
+def derivatives_writer_db(tmp_path):
+    path = tmp_path / "derivatives-writer.db"
+    reset_and_apply(str(path))
+    conn = open_connection(path)
+    _seed(conn, market_type="swap")
+    yield conn
+    conn.close()
+
+
+def test_derivatives_writer_persists_semantics_and_rejects_replay(derivatives_writer_db):
+    from radar.b01.derivatives import FundingObservation, OpenInterestObservation
+    writer = B01ObservationWriter(derivatives_writer_db)
+    common = dict(market_id="market-1", source_id="binance", connection_epoch="epoch-d",
+                  sequence_id="seq-1", source_ts=None, received_at="2026-12-27T00:00:00Z",
+                  as_of="2026-12-27T00:00:01Z", profile_version="profile-v1",
+                  contract_version="b01-v1")
+    funding = FundingObservation.parse("0.0001", 28800, "SIMPLE_PER_INTERVAL")
+    funding_id = writer.write_funding(**common, observation=funding)
+    row = derivatives_writer_db.execute(
+        "SELECT funding_rate_decimal,funding_interval_seconds,funding_convention "
+        "FROM funding_observations WHERE observation_id=?", (funding_id,)
+    ).fetchone()
+    assert tuple(row) == ("0.0001", 28800, "SIMPLE_PER_INTERVAL")
+    with pytest.raises(B01WriteRejected, match="duplicate_observation_identity"):
+        writer.write_funding(**common, observation=funding)
+
+    oi = OpenInterestObservation.parse("123.4500", "CONTRACTS", "9000", "USDT")
+    oi_id = writer.write_open_interest(**{**common, "sequence_id":"seq-2"}, observation=oi,
+                                        comparability_key={"metric_id":"open_interest","unit":"CONTRACTS"})
+    row = derivatives_writer_db.execute(
+        "SELECT raw_value_decimal,raw_unit,provider_notional_decimal,notional_currency "
+        "FROM open_interest_observations WHERE observation_id=?", (oi_id,)
+    ).fetchone()
+    assert tuple(row) == ("123.45", "CONTRACTS", "9000", "USDT")
+
+    ls_id = writer.write_long_short(
+        **{**common, "sequence_id":"seq-3"}, long_pct="60", short_pct="40", ratio="1.5",
+        population_definition="accounts", time_window_seconds=3600,
+    )
+    assert derivatives_writer_db.execute(
+        "SELECT population_definition,time_window_seconds FROM long_short_observations "
+        "WHERE observation_id=?", (ls_id,)
+    ).fetchone()["population_definition"] == "accounts"
+
+    event_id = writer.write_liquidation(
+        market_id="market-1", source_id="binance", connection_epoch="epoch-d",
+        provider_event_id="evt-1", dedupe_key="provider:market-1:evt-1",
+        source_event_ts="2026-12-27T00:00:00Z", received_at="2026-12-27T00:00:01Z",
+        side="LONG", amount="2.5", amount_unit="CONTRACTS",
+        dedupe_method_version="provider-id-v1", profile_version="profile-v1",
+        contract_version="b01-v1",
+    )
+    assert derivatives_writer_db.execute(
+        "SELECT side,amount_decimal,provider_event_id FROM liquidation_events WHERE event_id=?",
+        (event_id,)
+    ).fetchone()["provider_event_id"] == "evt-1"
+    with pytest.raises(B01WriteRejected, match="duplicate_observation_identity"):
+        writer.write_liquidation(
+            market_id="market-1", source_id="binance", connection_epoch="epoch-d",
+            provider_event_id="evt-1", dedupe_key="provider:market-1:evt-1",
+            source_event_ts="2026-12-27T00:00:00Z", received_at="2026-12-27T00:00:01Z",
+            side="LONG", amount="2.5", amount_unit="CONTRACTS",
+            dedupe_method_version="provider-id-v1", profile_version="profile-v1",
+            contract_version="b01-v1",
+        )
+
+
+def test_stream_state_separates_connection_and_integrity(derivatives_writer_db):
+    writer = B01ObservationWriter(derivatives_writer_db)
+    writer.write_stream_state(
+        market_id="market-1", source_id="binance", metric_id="funding",
+        connection_epoch="epoch-d", connection_health="RATE_LIMITED",
+        integrity_status="STALE", last_sequence_id="s-10", last_source_ts=None,
+        reason_code="http_429", updated_at="2026-12-27T00:00:00Z",
+    )
+    row = derivatives_writer_db.execute(
+        "SELECT connection_health,integrity_status,reason_code FROM orderbook_stream_state "
+        "WHERE metric_id='funding'"
+    ).fetchone()
+    assert tuple(row) == ("RATE_LIMITED", "STALE", "http_429")
+
+
+def test_writer_rejects_mismatched_profile_version(writer_db):
+    writer = B01ObservationWriter(writer_db)
+    profile = VenueBookProfile("profile-v1", lambda old,new: True,
+        lambda snap,diff: True, lambda book,checksum: None)
+    session = BookSession("market-1", "binance", "e", profile)
+    session.accept_snapshot("1", [("100","1")], [("101","1")])
+    with pytest.raises(B01WriteRejected, match="exchange_profile_version_mismatch"):
+        writer.write_orderbook(
+            market_id="market-1", source_id="binance", connection_epoch="e",
+            sequence_id="1", session=session, source_ts=None, received_at="r", as_of="a",
+            profile_version="different", contract_version="c1",
+        )
+
+
+def test_writer_rejects_invalid_long_short_window(derivatives_writer_db):
+    writer = B01ObservationWriter(derivatives_writer_db)
+    with pytest.raises(B01WriteRejected, match="invalid_long_short_time_window"):
+        writer.write_long_short(
+            market_id="market-1", source_id="binance", connection_epoch="e", sequence_id="1",
+            long_pct="50", short_pct="50", ratio="1", population_definition="accounts",
+            source_ts=None, received_at="r", as_of="a", profile_version="p1",
+            contract_version="c1", time_window_seconds=-1,
         )
