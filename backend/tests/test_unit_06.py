@@ -15,6 +15,7 @@ from radar.markets.source_yahoo import YahooSource, SourceUnavailable as YahooUn
 from radar.markets.source_fred import FredSource, SourceUnavailable as FredUnavailable
 from radar.markets.source_eia import EiaSource, SourceUnavailable as EiaUnavailable
 from radar.markets.source_goldprice import GoldPriceSource, SourceUnavailable as GoldPriceUnavailable
+from radar.markets.source_metalcharts import MetalChartsSource, SourceUnavailable as MetalChartsUnavailable
 from radar.markets.market_engine import MarketEngine, MarketScheduler
 
 
@@ -1070,3 +1071,68 @@ def test_external_quotes_and_ohlcv_do_not_touch_legacy_crypto_tables(db):
                                "received_at": "2026-01-01T00:00:01Z", "price": 1})
     after = db.execute("SELECT COUNT(*) FROM tickers").fetchone()[0]
     assert before == after == 0
+
+
+# MetalCharts free-tier adapter — deterministic contract checks
+def metalcharts_client(payload=None, status=200, seen=None):
+    def handler(request):
+        if seen is not None:
+            seen["url"] = str(request.url)
+            seen["authorization"] = request.headers.get("Authorization")
+        default = {"success": True, "data": {"XAU": {
+            "symbol": "XAU", "price": 4200.5, "currency": "USD", "unit": "toz",
+            "timestamp": datetime.now(timezone.utc).isoformat(), "stale": False}},
+            "currency": "USD", "isStale": False}
+        return httpx.Response(status, json=payload if payload is not None else default)
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def test_metalcharts_keyless_gold_spot_and_attribution():
+    seen = {}
+    source = MetalChartsSource(api_key="", client=metalcharts_client(seen=seen))
+    data = source.fetch_spot("XAU-USD-SPOT")
+    assert data["source_id"] == "metalcharts" and data["price"] == 4200.5
+    assert data["is_realtime"] is False
+    assert data["attribution_url"] == "https://metalcharts.org"
+    assert seen["url"].endswith("/v1/gold") and seen["authorization"] is None
+
+
+def test_metalcharts_requires_free_key_for_non_gold_metals():
+    source = MetalChartsSource(api_key="", client=metalcharts_client())
+    with pytest.raises(MetalChartsUnavailable, match="api_key_missing"):
+        source.fetch_spot("XAG-USD-SPOT")
+
+
+def test_metalcharts_authenticated_spot_uses_allowlisted_symbol_and_units():
+    seen = {}
+    payload = {"success": True, "data": {"XAG": {
+        "symbol": "XAG", "price": 51.25, "currency": "USD", "unit": "toz",
+        "timestamp": datetime.now(timezone.utc).isoformat(), "stale": False}},
+        "currency": "USD", "isStale": False}
+    source = MetalChartsSource(api_key="free-test-key", client=metalcharts_client(payload, seen=seen))
+    data = source.fetch_spot("XAG-USD-SPOT")
+    assert data["price"] == 51.25 and seen["authorization"] == "Bearer free-test-key"
+    assert seen["url"].endswith("/v1/prices")
+
+
+def test_metalcharts_rejects_stale_and_wrong_units():
+    stale = {"success": True, "data": {"XAU": {
+        "symbol": "XAU", "price": 4200, "currency": "USD", "unit": "toz",
+        "timestamp": datetime.now(timezone.utc).isoformat(), "stale": True}}}
+    with pytest.raises(MetalChartsUnavailable, match="stale_data"):
+        MetalChartsSource(api_key="k", client=metalcharts_client(stale)).fetch_spot("XAU-USD-SPOT")
+    wrong = {"success": True, "data": {"XAU": {
+        "symbol": "XAU", "price": 4200, "currency": "USD", "unit": "g",
+        "timestamp": datetime.now(timezone.utc).isoformat(), "stale": False}}}
+    with pytest.raises(MetalChartsUnavailable, match="quote_unit_mismatch"):
+        MetalChartsSource(api_key="k", client=metalcharts_client(wrong)).fetch_spot("XAU-USD-SPOT")
+
+
+def test_metalcharts_rejects_rate_limit_and_invalid_price():
+    with pytest.raises(MetalChartsUnavailable, match="rate_limited"):
+        MetalChartsSource(api_key="k", client=metalcharts_client(status=429)).fetch_spot("XAU-USD-SPOT")
+    bad = {"success": True, "data": {"XAU": {
+        "symbol": "XAU", "price": "NaN", "currency": "USD", "unit": "toz",
+        "timestamp": datetime.now(timezone.utc).isoformat(), "stale": False}}}
+    with pytest.raises(MetalChartsUnavailable, match="invalid_price"):
+        MetalChartsSource(api_key="k", client=metalcharts_client(bad)).fetch_spot("XAU-USD-SPOT")
