@@ -2,7 +2,7 @@ const CACHE = 'radar-v0.1.0';
 const ASSETS = [
   './', './index.html', './manifest.json',
   './css/tokens.css', './css/base.css', './css/app.css',
-  './js/main.js', './js/router.js', './js/state.js',
+  './js/main.js', './js/router.js', './js/metals.js', './js/state.js',
   './js/views/home.js', './js/views/coin.js',
   './js/views/alerts.js', './js/views/radar-ai.js',
   './assets/icons/radar.svg',
