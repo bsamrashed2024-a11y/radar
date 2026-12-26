@@ -295,7 +295,11 @@ class B01ObservationWriter:
         self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         if status not in {"VENUE_REPORTED", "COMPUTED", "UNAVAILABLE"}:
             raise B01WriteRejected("invalid_leverage_status")
+        if any(not isinstance(item, str) or not item for item in input_source_ids):
+            raise B01WriteRejected("invalid_leverage_input_source")
         sources = sorted(set(input_source_ids))
+        if bool(formula_id) != bool(formula_version):
+            raise B01WriteRejected("leverage_formula_version_required")
         if status == "VENUE_REPORTED":
             if value is None or formula_id is not None or formula_version is not None:
                 raise B01WriteRejected("invalid_venue_reported_leverage")
@@ -313,8 +317,6 @@ class B01ObservationWriter:
         else:
             if value is not None or not reason_code:
                 raise B01WriteRejected("unavailable_leverage_reason_required")
-            if formula_id is not None and not formula_version:
-                raise B01WriteRejected("leverage_formula_version_required")
         for input_source in sources:
             exists = self.conn.execute(
                 "SELECT 1 FROM data_sources WHERE id=?", (input_source,)
