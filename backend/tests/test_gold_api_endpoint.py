@@ -99,3 +99,10 @@ def test_endpoint_hides_unavailable_quote(monkeypatch):
     assert response.status_code == 503
     assert response.json()["detail"]["code"] == "metal_quote_unavailable"
     assert "provider failure details" not in response.text
+
+
+def test_root_serves_the_pwa_from_the_same_origin():
+    response = TestClient(api.app).get("/")
+    assert response.status_code == 200
+    assert '<html lang="ar" dir="rtl">' in response.text
+    assert 'js/main.js' in response.text
