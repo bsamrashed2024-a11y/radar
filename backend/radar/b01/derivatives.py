@@ -27,12 +27,14 @@ class FundingObservation:
     @classmethod
     def parse(cls, rate, interval_seconds=None, convention=None, next_funding_ts=None):
         value = decimal_value(rate)
-        if interval_seconds is not None and (isinstance(interval_seconds, bool) or interval_seconds <= 0):
+        if interval_seconds is not None and (
+            isinstance(interval_seconds, bool) or not isinstance(interval_seconds, int) or interval_seconds <= 0
+        ):
             raise ValueError("invalid_funding_interval")
         return cls(value, interval_seconds, convention, next_funding_ts)
 
     def annualized_simple_rate(self) -> Decimal:
-        if self.interval_seconds is None or not self.convention:
+        if self.interval_seconds is None or self.convention != "SIMPLE_PER_INTERVAL":
             raise ValueError("funding_annualization_semantics_required")
         periods = Decimal(365 * 24 * 60 * 60) / Decimal(self.interval_seconds)
         return self.rate * periods
@@ -75,17 +77,21 @@ def aggregate_values(values: list[tuple[Decimal, Mapping[str, object]]]) -> Deci
 
 
 def leverage_result(*, venue_reported=None, computed=None, as_of=None,
-                    formula_id=None, inputs_fresh=False) -> dict:
-    if venue_reported is not None:
+                    source_id=None, formula_id=None, formula_version=None,
+                    inputs_fresh=False) -> dict:
+    if venue_reported is not None and as_of and source_id:
         return {"status": LeverageStatus.VENUE_REPORTED.value,
-                "value": str(decimal_value(venue_reported, positive=True)),
-                "as_of": as_of, "formula_id": None}
-    if computed is not None and inputs_fresh and formula_id and as_of:
+                "value": canonical_decimal(venue_reported, positive=True),
+                "as_of": as_of, "source_id": source_id,
+                "formula_id": None, "formula_version": None}
+    if computed is not None and inputs_fresh and formula_id and formula_version and as_of and source_id:
         return {"status": LeverageStatus.COMPUTED.value,
-                "value": str(decimal_value(computed, positive=True)),
-                "as_of": as_of, "formula_id": formula_id}
+                "value": canonical_decimal(computed, positive=True),
+                "as_of": as_of, "source_id": source_id,
+                "formula_id": formula_id, "formula_version": formula_version}
     return {"status": LeverageStatus.UNAVAILABLE.value,
-            "value": None, "as_of": as_of, "formula_id": formula_id}
+            "value": None, "as_of": as_of, "source_id": source_id,
+            "formula_id": formula_id, "formula_version": formula_version}
 
 
 def liquidation_identity(*, source_id: str, market_id: str, provider_event_id: str | None,

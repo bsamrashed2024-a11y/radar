@@ -336,3 +336,42 @@ def test_binance_depth_adapter_rejects_non_binance_profile():
 def test_binance_http_418_is_rate_limited_not_geo_blocked():
     from radar.b01.binance_spot_depth import classify_http_error
     assert classify_http_error(418) == "RATE_LIMITED"
+
+@pytest.mark.parametrize("interval", [True, 0, -1, 1.5, "28800"])
+def test_funding_interval_requires_positive_integer(interval):
+    with pytest.raises(ValueError, match="invalid_funding_interval"):
+        FundingObservation.parse("0.0001", interval, "SIMPLE_PER_INTERVAL")
+
+
+def test_funding_annualization_rejects_unknown_convention():
+    obs = FundingObservation.parse("0.0001", 28800, "UNKNOWN")
+    with pytest.raises(ValueError, match="funding_annualization_semantics_required"):
+        obs.annualized_simple_rate()
+
+
+def test_leverage_requires_source_and_versioned_formula_provenance():
+    assert leverage_result(venue_reported="3", as_of="t")["status"] == "UNAVAILABLE"
+    assert leverage_result(computed="5", inputs_fresh=True, formula_id="f1",
+                           formula_version="1", as_of="t", source_id="binance")["status"] == "COMPUTED"
+
+
+def test_rejected_replacement_snapshot_never_leaves_old_book_readable():
+    session = BookSession("m", "binance", "epoch-1", profile())
+    session.accept_snapshot("10", [("100","1")], [("101","1")], checksum="ok")
+    with pytest.raises(BookValidationError, match="snapshot_rejected"):
+        session.accept_snapshot("11", [("102","1")], [("101","1")], checksum="ok")
+    assert session.book is None
+    assert session.last_sequence is None
+    assert session.integrity is BookIntegrity.GAP_DETECTED
+
+
+def test_snapshot_requires_nonempty_sequence_and_checksum_verdict_type():
+    session = BookSession("m", "binance", "epoch-1", profile())
+    with pytest.raises(BookValidationError, match="snapshot_sequence_required"):
+        session.accept_snapshot("", [("100","1")], [("101","1")], checksum="ok")
+    invalid = VenueBookProfile("bad-verdict-v1", lambda a,b: True, lambda a,b: True,
+                               lambda book, checksum: 1)
+    session = BookSession("m", "binance", "epoch-1", invalid)
+    with pytest.raises(BookValidationError, match="invalid_checksum_verdict"):
+        session.accept_snapshot("1", [("100","1")], [("101","1")])
+    assert session.integrity is BookIntegrity.UNVERIFIED and session.book is None
