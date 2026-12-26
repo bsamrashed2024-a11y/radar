@@ -85,6 +85,14 @@ async function refresh(root) {
     if (updated) updated.textContent = newest
       ? `آخر تحديث من المصدر: ${formatTime(newest)}`
       : 'لا توجد أسعار حديثة متاحة';
+  } catch {
+    if (root.isConnected) {
+      if (status) {
+        status.className = 'status-badge offline';
+        status.textContent = 'تعذر تحديث الأسعار';
+      }
+      if (updated) updated.textContent = 'تعذر جلب بيانات حديثة';
+    }
   } finally {
     activeRequest = false;
   }
