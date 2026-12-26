@@ -151,7 +151,7 @@ def parse_open_interest(payload: dict) -> BinanceOpenInterestRecord:
     raw = _decimal_string(payload.get("openInterest"), "open_interest", non_negative=True)
     timestamp = _uint(payload.get("time"), "open_interest_time")
     return BinanceOpenInterestRecord(
-        symbol, OpenInterestObservation.parse(canonical_decimal(raw), "CONTRACTS"),
+        symbol, OpenInterestObservation.parse(canonical_decimal(raw), "OTHER"),
         timestamp, _iso_utc(timestamp),
     )
 
@@ -166,9 +166,11 @@ def parse_open_interest_history(payload: dict, *, notional_currency: str | None 
         notional_raw, "sum_open_interest_value", non_negative=True
     )
     timestamp = _uint(payload.get("timestamp"), "open_interest_timestamp")
-    # Provider notional is preserved only with an explicit currency from
-    # contract metadata; never silently label it USD/USDT.
-    observation = OpenInterestObservation.parse(canonical_decimal(raw), "CONTRACTS")
+    # The API labels these values only as open interest / open interest value;
+    # it does not specify native units here. Preserve the quantity as OTHER.
+    # Provider value is retained only with an explicit currency from contract
+    # metadata; never silently label it USD/USDT.
+    observation = OpenInterestObservation.parse(canonical_decimal(raw), "OTHER")
     return BinanceOpenInterestRecord(
         symbol, observation, timestamp, _iso_utc(timestamp), notional,
         notional_currency if notional is not None else None,
