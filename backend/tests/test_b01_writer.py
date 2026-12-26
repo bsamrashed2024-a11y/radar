@@ -117,14 +117,14 @@ def test_derivatives_writer_persists_semantics_and_rejects_replay(derivatives_wr
                   as_of="2026-12-27T00:00:01Z", profile_version="profile-v1",
                   contract_version="b01-v1")
     funding = FundingObservation.parse("0.0001", 28800, "SIMPLE_PER_INTERVAL")
-    funding_id = writer.write_funding(**common, observation=funding)
+    funding_id = writer.write_funding(**common, observation=funding, rate_kind="SETTLED")
     row = derivatives_writer_db.execute(
-        "SELECT funding_rate_decimal,funding_interval_seconds,funding_convention,data_state "
+        "SELECT funding_rate_decimal,funding_interval_seconds,funding_convention,data_state,rate_kind "
         "FROM funding_observations WHERE observation_id=?", (funding_id,)
     ).fetchone()
-    assert tuple(row) == ("0.0001", 28800, "SIMPLE_PER_INTERVAL", "PARTIAL")
+    assert tuple(row) == ("0.0001", 28800, "SIMPLE_PER_INTERVAL", "PARTIAL", "SETTLED")
     with pytest.raises(B01WriteRejected, match="duplicate_observation_identity"):
-        writer.write_funding(**common, observation=funding)
+        writer.write_funding(**common, observation=funding, rate_kind="SETTLED")
 
     oi = OpenInterestObservation.parse("123.4500", "CONTRACTS", "9000", "USDT")
     oi_id = writer.write_open_interest(**{**common, "sequence_id":"seq-2"}, observation=oi,
@@ -220,4 +220,55 @@ def test_writer_rejects_source_from_different_exchange(writer_db):
             sequence_id="1", session=session, source_ts=None, received_at="r", as_of="a",
             profile_version="profile-v1", contract_version="c1",
             observation_kind="SNAPSHOT", connection_health="CONNECTED",
+        )
+
+
+def test_leverage_writer_persists_reported_computed_and_unavailable_states(derivatives_writer_db):
+    writer = B01ObservationWriter(derivatives_writer_db)
+    common = dict(
+        market_id="market-1", source_id="binance", connection_epoch="epoch-l",
+        source_ts=None, received_at="2026-12-27T00:00:00Z", as_of="2026-12-27T00:00:01Z",
+        profile_version="profile-v1", contract_version="b01-v1",
+    )
+    reported_id = writer.write_leverage(
+        **common, sequence_id="reported-1", status="VENUE_REPORTED", value="3",
+        input_source_ids=["binance"],
+    )
+    reported = derivatives_writer_db.execute(
+        "SELECT status,value_decimal,input_source_ids_json,formula_id,formula_version "
+        "FROM leverage_observations WHERE observation_id=?", (reported_id,)
+    ).fetchone()
+    assert tuple(reported) == ("VENUE_REPORTED", "3", '["binance"]', None, None)
+
+    computed_id = writer.write_leverage(
+        **common, sequence_id="computed-1", status="COMPUTED", value="5",
+        input_source_ids=["binance"], formula_id="margin-ratio", formula_version="1",
+        inputs_fresh=True,
+    )
+    computed = derivatives_writer_db.execute(
+        "SELECT status,value_decimal,formula_id,formula_version FROM leverage_observations "
+        "WHERE observation_id=?", (computed_id,)
+    ).fetchone()
+    assert tuple(computed) == ("COMPUTED", "5", "margin-ratio", "1")
+
+    unavailable_id = writer.write_leverage(
+        **common, sequence_id="unavailable-1", status="UNAVAILABLE", value=None,
+        reason_code="venue_leverage_adapter_missing",
+    )
+    unavailable = derivatives_writer_db.execute(
+        "SELECT status,value_decimal,reason_code FROM leverage_observations "
+        "WHERE observation_id=?", (unavailable_id,)
+    ).fetchone()
+    assert tuple(unavailable) == ("UNAVAILABLE", None, "venue_leverage_adapter_missing")
+
+
+def test_leverage_writer_rejects_computed_value_with_stale_inputs(derivatives_writer_db):
+    writer = B01ObservationWriter(derivatives_writer_db)
+    with pytest.raises(B01WriteRejected, match="computed_leverage_inputs_not_fresh"):
+        writer.write_leverage(
+            market_id="market-1", source_id="binance", connection_epoch="e",
+            sequence_id="s1", status="COMPUTED", value="4", input_source_ids=["binance"],
+            formula_id="f1", formula_version="1", inputs_fresh=False,
+            source_ts=None, received_at="r", as_of="a", profile_version="p1",
+            contract_version="c1",
         )
