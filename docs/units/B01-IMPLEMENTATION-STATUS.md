@@ -8,7 +8,7 @@
 
 ## Delivered in merged baseline
 
-- SQLite migration 007 creates eight new observation/state/evidence tables; additive migration 008 adds the ninth B01 table for leverage and classifies funding rates without guessing legacy rows. Migrations 001–007 and legacy primary keys remain untouched.
+- SQLite migration 007 creates eight observation/state/evidence tables; migration 008 adds leverage observations and explicit funding-rate kind; migration 009 adds two separate REST-only order-book tables. The 11 B01 tables are additive; migrations 001–008 and all legacy primary keys remain untouched.
 - New observations use normalized decimal TEXT; legacy REAL columns remain compatibility-only.
 - Book normalization rejects invalid/non-finite values, duplicate levels, invalid ordering and crossed/locked books.
 - Connection epoch, sequence-gap invalidation, checksum state and versioned venue profiles are modeled.
@@ -25,7 +25,7 @@
 - Until freshness is owner-approved and measured, observation writers default DataState to PARTIAL rather than claiming LIVE.
 - Funding observations explicitly distinguish SETTLED, PREDICTED and UNCLASSIFIED. Migration 008 leaves any pre-existing row UNCLASSIFIED rather than guessing.
 - Leverage observations persist VENUE_REPORTED, COMPUTED or UNAVAILABLE with source IDs, as_of, formula ID/version and reason. Computed leverage requires a registered freshness policy plus per-source timestamps; the writer calculates age against as_of and rejects missing, future or stale inputs. The policy registry is empty by default, so no computed leverage can be persisted until an owner-approved policy is configured.
-- Binance USDⓈ-M public adapter parses settled funding history, raw open interest, global all-account long/short ratios and liquidation snapshot events.
+- Binance USDⓈ-M public adapter parses settled funding history, raw open interest, global all-account long/short ratios and sampled liquidation events.
 - Binance funding interval remains unknown unless symbol-specific fundingInfo provides it. Binance OI endpoints do not specify the native unit in the returned schema, so raw OI is stored as OTHER until contract metadata establishes the unit; provider notional is not assigned a currency unless supplied explicitly.
 - Binance liquidation snapshots are PARTIAL: the public stream reports only the largest liquidation order per symbol within each 1000 ms interval. No complete liquidation total is claimed.
 - Adapter tests use payload fixtures and MockTransport; no API credentials or paid services are required.
@@ -40,7 +40,7 @@
 - No complete liquidation event tape, total liquidation-volume metric, or predicted funding claim is made.
 - No production public API or Radar AI tool is added.
 - No live continuity, live freshness or continuous-stream claim is made.
-- PostgreSQL/Supabase migrations are not included; migrations 007–008 remain SQLite-only.
+- PostgreSQL/Supabase migrations are not included; migrations 007–009 remain SQLite-only.
 
 ## Acceptance gates still open
 
