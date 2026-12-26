@@ -229,6 +229,8 @@ class BinanceSpotBookCollector:
         finally:
             stop.set()
             await reader_task
+            if integrity == "GAP_DETECTED":
+                health = "DISCONNECTED"
             if reason is None:
                 health, integrity, reason = "DISCONNECTED", "STALE", "stop_requested"
             self._state(
