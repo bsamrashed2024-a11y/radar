@@ -10,6 +10,7 @@ from radar.markets.source_yahoo import YahooSource, SourceUnavailable as YahooUn
 from radar.markets.source_fred import FredSource
 from radar.markets.source_eia import EiaSource
 from radar.markets.source_goldprice import GoldPriceSource, SourceUnavailable as GoldPriceUnavailable
+from radar.markets.source_metalcharts import MetalChartsSource, SourceUnavailable as MetalChartsUnavailable
 
 pytestmark = pytest.mark.integration
 RUN_LIVE = os.getenv("RADAR_RUN_LIVE_MARKET_TESTS") == "1"
@@ -127,5 +128,20 @@ def test_live_eia_crude_inventory_series():
         assert result["observations"]
         assert all(row["observation_date"] and isinstance(row["value"], float)
                    for row in result["observations"])
+    finally:
+        source.close()
+
+
+@pytest.mark.parametrize("symbol", ["XAU-USD-SPOT", "XAG-USD-SPOT", "XPT-USD-SPOT", "XPD-USD-SPOT", "HG-USD-SPOT"])
+def test_live_metalcharts_spot(symbol):
+    if not os.getenv("METALCHARTS_API_KEY") and not symbol.startswith("XAU-"):
+        pytest.skip("METALCHARTS_API_KEY is not configured; only keyless XAU is supported")
+    source = MetalChartsSource()
+    try:
+        result = source.fetch_spot(symbol)
+        assert result["source_id"] == "metalcharts"
+        assert result["price"] > 0 and result["source_ts"] and result["received_at"]
+        assert result["is_realtime"] is False
+        assert result["attribution_url"] == "https://metalcharts.org"
     finally:
         source.close()
