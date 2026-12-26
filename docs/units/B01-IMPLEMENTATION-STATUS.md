@@ -12,7 +12,7 @@
 - New observations use normalized decimal TEXT; legacy REAL columns remain compatibility-only.
 - Book normalization rejects invalid/non-finite values, duplicate levels, invalid ordering and crossed/locked books.
 - Connection epoch, sequence-gap invalidation, checksum state and versioned venue profiles are modeled.
-- Binance Spot depth has a fixture-verified REST snapshot parser and WebSocket diff-depth adapter plus a bounded one-session collector. The collector buffers diffs before snapshot acceptance, publishes only after a bridging event, and invalidates on sequence gaps or buffer overflow. Stored observations remain PARTIAL; the venue is not LIVE or SUPPORTED.
+- Ten exchanges now have fixture-tested REST snapshot shape normalizers and a separate REST-only persistence path. These snapshots are point-in-time, UNVERIFIED/PARTIAL and never receive invented exchange sequence IDs. Binance Spot also has a fixture-verified WebSocket diff-depth adapter plus a bounded one-session collector. The collector buffers diffs before snapshot acceptance, publishes only after a bridging event, and invalidates on sequence gaps or buffer overflow. Stored observations remain PARTIAL; the venue is not LIVE or SUPPORTED.
 - The ten-venue manifest is fail-closed: Binance Spot is FIXTURE_VERIFIED; the remaining nine order-book profiles remain PROFILE_REQUIRED.
 
 ## Added in current implementation stack
@@ -35,7 +35,7 @@
 - Binance Spot has no independently proven live end-to-end depth synchronization or continuity evidence. No venue capability is marked SUPPORTED.
 - Binance USDⓈ-M REST metrics and sampled liquidation events now have a callable collector that writes through the B01 writer and records per-metric connection/integrity state. REST observations remain PARTIAL/UNVERIFIED; the collector is not scheduled or exposed through a production API. The venue remains READY_FOR_TEST, not SUPPORTED.
 - The other nine venues remain ADAPTER_REQUIRED for derivatives; their order-book profiles remain PROFILE_REQUIRED.
-- No production bounded order-book resync/retry worker, approved freshness/clock thresholds, retention/compaction policy, request-budget scheduler or capability-evidence revalidation scheduler is enabled. The Binance Spot collector is one session only and stops fail-closed on a gap/overflow; it does not auto-reconnect. The Binance derivatives collector has no automatic retry/scheduler and does not claim continuous collection.
+- No production bounded order-book resync/retry worker for all ten venues, approved freshness/clock thresholds, retention/compaction policy, request-budget scheduler or capability-evidence revalidation scheduler is enabled. Only Binance Spot has a one-session diff collector. The Binance Spot collector is one session only and stops fail-closed on a gap/overflow; it does not auto-reconnect. The Binance derivatives collector has no automatic retry/scheduler and does not claim continuous collection.
 - No venue-reported leverage adapter or calibrated computed leverage is enabled; the schema and writer can represent those states without inventing values.
 - No complete liquidation event tape, total liquidation-volume metric, or predicted funding claim is made.
 - No production public API or Radar AI tool is added.
