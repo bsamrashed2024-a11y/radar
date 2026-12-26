@@ -1071,7 +1071,7 @@ def test_scheduler_stop_sets_stop_signal():
 
 
 # Acceptance — 5 cases
-def test_unit06_migration_creates_exactly_nine_new_tables(db):
+def test_unit06_migration_keeps_nine_external_tables_after_additive_b01(db):
     rows = db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall()
     tables = {row["name"] for row in rows}
     expected_new_tables = {
@@ -1079,9 +1079,16 @@ def test_unit06_migration_creates_exactly_nine_new_tables(db):
         "external_ohlcv", "external_quotes", "macro_data", "market_source_status",
         "market_ingestion_log", "market_instrument_source_metrics",
     }
-    assert len(rows) == 58
+    expected_b01_tables = {
+        "orderbook_observations", "orderbook_observation_levels", "orderbook_stream_state",
+        "funding_observations", "open_interest_observations", "long_short_observations",
+        "liquidation_events", "capability_evidence",
+    }
+    assert len(rows) == 66
     assert len(expected_new_tables) == 9
+    assert len(expected_b01_tables) == 8
     assert expected_new_tables <= tables
+    assert expected_b01_tables <= tables
     macro_revision = {row["name"]: row for row in db.execute("PRAGMA table_info(macro_data)")}
     quote_revision = {row["name"]: row for row in db.execute("PRAGMA table_info(external_quotes)")}
     ohlcv_revision = {row["name"]: row for row in db.execute("PRAGMA table_info(external_ohlcv)")}
