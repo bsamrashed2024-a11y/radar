@@ -239,6 +239,7 @@ class BinanceSpotBookCollector:
                 last_sequence, last_source_ts = event.sequence_id, source_ts
         except Exception as exc:
             health, integrity, reason = self._error_state(exc)
+            session.integrity, session.reason, session.book = BookIntegrity.STALE, reason, None
             stop.set()
         finally:
             stop.set()
