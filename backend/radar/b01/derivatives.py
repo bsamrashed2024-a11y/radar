@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal
-from enum import Enum\nimport hashlib\nimport json
+from enum import Enum
+import hashlib
+import json
 from typing import Mapping
 
 from radar.b01.decimal_utils import decimal_value
