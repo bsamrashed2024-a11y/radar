@@ -15,7 +15,6 @@ from radar.db.connection import open_connection
 from radar.connectors.markets_writer import resolve_exchange_id
 from radar.quality.origin import DataGate
 from radar.quality.repositories.data_quality_repo import DataQualityRepo
-from radar.quality.repositories.source_status_repo import SourceStatusRepo
 from radar.streams.buffer import BufferItem, MarketDataBuffer
 from radar.streams.latency_tracker import LatencyTracker
 from radar.streams.market_stream import MarketStream, TickerNormalizer
@@ -36,7 +35,7 @@ class WriteWorker:
         self, *, buffer: MarketDataBuffer, db_path: str | Path,
         connection_factory: Callable[[str | Path], sqlite3.Connection] = open_connection,
         writer_factory: Callable[[sqlite3.Connection], ConnectorWriter] | None = None,
-        origin: str = "LIVE", state: str = "LIVE", max_retries: int = 3,
+        origin: str = "ADAPTER_REQUIRED", state: str = "PARTIAL", max_retries: int = 3,
     ):
         self.buffer = buffer
         self.db_path = str(db_path)
@@ -75,11 +74,8 @@ class WriteWorker:
         connection = writer.conn
         connection.execute("BEGIN IMMEDIATE")
         try:
-            if self.origin == "LIVE":
-                SourceStatusRepo(connection).upsert(
-                    source_id=item.source_id, status="ok",
-                    last_success_at=item.payload["ts_utc"],
-                )
+            # Persisting a market row is not a health probe. Only the
+            # health/probe path may update source_status.
             writer.write_ticker_in_transaction(
                 source_id=item.source_id, origin=self.origin, state=self.state,
                 market_id=item.market_id, row=item.payload,
@@ -178,6 +174,7 @@ class StreamEngine:
         poll_interval: float = 5.0, websocket_enabled: bool = True,
         websocket_adapters: dict[str, object] | None = None,
         reconnect_min_seconds: float = 1.0, reconnect_max_seconds: float = 30.0,
+        origin: str = "ADAPTER_REQUIRED", state: str = "PARTIAL",
     ):
         if poll_interval <= 0:
             raise ValueError("poll_interval must be positive")
@@ -214,7 +211,12 @@ class StreamEngine:
         self.health = StreamHealth()
         self.latency = LatencyTracker()
         self.scheduler = PollingScheduler(rate_limiter=self.rate_limiter)
-        self.worker = WriteWorker(buffer=self.buffer, db_path=db_path) if db_path else None
+        self.worker = (
+            WriteWorker(
+                buffer=self.buffer, db_path=db_path,
+                origin=origin, state=state,
+            ) if db_path else None
+        )
         self._subscription_market_ids: dict[tuple[str, str, str], str] = {}
         self._started = False
         self._stopped = False
