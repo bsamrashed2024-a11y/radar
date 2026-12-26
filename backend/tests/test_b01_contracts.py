@@ -434,3 +434,17 @@ def test_binance_spot_symbol_normalization_supports_ccxt_settlement_suffix():
     from radar.b01.binance_spot_depth import BinanceSpotDepthAdapter
     adapter = BinanceSpotDepthAdapter()
     assert adapter.depth_stream_url("BTC/USDT:USDT") == "wss://stream.binance.com:9443/ws/btcusdt@depth@100ms"
+
+
+def test_migration_008_preserves_legacy_funding_kind_as_unclassified(tmp_path):
+    from radar.db.migrations import reset_and_apply
+    from radar.db.connection import open_connection
+    path = tmp_path / "migration-008.db"
+    assert reset_and_apply(str(path)) == [1, 2, 3, 4, 5, 6, 7, 8]
+    conn = open_connection(path)
+    columns = {row["name"]: row for row in conn.execute("PRAGMA table_info(funding_observations)")}
+    assert columns["rate_kind"]["dflt_value"] == "'UNCLASSIFIED'"
+    assert "leverage_observations" in {
+        row["name"] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
+    }
+    conn.close()
