@@ -49,7 +49,8 @@ def run_git(*args: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--base", default="origin/main")
-    parser.add_argument("--a0a", action="store_true")
+    parser.add_argument("--a0a", action="store_true", help="Enforce governance-only paths unconditionally")
+    parser.add_argument("--a0a-if-governance-only", action="store_true", help="Enforce A0a path scope only when every changed path is governance-allowlisted")
     args = parser.parse_args()
 
     try:
@@ -59,8 +60,14 @@ def main() -> int:
         print(f"D6 FAIL: cannot compute comparison against {args.base}: {exc.stderr.strip()}")
         return 2
 
+    a0a_scope = args.a0a or (
+        args.a0a_if_governance_only
+        and bool(changed)
+        and all(any(path.startswith(prefix) for prefix in A0A_ALLOWED) for path in changed)
+    )
+
     failures: list[str] = []
-    if args.a0a:
+    if a0a_scope:
         for path in changed:
             if not any(path.startswith(prefix) for prefix in A0A_ALLOWED):
                 failures.append(f"D6-A0A-01 A0a scope violation: {path}")
@@ -92,8 +99,10 @@ def main() -> int:
     print("Secret scan: no matching hard-coded credentials in added lines")
     print("Dependency manifests: unchanged")
     print("Protected migrations 001–004: unchanged")
-    if args.a0a:
+    if a0a_scope:
         print("A0a scope: governance-only paths")
+    elif args.a0a_if_governance_only:
+        print("A0a scope: not applied; PR includes non-governance paths")
     return 0
 
 
