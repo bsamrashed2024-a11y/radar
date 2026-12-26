@@ -185,6 +185,9 @@ class BinanceSpotBookCollector:
                     health, integrity, reason = "DEGRADED", "GAP_DETECTED", "diff_buffer_overflow"
                     break
                 event = await self._next_event(queue, stop, reader_done)
+                if overflow.is_set():
+                    health, integrity, reason = "DEGRADED", "GAP_DETECTED", "diff_buffer_overflow"
+                    break
                 if event is None:
                     if reader_errors:
                         health, integrity, reason = self._error_state(reader_errors[0])
