@@ -93,6 +93,9 @@ def test_external_gate_rejects_missing_freshness_contract(external_db):
 
 
 def test_external_gate_rejects_stale_quote(external_db):
+    external_db.execute(
+        "UPDATE market_source_status SET checked_at='2026-01-01T00:01:00Z' WHERE source_id='metalcharts'"
+    )
     with pytest.raises(ExternalDataViolation, match="external_quote_stale"):
         ExternalDataGate().validate_quote(
             external_db, **valid_args(now="2026-01-01T00:01:00Z")
