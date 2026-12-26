@@ -405,3 +405,32 @@ def test_resync_rejects_non_boolean_checksum_verdict():
         reconcile_snapshot_and_diffs(
             p, "1", [("100","1")], [("101","1")], [], checksum=None
         )
+
+
+@pytest.mark.asyncio
+async def test_binance_spot_depth_stream_stop_signal_interrupts_blocked_receive():
+    import asyncio
+    from radar.b01.binance_spot_depth import BinanceSpotDepthAdapter
+    class FakeWebSocket:
+        async def recv(self):
+            await asyncio.sleep(30)
+    class FakeConnection:
+        async def __aenter__(self):
+            return FakeWebSocket()
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+    def fake_connect(*args, **kwargs):
+        return FakeConnection()
+    stop = asyncio.Event()
+    stream = BinanceSpotDepthAdapter().events("BTC/USDT:USDT", stop, connect=fake_connect)
+    pending = asyncio.create_task(stream.__anext__())
+    await asyncio.sleep(0)
+    stop.set()
+    with pytest.raises(StopAsyncIteration):
+        await asyncio.wait_for(pending, timeout=1)
+
+
+def test_binance_spot_symbol_normalization_supports_ccxt_settlement_suffix():
+    from radar.b01.binance_spot_depth import BinanceSpotDepthAdapter
+    adapter = BinanceSpotDepthAdapter()
+    assert adapter.depth_stream_url("BTC/USDT:USDT") == "wss://stream.binance.com:9443/ws/btcusdt@depth@100ms"
