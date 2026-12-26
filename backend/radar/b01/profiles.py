@@ -36,3 +36,34 @@ class CapabilityEvidence:
     def supports(self, *, current_profile_version: str, tested_sha: str) -> bool:
         return (self.state == "SUPPORTED" and self.profile_version == current_profile_version
                 and self.tested_sha == tested_sha)
+
+
+REQUIRED_VENUES = frozenset({
+    "binance", "bybit", "okx", "coinbase", "kraken",
+    "kucoin", "gateio", "bitget", "mexc", "htx",
+})
+
+
+def validate_profile_registry(payload: dict) -> dict[str, dict[str, str]]:
+    if payload.get("manifest_version") != "1" or payload.get("policy") != "FAIL_CLOSED":
+        raise ValueError("unsupported_profile_registry_contract")
+    venues = payload.get("venues")
+    if not isinstance(venues, list):
+        raise ValueError("profile_registry_venues_required")
+    result = {}
+    for venue in venues:
+        if not isinstance(venue, dict):
+            raise ValueError("invalid_venue_profile_entry")
+        exchange_id = venue.get("exchange_id")
+        if exchange_id in result or exchange_id not in REQUIRED_VENUES:
+            raise ValueError("duplicate_or_unknown_exchange_profile")
+        orderbook = venue.get("orderbook")
+        derivatives = venue.get("derivatives")
+        if orderbook not in {"PROFILE_REQUIRED", "READY_FOR_TEST"}:
+            raise ValueError("invalid_orderbook_profile_state")
+        if derivatives not in {"ADAPTER_REQUIRED", "READY_FOR_TEST"}:
+            raise ValueError("invalid_derivatives_profile_state")
+        result[exchange_id] = {"orderbook": orderbook, "derivatives": derivatives}
+    if set(result) != REQUIRED_VENUES:
+        raise ValueError("profile_registry_must_cover_all_required_venues")
+    return result
