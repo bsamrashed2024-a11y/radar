@@ -878,6 +878,7 @@ def test_engine_persists_access_denied_and_blocks_retries_for_source(db):
 
     result = engine.run_once()
 
+    # The second instrument shares the source and must be skipped after HTTP 403.
     assert source.calls == ["XAUUSD=X"]
     assert result["failures"] == 1
     assert result["skipped"] == 1
