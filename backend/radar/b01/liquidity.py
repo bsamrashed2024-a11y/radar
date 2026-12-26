@@ -145,7 +145,7 @@ class BookSession:
             self.integrity, self.reason = BookIntegrity.GAP_DETECTED, "checksum_mismatch"
             self.checksum_status = "MISMATCH"
             raise BookValidationError("checksum_mismatch")
-        if check not in (True, None):
+        if check is not True and check is not None:
             self.integrity, self.reason = BookIntegrity.UNVERIFIED, "invalid_checksum_verdict"
             raise BookValidationError("invalid_checksum_verdict")
         self.checksum_status = "VERIFIED" if check is True else "UNSUPPORTED"
