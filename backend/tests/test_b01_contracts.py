@@ -323,3 +323,16 @@ def test_binance_invalid_replacement_snapshot_invalidates_prior_book():
         accept_snapshot(session, {"lastUpdateId": 2, "bids":[["102","1"]], "asks":[["101","1"]]})
     assert session.book is None and session.last_sequence is None
     assert session.integrity is BookIntegrity.GAP_DETECTED
+
+
+def test_binance_depth_adapter_rejects_non_binance_profile():
+    from radar.b01.binance_spot_depth import accept_snapshot
+    session = BookSession("m", "binance", "e", profile())
+    with pytest.raises(BookValidationError, match="binance_spot_profile_required"):
+        accept_snapshot(session, {"lastUpdateId":1, "bids":[["100","1"]], "asks":[["101","1"]]})
+    assert session.book is None
+
+
+def test_binance_http_418_is_rate_limited_not_geo_blocked():
+    from radar.b01.binance_spot_depth import classify_http_error
+    assert classify_http_error(418) == "RATE_LIMITED"
