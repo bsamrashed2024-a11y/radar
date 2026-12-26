@@ -103,7 +103,8 @@ class VenueBookProfile:
     profile_version: str
     is_next_sequence: Callable[[str, str], bool]
     snapshot_covers_first_diff: Callable[[str, str], bool]
-    checksum_valid: Callable[[NormalizedBook, str], bool | None]
+    checksum_valid: Callable[[NormalizedBook, str | None], bool | None]
+    apply_diff: Callable[[NormalizedBook, object, object], tuple[Iterable, Iterable]] | None = None
 
     def __post_init__(self):
         if not self.profile_version or not callable(self.is_next_sequence) or not callable(self.snapshot_covers_first_diff) or not callable(self.checksum_valid):
