@@ -59,7 +59,7 @@ def validate_profile_registry(payload: dict) -> dict[str, dict[str, str]]:
             raise ValueError("duplicate_or_unknown_exchange_profile")
         orderbook = venue.get("orderbook")
         derivatives = venue.get("derivatives")
-        if orderbook not in {"PROFILE_REQUIRED", "READY_FOR_TEST"}:
+        if orderbook not in {"PROFILE_REQUIRED", "READY_FOR_TEST", "FIXTURE_VERIFIED"}:
             raise ValueError("invalid_orderbook_profile_state")
         if derivatives not in {"ADAPTER_REQUIRED", "READY_FOR_TEST"}:
             raise ValueError("invalid_derivatives_profile_state")
