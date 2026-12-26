@@ -5,7 +5,7 @@ import pytest
 
 from radar.db.migrations import reset_and_apply
 from radar.db.connection import open_connection
-from radar.b01.liquidity import normalize_book
+from radar.b01.liquidity import normalize_book, BookSession, VenueBookProfile
 from radar.b01.writer import B01ObservationWriter, B01WriteRejected
 
 
@@ -32,14 +32,16 @@ def writer_db(tmp_path):
 
 def test_orderbook_writer_persists_exact_decimal_levels(writer_db):
     writer = B01ObservationWriter(writer_db)
-    book = normalize_book([("100.0000000001", "2.0000000003")],
-                          [("101.0000000001", "3.0000000004")])
+    profile = VenueBookProfile("test-v1", lambda old, new: int(new) == int(old) + 1,
+        lambda snap, diff: int(diff) >= int(snap), lambda book, checksum: checksum == "ok")
+    session = BookSession("market-1", "binance", "epoch-a", profile)
+    session.accept_snapshot("101", [("100.0000000001", "2.0000000003")],
+                            [("101.0000000001", "3.0000000004")], checksum="ok")
     obs_id = writer.write_orderbook(
         market_id="market-1", source_id="binance", connection_epoch="epoch-a",
-        sequence_id="101", book=book, source_ts=None,
+        sequence_id="101", session=session, source_ts=None,
         received_at="2026-12-27T00:00:00Z", as_of="2026-12-27T00:00:01Z",
         profile_version="fixture-v1", contract_version="b01-v1",
-        checksum_status="UNSUPPORTED",
     )
     row = writer_db.execute(
         "SELECT top_bid_price,top_ask_price,integrity_status FROM orderbook_observations WHERE observation_id=?",
@@ -55,12 +57,15 @@ def test_orderbook_writer_persists_exact_decimal_levels(writer_db):
 
 def test_writer_rejects_fixture_origin(writer_db):
     writer = B01ObservationWriter(writer_db)
-    book = normalize_book([("100","1")], [("101","1")])
+    profile = VenueBookProfile("test-v1", lambda old, new: int(new) == int(old) + 1,
+        lambda snap, diff: int(diff) >= int(snap), lambda book, checksum: checksum == "ok")
+    session = BookSession("market-1", "binance", "e", profile)
+    session.accept_snapshot("1", [("100","1")], [("101","1")], checksum="ok")
     with pytest.raises(Exception, match="non_live_origin"):
         writer.write_orderbook(
             market_id="market-1", source_id="binance", connection_epoch="e",
-            sequence_id="1", book=book, source_ts=None, received_at="r", as_of="a",
-            profile_version="p1", contract_version="c1", checksum_status="UNSUPPORTED",
+            sequence_id="1", session=session, source_ts=None, received_at="r", as_of="a",
+            profile_version="p1", contract_version="c1",
             origin="TEST_FIXTURE", data_state="TEST_FIXTURE",
         )
 
