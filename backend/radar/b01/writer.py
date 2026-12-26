@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from contextlib import contextmanager
 from uuid import uuid4
 from decimal import Decimal
 
@@ -31,6 +32,16 @@ class B01ObservationWriter:
         self.data_gate.validate_origin(origin, source_id, self.conn)
         validate_state(data_state)
 
+    @contextmanager
+    def _transaction(self):
+        try:
+            with self._transaction():
+                yield
+        except sqlite3.IntegrityError as exc:
+            if "UNIQUE constraint failed" in str(exc):
+                raise B01WriteRejected("duplicate_observation_identity") from exc
+            raise
+
     @staticmethod
     def _validate_identity(connection_epoch: str, sequence_id: str,
                            profile_version: str, contract_version: str) -> None:
@@ -50,18 +61,26 @@ class B01ObservationWriter:
                         connection_epoch: str, sequence_id: str,
                         session: BookSession, source_ts: str | None,
                         received_at: str, as_of: str, profile_version: str,
-                        contract_version: str,
+                        contract_version: str, observation_kind: str = "SNAPSHOT",
+                        connection_health: str = "CONNECTED",
                         origin: str = "LIVE", data_state: str = "LIVE") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
+        if not received_at or not as_of:
+            raise B01WriteRejected("observation_timestamps_required")
         self._market_is_spot(market_id)
+        self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
+        if session.profile is None or session.profile.profile_version != profile_version:
+            raise B01WriteRejected("exchange_profile_version_mismatch")
+        if observation_kind not in {"SNAPSHOT", "DIFF"}:
+            raise B01WriteRejected("invalid_orderbook_observation_kind")
+        if connection_health != "CONNECTED":
+            raise B01WriteRejected("connection_not_healthy_for_book_publish")
         if (session.market_id != market_id or session.source_id != source_id
                 or session.connection_epoch != connection_epoch
                 or session.last_sequence != str(sequence_id)
                 or session.integrity is not BookIntegrity.SYNCED or session.book is None):
             raise B01WriteRejected("book_session_not_synced_or_identity_mismatch")
         book = session.book
-        if not connection_epoch or not sequence_id or not profile_version or not contract_version:
-            raise B01WriteRejected("missing_observation_identity_or_version")
         if session.checksum_status not in {"VERIFIED", "UNSUPPORTED"}:
             raise B01WriteRejected("checksum_not_acceptable")
         observation_id = str(uuid4())
@@ -73,9 +92,10 @@ class B01ObservationWriter:
                     integrity_status,checksum_status,origin,data_state,
                     exchange_profile_version,contract_version,
                     top_bid_price,top_bid_quantity,top_ask_price,top_ask_quantity)
-                   VALUES(?,?,?,?,?,'SNAPSHOT',?,?,?,'CONNECTED','SYNCED',?,?,?,?,?,?,?,?,?)""",
+                   VALUES(?,?,?,?,?,?,?,?,?,?, 'SYNCED',?,?,?,?,?,?,?,?,?)""",
                 (observation_id, market_id, source_id, connection_epoch, sequence_id,
-                 source_ts, received_at, as_of, session.checksum_status, origin, data_state,
+                 observation_kind, source_ts, received_at, as_of, connection_health,
+                 session.checksum_status, origin, data_state,
                  profile_version, contract_version, canonical_decimal(book.best_bid),
                  canonical_decimal(book.bids[0].quantity),
                  canonical_decimal(book.best_ask), canonical_decimal(book.asks[0].quantity)),
@@ -89,6 +109,20 @@ class B01ObservationWriter:
                  for side, levels in (("BID", book.bids), ("ASK", book.asks))
                  for i, level in enumerate(levels)],
             )
+            self.conn.execute(
+                """INSERT INTO orderbook_stream_state(
+                    market_id,source_id,metric_id,connection_epoch,connection_health,
+                    integrity_status,last_sequence_id,last_source_ts,reason_code,updated_at)
+                   VALUES(?,?,'orderbook',?,'CONNECTED','SYNCED',?,?,NULL,?)
+                   ON CONFLICT(market_id,source_id,metric_id) DO UPDATE SET
+                    connection_epoch=excluded.connection_epoch,
+                    connection_health=excluded.connection_health,
+                    integrity_status=excluded.integrity_status,
+                    last_sequence_id=excluded.last_sequence_id,
+                    last_source_ts=excluded.last_source_ts,
+                    reason_code=NULL,updated_at=excluded.updated_at""",
+                (market_id, source_id, connection_epoch, sequence_id, source_ts, as_of),
+            )
         return observation_id
 
     def write_funding(self, *, market_id: str, source_id: str,
@@ -98,6 +132,8 @@ class B01ObservationWriter:
                       contract_version: str, origin: str = "LIVE",
                       data_state: str = "LIVE") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
+        if not received_at or not as_of:
+            raise B01WriteRejected("observation_timestamps_required")
         self._market_is_derivative(market_id)
         self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         observation_id = str(uuid4())
@@ -123,6 +159,8 @@ class B01ObservationWriter:
                             contract_version: str, origin: str = "LIVE",
                             data_state: str = "LIVE", comparability_key: dict | None = None) -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
+        if not received_at or not as_of:
+            raise B01WriteRejected("observation_timestamps_required")
         self._market_is_derivative(market_id)
         self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         observation_id = str(uuid4())
@@ -162,6 +200,8 @@ class B01ObservationWriter:
                          comparability_key: dict | None = None,
                          origin: str = "LIVE", data_state: str = "LIVE") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
+        if not received_at or not as_of:
+            raise B01WriteRejected("observation_timestamps_required")
         self._market_is_derivative(market_id)
         self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         if not population_definition:
@@ -196,6 +236,8 @@ class B01ObservationWriter:
                           contract_version: str, integrity_status: str = "SYNCED",
                           origin: str = "LIVE", data_state: str = "LIVE") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
+        if not received_at or not as_of or not source_event_ts:
+            raise B01WriteRejected("observation_timestamps_required")
         self._market_is_derivative(market_id)
         if side not in {"LONG", "SHORT"}:
             raise B01WriteRejected("invalid_liquidation_side")
