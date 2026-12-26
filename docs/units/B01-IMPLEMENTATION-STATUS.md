@@ -24,7 +24,7 @@
 - Until a freshness policy is owner-approved and measured, observation writers default DataState to PARTIAL rather than claiming LIVE.
 - Funding interval/convention and leverage provenance are strict; unknown funding interval cannot be annualized, and computed leverage requires source plus versioned formula metadata.
 - Binance USDⓈ-M public derivatives adapter parses settled funding history, raw open interest, global all-account long/short ratios and liquidation snapshot events.
-- Binance funding interval remains unknown unless symbol-specific fundingInfo provides it. OI remains in raw contract units; provider notional is not assigned a currency unless supplied explicitly.
+- Binance funding interval remains unknown unless symbol-specific fundingInfo provides it. Binance OI endpoints do not specify the native unit in the returned schema, so raw OI is stored as OTHER until contract metadata establishes the unit; provider value is not assigned a currency unless supplied explicitly.
 - Binance liquidation snapshots are PARTIAL: the public stream reports only the largest liquidation order per symbol within each 1000 ms interval. No complete liquidation total is claimed.
 - All new adapter tests use recorded payload shapes and MockTransport; no API credentials or paid services are required.
 
