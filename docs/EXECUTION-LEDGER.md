@@ -92,3 +92,74 @@ Append a dated evidence row after every execution batch. Never overwrite prior o
   - [Regression HTML artifact 17928256249](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51989603026/artifacts/17928256249)
 - **Evidence distinction:** the three check-run conclusions and the raw test totals above are supported by retrieved GitHub Actions job logs; they are not inferred from the green check-run badges alone. The 27 skipped tests in each full regression are opt-in live-provider tests and are **not passes**; these runs do not prove continuous live-provider connectivity.
 - **Scope qualification:** these runs validate the code at PR head `84bf1815`. This ledger entry is a subsequent documentation-only evidence record; it does not retroactively change the tested code tree. The resulting ledger commit must receive its own A0a governance/integrity check before H-01 is recommended for final acceptance.
+
+
+## Mainline evidence reconciliation — 2026-12-26
+
+This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull requests. Earlier baseline sections above remain historical records and are not rewritten.
+
+### H-02 — PR #16: external-metal price wording and UI validation
+
+- **Tested PR head:** `8dced0f64a136d2a5d55e57a4d1fb0fd126f8503`.
+- **Merge commit:** `fde203e26feebe92f862f5b531df254065a9cdf1`.
+- **Unit 06 run:** [51993410838](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51993410838) — completed success.
+- **A0a run:** [51993410792](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51993410792) — completed success.
+- **Other CI evidence:** component-tests, gold-api-live-smoke, frontend-validation, integration job, package-tests and full-regression completed successfully. The integration suite step is conditional and may be skipped when its opt-in flag is absent; it must not be described as an executed integration suite in that case.
+- **Frontend guards:** the visible label is `أسعار المعادن — تحديث دوري`; the obsolete immediate/real-time wording is rejected. The display remains periodic, not streaming.
+- **Raw-log classification:** A0a's recorded regression output was 467 passed / 27 skipped on its stated baseline. The 27 skips are optional live-provider tests, not passes. Do not transfer that count to another commit or run without its own raw log.
+
+### H-03 — PR #17: bounded per-symbol Gold API cache and CI measurements
+
+- **Tested PR head:** `0a2cfd77a2d4c0e47166d753bb8b4db544f3e712`.
+- **Merge commit:** `9200f0256963a8221a184d4af8d1eead09e735f8`.
+- **A0a:** [51994043717](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51994043717) — success.
+- **Unit 04:** [51994043705](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51994043705) — success.
+- **Unit 06:** [51994043713](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51994043713) — success, including full-regression.
+- **A0b:** [51994043751](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51994043751) — success.
+- **A0c:** [51994043806](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51994043806) — success.
+- **Implementation scope:** bounded in-process per-symbol cache for validated FastAPI Gold API quotes, per-symbol request coalescing, cache metadata, and CI request/latency/elapsed measurements. It does not reduce the separate scheduled static snapshot workflow's provider requests.
+- **Evidence limits:** a point-in-time successful probe does not prove continuous LIVE availability. CI measurements are not persisted as a long-term operational telemetry series. Optional-live skips are not passes.
+
+### M-01 contract — PR #19: independent external-market provenance gate
+
+- **Tested PR head:** `da46a2b3cddfa5d58da3331b9f3dee281d6f17ec`.
+- **Merge commit / resulting main:** `d159566b56cae231a3196f6637b0c43b097cc7b0`.
+- **A0a:** [51996535215](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51996535215) — success.
+- **A0b:** [51996535185](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51996535185) — success.
+- **A0c:** [51996535174](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51996535174) — success.
+- **Unit 04:** [51996535175](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51996535175) — success.
+- **Unit 06:** [51996535430](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51996535430) — success.
+- **Implementation scope:** independent `ExternalDataGate` / `ExternalOrigin` contract and deterministic tests. It was not yet invoked at a production `external_quotes` read boundary in this PR; its status at this point was **contract ready, not activated**.
+- **Evidence limits:** optional-live was skipped, not passed. The contract did not prove provider reachability or continuous streaming.
+
+### H-04 — PR #18: explicit point-in-time Gold API proof classification
+
+- **Tested PR head:** `c38d43936dffc16603636bea68764f97b0ab3723`, with first parent `d159566b56cae231a3196f6637b0c43b097cc7b0` and `behind_by=0` at validation.
+- **Merge commit / resulting main at that stage:** `2ffc7cdff9e1868c5f20733e103d8c13ace95a5b`.
+- **A0a Governance Gate:** [51997999216](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51997999216) — success.
+- **Unit 06 Market Vision:** [51997999210](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51997999210) — success; frontend-validation, gold-api-live-proof, component-tests, integration-tests, package-tests and full-regression succeeded.
+- **Trigger classification:** A0b, A0c and Unit 04 did not run for this PR because their `backend/**` path filters were not matched by its workflow/documentation-only changes. This was expected filter behavior, not a failed check. A0a's full `pytest tests -ra` regression supplied the broader deterministic regression for this head.
+- **Raw-log caveat:** the reported 489 passed / 27 skipped totals were supplied as an extraction from workflow logs and were not independently re-extracted for this ledger entry. The 27 skips are optional live checks, not passes.
+- **Evidence limits:** `gold-api-live-proof` is a point-in-time probe only and explicitly reports `continuity=NOT_PROVEN`. It does not establish continuous provider connectivity.
+
+### M-01 production activation — PR #20: external quote read-boundary gate
+
+- **Tested PR head:** `1a34e3012f8d79fec77a60aabe9ad72372dee1d1`.
+- **Merge commit / current main at this reconciliation:** `c8d23c3643ea0141229ddd97830919b2c18e3601`.
+- **A0a:** [51999717415](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51999717415) — success.
+- **A0b:** [51999717432](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51999717432) — success.
+- **A0c:** [51999717424](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51999717424) — success.
+- **Unit 04:** [51999717416](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51999717416) — success (`unit04` and `live-connectivity` jobs).
+- **Unit 06:** [51999717447](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51999717447) — success (`component-tests`, `integration-tests`, `frontend-validation`, `package-tests`, `full-regression`, and `gold-api-live-proof`). The `optional-live` job was skipped and is not counted as a pass.
+- **Raw-log test counts:** the recorded A0c/full-regression extraction was 498 passed / 27 skipped; the Unit 06 package suite extraction was 139 passed. These counts are run-specific and are not inferred from check-run badges. The 27 skipped tests are optional live-provider tests, not passes.
+- **Production change:** additive SQLite migration `006_external_quote_origin.sql` adds explicit `external_quotes.origin` with legacy rows defaulting to `ADAPTER_REQUIRED`; API `GET /api/v1/markets/external/quotes/{instrument_id}` calls `ExternalDataGate.validate_quote` before returning a quote; rejected/unverifiable records fail closed. Existing migrations 001–005 and crypto `backend/radar/quality/origin.py` / `DataGate` were not changed.
+- **Freshness policy:** MetalCharts has a five-day maximum and Goldprice.dev a 30-minute maximum from their adapter contracts. Yahoo adapter provenance may be marked LIVE, but `yahoo_finance` has no explicit maximum-age entry in the API gate and is therefore rejected with `external_freshness_limit_missing` (503). Do not claim Yahoo quotes are served by this endpoint.
+- **Scope limits:** the new endpoint protects the stored `external_quotes` read boundary; the home-page metal cards remain on the separate Gold API display adapter and are not yet bound to `external_quotes`. Here, LIVE means validated provider-origin provenance at the checked observation, not tick-by-tick streaming, continuous connectivity, or guaranteed freshness thereafter. The Gold API proof remains point-in-time only.
+
+### Evidence classification summary
+
+- **Check-run success** means the named GitHub Actions job completed successfully on the exact recorded PR head. It does not automatically reveal raw pytest counts.
+- **Raw test counts** are included only where explicitly identified above as extracted from logs or supplied as an extraction. Counts are run-specific.
+- **Skipped optional-live tests/jobs** are SKIPPED / UNVERIFIED and never PASS.
+- **Point-in-time provider probes** demonstrate only that the configured probe passed at that time; they do not demonstrate continuity or a streaming service level.
+- **Current main at this reconciliation:** `c8d23c3643ea0141229ddd97830919b2c18e3601`. Branch protection remains owner-controlled and was not changed by these PRs.
