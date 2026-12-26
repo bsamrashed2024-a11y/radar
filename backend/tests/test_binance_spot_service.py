@@ -138,3 +138,38 @@ async def test_spot_collector_requires_explicit_bounded_buffer(spot_db):
             stop=asyncio.Event(), market_id="market-spot", symbol="BTC/USDT",
             snapshot_limit=100, buffer_capacity=0,
         )
+
+
+@pytest.mark.asyncio
+async def test_spot_collector_buffer_overflow_fails_closed_without_publishing(tmp_path):
+    class OverflowAdapter(FakeDepthAdapter):
+        async def fetch_snapshot(self, symbol, *, limit, client=None):
+            await asyncio.sleep(0.02)
+            return await super().fetch_snapshot(symbol, limit=limit, client=client)
+
+    path = tmp_path / "overflow.db"
+    reset_and_apply(str(path))
+    conn = open_connection(path)
+    _seed_spot_market(conn)
+    try:
+        collector = BinanceSpotBookCollector(
+            writer=B01ObservationWriter(conn),
+            adapter=OverflowAdapter([_event(100, 101), _event(102, 103)]),
+            clock=lambda: "2026-12-27T00:00:01Z",
+            epoch_factory=lambda: "radar-epoch-overflow",
+        )
+        result = await collector.collect(
+            stop=asyncio.Event(), market_id="market-spot", symbol="BTC/USDT",
+            snapshot_limit=100, buffer_capacity=1,
+        )
+        assert result["status"] == "GAP_DETECTED"
+        assert result["reason"] == "diff_buffer_overflow"
+        assert result["written"] == 0
+        assert conn.execute("SELECT COUNT(*) FROM orderbook_observations").fetchone()[0] == 0
+        state = conn.execute(
+            "SELECT connection_health,integrity_status,reason_code FROM orderbook_stream_state "
+            "WHERE metric_id='orderbook'"
+        ).fetchone()
+        assert tuple(state) == ("DISCONNECTED", "GAP_DETECTED", "diff_buffer_overflow")
+    finally:
+        conn.close()
