@@ -137,12 +137,12 @@ def test_audit_chain_valid_after_5_inserts(db):
 def test_migrations_apply_in_order(tmp_path):
     p = tmp_path / "m.db"
     applied = reset_and_apply(str(p))
-    assert applied == [1, 2, 3, 4, 5]
+    assert applied == [1, 2, 3, 4, 5, 6]
     conn = open_connection(str(p))
     rows = conn.execute(
         "SELECT version FROM schema_version ORDER BY version"
     ).fetchall()
-    assert [r[0] for r in rows] == [1, 2, 3, 4, 5]
+    assert [r[0] for r in rows] == [1, 2, 3, 4, 5, 6]
     assert apply_migrations(conn) == []
     conn.close()
 
@@ -172,7 +172,7 @@ def test_migration_005_preserves_existing_source_status_rows():
         ("existing_source", "degraded", "2026-01-01T00:00:00Z",
          "2026-01-02T00:00:00Z", "previous provider issue", "2026-01-02T00:00:00Z"),
     )
-    assert apply_migrations(conn) == [5]
+    assert apply_migrations(conn) == [5, 6]
     preserved = conn.execute(
         """SELECT status,last_success_at,last_error_at,last_error,checked_at
            FROM market_source_status WHERE source_id='existing_source'"""
@@ -877,3 +877,44 @@ def test_prune_skips_null_ticker_price(db):
     assert row["high"] == 110.0
     assert row["low"] == 100.0
     assert row["close"] == 110.0
+
+
+def test_migration_006_defaults_preexisting_external_quotes_to_adapter_required():
+    conn = sqlite3.connect(":memory:", isolation_level=None)
+    schema_dir = Path(__file__).resolve().parents[1] / "radar" / "db" / "schema" / "sqlite"
+    conn.execute(
+        """CREATE TABLE schema_version (
+             version INTEGER PRIMARY KEY,
+             applied_at TEXT NOT NULL,
+             description TEXT
+           )"""
+    )
+    for version in range(1, 6):
+        path = next(schema_dir.glob(f"{version:03d}_*.sql"))
+        conn.executescript(path.read_text(encoding="utf-8"))
+        conn.execute(
+            "INSERT INTO schema_version(version, applied_at, description) VALUES (?,?,?)",
+            (version, "2026-01-01T00:00:00Z", path.name),
+        )
+    conn.execute(
+        """INSERT INTO external_markets(id,market_type,name,created_at,updated_at)
+           VALUES('metals','metals','Metals','2026-01-01T00:00:00Z','2026-01-01T00:00:00Z')"""
+    )
+    conn.execute(
+        """INSERT INTO external_instruments
+           (id,market_id,symbol,name,instrument_type,price_type,created_at,updated_at)
+           VALUES('gold_spot','metals','XAUUSD','Gold spot','spot','price',
+                  '2026-01-01T00:00:00Z','2026-01-01T00:00:00Z')"""
+    )
+    conn.execute(
+        """INSERT INTO external_quotes
+           (id,instrument_id,source_id,source_ts,received_at,price)
+           VALUES('old_quote','gold_spot','metalcharts','2026-01-01T00:00:00Z',
+                  '2026-01-01T00:00:02Z',2000.0)"""
+    )
+    assert apply_migrations(conn) == [6]
+    row = conn.execute(
+        "SELECT origin FROM external_quotes WHERE id='old_quote'"
+    ).fetchone()
+    assert row[0] == "ADAPTER_REQUIRED"
+    conn.close()
