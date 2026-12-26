@@ -13,7 +13,8 @@ from radar.b01.decimal_utils import canonical_decimal
 from radar.b01.liquidity import NormalizedBook, BookIntegrity
 from radar.b01.derivatives import FundingObservation, OpenInterestObservation
 from radar.connectors.data_states import validate_state
-from radar.quality.origin import DataGate\nfrom radar.db.connection import transaction
+from radar.quality.origin import DataGate
+from radar.db.connection import transaction
 
 
 class B01WriteRejected(ValueError):
