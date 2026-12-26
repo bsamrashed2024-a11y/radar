@@ -58,11 +58,7 @@ jobs:
           HEAD_BRANCH: ${{ github.head_ref }}
         run: |
           if [ "$EVENT_NAME" = "push" ] || [ "$HEAD_BRANCH" = "fix/h01-main-pull-request-governance" ]; then
-            if [ "${{ github.event_name }}" = "push" ] || [ "${{ github.head_ref }}" = "fix/h01-main-pull-request-governance" ]; then
             python scripts/d6_guard.py --base "$BASE_REF" --a0a
-          else
-            python scripts/d6_guard.py --base "$BASE_REF"
-          fi
           else
             python scripts/d6_guard.py --base "$BASE_REF"
           fi
@@ -118,6 +114,9 @@ jobs:
           retention-days: 14
       - name: Final post-test repository integrity evidence
         if: always()
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_BRANCH: ${{ github.head_ref }}
         run: |
           rm -f backend/a0a-regression-report.html
           find backend -type d -name __pycache__ -prune -exec rm -rf {} +
@@ -129,7 +128,11 @@ jobs:
           test -z "$(git status --porcelain)"
           echo "FINAL_STATUS_END"
           echo "FINAL_DIFF_STAT_BEGIN"
-          git diff --stat $BASE_REF...HEAD
+          git diff --stat "$BASE_REF...HEAD"
           echo "FINAL_DIFF_STAT_END"
-          git diff --exit-code $BASE_REF...HEAD -- backend/requirements.txt
-          python scripts/d6_guard.py --base "$BASE_REF" --a0a
+          git diff --exit-code "$BASE_REF...HEAD" -- backend/requirements.txt
+          if [ "$EVENT_NAME" = "push" ] || [ "$HEAD_BRANCH" = "fix/h01-main-pull-request-governance" ]; then
+            python scripts/d6_guard.py --base "$BASE_REF" --a0a
+          else
+            python scripts/d6_guard.py --base "$BASE_REF"
+          fi
