@@ -151,3 +151,10 @@ The historical snapshot in section 6 is intentionally retained; it describes the
 
 ### Updated sequencing gate
 Unit 06 implementation may be treated as closed for its bounded, documented scope. Do not infer that Units 01–05 are all complete or that Unit 07 may start automatically: the approved sequence still requires each prior unit's own standalone specification, dependency checks and acceptance evidence. Unit 01 remains BLOCKED until its standalone specification is recovered and approved.
+
+
+## Blocking deployment finding — Unit 06 public price cards (2026-12-26)
+
+The successful main Pages workflow is not an end-to-end backend deployment. The static workflow uploads only ./frontend, while the price widget calls /api/v1/markets/metals/spot/{symbol}, a route served only by FastAPI in backend/radar/api.py. GitHub Pages cannot execute this Python backend. CI Playwright validation ran against the FastAPI-served application, not the public Pages origin.
+
+Accordingly, Unit 06 source-ingestion and FastAPI/UI code are implemented and tested, and static frontend publication succeeded, but public price-card availability remains BLOCKED / NOT VERIFIED. Do not close Unit 06's public-release gate until the owner approves a FREE-FIRST backend hosting/routing choice, the backend is deployed, frontend routing is configured, and live API plus real-browser tests pass against the public origin. No paid hosting, direct-provider frontend bypass or new recurring cost may be introduced without explicit approval.
