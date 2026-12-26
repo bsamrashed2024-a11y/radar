@@ -163,7 +163,7 @@ class B01ObservationWriter:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
         if not received_at or not as_of:
             raise B01WriteRejected("observation_timestamps_required")
-        self._market_is_derivative(market_id)
+        self._market_is_derivative(market_id, source_id)
         self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         observation_id = str(uuid4())
         with self._transaction():
@@ -206,7 +206,7 @@ class B01ObservationWriter:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
         if not received_at or not as_of:
             raise B01WriteRejected("observation_timestamps_required")
-        self._market_is_derivative(market_id)
+        self._market_is_derivative(market_id, source_id)
         self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         if not population_definition:
             raise B01WriteRejected("population_definition_required")
@@ -247,7 +247,7 @@ class B01ObservationWriter:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
         if not received_at or not as_of or not source_event_ts:
             raise B01WriteRejected("observation_timestamps_required")
-        self._market_is_derivative(market_id)
+        self._market_is_derivative(market_id, source_id)
         if side not in {"LONG", "SHORT"}:
             raise B01WriteRejected("invalid_liquidation_side")
         self._validate_identity(connection_epoch, dedupe_key, profile_version, contract_version)
