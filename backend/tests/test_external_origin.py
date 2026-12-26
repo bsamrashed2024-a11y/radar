@@ -149,3 +149,10 @@ def test_external_gate_does_not_change_crypto_datagate_contract():
     with pytest.raises(OriginViolation, match="missing_source_id"):
         # The legacy crypto DataGate remains independently callable and unchanged.
         DataGate().validate_origin(DataOrigin.LIVE, "", None)
+
+def test_external_gate_rejects_stale_source_health(external_db):
+    external_db.execute(
+        "UPDATE market_source_status SET checked_at='2025-12-31T23:00:00Z' WHERE source_id='metalcharts'"
+    )
+    with pytest.raises(ExternalDataViolation, match="external_source_status_stale"):
+        ExternalDataGate().validate_quote(external_db, **valid_args())
