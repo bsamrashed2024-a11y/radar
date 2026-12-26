@@ -73,6 +73,8 @@ def test_open_interest_preserves_unspecified_native_units_and_explicit_value_cur
         "sumOpenInterestValue": "176196512.12", "timestamp": 1_700_000_000_000,
     }, notional_currency="USDT")
     assert explicitly_typed.notional_currency == "USDT"
+    assert explicitly_typed.observation.provider_notional == Decimal("176196512.12")
+    assert explicitly_typed.observation.notional_currency == "USDT"
 
 
 def test_global_long_short_accounts_are_population_labeled_and_time_windowed():
