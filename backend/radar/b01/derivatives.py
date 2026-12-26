@@ -54,6 +54,8 @@ class OpenInterestObservation:
         if raw_unit not in allowed:
             raise ValueError("unknown_open_interest_unit")
         notional = None if provider_notional is None else decimal_value(provider_notional, non_negative=True)
+        if notional_currency is not None and (not isinstance(notional_currency, str) or not notional_currency):
+            raise ValueError("invalid_open_interest_notional_currency")
         if notional_currency is not None and notional is None:
             raise ValueError("open_interest_notional_value_required_for_currency")
         return cls(decimal_value(raw_value, non_negative=True), raw_unit, notional, notional_currency)
