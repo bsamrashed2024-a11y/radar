@@ -19,6 +19,8 @@ CREATE TABLE leverage_observations (
   formula_id TEXT,
   formula_version TEXT,
   reason_code TEXT,
+  freshness_policy_id TEXT,
+  freshness_evidence_json TEXT NOT NULL DEFAULT '[]',
   exchange_profile_version TEXT NOT NULL,
   contract_version TEXT NOT NULL,
   origin TEXT NOT NULL CHECK (origin IN ('LIVE','MOCK','TEST_FIXTURE','ADAPTER_REQUIRED')),
@@ -28,7 +30,8 @@ CREATE TABLE leverage_observations (
       AND formula_id IS NULL AND formula_version IS NULL)
     OR
     (status='COMPUTED' AND value_decimal IS NOT NULL
-      AND formula_id IS NOT NULL AND formula_version IS NOT NULL)
+      AND formula_id IS NOT NULL AND formula_version IS NOT NULL
+      AND freshness_policy_id IS NOT NULL AND freshness_evidence_json <> '[]')
     OR
     (status='UNAVAILABLE' AND value_decimal IS NULL AND reason_code IS NOT NULL)
   ),
