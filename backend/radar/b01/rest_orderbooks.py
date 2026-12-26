@@ -43,7 +43,7 @@ class RestOrderbookSnapshot:
 
 
 def _symbol_key(value: str) -> str:
-    return value.replace("/", "").replace("-", "").split(":", 1)[0].upper()
+    return value.replace("/", "").replace("-", "").replace("_", "").split(":", 1)[0].upper()
 
 
 def _assert_symbol(payload: dict, expected_symbol: str, exchange_id: str) -> None:
