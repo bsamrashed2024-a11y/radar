@@ -32,10 +32,12 @@ def fixture(changes: dict[str, str | None]) -> tuple[tempfile.TemporaryDirectory
     git(repo,"add","-A"); git(repo,"commit","-m","fixture change")
     return tmp,repo
 
-def run_case(name, changes, expected, code):
+def run_case(name, changes, expected, code, auto=False):
     tmp,repo=fixture(changes)
     try:
-        r=subprocess.run([os.environ.get("PYTHON","python"),str(GUARD),"--base","main","--a0a"],
+        args=[os.environ.get("PYTHON","python"),str(GUARD),"--base","main"]
+        args.append("--a0a-if-governance-only" if auto else "--a0a")
+        r=subprocess.run(args,
           cwd=repo,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
         if r.returncode!=code or expected not in r.stdout:
             raise AssertionError(f"{name}: expected exit={code} and {expected!r}; got {r.returncode}\n{r.stdout}")
