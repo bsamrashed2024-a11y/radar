@@ -27,6 +27,7 @@ on:
       - feature/unit-06-market-vision
       - feature/unit06-energy-prices
       - feature/unit06-metals-pages-snapshot
+      - fix/m01-external-data-contract
     paths:
       - "backend/**"
       - "frontend/**"
