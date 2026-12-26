@@ -123,3 +123,14 @@ The following Unit 06 requirements are now mapped to a standalone unit specifica
 - U06-HISTORY-01: the exact full historical Unit 01–26 catalogue, 50-school names and strategy catalog remain in the archive backlog; this does not erase the bounded Unit 06 implementation evidence.
 
 See docs/UNIT-06-MARKET-VISION.md for the full source matrix, acceptance matrix, test record, and bounded completion decision. See docs/EXECUTION-LEDGER.md for exact PR, merge, workflow and artifact identifiers.
+
+
+## Superseding deployment trace — Unit 06 public origin (2026-12-26)
+
+| Trace ID | Requirement | Finding | Status |
+|---|---|---|---|
+| U06-DEP-01 | The public home-screen metal cards must obtain validated quotes through the supported API path | GitHub Pages workflow uploads only ./frontend; it does not run FastAPI. The frontend requests /api/v1/markets/metals/spot/{symbol}, which exists only in backend/radar/api.py. | BLOCKED / NOT VERIFIED on public Pages origin |
+| U06-DEP-02 | Verify the API and cards in the actual deployment environment | Playwright smoke ran against FastAPI in CI; Pages run 51904105384 only confirms static artifact publication. No public-origin API/browser evidence exists. | NOT VERIFIED |
+| U06-DEP-03 | Keep deployment within FREE-FIRST and no unapproved recurring cost | A no-cost backend hosting/routing choice has not yet been approved or deployed. | BLOCKED pending owner decision |
+
+This supersedes the earlier U06-OPS-01 interpretation: the Pages workflow success is not production API availability. Unit 06 source ingestion and local/CI FastAPI/UI behavior remain implemented and tested, but the overall public-release gate remains BLOCKED. Required evidence is a deployed free backend, configured frontend API origin, successful health and five-symbol live checks, and a browser test against the actual public URL.
