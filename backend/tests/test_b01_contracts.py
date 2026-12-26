@@ -99,7 +99,7 @@ def test_comparability_blocks_mismatched_populations_and_units():
 
 def test_leverage_never_invents_missing_inputs():
     assert leverage_result(computed="5", inputs_fresh=False, formula_id="f1", as_of="t")['status'] == "UNAVAILABLE"
-    assert leverage_result(venue_reported="3", as_of="t")['status'] == "VENUE_REPORTED"
+    assert leverage_result(venue_reported="3", as_of="t", source_id="binance")['status'] == "VENUE_REPORTED"
 
 
 def test_exchange_profile_requires_explicit_protocol_details():
@@ -186,3 +186,21 @@ def test_ten_venue_profile_registry_is_complete_and_fail_closed():
     assert set(validated) == REQUIRED_VENUES
     assert all(v["orderbook"] == "PROFILE_REQUIRED" for v in validated.values())
     assert all(v["derivatives"] == "ADAPTER_REQUIRED" for v in validated.values())
+
+
+@pytest.mark.parametrize("interval", [True, 0, -1, 1.5, "28800"])
+def test_funding_interval_requires_positive_integer(interval):
+    with pytest.raises(ValueError, match="invalid_funding_interval"):
+        FundingObservation.parse("0.0001", interval, "SIMPLE_PER_INTERVAL")
+
+
+def test_funding_annualization_rejects_unknown_convention():
+    obs = FundingObservation.parse("0.0001", 28800, "UNKNOWN")
+    with pytest.raises(ValueError, match="funding_annualization_semantics_required"):
+        obs.annualized_simple_rate()
+
+
+def test_leverage_requires_source_and_versioned_formula_provenance():
+    assert leverage_result(venue_reported="3", as_of="t")["status"] == "UNAVAILABLE"
+    assert leverage_result(computed="5", inputs_fresh=True, formula_id="f1",
+                           formula_version="1", as_of="t", source_id="binance")["status"] == "COMPUTED"
