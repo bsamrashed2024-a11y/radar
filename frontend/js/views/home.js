@@ -9,7 +9,7 @@ export function renderHome() {
             <div class="ver">Bsam Rashd ALAreeqi · v0.1.0</div>
           </div>
         </div>
-        <span class="status-badge offline">المصادر غير مربوطة</span>
+        <span class="status-badge offline">مصادر التحليل قيد الربط</span>
       </header>
 
       <button class="cta" data-route="/radar-ai">
@@ -20,13 +20,29 @@ export function renderHome() {
         </div>
       </button>
 
+      <section class="card metals-card" aria-labelledby="metals-title">
+        <div class="card-head">
+          <h2 id="metals-title">أسعار المعادن الفورية</h2>
+          <span id="metals-status" class="status-badge pending" role="status">جارٍ الاتصال</span>
+        </div>
+        <p class="metals-intro">أسعار السوق الفورية بالدولار الأمريكي، وليست أسعار العقود الآجلة.</p>
+        <div id="metals-grid" class="metals-grid" aria-live="polite">
+          <div class="empty metals-loading">جارٍ جلب الأسعار من المصدر…</div>
+        </div>
+        <div class="metals-footer">
+          <span>المصدر: <a href="https://gold-api.com" target="_blank" rel="noopener noreferrer">Gold API</a></span>
+          <span id="metals-updated">لم يصل تحديث بعد</span>
+        </div>
+        <p class="metals-disclaimer">تُحدّث بيانات المصدر كل 30 ثانية تقريبًا. هذا تحديث دوري لأسعار حية، وليس بثًا لحظيًا لكل حركة سعرية. قد تختلف الأسعار عن أسعار التجار المحلية.</p>
+      </section>
+
       <section class="card">
         <div class="card-head"><h2>حالة السوق</h2>
           <button class="more" data-route="/coin">عرض الكل</button>
         </div>
         <div class="empty">
-          <strong>لم يتم ربط مصادر السوق بعد</strong>
-          سيظهر التصنيف (صاعد / هابط / عرضي) هنا بعد <code>الوحدة 6</code>
+          <strong>بيانات التحليل لم تكتمل بعد</strong>
+          سيظهر تصنيف السوق بعد تفعيل محركات التحليل.
         </div>
       </section>
 
@@ -36,24 +52,18 @@ export function renderHome() {
         </div>
         <div class="empty">
           <strong>لا توجد فرص محسوبة</strong>
-          محرك الاكتشاف يعمل بعد <code>الوحدة 18</code>
+          محرك الاكتشاف قيد البناء.
         </div>
       </section>
 
       <section class="card">
         <div class="card-head"><h2>تنبيهات الحيتان والسيولة</h2></div>
-        <div class="empty">
-          <strong>لا توجد تنبيهات</strong>
-          نظام التنبيهات يعمل بعد <code>الوحدة 23</code>
-        </div>
+        <div class="empty"><strong>لا توجد تنبيهات</strong>سيظهر المحتوى بعد تفعيل محركاته.</div>
       </section>
 
       <section class="card">
         <div class="card-head"><h2>الأخبار المهمة</h2></div>
-        <div class="empty">
-          <strong>لا مصادر أخبار مربوطة</strong>
-          نظام الأخبار يعمل بعد <code>الوحدة 15</code>
-        </div>
+        <div class="empty"><strong>مصادر الأخبار قيد الربط</strong>لن نعرض أخبارًا غير موثقة.</div>
       </section>
     </div>
   `;
