@@ -197,6 +197,7 @@ class BinanceSpotBookCollector:
                         health, integrity, reason = "DISCONNECTED", "STALE", "stop_requested"
                     else:
                         health, integrity, reason = "DISCONNECTED", "STALE", "stream_ended"
+                    session.integrity, session.reason, session.book = BookIntegrity.STALE, reason, None
                     break
                 if not isinstance(event, BinanceDepthEvent):
                     health, integrity, reason = "DEGRADED", "GAP_DETECTED", "invalid_depth_event_type"
