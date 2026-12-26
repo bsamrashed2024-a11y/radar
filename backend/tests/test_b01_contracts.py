@@ -184,7 +184,8 @@ def test_ten_venue_profile_registry_is_complete_and_fail_closed():
     registry = json.loads(registry_path.read_text(encoding="utf-8"))
     validated = validate_profile_registry(registry)
     assert set(validated) == REQUIRED_VENUES
-    assert all(v["orderbook"] == "PROFILE_REQUIRED" for v in validated.values())
+    assert validated["binance"]["orderbook"] == "FIXTURE_VERIFIED"
+    assert all(v["orderbook"] == "PROFILE_REQUIRED" for k, v in validated.items() if k != "binance")
     assert all(v["derivatives"] == "ADAPTER_REQUIRED" for v in validated.values())
 
 
