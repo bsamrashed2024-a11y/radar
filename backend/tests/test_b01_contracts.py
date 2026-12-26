@@ -121,7 +121,7 @@ def test_b01_migration_is_additive_and_preserves_legacy_primary_keys(tmp_path):
     from radar.db.migrations import reset_and_apply
     from radar.db.connection import open_connection
     db_path = tmp_path / "b01.db"
-    assert reset_and_apply(str(db_path)) == [1, 2, 3, 4, 5, 6, 7, 8]
+    assert reset_and_apply(str(db_path)) == [1, 2, 3, 4, 5, 6, 7, 8, 9]
     conn = open_connection(db_path)
     expected_pk = {
         "orderbook_snapshots": ["market_id", "ts_utc"],
@@ -136,7 +136,7 @@ def test_b01_migration_is_additive_and_preserves_legacy_primary_keys(tmp_path):
     names = {r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert {"orderbook_observations", "orderbook_observation_levels", "orderbook_stream_state",
             "funding_observations", "open_interest_observations", "long_short_observations",
-            "liquidation_events", "capability_evidence", "leverage_observations"} <= names
+            "liquidation_events", "capability_evidence", "leverage_observations", "orderbook_rest_observations", "orderbook_rest_observation_levels"} <= names
     conn.close()
 
 
