@@ -10,7 +10,7 @@ from decimal import Decimal
 from typing import Iterable, Any
 
 from radar.b01.liquidity import (
-    BookSession, BookValidationError, Level, NormalizedBook,
+    BookSession, BookIntegrity, BookValidationError, Level, NormalizedBook,
     VenueBookProfile, normalize_book, reconcile_snapshot_and_diffs,
 )
 from radar.b01.decimal_utils import decimal_value
@@ -62,8 +62,10 @@ def _levels(value: Any, field: str) -> tuple[tuple[str, str], ...]:
     for entry in value:
         if not isinstance(entry, (list, tuple)) or len(entry) != 2:
             raise BinanceDepthProtocolError(f"invalid_{field}_level")
-        price = decimal_value(str(entry[0]), positive=True)
-        quantity = decimal_value(str(entry[1]), non_negative=True)
+        if not isinstance(entry[0], str) or not isinstance(entry[1], str):
+            raise BinanceDepthProtocolError(f"decimal_strings_required:{field}")
+        price = decimal_value(entry[0], positive=True)
+        quantity = decimal_value(entry[1], non_negative=True)
         key = format(price.normalize(), "f")
         if key in seen:
             raise BinanceDepthProtocolError(f"duplicate_{field}_price")
@@ -175,7 +177,7 @@ def apply_event(session: BookSession, event: BinanceDepthEvent) -> str:
     if event.final_update_id <= previous:
         return "STALE_IGNORED"
     if event.first_update_id > previous + 1:
-        session.integrity = session.integrity.GAP_DETECTED
+        session.integrity = BookIntegrity.GAP_DETECTED
         session.reason = "sequence_gap"
         session.book = None
         raise BookValidationError("sequence_gap")
