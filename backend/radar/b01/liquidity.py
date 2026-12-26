@@ -124,15 +124,30 @@ class BookSession:
     checksum_status: str = "UNVERIFIED"
 
     def accept_snapshot(self, sequence: str, bids, asks, *, checksum: str | None = None) -> None:
+        # A replacement snapshot supersedes the old state only after every
+        # validation succeeds; never leave an earlier book readable on failure.
+        self.integrity, self.reason = BookIntegrity.SYNCING, "snapshot_validation_in_progress"
+        self.book, self.last_sequence = None, None
+        self.checksum_status = "UNVERIFIED"
         if self.profile is None:
             self.integrity, self.reason = BookIntegrity.UNVERIFIED, "PROFILE_REQUIRED"
             raise BookValidationError("PROFILE_REQUIRED")
-        candidate = normalize_book(bids, asks)
-        check = self.profile.checksum_valid(candidate, checksum)
+        if sequence is None or not str(sequence).strip():
+            self.integrity, self.reason = BookIntegrity.GAP_DETECTED, "snapshot_sequence_required"
+            raise BookValidationError("snapshot_sequence_required")
+        try:
+            candidate = normalize_book(bids, asks)
+            check = self.profile.checksum_valid(candidate, checksum)
+        except Exception as exc:
+            self.integrity, self.reason = BookIntegrity.GAP_DETECTED, "snapshot_rejected"
+            raise BookValidationError("snapshot_rejected") from exc
         if check is False:
             self.integrity, self.reason = BookIntegrity.GAP_DETECTED, "checksum_mismatch"
             self.checksum_status = "MISMATCH"
             raise BookValidationError("checksum_mismatch")
+        if check not in (True, None):
+            self.integrity, self.reason = BookIntegrity.UNVERIFIED, "invalid_checksum_verdict"
+            raise BookValidationError("invalid_checksum_verdict")
         self.checksum_status = "VERIFIED" if check is True else "UNSUPPORTED"
         self.book, self.last_sequence = candidate, str(sequence)
         self.integrity, self.reason = BookIntegrity.SYNCED, None
