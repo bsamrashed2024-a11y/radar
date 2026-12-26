@@ -121,7 +121,7 @@ jobs:
               page = browser.new_page(service_workers="block")
               page.on("pageerror", lambda error: errors.append(str(error)))
               # TEST_FIXTURE only: forced 503 exercises fallback rendering; it is not LIVE proof.
-          page.route("**/api/v1/markets/metals/spot/**",
+              page.route("**/api/v1/markets/metals/spot/**",
                          lambda route: route.fulfill(status=503, body="unavailable"))
               page.route("**/data/metals.json",
                          lambda route: route.fulfill(status=200, content_type="application/json",
