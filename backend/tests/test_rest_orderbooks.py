@@ -48,7 +48,7 @@ from radar.b01.rest_orderbooks import PROFILE_VERSIONS, normalize_rest_snapshot
             "lastUpdateId": 110, "bids": [["100", "1"]], "asks": [["101", "2"]],
         }, "110"),
         ("htx", "BTC/USDT", {
-            "ts": 1_700_000_000, "tick": {
+            "ts": 1_700_000_000_000, "tick": {
                 "version": 111, "bids": [[100, 1, 1]], "asks": [[101, 2, 1]],
             },
         }, "111"),
