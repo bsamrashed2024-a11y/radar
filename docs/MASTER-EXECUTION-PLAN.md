@@ -135,3 +135,19 @@ Each unit file must define:
 - F — Release: explicit owner approval; no automatic merge/deploy.
 
 Independent research/spec drafting may run in parallel. Shared contracts, migrations, overlapping files and sequential repository writes must be coordinated. Never claim a workflow was dispatched unless a permitted tool actually did so.
+
+
+## Verified current snapshot — Unit 06 closeout (2026-12-26)
+
+The historical snapshot in section 6 is intentionally retained; it describes the earlier state when this plan was first written. The following is the later verified state:
+
+- Current main after Unit 06 PR #12: 7d89e9ea920da195dad0663a4a5b6b7e09482bed.
+- Unit 06 source-ingestion PR #9: tested head 39c906ac3e4c5ba7b473ccc109e8710f1e6f31b7; squash-merged as 4b2812a98c0f170a3b51113bcef9225f9a476040.
+- Unit 06 home-screen metals PR #12: tested head 42abe7aec9046985f2006384f8bf27bc698a9378; squash-merged as 7d89e9ea920da195dad0663a4a5b6b7e09482bed.
+- Unit 06 deterministic, integration, package and full-regression checks passed on the exact tested heads; provider and browser evidence is recorded in EXECUTION-LEDGER.md and UNIT-06-MARKET-VISION.md.
+- The Pages deployment workflow on main for merge commit 7d89e9e... completed success (run 51904105384).
+- Implementation for the recovered bounded Unit 06 scope is COMPLETE. Coverage is still PARTIAL and source freshness/revision limitations remain; consult the Unit 06 specification and data-source register.
+- The new standalone Unit 06 specification is part of the six-reference-plus-26-unit documentation plan. It is on the open documentation PR branch pending review; no docs PR merge is implied by this status update.
+
+### Updated sequencing gate
+Unit 06 implementation may be treated as closed for its bounded, documented scope. Do not infer that Units 01–05 are all complete or that Unit 07 may start automatically: the approved sequence still requires each prior unit's own standalone specification, dependency checks and acceptance evidence. Unit 01 remains BLOCKED until its standalone specification is recovered and approved.
