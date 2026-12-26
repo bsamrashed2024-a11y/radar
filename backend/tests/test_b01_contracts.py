@@ -313,3 +313,13 @@ def test_binance_buffer_resync_rejects_sequence_gap_and_symbol_mix():
         reconcile_buffered_events(snapshot, gap_events, expected_symbol="BTCUSDT")
     with pytest.raises(BinanceDepthProtocolError, match="symbol_mismatch"):
         reconcile_buffered_events(snapshot, [dict(gap_events[0], s="ETHUSDT")], expected_symbol="BTCUSDT")
+
+
+def test_binance_invalid_replacement_snapshot_invalidates_prior_book():
+    from radar.b01.binance_spot_depth import build_session, accept_snapshot
+    session = build_session(market_id="m", source_id="binance", connection_epoch="e")
+    accept_snapshot(session, {"lastUpdateId": 1, "bids":[["100","1"]], "asks":[["101","1"]]})
+    with pytest.raises(Exception):
+        accept_snapshot(session, {"lastUpdateId": 2, "bids":[["102","1"]], "asks":[["101","1"]]})
+    assert session.book is None and session.last_sequence is None
+    assert session.integrity is BookIntegrity.GAP_DETECTED
