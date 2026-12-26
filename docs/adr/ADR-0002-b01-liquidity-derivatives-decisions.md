@@ -182,3 +182,59 @@ No B01 implementation PR may start until all `BUILD` decisions are approved and 
 ## 12. Change control
 
 This ADR is additive. Do not rewrite the merged Unit 07/08 specifications as part of this proposal; they remain the historical specification record from PR #22. Once approved, record the accepted decision IDs and link this ADR from implementation PRs. Any later change to an approved decision requires a superseding ADR or explicit versioned amendment with impact analysis.
+
+
+## 13. Owner-approved implementation clarifications — 2026-12-27
+
+This section records the owner's direction to accelerate B01 through a staged BUILD-first path. It clarifies the proposed design without approving any unselected numeric operating threshold or making any LIVE/SUPPORTED claim. If wording elsewhere in this proposal conflicts with this section on the specific matters below, this section controls.
+
+### 13.1 Legacy primary keys: new observation tables only
+
+The existing crypto tables and their primary keys remain immutable and are retained for compatibility/history. In particular, the existing primary keys on `orderbook_snapshots`, `funding_rates`, `open_interest` and `long_short` are not altered or rebuilt.
+
+New provenance-complete observations MUST be stored in new, purpose-built observation tables (and normalized child/level tables where required), with identities that support source and connection-epoch isolation. Existing rows remain `LEGACY_UNVERIFIED`; no fabricated `source_id`, `connection_epoch`, sequence, source timestamp or origin is backfilled. This resolves the one-row-per-market/timestamp limitation without rewriting historical schema.
+
+For Unit 08, new funding, OI and long/short observation tables are used wherever source/epoch/multiple-observation identity is required. Liquidation event identity is stored in a new event/identity structure; the legacy local `id` is not accepted as provider deduplication evidence.
+
+### 13.2 Exact decimal persistence
+
+For new observations, canonical price, quantity, rate, notional and contract values MUST preserve exact decimal semantics. SQLite persistence uses either normalized decimal `TEXT` or a rigorously defined scaled-integer representation, selected consistently per metric with explicit scale/unit metadata. Binary floating-point `REAL` columns remain legacy compatibility fields and MUST NOT be the canonical precision store for new financial values. Parsing, comparison and arithmetic use exact decimal semantics; rounding is explicit and formula-versioned.
+
+### 13.3 Liquidation event identity
+
+Use the provider's stable event ID when the provider documents its uniqueness semantics. Where unavailable, use a deterministic composite identity scoped by source and market and built only from fields actually supplied by the provider (event timestamp, side, raw amount/unit, price and any provider sequence/trade reference available). Persist the dedupe method/version and collision limitations. Do not invent provider IDs or claim perfect deduplication from a heuristic. Reconnect replay tests are mandatory.
+
+### 13.4 Build-first approval boundary
+
+The owner approves the staged delivery policy:
+1. BUILD and deterministic-test the shared contracts, new additive schema, normalization, exact-decimal handling, metric registry, state machines, read-only internal service boundary and failure-isolation behavior.
+2. Keep any feature whose required numeric policy or venue evidence is unresolved disabled/unavailable for production eligibility. Tests may use explicitly named deterministic test policies/fixtures; those values MUST NOT leak into production configuration or be represented as owner-approved operating thresholds.
+3. LIVE eligibility, `SUPPORTED`, freshness claims, continuous-stream claims, automatic polling/retry budgets and provider capability claims remain gated by their respective LIVE decisions and evidence. A build-complete feature is not thereby live-enabled.
+
+This staged policy supersedes any interpretation that all LIVE decisions must be numerically settled before deterministic BUILD work can begin. It does NOT waive approval of BUILD architecture/schema decisions before implementation, and does NOT authorize arbitrary production defaults.
+
+### 13.5 Approved design selections and still-open values
+
+The following design directions are approved for implementation planning:
+- U07-OD-07 / U08-OD-08: new observation/event tables for provenance-complete records; preserve all legacy tables and primary keys.
+- U07-OD-05: exact decimal semantics; canonical persistence is decimal TEXT or explicitly scaled integer, never REAL as the authoritative new-value store.
+- U08-OD-06: provider event ID where documented; otherwise deterministic, source/market-scoped composite identity with collision limitations recorded.
+- U08-OD-03: preserve raw funding rate and documented interval/convention; no annualization unless its formula and interval semantics are explicitly defined.
+- U08-OD-04: preserve raw OI value/unit and provider-reported notional separately; no inferred conversion without valid same-contract/same-venue price lineage.
+- B01-OD-05: internal read-only service contract first; no new public route in B01.
+- B01-OD-06: one forward-only shared migration numbered 007 only if it is still the next free migration at the implementation SHA; otherwise stop and use the next available number after owner-visible review.
+- B01-OD-07 / B01-OD-08: per-source × market × metric failure isolation and a shared canonical metric/comparability registry.
+
+The following remain `OWNER_DECISION_REQUIRED` and MUST NOT receive invented production values: freshness windows; depth bands; slippage target sizes; rounding/scales where not derivable from venue tick/lot rules; retention/byte limits/compaction; continuity observation windows; resync retry/time budgets; clock-skew/future-time tolerances; request/concurrency budgets; and capability-evidence revalidation cadence. Their associated production metrics/paths remain disabled or unavailable until approved. Funding annualization, OI conversion, population comparisons and leverage/liquidation calculations remain unavailable unless their semantic inputs are established.
+
+### 13.6 Profiles, evidence, migrations and regression
+
+- Declarative `exchange_profile_version` manifests are version-controlled in the repository and reviewed like code. Runtime `capability_evidence` records bind venue × capability × market type × profile version × tested SHA × date and current state. Profile changes invalidate dependent evidence.
+- Before writing migration SQL, inspect the actual migration directory and schema at the exact implementation base SHA. Migration 007 is conditional, not assumed.
+- Update `test_unit_02.py` migration expectations to include the new migration only after it exists, while retaining the full prior migration-integrity, immutability, ordering and schema checks. Do not weaken or delete existing assertions; add explicit coverage for legacy primary-key preservation and new observation-table identities.
+- Funding and OI adapters remain unavailable/disabled unless the provider endpoint, units, contract mapping and semantic contract are independently validated. No placeholder values or assumed funding interval.
+- No new dependency, paid API, paid hosting, credential, or public API route is authorized by this amendment.
+
+### 13.7 Implementation acceptance split
+
+B01 implementation may be split into reviewable PRs while retaining separate Unit 07 and Unit 08 acceptance records. A shared migration/contract PR may precede adapter/engine PRs. Each PR must pass A0a and the relevant deterministic regression on its exact head. Unit 07 and Unit 08 remain NO-GO until their own acceptance matrices, evidence reports, limitations and exact tested SHAs are complete. A0a success on the current documentation-only head validates governance checks only; it is not implementation or unit-acceptance evidence.
