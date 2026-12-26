@@ -165,6 +165,8 @@ def build_session(*, market_id: str, source_id: str, connection_epoch: str) -> B
 
 
 def accept_snapshot(session: BookSession, payload: dict) -> None:
+    if session.profile is None or session.profile.profile_version != "binance-spot-depth-v1":
+        raise BookValidationError("binance_spot_profile_required")
     # Invalidate the previous trusted book before parsing an incoming snapshot.
     # A malformed replacement snapshot must never leave stale depth readable.
     session.integrity = BookIntegrity.SYNCING
@@ -187,6 +189,8 @@ def accept_snapshot(session: BookSession, payload: dict) -> None:
 
 
 def apply_event(session: BookSession, event: BinanceDepthEvent) -> str:
+    if session.profile is None or session.profile.profile_version != "binance-spot-depth-v1":
+        raise BookValidationError("binance_spot_profile_required")
     if session.last_sequence is None:
         raise BookValidationError("initial_snapshot_required")
     previous = _final_id(session.last_sequence)
@@ -225,7 +229,7 @@ def validate_snapshot_limit(limit: int) -> int:
 
 
 def classify_http_error(status_code: int, retry_after: str | None = None) -> str:
-    if status_code == 429:
+    if status_code in {418, 429}:
         return "RATE_LIMITED"
     if status_code == 403:
         return "ACCESS_DENIED"
