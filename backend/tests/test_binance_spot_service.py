@@ -173,3 +173,21 @@ async def test_spot_collector_buffer_overflow_fails_closed_without_publishing(tm
         assert tuple(state) == ("DISCONNECTED", "GAP_DETECTED", "diff_buffer_overflow")
     finally:
         conn.close()
+
+
+@pytest.mark.asyncio
+async def test_spot_collector_does_not_publish_snapshot_when_first_bridging_diff_is_invalid(spot_db):
+    invalid_bridge = _event(100, 101, bids=(("101", "1"),))
+    collector = BinanceSpotBookCollector(
+        writer=B01ObservationWriter(spot_db),
+        adapter=FakeDepthAdapter([invalid_bridge]),
+        clock=lambda: "2026-12-27T00:00:01Z",
+        epoch_factory=lambda: "radar-epoch-invalid-bridge",
+    )
+    result = await collector.collect(
+        stop=asyncio.Event(), market_id="market-spot", symbol="BTC/USDT",
+        snapshot_limit=100, buffer_capacity=10,
+    )
+    assert result["status"] == "GAP_DETECTED"
+    assert result["written"] == 0
+    assert spot_db.execute("SELECT COUNT(*) FROM orderbook_observations").fetchone()[0] == 0
