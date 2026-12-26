@@ -2,17 +2,16 @@
 
 This document describes the implemented source mappings and their current evidence limits. A registry entry or passing deterministic test proves configuration and software behavior; it does not prove that a provider is reachable or that its latest observations have been verified live.
 
-## Goldprice.dev spot metals
+## Goldprice.dev retained fallback adapter
 
 - Endpoint: `GET https://api.goldprice.dev/v1/prices?symbol={BASE}-USD-SPOT`.
-- Configured spot symbols: XAU, XAG, XPT, XPD and HG.
-- Free/keyless quotes are delayed by 15 minutes; this is not a streaming feed.
+- The adapter supports XAU, XAG, XPT, XPD and HG, but it is **not the active registry provider** for the configured spot instruments; the registry currently routes those instruments to MetalCharts.
+- The provider documents 15-minute delayed, non-streaming quotes. This delay applies to Goldprice.dev only and must not be copied to MetalCharts metadata.
 - Documented keyless limits: 10 requests/minute and 100 requests/hour per IP. A free key provides 5,000 requests/month and 10 requests/minute.
 - Public display on the free plan requires a visible link to `https://goldprice.dev` near the displayed prices.
-- The adapter marks quotes non-realtime, retains provider and received timestamps separately, and validates age, contract identity and units.
+- The adapter marks quotes non-realtime, retains provider and received timestamps separately, and rejects stale data using its 30-minute timestamp-age guard.
 - This optional third-party source is not an exchange, official benchmark, guaranteed-uptime feed or settlement-grade reference.
-- The current adapter does not require an API key. Do not configure or purchase a paid tier without explicit owner approval.
-- Live provider reachability remains UNVERIFIED until the optional live probe passes.
+- Live provider reachability remains UNVERIFIED: the latest live probe returned stale quotes for all five symbols. It remains a separately reviewed fallback only.
 
 Provider documentation:
 - https://goldprice.dev/docs/endpoints/prices
@@ -101,7 +100,7 @@ This run validates the EIA, FRED and Yahoo probes at the recorded time. It does 
 - A free account key is required for all metals except keyless XAU at `GET /v1/gold`. No paid plan is required or configured. The adapter reads `METALCHARTS_API_KEY` only from the backend environment and never exposes it to the frontend.
 - Free-tier allowance documented by provider: 200 requests/month. Plan quota must be observed; no high-frequency polling or continuous/live claim is made.
 - Free-tier public display requires visible attribution to https://metalcharts.org near displayed prices.
-- The adapter validates exact symbol, USD currency, provider-declared unit, positive finite price, timestamp timezone, stale flag and maximum five-day timestamp age. It records quotes as non-realtime.
+- The adapter validates exact symbol, USD currency, provider-declared unit, positive finite price, timestamp timezone, stale flag and maximum five-day timestamp age. It records quotes as non-realtime. No fixed provider delay is asserted because the documented contract does not establish a 15-minute delay or real-time SLA.
 - Spot and futures remain separate. MetalCharts is a third-party provider, not an official exchange benchmark or settlement-grade reference.
 - If `METALCHARTS_API_KEY` is absent, XAU may use the keyless endpoint; XAG/XPT/XPD/HG remain unavailable and must be reported as credentials missing, never fabricated. Goldprice.dev adapter and stale-data guard remain in the codebase for a separately reviewed fallback path; the current registry routes configured spot instruments to MetalCharts.
 - Live validation requires a free MetalCharts key in GitHub Actions secret `METALCHARTS_API_KEY`; absence causes explicit skips for non-gold symbols, not a pass.
