@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from uuid import uuid4\nfrom decimal import Decimal
+from uuid import uuid4
+from decimal import Decimal
 
 from radar.b01.decimal_utils import canonical_decimal
 from radar.b01.liquidity import NormalizedBook, BookIntegrity
