@@ -55,12 +55,11 @@ jobs:
       - name: Run D6 change-control guard against event base
         env:
           EVENT_NAME: ${{ github.event_name }}
-          HEAD_BRANCH: ${{ github.head_ref }}
         run: |
-          if [ "$EVENT_NAME" = "push" ] || [ "$HEAD_BRANCH" = "fix/h01-main-pull-request-governance" ]; then
+          if [ "$EVENT_NAME" = "push" ]; then
             python scripts/d6_guard.py --base "$BASE_REF" --a0a
           else
-            python scripts/d6_guard.py --base "$BASE_REF"
+            python scripts/d6_guard.py --base "$BASE_REF" --a0a-if-governance-only
           fi
       - name: Run isolated positive and negative D6 fixtures
         run: python scripts/test_d6_guard.py
@@ -116,7 +115,6 @@ jobs:
         if: always()
         env:
           EVENT_NAME: ${{ github.event_name }}
-          HEAD_BRANCH: ${{ github.head_ref }}
         run: |
           rm -f backend/a0a-regression-report.html
           find backend -type d -name __pycache__ -prune -exec rm -rf {} +
@@ -131,8 +129,8 @@ jobs:
           git diff --stat "$BASE_REF...HEAD"
           echo "FINAL_DIFF_STAT_END"
           git diff --exit-code "$BASE_REF...HEAD" -- backend/requirements.txt
-          if [ "$EVENT_NAME" = "push" ] || [ "$HEAD_BRANCH" = "fix/h01-main-pull-request-governance" ]; then
+          if [ "$EVENT_NAME" = "push" ]; then
             python scripts/d6_guard.py --base "$BASE_REF" --a0a
           else
-            python scripts/d6_guard.py --base "$BASE_REF"
+            python scripts/d6_guard.py --base "$BASE_REF" --a0a-if-governance-only
           fi
