@@ -175,3 +175,37 @@ Append exact tested SHA, commands, pass/fail/skip counts, CI run IDs/links, arti
 7. Add unit, negative, integration and regression tests.
 8. Add optional live probes for each claimed metric.
 9. Update acceptance matrix and append-only execution ledger; stop for review and explicit merge approval.
+
+
+## 13. Approved semantics and evidence amendments (normative)
+
+### 13.1 Funding, population and liquidation semantics
+- Persist settled/realized funding observations separately from predicted/indicative funding: `funding_rate_settled` and `funding_rate_predicted` are not interchangeable. Include `funding_interval_seconds` (e.g. 8h/4h/1h or provider-declared dynamic interval), next settlement time, source timestamp and provenance. Unknown interval remains unknown; never assume a universal interval.
+- Every long/short metric must declare its population definition (accounts, positions, top traders, or another explicit provider-defined cohort), scope, sampling window and source. Unknown or incompatible population => unavailable/not comparable, not a generic long/short ratio.
+- Liquidation records define side as long/short, original quantity unit (contracts/base/quote), normalized USD amount only when the conversion price and formula are explicit, and provider `source_event_id` where available. Idempotency/dedup policy and conflict behavior must be explicit; no silent replacement or double counting.
+
+### 13.2 Contract identity and leverage provenance
+- Linear/inverse contract normalization requires documented `contract_size`, `contract_multiplier`, settlement currency, base/quote currency, contract type and the exact provider unit convention. Missing required contract metadata blocks conversion and aggregation.
+- Leverage has three explicit states: `VENUE_REPORTED / COMPUTED / UNAVAILABLE`. Include `as_of`, input source(s), margin/position assumptions and `formula_id/version`. Computed leverage must never be labelled official/venue-reported. If required inputs are absent or stale, return `UNAVAILABLE`; do not infer a value.
+- Keep venue-reported leverage, calculated effective leverage and any account-level user setting distinct; do not imply account-specific leverage from public market data.
+
+### 13.3 Comparability and aggregation
+- Every comparable derivative metric carries a `comparability_key` containing at minimum contract type, settlement currency, contract multiplier/size, funding interval where relevant, population/metric definition, measurement unit and time window.
+- Aggregate across venues only when every required comparability dimension matches and provenance/freshness gates pass. Otherwise return `NOT_COMPARABLE` and no aggregate numeric value. Never average raw rates or contract counts with unlike conventions.
+- Central metric registry fields: `metric_id`, unit, `formula_id/version`, rounding policy and `comparability_key`. Units 19 and 22 consume the same canonical definition.
+
+### 13.4 Capability, time and version evidence
+- Require a venue-specific versioned profile for each derivatives metric/market type. Missing profile => `PROFILE_REQUIRED`, fail-closed. Capability `SUPPORTED` requires `capability_evidence` bound to venue × capability × `exchange_profile_version` × tested SHA × date; changed profile or expired evidence returns to `UNTESTED`. Revalidation interval is `OWNER_DECISION_REQUIRED`.
+- Inject a clock provider for deterministic tests. Keep source timestamp, receive timestamp, evaluation `as_of` and monotonic elapsed durations distinct. Freshness/clock-skew thresholds are owner decisions.
+- Internal payloads and AI read tools include `exchange_profile_version`, `formula_version`, `contract_version`, `tool_contract_version`, source/state, units, timestamps, integrity and explicit limitations. AI tools are read-only.
+
+### 13.5 Historical integrity and operational isolation
+- Historical queries return the integrity/freshness state applicable to each observation; never backfill a current healthy state over historical gaps.
+- Failures and rate limits are isolated per source × market × metric. Distinguish 429 `RATE_LIMITED`, 403 `ACCESS_DENIED`, and 451 `GEO_BLOCKED`; 429 is never geo-blocked. Respect `Retry-After` and bounded backoff through the existing rate limiter. Do not bypass restrictions.
+- Resync/retry, freshness, clock-skew, request-budget and retention limits remain `OWNER_DECISION_REQUIRED`. Expose read-only health/reject/stale/rate-limit metrics and safe structured logs.
+- Tests use recorded per-venue payloads and standard-library deterministic property/fuzz loops; no new dependencies and no weakening of Unit 02 schema/migration tests.
+
+### 13.6 Legacy rows and storage migration
+- Forward-only migration 007+ may add explicit semantic/provenance columns only after the migration ADR is approved. Migrations 001–006 remain immutable.
+- Rows created before migration 007 default to `integrity_status=LEGACY_UNVERIFIED`; do not fabricate source_id, event ID, sequence, epoch, contract size, funding population or settlement semantics. Preserve `origin=ADAPTER_REQUIRED` until verified provenance is available.
+- Snapshot/history storage, retention, and reuse of summary tables remain owner decisions. No guessed retention policy or unbounded writes.
