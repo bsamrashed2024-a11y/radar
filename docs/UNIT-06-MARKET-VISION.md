@@ -150,3 +150,25 @@ The historical archive is not exhaustive: exact historical unit catalogue and so
 
 ## 10. Change control
 Any new source, symbol, cadence, provider, API field, storage contract, attribution rule or UI behavior must be additive, tested and documented. Do not remove existing source adapters or replace one provider with another without an approved decision and compatibility evidence.
+
+
+## 11. Deployment architecture correction — production display remains BLOCKED
+
+A final review of the actual deployment workflow found an important gap that supersedes any interpretation of U06-11 as proof that the public price cards work on the deployed GitHub Pages site:
+
+- The repository workflow .github/workflows/static.yml uploads only ./frontend to GitHub Pages. GitHub Pages serves static files; it does not run the Python/FastAPI application.
+- The price widget uses an absolute same-origin API path, /api/v1/markets/metals/spot/{symbol}. That route exists only in backend/radar/api.py and is served by FastAPI. It is not created by the static Pages workflow.
+- Therefore the successful Pages workflow run 51904105384 proves that the static frontend artifact was published on main SHA 7d89e9e..., but it does NOT prove that the price-card API exists at the deployed Pages origin. The cards will not receive prices from that static deployment unless a compatible backend/API origin is provisioned and the frontend routing is configured for it.
+- The Chromium Playwright test passed against the FastAPI-served app in CI. It proves browser behavior in that test environment, not production GitHub Pages + API integration.
+
+### Corrected status
+- Source ingestion implementation and provider evidence: COMPLETE for the configured, partial scope.
+- FastAPI endpoint and PWA integration: IMPLEMENTED + TESTED when the app is run through FastAPI (run command: uvicorn main:app --app-dir backend).
+- GitHub Pages static frontend publication: WORKFLOW SUCCESS.
+- Public deployed price-card end-to-end availability: BLOCKED / NOT VERIFIED because the deployed static origin has no FastAPI backend route.
+- Overall Unit 06 public-release acceptance: BLOCKED until a no-cost backend hosting/routing decision is approved and deployed, then a real browser smoke test is run against the deployed URL.
+
+### Required closure action
+Choose and approve a free backend deployment/routing architecture compatible with FREE-FIRST. Do not silently add a paid host, expose a provider key, change the frontend to an unverified direct-provider call, or claim that GitHub Pages runs FastAPI. After approval: deploy the FastAPI API on the selected free service, configure the frontend API origin safely, add a health/API deployment check to CI, run live five-symbol validation and a browser test against the actual public deployment, then append exact evidence here and in the ledger.
+
+This correction is authoritative over the earlier broad wording in section 9 and U06-11: implementation is complete locally/CI, but Unit 06 is not fully closed for public production display yet.
