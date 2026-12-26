@@ -165,7 +165,19 @@ def build_session(*, market_id: str, source_id: str, connection_epoch: str) -> B
 
 
 def accept_snapshot(session: BookSession, payload: dict) -> None:
-    update_id, book = parse_snapshot(payload)
+    # Invalidate the previous trusted book before parsing an incoming snapshot.
+    # A malformed replacement snapshot must never leave stale depth readable.
+    session.integrity = BookIntegrity.SYNCING
+    session.reason = "snapshot_validation_in_progress"
+    session.book = None
+    session.last_sequence = None
+    session.checksum_status = "UNVERIFIED"
+    try:
+        update_id, book = parse_snapshot(payload)
+    except Exception:
+        session.integrity = BookIntegrity.GAP_DETECTED
+        session.reason = "snapshot_rejected"
+        raise
     session.accept_snapshot(
         str(update_id),
         [(format(level.price, "f"), format(level.quantity, "f")) for level in book.bids],
