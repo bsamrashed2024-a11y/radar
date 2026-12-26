@@ -459,7 +459,7 @@ def test_migration_008_preserves_legacy_funding_kind_as_unclassified(tmp_path):
     from radar.db.migrations import reset_and_apply
     from radar.db.connection import open_connection
     path = tmp_path / "migration-008.db"
-    assert reset_and_apply(str(path)) == [1, 2, 3, 4, 5, 6, 7, 8]
+    assert reset_and_apply(str(path)) == [1, 2, 3, 4, 5, 6, 7, 8, 9]
     conn = open_connection(path)
     columns = {row["name"]: row for row in conn.execute("PRAGMA table_info(funding_observations)")}
     assert columns["rate_kind"]["dflt_value"] == "'UNCLASSIFIED'"
