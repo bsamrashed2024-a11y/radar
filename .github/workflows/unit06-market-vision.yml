@@ -23,7 +23,7 @@ on:
   workflow_dispatch:
     inputs:
       run_live:
-        description: "Run optional live provider checks (requires FRED_API_KEY and EIA_API_KEY secrets)"
+        description: "Run optional live provider checks (requires free EIA/FRED keys; MetalCharts key optional for non-gold metals)"
         required: false
         type: boolean
         default: false
@@ -175,6 +175,7 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/backend
           RADAR_RUN_LIVE_MARKET_TESTS: "1"
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          METALCHARTS_API_KEY: ${{ secrets.METALCHARTS_API_KEY }}
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
         run: pytest tests/test_integration_06.py -ra --tb=short --html=unit06-live-report.html --self-contained-html
       - name: Upload live provider report
