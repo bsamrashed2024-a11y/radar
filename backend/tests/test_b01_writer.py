@@ -13,7 +13,9 @@ def _seed(conn, market_type="spot"):
     now = "2026-12-27T00:00:00.000Z"
     conn.execute("INSERT INTO exchanges(id,ccxt_id,display_name,created_at) VALUES('binance','binance','Binance',?)", (now,))
     conn.execute("INSERT INTO data_sources(id,name,kind) VALUES('binance','Binance exchange','exchange')")
+    conn.execute("INSERT INTO data_sources(id,name,kind) VALUES('bybit','Bybit exchange','exchange')")
     conn.execute("INSERT INTO source_status(source_id,status,updated_at) VALUES('binance','ok',?)", (now,))
+    conn.execute("INSERT INTO source_status(source_id,status,updated_at) VALUES('bybit','ok',?)", (now,))
     conn.execute("INSERT INTO coins(id,symbol,name,created_at,updated_at) VALUES('btc','BTC','Bitcoin',?,?)", (now,now))
     conn.execute("INSERT INTO coins(id,symbol,name,created_at,updated_at) VALUES('usdt','USDT','Tether',?,?)", (now,now))
     conn.execute("""INSERT INTO markets(id,exchange_id,base_coin_id,quote_coin_id,symbol,market_type,created_at)
@@ -198,4 +200,18 @@ def test_writer_rejects_invalid_long_short_window(derivatives_writer_db):
             long_pct="50", short_pct="50", ratio="1", population_definition="accounts",
             source_ts=None, received_at="r", as_of="a", profile_version="p1",
             contract_version="c1", time_window_seconds=-1,
+        )
+
+
+def test_writer_rejects_source_from_different_exchange(writer_db):
+    writer = B01ObservationWriter(writer_db)
+    profile = VenueBookProfile("profile-v1", lambda old,new: True,
+        lambda snap,diff: True, lambda book,checksum: None)
+    session = BookSession("market-1", "bybit", "epoch", profile)
+    session.accept_snapshot("1", [("100","1")], [("101","1")])
+    with pytest.raises(B01WriteRejected, match="market_source_exchange_mismatch"):
+        writer.write_orderbook(
+            market_id="market-1", source_id="bybit", connection_epoch="epoch",
+            sequence_id="1", session=session, source_ts=None, received_at="r", as_of="a",
+            profile_version="profile-v1", contract_version="c1",
         )
