@@ -126,11 +126,13 @@ def _unwrap(exchange_id: str, payload: Any) -> dict:
                 raise ValueError("ambiguous_okx_orderbook_payload")
             return data[0]
     if exchange_id == "kraken":
-        if "bids" not in payload and "asks" not in payload:
-            candidates = [value for value in payload.values() if isinstance(value, dict)]
+        result = payload.get("result") if isinstance(payload.get("result"), dict) else payload
+        if "bids" not in result and "asks" not in result:
+            candidates = [value for value in result.values() if isinstance(value, dict)]
             if len(candidates) != 1:
                 raise ValueError("ambiguous_kraken_orderbook_payload")
             return candidates[0]
+        return result
     if exchange_id == "htx" and isinstance(payload.get("tick"), dict):
         return payload["tick"]
     if exchange_id == "bitget" and isinstance(payload.get("data"), dict):
