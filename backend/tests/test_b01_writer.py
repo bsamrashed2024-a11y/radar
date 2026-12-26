@@ -257,7 +257,7 @@ def test_leverage_writer_persists_reported_computed_and_unavailable_states(deriv
     )
     computed = derivatives_writer_db.execute(
         "SELECT status,value_decimal,formula_id,formula_version,freshness_policy_id,freshness_evidence_json "
-        "WHERE observation_id=?", (computed_id,)
+        "FROM leverage_observations WHERE observation_id=?", (computed_id,)
     ).fetchone()
     assert tuple(computed)[:5] == ("COMPUTED", "5", "margin-ratio", "1", "test-policy-v1")
     assert '"age_seconds":1.0' in computed["freshness_evidence_json"]
@@ -294,7 +294,7 @@ def test_leverage_writer_rejects_computed_value_without_freshness_policy(derivat
         writer.write_leverage(
             market_id="market-1", source_id="binance", connection_epoch="e",
             sequence_id="s2", status="COMPUTED", value="4", input_source_ids=["binance"],
-            formula_id="f1", formula_version="1",
+            formula_id="f1", formula_version="1", freshness_policy_id="test-policy-v1",
             source_timestamps={"binance": "2026-12-27T00:00:00Z"},
             source_ts=None, received_at="r", as_of="2026-12-27T00:00:01Z",
             profile_version="p1", contract_version="c1",
