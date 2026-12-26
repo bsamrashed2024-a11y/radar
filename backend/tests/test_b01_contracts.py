@@ -204,3 +204,25 @@ def test_leverage_requires_source_and_versioned_formula_provenance():
     assert leverage_result(venue_reported="3", as_of="t")["status"] == "UNAVAILABLE"
     assert leverage_result(computed="5", inputs_fresh=True, formula_id="f1",
                            formula_version="1", as_of="t", source_id="binance")["status"] == "COMPUTED"
+
+
+def test_rejected_replacement_snapshot_never_leaves_old_book_readable():
+    session = BookSession("m", "binance", "epoch-1", profile())
+    session.accept_snapshot("10", [("100","1")], [("101","1")], checksum="ok")
+    with pytest.raises(BookValidationError, match="snapshot_rejected"):
+        session.accept_snapshot("11", [("102","1")], [("101","1")], checksum="ok")
+    assert session.book is None
+    assert session.last_sequence is None
+    assert session.integrity is BookIntegrity.GAP_DETECTED
+
+
+def test_snapshot_requires_nonempty_sequence_and_checksum_verdict_type():
+    session = BookSession("m", "binance", "epoch-1", profile())
+    with pytest.raises(BookValidationError, match="snapshot_sequence_required"):
+        session.accept_snapshot("", [("100","1")], [("101","1")], checksum="ok")
+    invalid = VenueBookProfile("bad-verdict-v1", lambda a,b: True, lambda a,b: True,
+                               lambda book, checksum: 1)
+    session = BookSession("m", "binance", "epoch-1", invalid)
+    with pytest.raises(BookValidationError, match="invalid_checksum_verdict"):
+        session.accept_snapshot("1", [("100","1")], [("101","1")])
+    assert session.integrity is BookIntegrity.UNVERIFIED and session.book is None
