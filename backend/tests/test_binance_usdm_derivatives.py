@@ -67,6 +67,8 @@ def test_open_interest_preserves_unspecified_native_units_and_explicit_value_cur
     assert historical.observation.raw_unit == "OTHER"
     assert historical.provider_notional_raw == Decimal("176196512.12")
     assert historical.notional_currency is None
+    assert historical.observation.provider_notional == Decimal("176196512.12")
+    assert historical.observation.notional_currency is None
 
     explicitly_typed = parse_open_interest_history({
         "symbol": "BTCUSDT", "sumOpenInterest": "20403.123",
