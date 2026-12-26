@@ -78,3 +78,17 @@ Append a dated evidence row after every execution batch. Never overwrite prior o
 - **Reports:** [main baseline HTML](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51846547123/artifacts/17870889760) and [A0a regression HTML](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51846547123/artifacts/17870934983).
 - **Scope:** A0a is validated on `chore/a0a-governance-baseline` only. No merge to `main`; no local workstation state is asserted.
 - **Warnings:** pytest-asyncio configuration deprecation and GitHub Actions Node 20 deprecation were informational and did not fail the run.
+
+
+## H-01 PR #15 evidence — 2026-12-26
+
+- **Validated PR head:** `84bf1815cd14578112366f0fc8ba4b8cec068909` (PR #15; base `main @ cec9d30cea2819a94770e13ebf415f46e1c237ee`).
+- **A0a Governance Gate:** [run 51989603047](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51989603047) — completed **success**. Job `governance-and-regression` passed exact-base resolution, D6 guard, isolated fixtures, governance validation, report uploads, and final integrity checks. Raw job log retrieved: exact-main retrospective regression **465 passed, 27 skipped**; PR-head deterministic regression **465 passed, 27 skipped**; D6 PASS.
+  - [Main-baseline HTML artifact 17928725692](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51989603047/artifacts/17928725692)
+  - [PR-head HTML artifact 17927524930](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51989603047/artifacts/17927524930)
+- **A0b HTTP Status Policy:** [run 51989603016](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51989603016) — completed **success**. Raw job log retrieved: focused policy suite **155 passed**; full deterministic regression **465 passed, 27 skipped**.
+  - [Regression HTML artifact 17927647769](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51989603016/artifacts/17927647769)
+- **A0c Source Provenance Gate:** [run 51989603026](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51989603026) — completed **success**. Raw job log retrieved: focused provenance suite **18 passed**; full deterministic regression **465 passed, 27 skipped**.
+  - [Regression HTML artifact 17928256249](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51989603026/artifacts/17928256249)
+- **Evidence distinction:** the three check-run conclusions and the raw test totals above are supported by retrieved GitHub Actions job logs; they are not inferred from the green check-run badges alone. The 27 skipped tests in each full regression are opt-in live-provider tests and are **not passes**; these runs do not prove continuous live-provider connectivity.
+- **Scope qualification:** these runs validate the code at PR head `84bf1815`. This ledger entry is a subsequent documentation-only evidence record; it does not retroactively change the tested code tree. The resulting ledger commit must receive its own A0a governance/integrity check before H-01 is recommended for final acceptance.
