@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Iterable, Any
+from typing import Iterable, Any, AsyncIterator\nimport asyncio\nimport json\nimport httpx\nimport websockets
 
 from radar.b01.liquidity import (
     BookSession, BookIntegrity, BookValidationError, Level, NormalizedBook,
@@ -219,3 +219,53 @@ def classify_http_error(status_code: int, retry_after: str | None = None) -> str
     if status_code >= 400:
         return "ERROR"
     return "CONNECTED"
+
+
+class BinanceSpotDepthAdapter:
+    """Unauthenticated Binance SPOT depth transport, not auto-enabled by StreamEngine."""
+    rest_base = "https://api.binance.com"
+    ws_base = "wss://stream.binance.com:9443/ws"
+
+    async def fetch_snapshot(self, symbol: str, *, limit: int,
+                             client: httpx.AsyncClient | None = None) -> dict:
+        if not symbol or not symbol.replace("/", "").isalnum():
+            raise ValueError("invalid_binance_symbol")
+        limit = validate_snapshot_limit(limit)
+        params = {"symbol": symbol.replace("/", "").upper(), "limit": limit}
+        if client is not None:
+            response = await client.get(f"{self.rest_base}/api/v3/depth", params=params)
+            return self._snapshot_response(response)
+        async with httpx.AsyncClient(timeout=10.0) as owned_client:
+            response = await owned_client.get(f"{self.rest_base}/api/v3/depth", params=params)
+            return self._snapshot_response(response)
+
+    @staticmethod
+    def _snapshot_response(response: httpx.Response) -> dict:
+        if response.status_code >= 400:
+            state = classify_http_error(response.status_code, response.headers.get("Retry-After"))
+            raise BinanceHttpStateError(state, response.status_code,
+                                        response.headers.get("Retry-After"))
+        payload = response.json()
+        parse_snapshot(payload)
+        return payload
+
+    def depth_stream_url(self, symbol: str, *, update_speed: str = "100ms") -> str:
+        if update_speed not in {"100ms", "1000ms"}:
+            raise ValueError("unsupported_depth_update_speed")
+        normalized = symbol.replace("/", "").lower()
+        if not normalized.isalnum():
+            raise ValueError("invalid_binance_symbol")
+        return f"{self.ws_base}/{normalized}@depth@{update_speed}"
+
+    async def events(self, symbol: str, stop: asyncio.Event, *,
+                     connect=websockets.connect,
+                     update_speed: str = "100ms") -> AsyncIterator[BinanceDepthEvent]:
+        url = self.depth_stream_url(symbol, update_speed=update_speed)
+        async with connect(url, ping_interval=20, ping_timeout=30,
+                           close_timeout=5, max_queue=256) as websocket:
+            while not stop.is_set():
+                raw = await websocket.recv()
+                if isinstance(raw, bytes):
+                    raw = raw.decode("utf-8")
+                payload = json.loads(raw)
+                yield parse_depth_event(payload, expected_symbol=symbol)
