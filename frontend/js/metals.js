@@ -1,6 +1,8 @@
 const API_BASE = '/api/v1/markets/metals/spot/';
-const REFRESH_MS = 30_000;
-const MAX_AGE_MS = 90_000;
+const SNAPSHOT_URL = new URL('../data/metals.json', import.meta.url);
+const REFRESH_MS = 300_000;
+const API_MAX_AGE_MS = 90_000;
+const SNAPSHOT_MAX_AGE_MS = 900_000;
 const METALS = [
   { symbol: 'XAU', name: 'الذهب', unit: 'دولار / أونصة تروي' },
   { symbol: 'XAG', name: 'الفضة', unit: 'دولار / أونصة تروي' },
@@ -19,9 +21,65 @@ function formatTime(value) {
   }).format(new Date(value));
 }
 
+function normalizeQuote(quote, metal, maxAgeMs) {
+  if (!quote || quote.symbol !== metal.symbol || quote.currency !== 'USD' ||
+      quote.source_id !== 'gold_api' || !Number.isFinite(Number(quote.price)) ||
+      Number(quote.price) <= 0 || typeof quote.updatedAt !== 'string') {
+    throw new Error('invalid_quote');
+  }
+  const timestamp = Date.parse(quote.updatedAt);
+  const age = Date.now() - timestamp;
+  if (!Number.isFinite(timestamp) || age < -60_000) throw new Error('invalid_timestamp');
+  if (age > maxAgeMs) throw new Error('stale_quote');
+  return { ...quote, price: Number(quote.price), updatedAt: timestamp };
+}
+
+async function fetchApiQuote(metal) {
+  const response = await fetch(API_BASE + encodeURIComponent(metal.symbol), {
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(10_000),
+    cache: 'no-store',
+  });
+  if (!response.ok) throw new Error(response.status === 503 ? 'unavailable' : 'http_error');
+  return normalizeQuote(await response.json(), metal, API_MAX_AGE_MS);
+}
+
+async function fetchSnapshot() {
+  const response = await fetch(SNAPSHOT_URL, {
+    headers: { Accept: 'application/json' },
+    cache: 'no-store',
+  });
+  if (!response.ok) throw new Error('snapshot_unavailable');
+  const snapshot = await response.json();
+  if (snapshot.schema_version !== 1 || snapshot.source_id !== 'gold_api' ||
+      snapshot.update_interval_seconds !== 300 || snapshot.max_age_seconds !== 900 ||
+      !snapshot.quotes || typeof snapshot.quotes !== 'object') {
+    throw new Error('invalid_snapshot');
+  }
+  const generatedAt = Date.parse(snapshot.generated_at);
+  const snapshotAge = Date.now() - generatedAt;
+  if (!Number.isFinite(generatedAt) || snapshotAge < -60_000 ||
+      snapshotAge > SNAPSHOT_MAX_AGE_MS) {
+    throw new Error('stale_snapshot');
+  }
+  const quotes = new Map();
+  for (const metal of METALS) {
+    const raw = snapshot.quotes[metal.symbol];
+    if (raw?.status !== 'available') continue;
+    try {
+      quotes.set(metal.symbol, normalizeQuote(raw, metal, SNAPSHOT_MAX_AGE_MS));
+    } catch {
+      // A bad or stale individual symbol remains unavailable; never synthesize it.
+    }
+  }
+  return { quotes, generatedAt };
+}
+
 function renderCard(metal, quote, error) {
   if (!quote) {
-    const message = error === 'stale_quote' ? 'السعر قديم — مخفي' : 'السعر غير متاح أو تجاوز حد الحداثة';
+    const message = error === 'stale_quote' || error === 'stale_snapshot'
+      ? 'السعر قديم — مخفي'
+      : 'السعر غير متاح أو تجاوز حد الحداثة';
     return `<article class="metal-tile unavailable">
       <div class="metal-name">${metal.name}</div>
       <div class="metal-price">—</div><div class="metal-unit">${message}</div>
@@ -30,32 +88,13 @@ function renderCard(metal, quote, error) {
   const price = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 2, maximumFractionDigits: 4,
   }).format(quote.price);
+  const delivery = quote.delivery === 'snapshot' ? 'لقطة مجدولة' : 'من المصدر';
   return `<article class="metal-tile">
     <div class="metal-name">${metal.name}</div>
     <div class="metal-price" dir="ltr">${price} <small>USD</small></div>
-    <div class="metal-unit">${metal.unit}</div>
+    <div class="metal-unit">${metal.unit} · ${delivery}</div>
     <div class="metal-time">تحديث المصدر: ${formatTime(quote.updatedAt)}</div>
   </article>`;
-}
-
-async function fetchQuote(metal) {
-  const response = await fetch(API_BASE + encodeURIComponent(metal.symbol), {
-    headers: { Accept: 'application/json' },
-    signal: AbortSignal.timeout(10_000),
-    cache: 'no-store',
-  });
-  if (!response.ok) throw new Error(response.status === 503 ? 'unavailable' : 'http_error');
-  const quote = await response.json();
-  if (quote.symbol !== metal.symbol || quote.currency !== 'USD' ||
-      quote.source_id !== 'gold_api' || !Number.isFinite(Number(quote.price)) ||
-      Number(quote.price) <= 0 || typeof quote.updatedAt !== 'string') {
-    throw new Error('invalid_quote');
-  }
-  const timestamp = Date.parse(quote.updatedAt);
-  const age = Date.now() - timestamp;
-  if (!Number.isFinite(timestamp) || age < -60_000) throw new Error('invalid_timestamp');
-  if (age > MAX_AGE_MS) throw new Error('stale_quote');
-  return { ...quote, price: Number(quote.price), updatedAt: timestamp };
 }
 
 async function refresh(root) {
@@ -66,25 +105,42 @@ async function refresh(root) {
   const updated = root.querySelector('#metals-updated');
   if (status) {
     status.className = 'status-badge pending';
-    status.textContent = 'جارٍ التحديث';
+    status.textContent = 'جارٍ التحقق من الأسعار';
   }
   try {
-    const rows = await Promise.all(METALS.map(async metal => {
-      try { return { metal, quote: await fetchQuote(metal) }; }
+    const apiRows = await Promise.all(METALS.map(async metal => {
+      try { return { metal, quote: await fetchApiQuote(metal) }; }
       catch (error) { return { metal, error: error?.message || 'unavailable' }; }
     }));
+    let snapshot = null;
+    if (apiRows.some(row => !row.quote)) {
+      try { snapshot = await fetchSnapshot(); } catch { snapshot = null; }
+    }
+    const rows = apiRows.map(row => {
+      if (row.quote) return { ...row, quote: { ...row.quote, delivery: 'api' } };
+      const fallback = snapshot?.quotes.get(row.metal.symbol);
+      return fallback
+        ? { metal: row.metal, quote: { ...fallback, delivery: 'snapshot' } }
+        : { ...row, error: row.error || 'unavailable' };
+    });
     if (!root.isConnected) return;
     grid.innerHTML = rows.map(row => renderCard(row.metal, row.quote, row.error)).join('');
     const count = rows.filter(row => row.quote).length;
+    const snapshotCount = rows.filter(row => row.quote?.delivery === 'snapshot').length;
     if (status) {
-      status.className = `status-badge ${count === 5 ? 'online' : count ? 'pending' : 'offline'}`;
-      status.textContent = count === 5 ? 'الأسعار محدثة' : count ? `متاح ${count} من 5` : 'المصدر غير متاح';
+      status.className = `status-badge ${count === 5 && !snapshotCount ? 'online' : count ? 'pending' : 'offline'}`;
+      status.textContent = !count ? 'الأسعار غير متاحة'
+        : snapshotCount ? `تحديث مجدول عبر GitHub · ${count} من 5`
+          : 'الأسعار محدثة من المصدر';
     }
     const newest = rows.filter(row => row.quote)
       .reduce((max, row) => Math.max(max, row.quote.updatedAt), 0);
-    if (updated) updated.textContent = newest
-      ? `آخر تحديث من المصدر: ${formatTime(newest)}`
-      : 'لا توجد أسعار حديثة متاحة';
+    if (updated) {
+      const sourceTime = newest ? formatTime(newest) : 'لا توجد بيانات';
+      const snapshotTime = snapshotCount && snapshot?.generatedAt
+        ? ` · إنشاء اللقطة: ${formatTime(snapshot.generatedAt)}` : '';
+      updated.textContent = `آخر تحديث من المصدر: ${sourceTime}${snapshotTime}`;
+    }
   } catch {
     if (root.isConnected) {
       if (status) {
