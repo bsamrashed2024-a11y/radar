@@ -259,7 +259,7 @@ def test_binance_fixture_verified_is_not_live_supported():
     path = Path(__file__).resolve().parents[1] / "radar" / "b01" / "profiles" / "registry.json"
     registry = validate_profile_registry(json.loads(path.read_text(encoding="utf-8")))
     assert registry["binance"]["orderbook"] == "FIXTURE_VERIFIED"
-    assert registry["binance"]["derivatives"] == "ADAPTER_REQUIRED"
+    assert registry["binance"]["derivatives"] == "READY_FOR_TEST"
 
 
 @pytest.mark.asyncio
@@ -391,7 +391,7 @@ def test_invalid_checksum_verdict_on_diff_invalidates_previous_book():
     session = BookSession("m", "binance", "e", p)
     session.accept_snapshot("1", [("100","1")], [("101","1")])
     with pytest.raises(BookValidationError, match="invalid_checksum_verdict"):
-        session.apply_diff("2", [("100.5","1")], [])
+        session.apply_diff("2", [("100.5","1")], [("101","1")])
     assert session.book is None
     assert session.integrity is BookIntegrity.UNVERIFIED
 
