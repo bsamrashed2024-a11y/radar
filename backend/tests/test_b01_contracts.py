@@ -118,7 +118,7 @@ def test_b01_migration_is_additive_and_preserves_legacy_primary_keys(tmp_path):
     from radar.db.migrations import reset_and_apply
     from radar.db.connection import open_connection
     db_path = tmp_path / "b01.db"
-    assert reset_and_apply(str(db_path)) == [1, 2, 3, 4, 5, 6, 7]
+    assert reset_and_apply(str(db_path)) == [1, 2, 3, 4, 5, 6, 7, 8]
     conn = open_connection(db_path)
     expected_pk = {
         "orderbook_snapshots": ["market_id", "ts_utc"],
