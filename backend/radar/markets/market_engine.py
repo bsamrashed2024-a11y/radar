@@ -190,7 +190,7 @@ class MarketEngine:
                 status = self._status_for_error(exc)
                 source_outcomes[source_id] = status
                 source_errors[source_id] = str(exc)
-                if status in {"rate_limited", "geo_blocked", "credentials_missing", "needs_adapter"}:
+                if status in {"rate_limited", "geo_blocked", "access_denied", "credentials_missing", "needs_adapter"}:
                     blocked_sources[source_id] = status
                 self.repo.log_ingestion(
                     source_id=source_id, instrument_id=instrument.id,
