@@ -69,6 +69,74 @@ class B01ObservationWriter:
         if row["market_type"] != "spot":
             raise B01WriteRejected("unit_07_accepts_spot_only")
 
+    def write_rest_snapshot(self, *, market_id: str, source_id: str,
+                            connection_epoch: str, snapshot,
+                            received_at: str, as_of: str,
+                            contract_version: str,
+                            connection_health: str = "CONNECTED",
+                            origin: str = "LIVE", data_state: str = "PARTIAL") -> str:
+        self._validate(source_id=source_id, origin=origin, data_state=data_state)
+        if not received_at or not as_of:
+            raise B01WriteRejected("observation_timestamps_required")
+        self._market_is_spot(market_id, source_id)
+        self._validate_identity(
+            connection_epoch, snapshot.provider_snapshot_ref or "REST_SNAPSHOT",
+            snapshot.profile_version, contract_version,
+        )
+        if snapshot.exchange_id != source_id:
+            raise B01WriteRejected("rest_snapshot_source_mismatch")
+        if connection_health != "CONNECTED":
+            raise B01WriteRejected("connection_not_healthy_for_rest_snapshot")
+        if snapshot.integrity_status != "UNVERIFIED" or snapshot.checksum_status not in {"UNSUPPORTED", "UNVERIFIED"}:
+            raise B01WriteRejected("rest_snapshot_integrity_must_remain_unverified")
+        if data_state != "PARTIAL":
+            raise B01WriteRejected("rest_snapshot_must_remain_partial")
+        if isinstance(snapshot.depth_limit, bool) or not isinstance(snapshot.depth_limit, int) or snapshot.depth_limit <= 0:
+            raise B01WriteRejected("positive_rest_snapshot_depth_limit_required")
+        book = snapshot.book
+        if book is None or not book.bids or not book.asks:
+            raise B01WriteRejected("rest_snapshot_book_required")
+        observation_id = str(uuid4())
+        with self._transaction():
+            self.conn.execute(
+                """INSERT INTO orderbook_rest_observations(
+                    observation_id,market_id,source_id,connection_epoch,provider_snapshot_ref,
+                    source_ts,received_at,as_of,depth_limit,connection_health,
+                    integrity_status,checksum_status,exchange_profile_version,contract_version,
+                    top_bid_price,top_bid_quantity,top_ask_price,top_ask_quantity,origin,data_state)
+                   VALUES(?,?,?,?,?,?,?,?,?,'CONNECTED','UNVERIFIED',?,?,?,?,?,?,?,?,?)""",
+                (observation_id, market_id, source_id, connection_epoch,
+                 snapshot.provider_snapshot_ref, snapshot.source_ts, received_at, as_of,
+                 snapshot.depth_limit, snapshot.checksum_status, snapshot.profile_version,
+                 contract_version, canonical_decimal(book.best_bid),
+                 canonical_decimal(book.bids[0].quantity), canonical_decimal(book.best_ask),
+                 canonical_decimal(book.asks[0].quantity), origin, data_state),
+            )
+            self.conn.executemany(
+                """INSERT INTO orderbook_rest_observation_levels(
+                    observation_id,side,level_index,price_decimal,quantity_decimal)
+                   VALUES(?,?,?,?,?)""",
+                [(observation_id, side, index, canonical_decimal(level.price),
+                  canonical_decimal(level.quantity))
+                 for side, levels in (("BID", book.bids), ("ASK", book.asks))
+                 for index, level in enumerate(levels)],
+            )
+            self.conn.execute(
+                """INSERT INTO orderbook_stream_state(
+                    market_id,source_id,metric_id,connection_epoch,connection_health,
+                    integrity_status,last_sequence_id,last_source_ts,reason_code,updated_at)
+                   VALUES(?,?,'orderbook_rest',?,'CONNECTED','UNVERIFIED',NULL,?,
+                          'rest_snapshot_no_continuity_proof',?)
+                   ON CONFLICT(market_id,source_id,metric_id) DO UPDATE SET
+                    connection_epoch=excluded.connection_epoch,
+                    connection_health=excluded.connection_health,
+                    integrity_status=excluded.integrity_status,
+                    last_sequence_id=NULL,last_source_ts=excluded.last_source_ts,
+                    reason_code=excluded.reason_code,updated_at=excluded.updated_at""",
+                (market_id, source_id, connection_epoch, snapshot.source_ts, as_of),
+            )
+        return observation_id
+
     def write_orderbook(self, *, market_id: str, source_id: str,
                         connection_epoch: str, sequence_id: str,
                         session: BookSession, source_ts: str | None,
