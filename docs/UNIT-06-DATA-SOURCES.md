@@ -108,3 +108,14 @@ This run validates the EIA, FRED and Yahoo probes at the recorded time. It does 
 Provider references:
 - https://metalcharts.org/metals-api/docs (API response contract, free-tier quota and attribution)
 - https://api.metalcharts.org/v1/gold (keyless gold endpoint)
+
+
+## Gold API price-card display adapter — separate UI source
+
+- The home-screen cards for XAU, XAG, XPT, XPD and HG use Gold API as a separate display source. These quotes are not attributed to MetalCharts and do not replace the Unit 06 MetalCharts ingestion adapter or its stored observations.
+- Browser code calls only the same-origin Radar endpoint `GET /api/v1/markets/metals/spot/{symbol}`. The FastAPI entry point is `backend/main.py` (run from the repository root with `uvicorn main:app --app-dir backend`). The same FastAPI app also serves the PWA from `frontend/`, so local/self-hosted use has one origin and needs no separate CORS or reverse-proxy configuration. A production reverse proxy may sit in front of this single app; do not point the browser directly at the provider.
+- The backend fetches `https://api.gold-api.com/price/{symbol}`, normalizes the quote, and validates symbol, USD currency, positive finite price, timezone-aware provider timestamp and freshness. Quotes older than 90 seconds or malformed responses are rejected with HTTP 503; provider errors are not leaked to the browser.
+- The provider documents approximately 30-second source updates. The browser polls the backend every 30 seconds and labels this periodic refresh, not tick-by-tick streaming. It shows the provider timestamp in Asia/Aden time and the actual Gold API attribution.
+- Gold API is keyless for current-price endpoints; no secret or paid API is required. The browser never receives provider credentials. The five symbols are requested concurrently, remaining below the documented six-request-per-second rate limit under a single refresh.
+- Gold API display data is a presentation feed. It is not silently merged into the MetalCharts/EIA/FRED/Yahoo ingestion records, is not an official exchange benchmark, and must not be substituted for futures or local dealer prices.
+- Deterministic tests cover symbol/currency/price/timestamp validation, stale rejection and HTTP response behavior. Static CI alone does not prove provider reachability or quote accuracy.

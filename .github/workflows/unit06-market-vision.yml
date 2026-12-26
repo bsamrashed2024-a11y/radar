@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "backend/radar/markets/**"
+      - "backend/radar/api.py"
+      - "backend/main.py"
+      - "backend/tests/test_gold_api_endpoint.py"
       - "backend/radar/db/**"
       - "backend/tests/test_unit_06.py"
       - "backend/tests/test_unit_02.py"
@@ -12,6 +15,8 @@ on:
       - "backend/requirements.txt"
       - "backend/tests/test_integration_06.py"
       - "docs/UNIT-06-DATA-SOURCES.md"
+      - "frontend/js/**"
+      - "frontend/css/**"
       - ".github/workflows/unit06-market-vision.yml"
   push:
     branches:
@@ -37,6 +42,107 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+
+  frontend-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend test dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+      - name: Validate frontend JavaScript syntax
+        run: |
+          find frontend/js -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Verify live metals widget contracts
+        run: |
+          grep -q "api/v1/markets/metals/spot/" frontend/js/metals.js
+          grep -q "REFRESH_MS = 30_000" frontend/js/metals.js
+          grep -q "MAX_AGE_MS = 90_000" frontend/js/metals.js
+          grep -q "https://gold-api.com" frontend/js/views/home.js
+          grep -q "XPT" frontend/js/metals.js
+          grep -q "GoldApiSource" backend/radar/api.py
+          grep -q "gold_api_stale_quote" backend/radar/markets/source_gold_api.py
+      - name: Test backend Gold API endpoint
+        working-directory: backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
+        run: pytest tests/test_gold_api_endpoint.py -q --tb=short
+      - name: Install browser test runtime
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Run real-browser PWA smoke test
+        run: |
+          uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8000/health >/dev/null; then break; fi
+            sleep 1
+          done
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from datetime import datetime, timezone
+          import json
+
+          errors = []
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page(service_workers="block")
+              page.on("pageerror", lambda error: errors.append(str(error)))
+              def mock_quote(route):
+                  symbol = route.request.url.rsplit("/", 1)[-1]
+                  route.fulfill(status=200, content_type="application/json", body=json.dumps({
+                      "symbol": symbol, "currency": "USD", "price": 1234.56,
+                      "updatedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                      "source_id": "gold_api"
+                  }))
+              page.route("**/api/v1/markets/metals/spot/**", mock_quote)
+              page.goto("http://127.0.0.1:8000/#/home", wait_until="networkidle")
+              page.locator("#metals-grid .metal-tile").nth(4).wait_for()
+              assert page.locator("#metals-grid .metal-tile").count() == 5
+              assert page.locator("#metals-status").get_attribute("role") == "status"
+              assert page.locator("#metals-status").get_attribute("aria-live") == "polite"
+              assert page.locator("#metals-grid").get_attribute("aria-live") is None
+              assert page.get_by_text("الأسعار محدثة").count() == 1
+              assert not errors, errors
+              browser.close()
+          PY
+  gold-api-live-smoke:
+    # Informational reachability probe; provider availability is external to Radar.
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Probe all five public Gold API symbols
+        run: |
+          python - <<'PY'
+          import json, math, urllib.request
+          from datetime import datetime, timezone
+
+          for symbol in ("XAU", "XAG", "XPT", "XPD", "HG"):
+              request = urllib.request.Request(
+                  f"https://api.gold-api.com/price/{symbol}",
+                  headers={"Accept": "application/json", "User-Agent": "Radar-Unit06-Live-Probe"}
+              )
+              with urllib.request.urlopen(request, timeout=10) as response:
+                  payload = json.loads(response.read().decode("utf-8"))
+              assert payload.get("symbol") == symbol, (symbol, "symbol mismatch")
+              assert payload.get("currency") == "USD", (symbol, "currency mismatch")
+              price = float(payload["price"])
+              assert math.isfinite(price) and price > 0, (symbol, "invalid price")
+              stamp = datetime.fromisoformat(payload["updatedAt"].replace("Z", "+00:00"))
+              assert stamp.tzinfo is not None, (symbol, "timestamp has no timezone")
+              age = (datetime.now(timezone.utc) - stamp.astimezone(timezone.utc)).total_seconds()
+              print(f"{symbol}: reachable; price valid; source age={age:.1f}s")
+          PY
+
   component-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
