@@ -44,6 +44,7 @@ def test_orderbook_writer_persists_exact_decimal_levels(writer_db):
         sequence_id="101", session=session, source_ts=None,
         received_at="2026-12-27T00:00:00Z", as_of="2026-12-27T00:00:01Z",
         profile_version="test-v1", contract_version="b01-v1",
+        observation_kind="SNAPSHOT", connection_health="CONNECTED",
     )
     row = writer_db.execute(
         "SELECT top_bid_price,top_ask_price,integrity_status,data_state FROM orderbook_observations WHERE observation_id=?",
@@ -67,6 +68,7 @@ def test_orderbook_writer_persists_exact_decimal_levels(writer_db):
             sequence_id="101", session=session, source_ts=None,
             received_at="2026-12-27T00:00:00Z", as_of="2026-12-27T00:00:01Z",
             profile_version="test-v1", contract_version="b01-v1",
+            observation_kind="SNAPSHOT", connection_health="CONNECTED",
         )
 
 
@@ -190,6 +192,7 @@ def test_writer_rejects_mismatched_profile_version(writer_db):
             market_id="market-1", source_id="binance", connection_epoch="e",
             sequence_id="1", session=session, source_ts=None, received_at="r", as_of="a",
             profile_version="different", contract_version="c1",
+            observation_kind="SNAPSHOT", connection_health="CONNECTED",
         )
 
 
@@ -215,4 +218,5 @@ def test_writer_rejects_source_from_different_exchange(writer_db):
             market_id="market-1", source_id="bybit", connection_epoch="epoch",
             sequence_id="1", session=session, source_ts=None, received_at="r", as_of="a",
             profile_version="profile-v1", contract_version="c1",
+            observation_kind="SNAPSHOT", connection_health="CONNECTED",
         )
