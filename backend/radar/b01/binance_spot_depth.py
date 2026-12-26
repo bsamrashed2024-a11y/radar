@@ -192,9 +192,10 @@ def apply_event(session: BookSession, event: BinanceDepthEvent) -> str:
 
 
 def reconcile_buffered_events(snapshot_payload: dict,
-                              buffered_events: Iterable[dict]) -> tuple[NormalizedBook, str]:
+                              buffered_events: Iterable[dict], *,
+                              expected_symbol: str | None = None) -> tuple[NormalizedBook, str]:
     snapshot_id, snapshot_book = parse_snapshot(snapshot_payload)
-    parsed = [parse_depth_event(event) for event in buffered_events]
+    parsed = [parse_depth_event(event, expected_symbol=expected_symbol) for event in buffered_events]
     parsed = [event for event in parsed if event.final_update_id > snapshot_id]
     diffs = [(event.sequence_id, event.bids, event.asks, None) for event in parsed]
     return reconcile_snapshot_and_diffs(
