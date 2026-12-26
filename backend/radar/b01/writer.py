@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from uuid import uuid4
+from uuid import uuid4\nfrom decimal import Decimal
 
 from radar.b01.decimal_utils import canonical_decimal
 from radar.b01.liquidity import NormalizedBook, BookIntegrity
@@ -151,7 +151,7 @@ class B01ObservationWriter:
         values = [None if v is None else canonical_decimal(v, non_negative=True)
                   for v in (long_pct, short_pct, ratio)]
         for pct in values[:2]:
-            if pct is not None and not (0 <= float(pct) <= 100):
+            if pct is not None and not (Decimal("0") <= Decimal(pct) <= Decimal("100")):
                 raise B01WriteRejected("percentage_out_of_range")
         observation_id = str(uuid4())
         with transaction(self.conn, immediate=True):
