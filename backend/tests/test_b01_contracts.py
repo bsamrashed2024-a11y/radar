@@ -84,8 +84,11 @@ def test_funding_interval_required_for_annualization():
 def test_open_interest_preserves_unit_and_notional_currency():
     oi = OpenInterestObservation.parse("123.4500", "CONTRACTS", "9876.5", "USD")
     assert oi.raw_value == Decimal("123.4500") and oi.raw_unit == "CONTRACTS"
-    with pytest.raises(ValueError, match="notional_currency_required"):
-        OpenInterestObservation.parse("10", "USD", "10")
+    untyped = OpenInterestObservation.parse("10", "OTHER", "10")
+    assert untyped.provider_notional == Decimal("10")
+    assert untyped.notional_currency is None
+    with pytest.raises(ValueError, match="open_interest_notional_value_required_for_currency"):
+        OpenInterestObservation.parse("10", "OTHER", None, "USDT")
 
 
 def test_comparability_blocks_mismatched_populations_and_units():
