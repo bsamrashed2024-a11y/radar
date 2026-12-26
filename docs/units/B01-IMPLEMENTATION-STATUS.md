@@ -2,7 +2,7 @@
 
 **Baseline:** `main @ f1c221288e8c66508e69558bdebf959021e66d46`
 **Prior merged PRs:** #24 (SQLite observation foundation), #25 (Binance Spot depth fixture profile)
-**Current implementation PR:** #28
+**Current implementation stack:** #28 (writer/adapter hardening), #29 (derivative schema semantics)
 **Status:** BUILD IN PROGRESS — Units 07 and 08 remain NO-GO
 **Policy:** BASELINE-MASTER-LOCKED + ADDITIVE ONLY; FREE-FIRST.
 
@@ -15,18 +15,20 @@
 - Binance Spot depth has a fixture-verified REST snapshot parser and WebSocket diff-depth adapter. It is not LIVE or SUPPORTED.
 - The ten-venue manifest is fail-closed: Binance Spot is FIXTURE_VERIFIED; the remaining nine order-book profiles remain PROFILE_REQUIRED.
 
-## Added in the current build PR
+## Added in current implementation stack
 
-- Writer now binds every observation to the market's declared exchange source; cross-exchange writes are rejected.
-- Duplicate observation identities are explicit failures; writes use a transaction wrapper and never silently replace prior observations.
+- Writer binds every observation to the market's declared exchange source; cross-exchange writes are rejected.
+- Duplicate observation identities are explicit failures; writes are transactional and never silently replace prior observations.
 - Order-book writes require explicit observation kind and connection health, and the session profile version must match the persisted version.
-- A failed replacement snapshot invalidates the previous book before validation; unsupported checksum verdicts remain UNSUPPORTED.
-- Until a freshness policy is owner-approved and measured, observation writers default DataState to PARTIAL rather than claiming LIVE.
-- Funding interval/convention and leverage provenance are strict; unknown funding interval cannot be annualized, and computed leverage requires source plus versioned formula metadata.
-- Binance USDⓈ-M public derivatives adapter parses settled funding history, raw open interest, global all-account long/short ratios and liquidation snapshot events.
-- Binance funding interval remains unknown unless symbol-specific fundingInfo provides it. Binance OI endpoints do not specify the native unit in the returned schema, so raw OI is stored as OTHER until contract metadata establishes the unit; provider value is not assigned a currency unless supplied explicitly.
+- A failed replacement snapshot invalidates the previous book before validation; unsupported or invalid checksum verdicts fail closed.
+- Binance Spot and USDⓈ-M WebSocket readers now respond to stop signals without waiting indefinitely for the next frame.
+- Until freshness is owner-approved and measured, observation writers default DataState to PARTIAL rather than claiming LIVE.
+- Funding observations explicitly distinguish SETTLED, PREDICTED and UNCLASSIFIED. Migration 008 leaves any pre-existing row UNCLASSIFIED rather than guessing.
+- Leverage observations persist VENUE_REPORTED, COMPUTED or UNAVAILABLE with source IDs, as_of, formula ID/version and reason. Computed leverage is rejected when input freshness is not established.
+- Binance USDⓈ-M public adapter parses settled funding history, raw open interest, global all-account long/short ratios and liquidation snapshot events.
+- Binance funding interval remains unknown unless symbol-specific fundingInfo provides it. Binance OI endpoints do not specify the native unit in the returned schema, so raw OI is stored as OTHER until contract metadata establishes the unit; provider notional is not assigned a currency unless supplied explicitly.
 - Binance liquidation snapshots are PARTIAL: the public stream reports only the largest liquidation order per symbol within each 1000 ms interval. No complete liquidation total is claimed.
-- All new adapter tests use recorded payload shapes and MockTransport; no API credentials or paid services are required.
+- Adapter tests use payload fixtures and MockTransport; no API credentials or paid services are required.
 
 ## Explicitly not delivered / not LIVE
 
@@ -34,11 +36,11 @@
 - Binance USDⓈ-M derivatives parsing is fixture-tested but is not yet wired into a production collection/persistence worker. It is READY_FOR_TEST only, not SUPPORTED.
 - The other nine venues remain ADAPTER_REQUIRED for derivatives; their order-book profiles remain PROFILE_REQUIRED.
 - No production bounded resync worker, approved freshness/clock thresholds, retention/compaction policy, request-budget scheduler or capability-evidence revalidation scheduler is enabled.
-- No venue-reported leverage adapter or calibrated computed leverage is enabled.
+- No venue-reported leverage adapter or calibrated computed leverage is enabled; the schema and writer can represent those states without inventing values.
 - No complete liquidation event tape, total liquidation-volume metric, or predicted funding claim is made.
 - No production public API or Radar AI tool is added.
 - No live continuity, live freshness or continuous-stream claim is made.
-- PostgreSQL/Supabase migration is not included; migration 007 remains SQLite-only.
+- PostgreSQL/Supabase migrations are not included; migrations 007–008 remain SQLite-only.
 
 ## Acceptance gates still open
 
@@ -49,4 +51,4 @@
 5. Unit 07 and Unit 08 separate acceptance matrices, evidence reports, known limitations and exact tested SHAs.
 6. Explicit owner approval remains required for numeric freshness, depth, slippage, resync, clock-skew, retention, request-budget and capability-revalidation thresholds.
 
-A passing CI run on this PR is necessary but not sufficient to close either unit. Skipped optional-live tests are not passes.
+A passing CI run on the current stack is necessary but not sufficient to close either unit. Skipped optional-live tests are not passes.
