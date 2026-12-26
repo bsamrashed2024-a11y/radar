@@ -1,43 +1,150 @@
-# Simple workflow for deploying static content to GitHub Pages
+# GitHub Pages deployment with a validated, scheduled metals snapshot.
 name: Deploy static content to Pages
 
 on:
-  # Runs on pushes targeting the default branch
   push:
     branches: ["main"]
-
-  # Allows you to run this workflow manually from the Actions tab
+  schedule:
+    # GitHub may delay scheduled runs; the frontend enforces a 15-minute expiry.
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
   deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build validated metals snapshot
+        run: |
+          python - <<'PY'
+          import json
+          import math
+          import os
+          import urllib.request
+          from datetime import datetime, timezone
+
+          symbols = ("XAU", "XAG", "XPT", "XPD", "HG")
+          now = datetime.now(timezone.utc)
+          snapshot = {
+              "schema_version": 1,
+              "source_id": "gold_api",
+              "generated_at": now.isoformat().replace("+00:00", "Z"),
+              "update_interval_seconds": 300,
+              "max_age_seconds": 900,
+              "quotes": {},
+          }
+
+          for symbol in symbols:
+              try:
+                  request = urllib.request.Request(
+                      f"https://api.gold-api.com/price/{symbol}",
+                      headers={
+                          "Accept": "application/json",
+                          "User-Agent": "Radar-Metals-Scheduled-Snapshot/1.0",
+                      },
+                  )
+                  with urllib.request.urlopen(request, timeout=12) as response:
+                      payload = json.loads(response.read().decode("utf-8"))
+
+                  if payload.get("symbol") != symbol or payload.get("currency") != "USD":
+                      raise ValueError("identity_or_currency_mismatch")
+
+                  price = float(payload["price"])
+                  if not math.isfinite(price) or price <= 0:
+                      raise ValueError("invalid_price")
+
+                  raw_stamp = payload["updatedAt"]
+                  stamp = datetime.fromisoformat(raw_stamp.replace("Z", "+00:00"))
+                  if stamp.tzinfo is None:
+                      raise ValueError("timestamp_without_timezone")
+                  age = (now - stamp.astimezone(timezone.utc)).total_seconds()
+                  if age < -60 or age > 900:
+                      raise ValueError("source_quote_outside_freshness_window")
+
+                  snapshot["quotes"][symbol] = {
+                      "symbol": symbol,
+                      "currency": "USD",
+                      "price": price,
+                      "updatedAt": stamp.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+                      "source_id": "gold_api",
+                      "status": "available",
+                  }
+                  print(f"{symbol}: valid source quote; age={age:.1f}s")
+              except Exception as exc:
+                  # Do not publish exception details or fabricate a replacement value.
+                  snapshot["quotes"][symbol] = {
+                      "symbol": symbol,
+                      "status": "unavailable",
+                      "error": type(exc).__name__,
+                  }
+                  print(f"{symbol}: unavailable ({type(exc).__name__})")
+
+          available = sum(
+              1 for quote in snapshot["quotes"].values()
+              if quote.get("status") == "available"
+          )
+          os.makedirs("frontend/data", exist_ok=True)
+          with open("frontend/data/metals.json", "w", encoding="utf-8") as output:
+              json.dump(snapshot, output, ensure_ascii=False, separators=(",", ":"))
+              output.write("\n")
+
+          print(f"Snapshot generated: {available}/5 symbols available")
+          if available == 0:
+              raise SystemExit("No valid metals quotes; refusing to deploy an empty snapshot.")
+          PY
+
+      - name: Validate generated snapshot contract
+        run: |
+          python - <<'PY'
+          import json
+          from datetime import datetime, timezone
+
+          with open("frontend/data/metals.json", encoding="utf-8") as source:
+              data = json.load(source)
+          assert data["schema_version"] == 1
+          assert data["source_id"] == "gold_api"
+          assert data["update_interval_seconds"] == 300
+          assert data["max_age_seconds"] == 900
+          assert set(data["quotes"]) == {"XAU", "XAG", "XPT", "XPD", "HG"}
+          generated = datetime.fromisoformat(data["generated_at"].replace("Z", "+00:00"))
+          assert generated.tzinfo is not None
+          for symbol, quote in data["quotes"].items():
+              assert quote["symbol"] == symbol
+              if quote["status"] == "available":
+                  assert quote["currency"] == "USD"
+                  assert quote["source_id"] == "gold_api"
+                  assert float(quote["price"]) > 0
+                  datetime.fromisoformat(quote["updatedAt"].replace("Z", "+00:00"))
+          PY
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
           path: './frontend'
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
