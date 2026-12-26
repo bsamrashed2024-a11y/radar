@@ -19,6 +19,7 @@ on:
       - feature/unit06-energy-prices
     paths:
       - "backend/**"
+      - "docs/UNIT-06-DATA-SOURCES.md"
       - ".github/workflows/unit06-market-vision.yml"
   workflow_dispatch:
     inputs:
