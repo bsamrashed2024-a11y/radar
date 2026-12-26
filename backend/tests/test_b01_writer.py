@@ -250,13 +250,16 @@ def test_leverage_writer_persists_reported_computed_and_unavailable_states(deriv
     computed_id = writer.write_leverage(
         **common, sequence_id="computed-1", status="COMPUTED", value="5",
         input_source_ids=["binance"], formula_id="margin-ratio", formula_version="1",
-        inputs_fresh=True,
+        freshness_policy_id="test-policy-v1",
+        source_timestamps={"binance": "2026-12-27T00:00:00Z"},
+        freshness_max_age_seconds={"binance": 60},
     )
     computed = derivatives_writer_db.execute(
-        "SELECT status,value_decimal,formula_id,formula_version FROM leverage_observations "
+        "SELECT status,value_decimal,formula_id,formula_version,freshness_policy_id,freshness_evidence_json "
         "WHERE observation_id=?", (computed_id,)
     ).fetchone()
-    assert tuple(computed) == ("COMPUTED", "5", "margin-ratio", "1")
+    assert tuple(computed)[:5] == ("COMPUTED", "5", "margin-ratio", "1", "test-policy-v1")
+    assert '"age_seconds":1.0' in computed["freshness_evidence_json"]
 
     unavailable_id = writer.write_leverage(
         **common, sequence_id="unavailable-1", status="UNAVAILABLE", value=None,
@@ -271,13 +274,43 @@ def test_leverage_writer_persists_reported_computed_and_unavailable_states(deriv
 
 def test_leverage_writer_rejects_computed_value_with_stale_inputs(derivatives_writer_db):
     writer = B01ObservationWriter(derivatives_writer_db)
-    with pytest.raises(B01WriteRejected, match="computed_leverage_inputs_not_fresh"):
+    with pytest.raises(B01WriteRejected, match="computed_leverage_inputs_stale"):
         writer.write_leverage(
             market_id="market-1", source_id="binance", connection_epoch="e",
             sequence_id="s1", status="COMPUTED", value="4", input_source_ids=["binance"],
-            formula_id="f1", formula_version="1", inputs_fresh=False,
-            source_ts=None, received_at="r", as_of="a", profile_version="p1",
-            contract_version="c1",
+            formula_id="f1", formula_version="1", freshness_policy_id="test-policy-v1",
+            source_timestamps={"binance": "2026-12-26T23:59:00Z"},
+            freshness_max_age_seconds={"binance": 30},
+            source_ts=None, received_at="2026-12-27T00:00:00Z",
+            as_of="2026-12-27T00:00:01Z", profile_version="p1", contract_version="c1",
+        )
+
+
+def test_leverage_writer_rejects_computed_value_without_freshness_policy(derivatives_writer_db):
+    writer = B01ObservationWriter(derivatives_writer_db)
+    with pytest.raises(B01WriteRejected, match="computed_leverage_freshness_policy_required"):
+        writer.write_leverage(
+            market_id="market-1", source_id="binance", connection_epoch="e",
+            sequence_id="s2", status="COMPUTED", value="4", input_source_ids=["binance"],
+            formula_id="f1", formula_version="1",
+            source_timestamps={"binance": "2026-12-27T00:00:00Z"},
+            freshness_max_age_seconds={"binance": 30},
+            source_ts=None, received_at="r", as_of="2026-12-27T00:00:01Z",
+            profile_version="p1", contract_version="c1",
+        )
+
+
+def test_leverage_writer_rejects_future_input_timestamp(derivatives_writer_db):
+    writer = B01ObservationWriter(derivatives_writer_db)
+    with pytest.raises(B01WriteRejected, match="leverage_input_timestamp_in_future"):
+        writer.write_leverage(
+            market_id="market-1", source_id="binance", connection_epoch="e",
+            sequence_id="s3", status="COMPUTED", value="4", input_source_ids=["binance"],
+            formula_id="f1", formula_version="1", freshness_policy_id="test-policy-v1",
+            source_timestamps={"binance": "2026-12-27T00:00:02Z"},
+            freshness_max_age_seconds={"binance": 30},
+            source_ts=None, received_at="r", as_of="2026-12-27T00:00:01Z",
+            profile_version="p1", contract_version="c1",
         )
 
 
