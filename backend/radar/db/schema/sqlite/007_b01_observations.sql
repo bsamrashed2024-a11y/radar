@@ -144,7 +144,7 @@ CREATE TABLE liquidation_events (
   origin TEXT NOT NULL CHECK (origin IN ('LIVE','MOCK','TEST_FIXTURE','ADAPTER_REQUIRED')),
   data_state TEXT NOT NULL CHECK (data_state IN ('LIVE','DELAYED','PARTIAL','MOCK','TEST_FIXTURE','ADAPTER_REQUIRED','UNAVAILABLE')),
   UNIQUE(source_id, dedupe_key),
-  UNIQUE(source_id, provider_event_id)
+  UNIQUE(source_id, market_id, provider_event_id)
 );
 CREATE INDEX idx_liquidation_events_market_time ON liquidation_events(market_id, source_event_ts);
 
