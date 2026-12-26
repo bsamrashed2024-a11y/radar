@@ -133,7 +133,7 @@ def test_b01_migration_is_additive_and_preserves_legacy_primary_keys(tmp_path):
     names = {r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert {"orderbook_observations", "orderbook_observation_levels", "orderbook_stream_state",
             "funding_observations", "open_interest_observations", "long_short_observations",
-            "liquidation_events", "capability_evidence"} <= names
+            "liquidation_events", "capability_evidence", "leverage_observations"} <= names
     conn.close()
 
 
