@@ -296,7 +296,6 @@ def test_leverage_writer_rejects_computed_value_without_freshness_policy(derivat
             sequence_id="s2", status="COMPUTED", value="4", input_source_ids=["binance"],
             formula_id="f1", formula_version="1",
             source_timestamps={"binance": "2026-12-27T00:00:00Z"},
-            freshness_max_age_seconds={"binance": 30},
             source_ts=None, received_at="r", as_of="2026-12-27T00:00:01Z",
             profile_version="p1", contract_version="c1",
         )
@@ -312,7 +311,6 @@ def test_leverage_writer_rejects_future_input_timestamp(derivatives_writer_db):
             sequence_id="s3", status="COMPUTED", value="4", input_source_ids=["binance"],
             formula_id="f1", formula_version="1", freshness_policy_id="test-policy-v1",
             source_timestamps={"binance": "2026-12-27T00:00:02Z"},
-            freshness_max_age_seconds={"binance": 30},
             source_ts=None, received_at="r", as_of="2026-12-27T00:00:01Z",
             profile_version="p1", contract_version="c1",
         )
