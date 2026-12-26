@@ -10,12 +10,13 @@ from radar.markets.source_yahoo import YahooSource, SourceUnavailable as YahooUn
 from radar.markets.source_fred import FredSource, SourceUnavailable as FredUnavailable
 from radar.markets.source_eia import EiaSource, SourceUnavailable as EiaUnavailable
 from radar.markets.source_goldprice import GoldPriceSource, SourceUnavailable as GoldPriceUnavailable
+from radar.markets.source_metalcharts import MetalChartsSource, SourceUnavailable as MetalChartsUnavailable
 
 
 class MarketEngine:
     """Collects external observations; analysis and recommendations are out of scope."""
 
-    def __init__(self, conn, *, registry=None, yahoo=None, fred=None, eia=None, goldprice=None):
+    def __init__(self, conn, *, registry=None, yahoo=None, fred=None, eia=None, goldprice=None, metalcharts=None):
         self.conn = conn
         self.registry = registry or InstrumentRegistry()
         self.repo = MarketDataRepo(conn)
@@ -24,9 +25,10 @@ class MarketEngine:
         self.fred = fred or FredSource()
         self.eia = eia or EiaSource()
         self.goldprice = goldprice or GoldPriceSource()
+        self.metalcharts = metalcharts or MetalChartsSource()
 
     def close(self):
-        for source in (self.yahoo, self.fred, self.eia, self.goldprice):
+        for source in (self.yahoo, self.fred, self.eia, self.goldprice, self.metalcharts):
             close = getattr(source, "close", None)
             if close:
                 close()
@@ -106,6 +108,21 @@ class MarketEngine:
                         totals["ohlcv_written"] += 1
                         received += 1
                         written += 1
+                elif source_id == "metalcharts":
+                    data = self.metalcharts.fetch_spot(instrument.source_symbol)
+                    if not data.get("source_ts") or not data.get("received_at"):
+                        raise ValueError("provider_source_timestamp_missing")
+                    fetch_latency_ms = data.get("fetch_latency_ms")
+                    self.repo.save_quote(instrument.id, {
+                        "source_id": source_id, "source_ts": data["source_ts"],
+                        "received_at": data["received_at"], "price": data["price"],
+                        "fetch_latency_ms": fetch_latency_ms, "is_realtime": False,
+                        "is_revised": False, "is_derived": False,
+                        "source_reliability": instrument.reliability,
+                    })
+                    totals["quotes_written"] += 1
+                    received += 1
+                    written += 1
                 elif source_id == "goldprice_dev":
                     data = self.goldprice.fetch_spot(instrument.source_symbol)
                     if data.get("cache_hit"):
@@ -169,7 +186,7 @@ class MarketEngine:
                     records_received=received, records_written=written,
                     details={"fetch_latency_ms": fetch_latency_ms}
                     if fetch_latency_ms is not None else None)
-            except (YahooUnavailable, FredUnavailable, EiaUnavailable, GoldPriceUnavailable, ValueError, RuntimeError) as exc:
+            except (YahooUnavailable, FredUnavailable, EiaUnavailable, GoldPriceUnavailable, MetalChartsUnavailable, ValueError, RuntimeError) as exc:
                 status = self._status_for_error(exc)
                 source_outcomes[source_id] = status
                 source_errors[source_id] = str(exc)
