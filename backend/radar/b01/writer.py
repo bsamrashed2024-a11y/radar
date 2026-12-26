@@ -65,7 +65,7 @@ class B01ObservationWriter:
                         received_at: str, as_of: str, profile_version: str,
                         contract_version: str, observation_kind: str = "SNAPSHOT",
                         connection_health: str = "CONNECTED",
-                        origin: str = "LIVE", data_state: str = "LIVE") -> str:
+                        origin: str = "LIVE", data_state: str = "PARTIAL") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
         if not received_at or not as_of:
             raise B01WriteRejected("observation_timestamps_required")
@@ -132,7 +132,7 @@ class B01ObservationWriter:
                       observation: FundingObservation, source_ts: str | None,
                       received_at: str, as_of: str, profile_version: str,
                       contract_version: str, origin: str = "LIVE",
-                      data_state: str = "LIVE") -> str:
+                      data_state: str = "PARTIAL") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
         if not received_at or not as_of:
             raise B01WriteRejected("observation_timestamps_required")
@@ -159,7 +159,7 @@ class B01ObservationWriter:
                             observation: OpenInterestObservation, source_ts: str | None,
                             received_at: str, as_of: str, profile_version: str,
                             contract_version: str, origin: str = "LIVE",
-                            data_state: str = "LIVE", comparability_key: dict | None = None) -> str:
+                            data_state: str = "PARTIAL", comparability_key: dict | None = None) -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
         if not received_at or not as_of:
             raise B01WriteRejected("observation_timestamps_required")
@@ -202,7 +202,7 @@ class B01ObservationWriter:
                          profile_version: str, contract_version: str,
                          time_window_seconds: int | None = None,
                          comparability_key: dict | None = None,
-                         origin: str = "LIVE", data_state: str = "LIVE") -> str:
+                         origin: str = "LIVE", data_state: str = "PARTIAL") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
         if not received_at or not as_of:
             raise B01WriteRejected("observation_timestamps_required")
@@ -243,7 +243,7 @@ class B01ObservationWriter:
                           side: str, amount, amount_unit: str, price=None,
                           dedupe_method_version: str, profile_version: str,
                           contract_version: str, integrity_status: str = "SYNCED",
-                          origin: str = "LIVE", data_state: str = "LIVE") -> str:
+                          origin: str = "LIVE", data_state: str = "PARTIAL") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
         if not received_at or not source_event_ts:
             raise B01WriteRejected("observation_timestamps_required")
