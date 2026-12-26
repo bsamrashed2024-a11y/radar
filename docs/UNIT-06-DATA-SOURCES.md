@@ -119,3 +119,12 @@ Provider references:
 - Gold API is keyless for current-price endpoints; no secret or paid API is required. The browser never receives provider credentials. The five symbols are requested concurrently, remaining below the documented six-request-per-second rate limit under a single refresh.
 - Gold API display data is a presentation feed. It is not silently merged into the MetalCharts/EIA/FRED/Yahoo ingestion records, is not an official exchange benchmark, and must not be substituted for futures or local dealer prices.
 - Deterministic tests cover symbol/currency/price/timestamp validation, stale rejection and HTTP response behavior. Static CI alone does not prove provider reachability or quote accuracy.
+
+
+## M-01 — independent external-market provenance gate
+
+- `backend/radar/quality/external_origin.py` defines `ExternalDataGate` and a separate `ExternalOrigin` classification for Unit 06 external-market observations. It does not change, wrap, weaken, or bypass the crypto `DataGate` in `quality/origin.py`.
+- Before any future API/UI binding of `external_quotes`, the read boundary must call `ExternalDataGate.validate_quote` and reject the record unless origin is explicitly `LIVE`, the instrument is active and enabled, the source-to-instrument mapping exists, and `market_source_status` is `ok` with a fresh timezone-aware `checked_at`.
+- The gate requires timezone-aware provider and receive timestamps, rejects material future-clock skew, requires an explicit positive `max_age_seconds` policy, rejects stale observations, and validates finite positive price, optional bid/ask ordering, and optional reliability in the inclusive range 0–1.
+- Missing reliability remains unknown (`None`); it is not silently converted to a score. A configured instrument with no provider-specific freshness limit is not displayable through this gate.
+- This PR adds the contract and focused deterministic tests only. It does not bind `external_quotes` to the frontend, alter exchange crypto ingestion, or claim that a provider is live merely because a unit test passes. The caller must classify the result from the actual adapter outcome and supply the provider-specific freshness limit.
