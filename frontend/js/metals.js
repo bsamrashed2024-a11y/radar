@@ -21,7 +21,7 @@ function formatTime(value) {
 
 function renderCard(metal, quote, error) {
   if (!quote) {
-    const message = error === 'stale_quote' ? 'السعر قديم — مخفي' : 'السعر غير متاح';
+    const message = error === 'stale_quote' ? 'السعر قديم — مخفي' : 'السعر غير متاح أو تجاوز حد الحداثة';
     return `<article class="metal-tile unavailable">
       <div class="metal-name">${metal.name}</div>
       <div class="metal-price">—</div><div class="metal-unit">${message}</div>
