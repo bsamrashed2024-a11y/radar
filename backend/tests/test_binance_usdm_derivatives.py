@@ -269,3 +269,17 @@ async def test_liquidation_stream_stop_signal_interrupts_blocked_receive():
     stop.set()
     with pytest.raises(StopAsyncIteration):
         await asyncio.wait_for(pending, timeout=1)
+
+
+def test_open_interest_native_units_remain_unspecified_without_contract_metadata():
+    current = parse_open_interest({
+        "symbol": "BTCUSDT", "openInterest": "123.456", "time": 1_700_000_000_000,
+    })
+    historical = parse_open_interest_history({
+        "symbol": "BTCUSDT", "sumOpenInterest": "123.456",
+        "sumOpenInterestValue": "987654.321", "timestamp": 1_700_000_000_000,
+    })
+    assert current.observation.raw_unit == "OTHER"
+    assert historical.observation.raw_unit == "OTHER"
+    assert historical.notional_currency is None
+    assert historical.provider_notional_raw == Decimal("987654.321")
