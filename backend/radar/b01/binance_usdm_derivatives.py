@@ -171,10 +171,14 @@ def parse_open_interest_history(payload: dict, *, notional_currency: str | None 
     # it does not specify native units here. Preserve the quantity as OTHER.
     # Provider value is retained only with an explicit currency from contract
     # metadata; never silently label it USD/USDT.
-    observation = OpenInterestObservation.parse(canonical_decimal(raw), "OTHER")
+    typed_currency = notional_currency if notional is not None else None
+    observation = OpenInterestObservation.parse(
+        canonical_decimal(raw), "OTHER",
+        provider_notional=canonical_decimal(notional) if notional is not None and typed_currency else None,
+        notional_currency=typed_currency if typed_currency else None,
+    )
     return BinanceOpenInterestRecord(
-        symbol, observation, timestamp, _iso_utc(timestamp), notional,
-        notional_currency if notional is not None else None,
+        symbol, observation, timestamp, _iso_utc(timestamp), notional, typed_currency,
     )
 
 
