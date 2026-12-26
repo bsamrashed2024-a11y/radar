@@ -153,3 +153,21 @@ def test_liquidity_metric_registry_and_metrics_are_exact():
     assert compute_depth_metrics(book)["unit"] == "QUOTE_CURRENCY"
     assert compute_slippage(book, "1000", side="BUY")["status"] == "insufficient_depth"
     assert METRIC_REGISTRY["spread_bps"].formula_version == "1"
+
+
+def test_resync_reconciles_only_contiguous_profiled_diff_chain():
+    from radar.b01.liquidity import reconcile_snapshot_and_diffs
+    book, last = reconcile_snapshot_and_diffs(
+        profile(), "100", [("100", "1")], [("101", "1")],
+        [("101", [("100.5", "1")], [("101.5", "1")], "ok"),
+         ("102", [("100.6", "1")], [("101.6", "1")], "ok")],
+        checksum="ok",
+    )
+    assert last == "102" and book.best_bid == Decimal("100.6")
+    with pytest.raises(BookValidationError, match="sequence_gap"):
+        reconcile_snapshot_and_diffs(
+            profile(), "100", [("100", "1")], [("101", "1")],
+            [("101", [("100.5", "1")], [("101.5", "1")], "ok"),
+             ("103", [("100.6", "1")], [("101.6", "1")], "ok")],
+            checksum="ok",
+        )
