@@ -50,11 +50,14 @@ jobs:
           find frontend/js -type f -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Verify live metals widget contracts
         run: |
-          grep -q "api.gold-api.com/price/" frontend/js/router.js
-          grep -q "METAL_REFRESH_MS = 30_000" frontend/js/router.js
-          grep -q "METAL_MAX_AGE_MS = 90_000" frontend/js/router.js
+          grep -q "api/v1/markets/metals/spot/" frontend/js/metals.js
+          grep -q "REFRESH_MS = 30_000" frontend/js/metals.js
+          grep -q "MAX_AGE_MS = 90_000" frontend/js/metals.js
           grep -q "https://gold-api.com" frontend/js/views/home.js
-          grep -q "XPT" frontend/js/router.js
+          grep -q "XPT" frontend/js/metals.js
+          grep -q "GoldApiSource" backend/radar/api.py
+          grep -q "gold_api_stale_quote" backend/radar/markets/source_gold_api.py
+          pytest -q backend/tests/test_gold_api_endpoint.py
   component-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
