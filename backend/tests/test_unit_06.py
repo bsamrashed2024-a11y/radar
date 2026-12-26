@@ -1082,11 +1082,11 @@ def test_unit06_migration_keeps_nine_external_tables_after_additive_b01(db):
     expected_b01_tables = {
         "orderbook_observations", "orderbook_observation_levels", "orderbook_stream_state",
         "funding_observations", "open_interest_observations", "long_short_observations",
-        "liquidation_events", "capability_evidence",
+        "liquidation_events", "capability_evidence", "leverage_observations",
     }
-    assert len(rows) == 66
+    assert len(rows) == 67
     assert len(expected_new_tables) == 9
-    assert len(expected_b01_tables) == 8
+    assert len(expected_b01_tables) == 9
     assert expected_new_tables <= tables
     assert expected_b01_tables <= tables
     macro_revision = {row["name"]: row for row in db.execute("PRAGMA table_info(macro_data)")}
