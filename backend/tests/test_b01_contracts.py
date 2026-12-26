@@ -99,7 +99,7 @@ def test_comparability_blocks_mismatched_populations_and_units():
 
 def test_leverage_never_invents_missing_inputs():
     assert leverage_result(computed="5", inputs_fresh=False, formula_id="f1", as_of="t")['status'] == "UNAVAILABLE"
-    assert leverage_result(venue_reported="3", as_of="t")['status'] == "VENUE_REPORTED"
+    assert leverage_result(venue_reported="3", as_of="t", source_id="binance")['status'] == "VENUE_REPORTED"
 
 
 def test_exchange_profile_requires_explicit_protocol_details():
