@@ -245,7 +245,7 @@ class B01ObservationWriter:
                           contract_version: str, integrity_status: str = "SYNCED",
                           origin: str = "LIVE", data_state: str = "LIVE") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
-        if not received_at or not as_of or not source_event_ts:
+        if not received_at or not source_event_ts:
             raise B01WriteRejected("observation_timestamps_required")
         self._market_is_derivative(market_id, source_id)
         if side not in {"LONG", "SHORT"}:
