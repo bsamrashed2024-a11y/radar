@@ -89,3 +89,17 @@
   border-radius: var(--r-md); padding: var(--sp-3); margin-top: var(--sp-3);
 }
 .note::before { content: '⚠️ '; }
+
+
+.metals-intro { color: var(--text-dim); font-size: .78rem; margin: -4px 0 12px; }
+.metals-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.metal-tile { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-elev-2); }
+.metal-name { color: var(--text-dim); font-size: .8rem; margin-bottom: 5px; }
+.metal-price { color: var(--green); font-size: 1.08rem; font-weight: 800; white-space: nowrap; }
+.metal-price small { color: var(--text-dim); font-size: .65rem; }
+.metal-unit, .metal-time { color: var(--text-muted); font-size: .67rem; margin-top: 4px; }
+.metal-tile.unavailable .metal-price { color: var(--text-muted); }
+.metals-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; color: var(--text-dim); font-size: .72rem; margin-top: 12px; }
+.metals-disclaimer { color: var(--text-muted); font-size: .68rem; line-height: 1.6; margin-top: 10px; }
+.metals-loading { grid-column: 1 / -1; }
+@media (min-width: 460px) { .metals-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
