@@ -130,7 +130,7 @@ jobs:
               assert page.locator("#metals-status").get_attribute("aria-live") == "polite"
               assert page.locator("#metals-grid").get_attribute("aria-live") is None
               assert page.get_by_text("تحديث مجدول عبر GitHub · 5 من 5").count() == 1
-              assert page.locator("#metals-grid .metal-tile").first.inner_text().contains("لقطة مجدولة")
+              assert "لقطة مجدولة" in page.locator("#metals-grid .metal-tile").first.inner_text()
               assert not errors, errors
               browser.close()
           PY
