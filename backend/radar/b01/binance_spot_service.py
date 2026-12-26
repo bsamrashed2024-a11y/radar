@@ -182,10 +182,12 @@ class BinanceSpotBookCollector:
             snapshot_sequence = session.last_sequence
             while True:
                 if overflow.is_set():
+                    session.integrity, session.reason, session.book = BookIntegrity.GAP_DETECTED, "diff_buffer_overflow", None
                     health, integrity, reason = "DEGRADED", "GAP_DETECTED", "diff_buffer_overflow"
                     break
                 event = await self._next_event(queue, stop, reader_done)
                 if overflow.is_set():
+                    session.integrity, session.reason, session.book = BookIntegrity.GAP_DETECTED, "diff_buffer_overflow", None
                     health, integrity, reason = "DEGRADED", "GAP_DETECTED", "diff_buffer_overflow"
                     break
                 if event is None:
