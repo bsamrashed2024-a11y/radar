@@ -98,7 +98,7 @@ def test_comparability_blocks_mismatched_populations_and_units():
 
 
 def test_leverage_never_invents_missing_inputs():
-    assert leverage_result(computed="5", inputs_fresh=False, formula_id="f1", as_of="t")['status'] == "UNAVAILABLE"
+    assert leverage_result(computed="5", formula_id="f1", as_of="t")['status'] == "UNAVAILABLE"
     assert leverage_result(venue_reported="3", as_of="t", source_id="binance")['status'] == "VENUE_REPORTED"
 
 
@@ -354,8 +354,24 @@ def test_funding_annualization_rejects_unknown_convention():
 
 def test_leverage_requires_source_and_versioned_formula_provenance():
     assert leverage_result(venue_reported="3", as_of="t")["status"] == "UNAVAILABLE"
-    assert leverage_result(computed="5", inputs_fresh=True, formula_id="f1",
-                           formula_version="1", as_of="t", source_id="binance")["status"] == "COMPUTED"
+    result = leverage_result(
+        computed="5", formula_id="f1", formula_version="1",
+        as_of="2026-12-27T00:00:01Z", source_id="binance",
+        input_source_ids=["binance"], freshness_policy_id="test-policy-v1",
+        source_timestamps={"binance": "2026-12-27T00:00:00Z"},
+        freshness_max_age_seconds={"binance": 60},
+    )
+    assert result["status"] == "COMPUTED"
+    assert result["freshness_evidence"][0]["age_seconds"] == 1.0
+    stale = leverage_result(
+        computed="5", formula_id="f1", formula_version="1",
+        as_of="2026-12-27T00:00:01Z", source_id="binance",
+        input_source_ids=["binance"], freshness_policy_id="test-policy-v1",
+        source_timestamps={"binance": "2026-12-26T23:59:00Z"},
+        freshness_max_age_seconds={"binance": 30},
+    )
+    assert stale["status"] == "UNAVAILABLE"
+    assert stale["reason_code"] == "stale_source"
 
 
 def test_rejected_replacement_snapshot_never_leaves_old_book_readable():
