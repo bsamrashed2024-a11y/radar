@@ -1,4 +1,4 @@
-const CACHE = 'radar-v0.1.0';
+const CACHE = 'radar-v0.1.1';
 const ASSETS = [
   './', './index.html', './manifest.json',
   './css/tokens.css', './css/base.css', './css/app.css',
