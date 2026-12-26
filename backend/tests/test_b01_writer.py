@@ -46,12 +46,13 @@ def test_orderbook_writer_persists_exact_decimal_levels(writer_db):
         profile_version="test-v1", contract_version="b01-v1",
     )
     row = writer_db.execute(
-        "SELECT top_bid_price,top_ask_price,integrity_status FROM orderbook_observations WHERE observation_id=?",
+        "SELECT top_bid_price,top_ask_price,integrity_status,data_state FROM orderbook_observations WHERE observation_id=?",
         (obs_id,),
     ).fetchone()
     assert row["top_bid_price"] == "100.0000000001"
     assert row["top_ask_price"] == "101.0000000001"
     assert row["integrity_status"] == "SYNCED"
+    assert row["data_state"] == "PARTIAL"
     assert writer_db.execute(
         "SELECT COUNT(*) FROM orderbook_observation_levels WHERE observation_id=?", (obs_id,)
     ).fetchone()[0] == 2
@@ -115,10 +116,10 @@ def test_derivatives_writer_persists_semantics_and_rejects_replay(derivatives_wr
     funding = FundingObservation.parse("0.0001", 28800, "SIMPLE_PER_INTERVAL")
     funding_id = writer.write_funding(**common, observation=funding)
     row = derivatives_writer_db.execute(
-        "SELECT funding_rate_decimal,funding_interval_seconds,funding_convention "
+        "SELECT funding_rate_decimal,funding_interval_seconds,funding_convention,data_state "
         "FROM funding_observations WHERE observation_id=?", (funding_id,)
     ).fetchone()
-    assert tuple(row) == ("0.0001", 28800, "SIMPLE_PER_INTERVAL")
+    assert tuple(row) == ("0.0001", 28800, "SIMPLE_PER_INTERVAL", "PARTIAL")
     with pytest.raises(B01WriteRejected, match="duplicate_observation_identity"):
         writer.write_funding(**common, observation=funding)
 
