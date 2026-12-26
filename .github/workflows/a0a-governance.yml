@@ -58,7 +58,11 @@ jobs:
           HEAD_BRANCH: ${{ github.head_ref }}
         run: |
           if [ "$EVENT_NAME" = "push" ] || [ "$HEAD_BRANCH" = "fix/h01-main-pull-request-governance" ]; then
+            if [ "${{ github.event_name }}" = "push" ] || [ "${{ github.head_ref }}" = "fix/h01-main-pull-request-governance" ]; then
             python scripts/d6_guard.py --base "$BASE_REF" --a0a
+          else
+            python scripts/d6_guard.py --base "$BASE_REF"
+          fi
           else
             python scripts/d6_guard.py --base "$BASE_REF"
           fi
