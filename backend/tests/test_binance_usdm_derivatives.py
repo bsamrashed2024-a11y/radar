@@ -1,4 +1,5 @@
 from decimal import Decimal
+import asyncio
 
 import httpx
 import pytest
@@ -15,6 +16,7 @@ from radar.b01.binance_usdm_derivatives import (
     parse_open_interest,
     parse_open_interest_history,
     period_seconds,
+    normalize_symbol,
 )
 
 
@@ -106,6 +108,7 @@ def test_liquidation_stream_is_explicitly_sampled_partial_and_market_scoped():
         "st": 1,
     }, market_id="binance-btcusdt-swap", amount_unit="BASE_ASSET")
     assert record.side == "LONG"
+    assert record.side_mapping_method == "opposite_order_side_v1"
     assert record.order_side == "SELL"
     assert record.amount == Decimal("0.014")
     assert record.amount_unit == "BASE_ASSET"
@@ -223,3 +226,46 @@ async def test_public_derivatives_transport_preserves_retry_after_and_rate_limit
         await client.aclose()
     assert error.value.state == "RATE_LIMITED"
     assert error.value.retry_after == "7"
+
+
+def test_symbol_normalization_handles_ccxt_settlement_suffix_and_rejects_unicode():
+    assert normalize_symbol("BTC/USDT:USDT") == "BTCUSDT"
+    with pytest.raises(ValueError, match="invalid_binance_symbol"):
+        normalize_symbol("ＢＴＣＵＳＤＴ")
+
+
+def test_liquidation_symbol_type_rejects_boolean_one():
+    payload = {
+        "e": "forceOrder", "E": 1_700_000_000_000,
+        "o": {"s": "BTCUSDT", "S": "SELL", "l": "1", "ap": "65000", "T": 1_700_000_000_000},
+        "st": True,
+    }
+    with pytest.raises(BinanceDerivativesProtocolError, match="not_usdm_liquidation_event"):
+        parse_liquidation_event(payload, market_id="m", amount_unit="BASE_ASSET")
+
+
+@pytest.mark.asyncio
+async def test_liquidation_stream_stop_signal_interrupts_blocked_receive():
+    class FakeWebSocket:
+        async def recv(self):
+            await asyncio.sleep(30)
+
+    class FakeConnection:
+        async def __aenter__(self):
+            return FakeWebSocket()
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+
+    def fake_connect(*args, **kwargs):
+        return FakeConnection()
+
+    stop = asyncio.Event()
+    stream = BinanceUSDMDerivativesAdapter().liquidation_events(
+        stop, amount_unit="BASE_ASSET", market_id_by_symbol={"BTC/USDT:USDT": "m"},
+        connect=fake_connect,
+    )
+    pending = asyncio.create_task(stream.__anext__())
+    await asyncio.sleep(0)
+    stop.set()
+    with pytest.raises(StopAsyncIteration):
+        await asyncio.wait_for(pending, timeout=1)
