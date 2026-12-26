@@ -59,7 +59,8 @@ class MarketDataRepo:
                  instrument.source_reference, 1, now),
             )
 
-    def save_quote(self, instrument_id: str, observation: dict, *, source_id: str | None = None) -> None:
+    def save_quote(self, instrument_id: str, observation: dict, *, source_id: str | None = None,
+                   origin: str = "ADAPTER_REQUIRED") -> None:
         row = normalize_observation(observation)
         source = source_id or row["source_id"]
         try:
@@ -85,8 +86,8 @@ class MarketDataRepo:
             """INSERT INTO external_quotes
             (id,instrument_id,source_id,source_ts,received_at,price,bid,ask,volume,
              data_age_seconds,fetch_latency_ms,is_realtime,is_revised,is_derived,
-             clock_skew_suspected,source_reliability,conflicting_sources)
-            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+             clock_skew_suspected,source_reliability,conflicting_sources,origin)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             ON CONFLICT(instrument_id,source_id,source_ts) DO UPDATE SET
               received_at=excluded.received_at, price=excluded.price, bid=excluded.bid,
               ask=excluded.ask, volume=excluded.volume, data_age_seconds=excluded.data_age_seconds,
@@ -94,7 +95,8 @@ class MarketDataRepo:
               is_revised=excluded.is_revised, is_derived=excluded.is_derived,
               clock_skew_suspected=excluded.clock_skew_suspected,
               source_reliability=excluded.source_reliability,
-              conflicting_sources=excluded.conflicting_sources""",
+              conflicting_sources=excluded.conflicting_sources,
+              origin=excluded.origin""",
             (str(uuid4()), instrument_id, source, row["source_ts"], row["received_at"],
              price, optional_values["bid"], optional_values["ask"], optional_values["volume"],
              row.get("data_age_seconds"), optional_values["fetch_latency_ms"],
@@ -102,8 +104,23 @@ class MarketDataRepo:
              int(bool(row.get("is_derived", False))), int(row["clock_skew_suspected"]),
              row.get("source_reliability"),
              json.dumps(row.get("conflicting_sources"), ensure_ascii=False, sort_keys=True)
-             if row.get("conflicting_sources") is not None else None),
+             if row.get("conflicting_sources") is not None else None,
+             origin),
         )
+
+    def latest_quote(self, instrument_id: str) -> dict | None:
+        """Return the newest stored quote; caller must validate before exposure."""
+        row = self.conn.execute(
+            """SELECT q.*, i.symbol, i.name, i.unit, i.quote_currency,
+                      i.coverage_status, i.is_active
+               FROM external_quotes AS q
+               JOIN external_instruments AS i ON i.id=q.instrument_id
+               WHERE q.instrument_id=?
+               ORDER BY q.source_ts DESC, q.received_at DESC
+               LIMIT 1""",
+            (instrument_id,),
+        ).fetchone()
+        return dict(row) if row is not None else None
 
     def save_ohlcv(self, instrument_id: str, source_id: str, timeframe: str, candle: dict,
                    *, received_at: str | None = None, fetch_latency_ms: float | None = None,

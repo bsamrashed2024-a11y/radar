@@ -107,7 +107,7 @@ class MetalChartsSource:
             raise SourceUnavailable("metalcharts_stale_data")
         received = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
         return {
-            "source_id": self.SOURCE_ID, "symbol": symbol, "price": float(price),
+            "source_id": self.SOURCE_ID, "origin": "LIVE", "symbol": symbol, "price": float(price),
             "source_ts": source_ts, "received_at": received,
             "fetch_latency_ms": round(latency, 3), "is_realtime": False,
             "is_revised": False, "is_derived": False,
