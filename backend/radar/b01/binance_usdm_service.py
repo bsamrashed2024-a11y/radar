@@ -63,6 +63,7 @@ class BinanceUSDMDerivativesCollector:
         return "DEGRADED", "adapter_or_persistence_error"
 
     def _persist_funding(self, market_id: str, rows, received_at: str, as_of: str) -> int:
+        rows = sorted(rows, key=lambda row: row.funding_time_ms)
         count = 0
         for row in rows:
             self.writer.write_funding(
@@ -88,6 +89,7 @@ class BinanceUSDMDerivativesCollector:
     def _persist_open_interest(self, market_id: str, rows, metric_id: str,
                                comparability_key: dict, received_at: str, as_of: str,
                                *, sequence_prefix: str) -> int:
+        rows = sorted(rows, key=lambda row: row.source_time_ms)
         count = 0
         for row in rows:
             if comparability_key.get("unit") != row.observation.raw_unit:
@@ -113,6 +115,7 @@ class BinanceUSDMDerivativesCollector:
         return count
 
     def _persist_long_short(self, market_id: str, rows, received_at: str, as_of: str) -> int:
+        rows = sorted(rows, key=lambda row: row.timestamp_ms)
         count = 0
         for row in rows:
             self.writer.write_long_short(
