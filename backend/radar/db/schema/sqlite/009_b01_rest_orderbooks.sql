@@ -23,7 +23,7 @@ CREATE TABLE orderbook_rest_observations (
   top_ask_quantity TEXT NOT NULL,
   origin TEXT NOT NULL CHECK (origin IN ('LIVE','MOCK','TEST_FIXTURE','ADAPTER_REQUIRED')),
   data_state TEXT NOT NULL CHECK (
-    data_state IN ('LIVE','DELAYED','PARTIAL','MOCK','TEST_FIXTURE','ADAPTER_REQUIRED','UNAVAILABLE')
+    data_state IN ('PARTIAL','MOCK','TEST_FIXTURE','ADAPTER_REQUIRED','UNAVAILABLE')
   )
 );
 
