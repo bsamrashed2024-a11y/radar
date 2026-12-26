@@ -67,28 +67,35 @@ def normalize_book(bids: Iterable[tuple[object, object]],
 
 def slippage_bps(levels: Iterable[Level], notional: str | Decimal, *,
                  side: str) -> Decimal | None:
-    """Return VWAP slippage in bps; None means available depth is insufficient."""
+    """Return execution-price impact in bps for quote-currency notional.
+
+    BUY consumes asks; SELL consumes bids. None means the requested notional
+    exceeds supplied depth. The caller must pass levels in best-price order.
+    """
     target = decimal_value(notional, positive=True)
     if side not in {"BUY", "SELL"}:
         raise ValueError("side_must_be_BUY_or_SELL")
-    remaining, filled, cost = target, Decimal(0), Decimal(0)
-    for level in levels:
+    book_levels = tuple(levels)
+    if not book_levels:
+        return None
+    remaining = target
+    filled_base = Decimal(0)
+    quote_total = Decimal(0)
+    for level in book_levels:
         quote_capacity = level.price * level.quantity
         take_quote = min(remaining, quote_capacity)
         if take_quote > 0:
-            filled += take_quote
-            cost += take_quote if side == "BUY" else take_quote
+            filled_base += take_quote / level.price
+            quote_total += take_quote
             remaining -= take_quote
         if remaining == 0:
             break
-    if remaining > 0 or filled == 0:
+    if remaining > 0 or filled_base == 0:
         return None
-    vwap = cost / filled
-    reference = (next(iter(levels)).price if not isinstance(levels, tuple)
-                 else levels[0].price)
-    if reference <= 0:
-        return None
-    return ((vwap / reference) - 1) * Decimal(10000)
+    vwap = quote_total / filled_base
+    reference = book_levels[0].price
+    impact = (vwap / reference - 1) if side == "BUY" else (1 - vwap / reference)
+    return impact * Decimal(10000)
 
 
 @dataclass(frozen=True)
@@ -130,21 +137,39 @@ class BookSession:
         self.book, self.last_sequence = candidate, str(sequence)
         self.integrity, self.reason = BookIntegrity.SYNCED, None
 
-    def apply_diff(self, sequence: str, bids, asks) -> None:
+    def apply_diff(self, sequence: str, bids, asks, *, checksum: str | None = None) -> None:
         if self.profile is None:
             self.integrity, self.reason = BookIntegrity.UNVERIFIED, "PROFILE_REQUIRED"
             raise BookValidationError("PROFILE_REQUIRED")
-        if self.integrity is not BookIntegrity.SYNCED or self.last_sequence is None:
+        if self.integrity is not BookIntegrity.SYNCED or self.last_sequence is None or self.book is None:
             raise BookValidationError("initial_snapshot_required")
         if not self.profile.is_next_sequence(self.last_sequence, str(sequence)):
             self.integrity, self.reason = BookIntegrity.GAP_DETECTED, "sequence_gap"
             self.book = None
             raise BookValidationError("sequence_gap")
-        # A diff must be applied by a venue-specific book mutator; a replacement
-        # payload is deliberately not treated as a generic diff.
-        self.integrity, self.reason = BookIntegrity.UNVERIFIED, "venue_diff_mutator_required"
-        self.book = None
-        raise BookValidationError("venue_diff_mutator_required")
+        if self.profile.apply_diff is None:
+            self.integrity, self.reason = BookIntegrity.UNVERIFIED, "venue_diff_mutator_required"
+            self.book = None
+            raise BookValidationError("venue_diff_mutator_required")
+        if checksum is None:
+            self.integrity, self.reason = BookIntegrity.UNVERIFIED, "checksum_unavailable"
+            self.book = None
+            raise BookValidationError("checksum_unavailable")
+        try:
+            next_bids, next_asks = self.profile.apply_diff(self.book, bids, asks)
+            candidate = normalize_book(next_bids, next_asks)
+        except Exception:
+            self.integrity, self.reason = BookIntegrity.GAP_DETECTED, "diff_rejected"
+            self.book = None
+            raise
+        check = self.profile.checksum_valid(candidate, checksum)
+        if check is not True:
+            self.integrity = BookIntegrity.UNVERIFIED if check is None else BookIntegrity.GAP_DETECTED
+            self.reason = "checksum_unsupported" if check is None else "checksum_mismatch"
+            self.book = None
+            raise BookValidationError(self.reason)
+        self.book, self.last_sequence = candidate, str(sequence)
+        self.integrity, self.reason = BookIntegrity.SYNCED, None
 
     def reconnect(self, new_epoch: str) -> None:
         if not new_epoch or new_epoch == self.connection_epoch:
