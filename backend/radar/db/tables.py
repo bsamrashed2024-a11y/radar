@@ -35,7 +35,11 @@ TABLES: tuple[str, ...] = (
     "external_markets", "external_instruments", "external_symbol_mappings",
     "external_ohlcv", "external_quotes", "macro_data", "market_source_status",
     "market_ingestion_log", "market_instrument_source_metrics",
+    # B01 — provenance-complete observation storage (legacy tables preserved)
+    "orderbook_observations", "orderbook_observation_levels", "orderbook_stream_state",
+    "funding_observations", "open_interest_observations", "long_short_observations",
+    "liquidation_events", "capability_evidence",
 )
 
 TABLES_SET: frozenset[str] = frozenset(TABLES)
-EXPECTED_TABLE_COUNT: int = 58
+EXPECTED_TABLE_COUNT: int = 66
