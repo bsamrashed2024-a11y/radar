@@ -8,7 +8,7 @@
 
 ## Delivered in merged baseline
 
-- SQLite migration 007 creates eight new observation/state/evidence tables. Migrations 001–006 and legacy primary keys remain untouched.
+- SQLite migration 007 creates eight new observation/state/evidence tables; additive migration 008 adds the ninth B01 table for leverage and classifies funding rates without guessing legacy rows. Migrations 001–007 and legacy primary keys remain untouched.
 - New observations use normalized decimal TEXT; legacy REAL columns remain compatibility-only.
 - Book normalization rejects invalid/non-finite values, duplicate levels, invalid ordering and crossed/locked books.
 - Connection epoch, sequence-gap invalidation, checksum state and versioned venue profiles are modeled.
