@@ -126,6 +126,12 @@ def test_derivatives_writer_persists_semantics_and_rejects_replay(derivatives_wr
     assert tuple(row) == ("0.0001", 28800, "SIMPLE_PER_INTERVAL", "PARTIAL", "SETTLED")
     with pytest.raises(B01WriteRejected, match="duplicate_observation_identity"):
         writer.write_funding(**common, observation=funding, rate_kind="SETTLED")
+    predicted_id = writer.write_funding(
+        **{**common, "sequence_id": "seq-predicted"}, observation=funding, rate_kind="PREDICTED"
+    )
+    assert derivatives_writer_db.execute(
+        "SELECT rate_kind FROM funding_observations WHERE observation_id=?", (predicted_id,)
+    ).fetchone()["rate_kind"] == "PREDICTED"
 
     oi = OpenInterestObservation.parse("123.4500", "CONTRACTS", "9000", "USDT")
     oi_id = writer.write_open_interest(**{**common, "sequence_id":"seq-2"}, observation=oi,
