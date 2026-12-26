@@ -1,0 +1,16 @@
+{
+  "manifest_version": "1",
+  "policy": "FAIL_CLOSED",
+  "venues": [
+    {"exchange_id": "binance", "orderbook": "PROFILE_REQUIRED", "derivatives": "ADAPTER_REQUIRED"},
+    {"exchange_id": "bybit", "orderbook": "PROFILE_REQUIRED", "derivatives": "ADAPTER_REQUIRED"},
+    {"exchange_id": "okx", "orderbook": "PROFILE_REQUIRED", "derivatives": "ADAPTER_REQUIRED"},
+    {"exchange_id": "coinbase", "orderbook": "PROFILE_REQUIRED", "derivatives": "ADAPTER_REQUIRED"},
+    {"exchange_id": "kraken", "orderbook": "PROFILE_REQUIRED", "derivatives": "ADAPTER_REQUIRED"},
+    {"exchange_id": "kucoin", "orderbook": "PROFILE_REQUIRED", "derivatives": "ADAPTER_REQUIRED"},
+    {"exchange_id": "gateio", "orderbook": "PROFILE_REQUIRED", "derivatives": "ADAPTER_REQUIRED"},
+    {"exchange_id": "bitget", "orderbook": "PROFILE_REQUIRED", "derivatives": "ADAPTER_REQUIRED"},
+    {"exchange_id": "mexc", "orderbook": "PROFILE_REQUIRED", "derivatives": "ADAPTER_REQUIRED"},
+    {"exchange_id": "htx", "orderbook": "PROFILE_REQUIRED", "derivatives": "ADAPTER_REQUIRED"}
+  ]
+}
