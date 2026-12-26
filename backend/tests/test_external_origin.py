@@ -1,6 +1,6 @@
 """Focused tests for the independent external-market provenance gate."""
 import sqlite3
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
