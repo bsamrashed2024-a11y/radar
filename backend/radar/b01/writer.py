@@ -25,9 +25,18 @@ class B01WriteRejected(ValueError):
 
 
 class B01ObservationWriter:
-    def __init__(self, conn: sqlite3.Connection, data_gate: DataGate | None = None):
+    def __init__(self, conn: sqlite3.Connection, data_gate: DataGate | None = None,
+                 freshness_policies: dict[str, dict[str, int]] | None = None):
         self.conn = conn
         self.data_gate = data_gate or DataGate()
+        self.freshness_policies = {}
+        for policy_id, limits in (freshness_policies or {}).items():
+            if not policy_id or not isinstance(limits, dict) or not limits:
+                raise ValueError("invalid_leverage_freshness_policy_registry")
+            for source_id, maximum in limits.items():
+                if not isinstance(source_id, str) or not source_id or isinstance(maximum, bool) or not isinstance(maximum, int) or maximum <= 0:
+                    raise ValueError("invalid_leverage_freshness_policy_limit")
+            self.freshness_policies[policy_id] = dict(limits)
 
     def _validate(self, *, source_id: str, origin: str, data_state: str) -> None:
         self.data_gate.validate_origin(origin, source_id, self.conn)
@@ -289,7 +298,6 @@ class B01ObservationWriter:
                        formula_id: str | None = None, formula_version: str | None = None,
                        reason_code: str | None = None, freshness_policy_id: str | None = None,
                        source_timestamps: dict[str, str] | None = None,
-                       freshness_max_age_seconds: dict[str, int] | None = None,
                        origin: str = "LIVE", data_state: str = "PARTIAL") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
         if not received_at or not as_of:
@@ -318,9 +326,12 @@ class B01ObservationWriter:
                 raise B01WriteRejected("computed_leverage_inputs_required")
             if not freshness_policy_id:
                 raise B01WriteRejected("computed_leverage_freshness_policy_required")
-            if not isinstance(source_timestamps, dict) or not isinstance(freshness_max_age_seconds, dict):
+            policy_limits = self.freshness_policies.get(freshness_policy_id)
+            if policy_limits is None:
+                raise B01WriteRejected("computed_leverage_freshness_policy_unapproved")
+            if not isinstance(source_timestamps, dict) or set(source_timestamps) != set(sources):
                 raise B01WriteRejected("computed_leverage_freshness_evidence_required")
-            if set(source_timestamps) != set(sources) or set(freshness_max_age_seconds) != set(sources):
+            if not set(sources).issubset(policy_limits):
                 raise B01WriteRejected("computed_leverage_freshness_sources_mismatch")
             try:
                 evaluated_at = datetime.fromisoformat(as_of.replace("Z", "+00:00"))
@@ -330,9 +341,7 @@ class B01ObservationWriter:
             except (AttributeError, ValueError) as exc:
                 raise B01WriteRejected("invalid_leverage_as_of") from exc
             for input_source in sources:
-                max_age = freshness_max_age_seconds[input_source]
-                if isinstance(max_age, bool) or not isinstance(max_age, int) or max_age <= 0:
-                    raise B01WriteRejected("invalid_leverage_freshness_limit")
+                max_age = policy_limits[input_source]
                 source_ts = source_timestamps[input_source]
                 try:
                     source_time = datetime.fromisoformat(source_ts.replace("Z", "+00:00"))
