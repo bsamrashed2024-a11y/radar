@@ -78,6 +78,10 @@ jobs:
           grep -q "*/5 * * * *" .github/workflows/static.yml
           grep -q "GoldApiSource" backend/radar/api.py
           grep -q "gold_api_stale_quote" backend/radar/markets/source_gold_api.py
+          grep -q "gold-api-live-proof" .github/workflows/unit06-market-vision.yml
+          ! grep -q "continue-on-error: true" .github/workflows/unit06-market-vision.yml
+          grep -q "TEST_FIXTURE only: forced 503" .github/workflows/unit06-market-vision.yml
+          grep -q "continuity=NOT_PROVEN" .github/workflows/unit06-market-vision.yml
       - name: Test backend Gold API endpoint
         working-directory: backend
         env:
