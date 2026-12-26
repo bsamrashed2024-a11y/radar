@@ -128,3 +128,12 @@ Provider references:
 - The gate requires timezone-aware provider and receive timestamps, rejects material future-clock skew, requires an explicit positive `max_age_seconds` policy, rejects stale observations, and validates finite positive price, optional bid/ask ordering, and optional reliability in the inclusive range 0–1.
 - Missing reliability remains unknown (`None`); it is not silently converted to a score. A configured instrument with no provider-specific freshness limit is not displayable through this gate.
 - This PR adds the contract and focused deterministic tests only. It does not bind `external_quotes` to the frontend, alter exchange crypto ingestion, or claim that a provider is live merely because a unit test passes. The caller must classify the result from the actual adapter outcome and supply the provider-specific freshness limit.
+
+
+## CI evidence classification and skipped live checks — 2026-12-26
+
+- The A0a Governance Gate run `51993410792` reported 27 skipped tests in its recorded regression output. Those skips are optional provider/live checks that were not executed under that run's configuration; **a skipped test is not a pass and provides no provider-reachability evidence**. The count is specific to that run and must not be treated as a permanent test count.
+- The Unit 06 browser smoke test deliberately intercepts the same-origin metals API with HTTP 503 and serves a deterministic snapshot fixture. This is a `TEST_FIXTURE` exercise of fallback rendering only; it is not an external request and cannot establish LIVE status.
+- The independent `gold-api-live-proof` job performs a real point-in-time probe of all five configured symbols. Its failure is not converted to success. A successful result proves only that the five responses passed validation at that probe time; it does not prove continuous availability, streaming, or future scheduled-run success.
+- The separate `optional-live` pytest job remains opt-in and may be skipped. Its skipped state must be reported as SKIPPED / UNVERIFIED, never PASS.
+- CI summaries and evidence ledgers must preserve these distinctions: deterministic tests, fixture/mock tests, point-in-time external probes, and optional integration/live tests are separate evidence classes.

@@ -79,6 +79,10 @@ jobs:
           grep -q "*/5 * * * *" .github/workflows/static.yml
           grep -q "GoldApiSource" backend/radar/api.py
           grep -q "gold_api_stale_quote" backend/radar/markets/source_gold_api.py
+          grep -q "gold-api-live-proof" .github/workflows/unit06-market-vision.yml
+          ! grep -q "continue-on-error: true" .github/workflows/unit06-market-vision.yml
+          grep -q "TEST_FIXTURE only: forced 503" .github/workflows/unit06-market-vision.yml
+          grep -q "continuity=NOT_PROVEN" .github/workflows/unit06-market-vision.yml
       - name: Test backend Gold API endpoint
         working-directory: backend
         env:
@@ -122,6 +126,7 @@ jobs:
               browser = p.chromium.launch()
               page = browser.new_page(service_workers="block")
               page.on("pageerror", lambda error: errors.append(str(error)))
+              # TEST_FIXTURE only: forced 503 exercises fallback rendering; it is not LIVE proof.
               page.route("**/api/v1/markets/metals/spot/**",
                          lambda route: route.fulfill(status=503, body="unavailable"))
               page.route("**/data/metals.json",
@@ -139,12 +144,12 @@ jobs:
               browser.close()
           PY
 
-  gold-api-live-smoke:
-    continue-on-error: true
+  gold-api-live-proof:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Probe all five public Gold API symbols
+      - name: Probe all five public Gold API symbols (independent point-in-time proof)
+        id: live_probe
         run: |
           python - <<'PY'
           import json, math, urllib.request
@@ -165,7 +170,21 @@ jobs:
               assert stamp.tzinfo is not None, (symbol, "timestamp has no timezone")
               age = (datetime.now(timezone.utc) - stamp.astimezone(timezone.utc)).total_seconds()
               print(f"{symbol}: reachable; price valid; source age={age:.1f}s")
+          print("RADAR_LIVE_PROOF=PASS scope=point-in-time symbols=5 continuity=NOT_PROVEN")
           PY
+      - name: Publish explicit live-proof scope
+        if: always()
+        run: |
+          {
+            echo "### Gold API live proof (independent job)"
+            echo "Probe outcome: \`${{ steps.live_probe.outcome }}\`."
+            echo "Scope: one point-in-time probe of five symbols only. This does not prove continuous availability, streaming, or scheduled-run continuity."
+            if [ "${{ steps.live_probe.outcome }}" = "success" ]; then
+              echo "Result: PASS for this probe only."
+            else
+              echo "Result: NOT PASS. A failed or skipped probe is not live evidence."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
   component-tests:
     runs-on: ubuntu-latest
