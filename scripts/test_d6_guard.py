@@ -48,6 +48,8 @@ def main():
     stream="backend/radar/streams/stream_engine.py"
     cases=[
       ("positive-governance",{"docs/proof.md":"evidence\n"},"D6 PASS",0),
+      ("auto-governance-scope",{"docs/proof.md":"evidence\\n"},"A0a scope: governance-only paths",0,True),
+      ("auto-general-pr-scope",{"docs/proof.md":"evidence\\n",stream:"def publish(self, event):\\n    return event\\n"},"A0a scope: not applied; PR includes non-governance paths",0,True),
       ("positive-agent-charter",{"AGENTS.md":"governance contract\n"},"D6 PASS",0),
       ("positive-a0b-trigger-workflow",{".github/workflows/a0b-http-status-policy.yml":"name: A0b\n"},"D6 PASS",0),
       ("positive-a0c-trigger-workflow",{".github/workflows/a0c-source-provenance.yml":"name: A0c\n"},"D6 PASS",0),
