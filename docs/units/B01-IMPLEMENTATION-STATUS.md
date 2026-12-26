@@ -1,41 +1,52 @@
 # B01 — Units 07 + 08 implementation status
 
-**Implementation PR:** #24  
-**Base:** `main @ 0e8460b222e936c46cde21817a0f0b9f6f061d21`  
-**Branch:** `feat/b01-liquidity-derivatives-build`  
-**Status:** BUILD IN PROGRESS — BOTH UNITS NO-GO  
+**Baseline:** `main @ f1c221288e8c66508e69558bdebf959021e66d46`
+**Prior merged PRs:** #24 (SQLite observation foundation), #25 (Binance Spot depth fixture profile)
+**Current implementation PR:** #28
+**Status:** BUILD IN PROGRESS — Units 07 and 08 remain NO-GO
 **Policy:** BASELINE-MASTER-LOCKED + ADDITIVE ONLY; FREE-FIRST.
 
-## Delivered in the current implementation branch
+## Delivered in merged baseline
 
-- SQLite migration 007 creates eight new observation/state/evidence tables. Existing migrations 001–006 and legacy table primary keys are untouched.
-- New order-book observations are separate from the legacy `orderbook_snapshots` table; new funding, OI, long/short and liquidation records are separate from legacy derivative tables.
-- New financial values use normalized decimal TEXT; legacy REAL columns remain compatibility-only.
-- Order-book normalization rejects non-positive/non-finite values, duplicate price levels, invalid ordering and crossed/locked books.
-- Book session identity is scoped by Radar connection epoch. Reconnect invalidates the prior book and requires a new snapshot. Gaps invalidate the book.
-- Checksum state distinguishes VERIFIED, MISMATCH and UNSUPPORTED; unsupported checksum is never described as verified.
-- Venue-specific sequence, checksum and diff mutation require an explicit profile; missing profile is fail-closed.
-- Exact-decimal liquidity spread/depth/slippage primitives and a versioned metric registry are present. Slippage returns unavailable when available depth is insufficient.
-- Derivatives primitives preserve funding interval/convention, raw OI unit and provider notional, comparability dimensions, leverage status, and liquidation dedupe method/version.
-- Internal writer uses the existing crypto DataGate and DataState contract, stores observations transactionally, and does not use Unit 06 ExternalDataGate.
-- Unit 02 migration/table inventory tests and Unit 06 table-count regression were updated additively.
+- SQLite migration 007 creates eight new observation/state/evidence tables. Migrations 001–006 and legacy primary keys remain untouched.
+- New observations use normalized decimal TEXT; legacy REAL columns remain compatibility-only.
+- Book normalization rejects invalid/non-finite values, duplicate levels, invalid ordering and crossed/locked books.
+- Connection epoch, sequence-gap invalidation, checksum state and versioned venue profiles are modeled.
+- Binance Spot depth has a fixture-verified REST snapshot parser and WebSocket diff-depth adapter. It is not LIVE or SUPPORTED.
+- The ten-venue manifest is fail-closed: Binance Spot is FIXTURE_VERIFIED; the remaining nine order-book profiles remain PROFILE_REQUIRED.
+
+## Added in the current build PR
+
+- Writer now binds every observation to the market's declared exchange source; cross-exchange writes are rejected.
+- Duplicate observation identities are explicit failures; writes use a transaction wrapper and never silently replace prior observations.
+- Order-book writes require explicit observation kind and connection health, and the session profile version must match the persisted version.
+- A failed replacement snapshot invalidates the previous book before validation; unsupported checksum verdicts remain UNSUPPORTED.
+- Until a freshness policy is owner-approved and measured, observation writers default DataState to PARTIAL rather than claiming LIVE.
+- Funding interval/convention and leverage provenance are strict; unknown funding interval cannot be annualized, and computed leverage requires source plus versioned formula metadata.
+- Binance USDⓈ-M public derivatives adapter parses settled funding history, raw open interest, global all-account long/short ratios and liquidation snapshot events.
+- Binance funding interval remains unknown unless symbol-specific fundingInfo provides it. Binance OI endpoints do not specify the native unit in the returned schema, so raw OI is stored as OTHER until contract metadata establishes the unit; provider value is not assigned a currency unless supplied explicitly.
+- Binance liquidation snapshots are PARTIAL: the public stream reports only the largest liquidation order per symbol within each 1000 ms interval. No complete liquidation total is claimed.
+- All new adapter tests use recorded payload shapes and MockTransport; no API credentials or paid services are required.
 
 ## Explicitly not delivered / not LIVE
 
-- Binance SPOT depth protocol is `FIXTURE_VERIFIED` against deterministic official-shape fixtures only; it is not LIVE or SUPPORTED. The remaining nine venue entries remain `PROFILE_REQUIRED` for order-book protocol. All ten venues remain `ADAPTER_REQUIRED` for derivatives. No capability is marked SUPPORTED.
-- Binance SPOT has a fixture-tested REST snapshot parser and WebSocket diff-depth protocol adapter; no live end-to-end synchronization/continuity test has passed. The other nine venues have no validated depth profile.
-- No production resync worker, bounded queue integration, freshness/clock policy, retention/compaction policy, request budget or evidence revalidation scheduler is enabled.
-- No source adapter is enabled for funding, OI, liquidations or long/short populations.
+- Binance Spot has no independently proven live end-to-end depth synchronization or continuity evidence. No venue capability is marked SUPPORTED.
+- Binance USDⓈ-M derivatives parsing is fixture-tested but is not yet wired into a production collection/persistence worker. It is READY_FOR_TEST only, not SUPPORTED.
+- The other nine venues remain ADAPTER_REQUIRED for derivatives; their order-book profiles remain PROFILE_REQUIRED.
+- No production bounded resync worker, approved freshness/clock thresholds, retention/compaction policy, request-budget scheduler or capability-evidence revalidation scheduler is enabled.
+- No venue-reported leverage adapter or calibrated computed leverage is enabled.
+- No complete liquidation event tape, total liquidation-volume metric, or predicted funding claim is made.
 - No production public API or Radar AI tool is added.
 - No live continuity, live freshness or continuous-stream claim is made.
-- PostgreSQL/Supabase migration is not included; migration 007 is SQLite only.
+- PostgreSQL/Supabase migration is not included; migration 007 remains SQLite-only.
 
 ## Acceptance gates still open
 
 1. A0a governance and complete deterministic regression on the exact latest PR head.
 2. A0b/A0c and relevant Unit 04/06 regression workflows on the same head.
-3. Focused B01 tests including writer transaction rollback, duplicate/replay idempotency, derivative observation writes and migration upgrade compatibility.
-4. Per-venue recorded payload fixtures and explicit profile contracts before any venue is SUPPORTED.
+3. Writer transaction rollback, duplicate/replay idempotency, derivative observation writes and migration-upgrade compatibility.
+4. Per-venue recorded payload fixtures and independent source evidence before any capability is SUPPORTED.
 5. Unit 07 and Unit 08 separate acceptance matrices, evidence reports, known limitations and exact tested SHAs.
+6. Explicit owner approval remains required for numeric freshness, depth, slippage, resync, clock-skew, retention, request-budget and capability-revalidation thresholds.
 
-A passing CI run on this implementation PR is necessary but not sufficient to close either unit. No skipped optional-live test is a pass.
+A passing CI run on this PR is necessary but not sufficient to close either unit. Skipped optional-live tests are not passes.

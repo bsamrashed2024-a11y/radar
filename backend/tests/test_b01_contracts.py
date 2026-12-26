@@ -99,7 +99,7 @@ def test_comparability_blocks_mismatched_populations_and_units():
 
 def test_leverage_never_invents_missing_inputs():
     assert leverage_result(computed="5", inputs_fresh=False, formula_id="f1", as_of="t")['status'] == "UNAVAILABLE"
-    assert leverage_result(venue_reported="3", as_of="t")['status'] == "VENUE_REPORTED"
+    assert leverage_result(venue_reported="3", as_of="t", source_id="binance")['status'] == "VENUE_REPORTED"
 
 
 def test_exchange_profile_requires_explicit_protocol_details():
@@ -186,7 +186,9 @@ def test_ten_venue_profile_registry_is_complete_and_fail_closed():
     assert set(validated) == REQUIRED_VENUES
     assert validated["binance"]["orderbook"] == "FIXTURE_VERIFIED"
     assert all(v["orderbook"] == "PROFILE_REQUIRED" for k, v in validated.items() if k != "binance")
-    assert all(v["derivatives"] == "ADAPTER_REQUIRED" for v in validated.values())
+    assert validated["binance"]["derivatives"] == "READY_FOR_TEST"
+    assert all(v["derivatives"] == "ADAPTER_REQUIRED" for venue, v in validated.items()
+               if venue != "binance")
 
 
 def test_binance_spot_depth_snapshot_diff_and_checksum_state():
@@ -257,7 +259,7 @@ def test_binance_fixture_verified_is_not_live_supported():
     path = Path(__file__).resolve().parents[1] / "radar" / "b01" / "profiles" / "registry.json"
     registry = validate_profile_registry(json.loads(path.read_text(encoding="utf-8")))
     assert registry["binance"]["orderbook"] == "FIXTURE_VERIFIED"
-    assert registry["binance"]["derivatives"] == "ADAPTER_REQUIRED"
+    assert registry["binance"]["derivatives"] == "READY_FOR_TEST"
 
 
 @pytest.mark.asyncio
@@ -336,3 +338,99 @@ def test_binance_depth_adapter_rejects_non_binance_profile():
 def test_binance_http_418_is_rate_limited_not_geo_blocked():
     from radar.b01.binance_spot_depth import classify_http_error
     assert classify_http_error(418) == "RATE_LIMITED"
+
+
+@pytest.mark.parametrize("interval", [True, 0, -1, 1.5, "28800"])
+def test_funding_interval_requires_positive_integer(interval):
+    with pytest.raises(ValueError, match="invalid_funding_interval"):
+        FundingObservation.parse("0.0001", interval, "SIMPLE_PER_INTERVAL")
+
+
+def test_funding_annualization_rejects_unknown_convention():
+    obs = FundingObservation.parse("0.0001", 28800, "UNKNOWN")
+    with pytest.raises(ValueError, match="funding_annualization_semantics_required"):
+        obs.annualized_simple_rate()
+
+
+def test_leverage_requires_source_and_versioned_formula_provenance():
+    assert leverage_result(venue_reported="3", as_of="t")["status"] == "UNAVAILABLE"
+    assert leverage_result(computed="5", inputs_fresh=True, formula_id="f1",
+                           formula_version="1", as_of="t", source_id="binance")["status"] == "COMPUTED"
+
+
+def test_rejected_replacement_snapshot_never_leaves_old_book_readable():
+    session = BookSession("m", "binance", "epoch-1", profile())
+    session.accept_snapshot("10", [("100","1")], [("101","1")], checksum="ok")
+    with pytest.raises(BookValidationError, match="snapshot_rejected"):
+        session.accept_snapshot("11", [("102","1")], [("101","1")], checksum="ok")
+    assert session.book is None
+    assert session.last_sequence is None
+    assert session.integrity is BookIntegrity.GAP_DETECTED
+
+
+def test_snapshot_requires_nonempty_sequence_and_checksum_verdict_type():
+    session = BookSession("m", "binance", "epoch-1", profile())
+    with pytest.raises(BookValidationError, match="snapshot_sequence_required"):
+        session.accept_snapshot("", [("100","1")], [("101","1")], checksum="ok")
+    invalid = VenueBookProfile("bad-verdict-v1", lambda a,b: True, lambda a,b: True,
+                               lambda book, checksum: 1)
+    session = BookSession("m", "binance", "epoch-1", invalid)
+    with pytest.raises(BookValidationError, match="invalid_checksum_verdict"):
+        session.accept_snapshot("1", [("100","1")], [("101","1")])
+    assert session.integrity is BookIntegrity.UNVERIFIED and session.book is None
+
+
+def test_invalid_checksum_verdict_on_diff_invalidates_previous_book():
+    calls = {"count": 0}
+    def checksum(_book, _checksum):
+        calls["count"] += 1
+        return True if calls["count"] == 1 else 1
+    p = VenueBookProfile("strict-checksum-v1", lambda old,new: int(new) == int(old) + 1,
+                         lambda snap,diff: int(diff) >= int(snap), checksum,
+                         lambda book,bids,asks: (bids,asks))
+    session = BookSession("m", "binance", "e", p)
+    session.accept_snapshot("1", [("100","1")], [("101","1")])
+    with pytest.raises(BookValidationError, match="invalid_checksum_verdict"):
+        session.apply_diff("2", [("100.5","1")], [("101","1")])
+    assert session.book is None
+    assert session.integrity is BookIntegrity.UNVERIFIED
+
+
+def test_resync_rejects_non_boolean_checksum_verdict():
+    from radar.b01.liquidity import reconcile_snapshot_and_diffs
+    p = VenueBookProfile("strict-checksum-v1", lambda old,new: True,
+                         lambda snap,diff: True, lambda book,checksum: 1,
+                         lambda book,bids,asks: (bids,asks))
+    with pytest.raises(BookValidationError, match="invalid_checksum_verdict"):
+        reconcile_snapshot_and_diffs(
+            p, "1", [("100","1")], [("101","1")], [], checksum=None
+        )
+
+
+@pytest.mark.asyncio
+async def test_binance_spot_depth_stream_stop_signal_interrupts_blocked_receive():
+    import asyncio
+    from radar.b01.binance_spot_depth import BinanceSpotDepthAdapter
+    class FakeWebSocket:
+        async def recv(self):
+            await asyncio.sleep(30)
+    class FakeConnection:
+        async def __aenter__(self):
+            return FakeWebSocket()
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+    def fake_connect(*args, **kwargs):
+        return FakeConnection()
+    stop = asyncio.Event()
+    stream = BinanceSpotDepthAdapter().events("BTC/USDT:USDT", stop, connect=fake_connect)
+    pending = asyncio.create_task(stream.__anext__())
+    await asyncio.sleep(0)
+    stop.set()
+    with pytest.raises(StopAsyncIteration):
+        await asyncio.wait_for(pending, timeout=1)
+
+
+def test_binance_spot_symbol_normalization_supports_ccxt_settlement_suffix():
+    from radar.b01.binance_spot_depth import BinanceSpotDepthAdapter
+    adapter = BinanceSpotDepthAdapter()
+    assert adapter.depth_stream_url("BTC/USDT:USDT") == "wss://stream.binance.com:9443/ws/btcusdt@depth@100ms"

@@ -20,6 +20,15 @@ from radar.b01.liquidity import (
 from radar.b01.decimal_utils import decimal_value
 
 
+def normalize_symbol(symbol: str) -> str:
+    if not isinstance(symbol, str):
+        raise ValueError("symbol_required")
+    normalized = symbol.split(":", 1)[0].replace("/", "").upper()
+    if not normalized or any(ch not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" for ch in normalized):
+        raise ValueError("invalid_binance_symbol")
+    return normalized
+
+
 class BinanceDepthProtocolError(ValueError):
     pass
 
@@ -44,6 +53,15 @@ class BinanceDepthEvent:
     @property
     def sequence_id(self) -> str:
         return f"{self.first_update_id}:{self.final_update_id}"
+
+
+def _normalize_spot_symbol(symbol: str) -> str:
+    if not isinstance(symbol, str):
+        raise ValueError("invalid_binance_symbol")
+    normalized = symbol.split(":", 1)[0].replace("/", "").upper()
+    if not normalized or any(ch not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" for ch in normalized):
+        raise ValueError("invalid_binance_symbol")
+    return normalized
 
 
 def _uint(value: Any, field: str) -> int:
@@ -93,7 +111,7 @@ def parse_depth_event(payload: dict, *, expected_symbol: str | None = None) -> B
     symbol = payload.get("s")
     if not isinstance(symbol, str) or not symbol:
         raise BinanceDepthProtocolError("missing_symbol")
-    if expected_symbol and symbol.upper() != expected_symbol.replace("/", "").upper():
+    if expected_symbol and symbol.upper() != _normalize_spot_symbol(expected_symbol):
         raise BinanceDepthProtocolError("symbol_mismatch")
     first_id = _uint(payload.get("U"), "first_update_id")
     final_id = _uint(payload.get("u"), "final_update_id")
@@ -249,10 +267,9 @@ class BinanceSpotDepthAdapter:
 
     async def fetch_snapshot(self, symbol: str, *, limit: int,
                              client: httpx.AsyncClient | None = None) -> dict:
-        if not symbol or not symbol.replace("/", "").isalnum():
-            raise ValueError("invalid_binance_symbol")
+        normalized = _normalize_spot_symbol(symbol)
         limit = validate_snapshot_limit(limit)
-        params = {"symbol": symbol.replace("/", "").upper(), "limit": limit}
+        params = {"symbol": normalized, "limit": limit}
         if client is not None:
             response = await client.get(f"{self.rest_base}/api/v3/depth", params=params)
             return self._snapshot_response(response)
@@ -273,9 +290,7 @@ class BinanceSpotDepthAdapter:
     def depth_stream_url(self, symbol: str, *, update_speed: str = "100ms") -> str:
         if update_speed not in {"100ms", "1000ms"}:
             raise ValueError("unsupported_depth_update_speed")
-        normalized = symbol.replace("/", "").lower()
-        if not normalized.isalnum():
-            raise ValueError("invalid_binance_symbol")
+        normalized = _normalize_spot_symbol(symbol).lower()
         return f"{self.ws_base}/{normalized}@depth@{update_speed}"
 
     async def events(self, symbol: str, stop: asyncio.Event, *,
@@ -285,7 +300,18 @@ class BinanceSpotDepthAdapter:
         async with connect(url, ping_interval=20, ping_timeout=30,
                            close_timeout=5, max_queue=256) as websocket:
             while not stop.is_set():
-                raw = await websocket.recv()
+                receive_task = asyncio.create_task(websocket.recv())
+                stop_task = asyncio.create_task(stop.wait())
+                done, pending = await asyncio.wait(
+                    {receive_task, stop_task}, return_when=asyncio.FIRST_COMPLETED
+                )
+                for task in pending:
+                    task.cancel()
+                if pending:
+                    await asyncio.gather(*pending, return_exceptions=True)
+                if stop_task in done:
+                    break
+                raw = receive_task.result()
                 if isinstance(raw, bytes):
                     raw = raw.decode("utf-8")
                 payload = json.loads(raw)
