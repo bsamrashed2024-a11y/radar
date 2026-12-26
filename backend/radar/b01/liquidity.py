@@ -124,8 +124,8 @@ class BookSession:
     checksum_status: str = "UNVERIFIED"
 
     def accept_snapshot(self, sequence: str, bids, asks, *, checksum: str | None = None) -> None:
-        # A replacement snapshot supersedes the prior book; failed validation
-        # must never leave the old book available as if it were current.
+        # A replacement snapshot supersedes the old state only after every
+        # validation succeeds; never leave an earlier book readable on failure.
         self.integrity, self.reason = BookIntegrity.SYNCING, "snapshot_validation_in_progress"
         self.book, self.last_sequence = None, None
         self.checksum_status = "UNVERIFIED"
