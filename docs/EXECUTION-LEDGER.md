@@ -124,11 +124,11 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 
 - **Tested PR head:** `da46a2b3cddfa5d58da3331b9f3dee281d6f17ec`.
 - **Merge commit / resulting main:** `d159566b56cae231a3196f6637b0c43b097cc7b0`.
-- **A0a:** [51994043717](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51994043717) — success.
-- **A0b:** [51994043751](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51994043751) — success.
-- **A0c:** [51994043806](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51994043806) — success.
-- **Unit 04:** [51994043705](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51994043705) — success.
-- **Unit 06:** [51994043713](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51994043713) — success.
+- **A0a:** [51996535215](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51994043717) — success.
+- **A0b:** [51996535185](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51994043751) — success.
+- **A0c:** [51996535174](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51994043806) — success.
+- **Unit 04:** [51996535175](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51994043705) — success.
+- **Unit 06:** [51996535430](https://github.com/bsamrashed2024-a11y/radar/actions/runs/51994043713) — success.
 - **Implementation scope:** independent `ExternalDataGate` / `ExternalOrigin` contract and deterministic tests. It was not yet invoked at a production `external_quotes` read boundary in this PR; its status at this point was **contract ready, not activated**.
 - **Evidence limits:** optional-live was skipped, not passed. The contract did not prove provider reachability or continuous streaming.
 
