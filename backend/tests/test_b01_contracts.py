@@ -174,3 +174,15 @@ def test_resync_reconciles_only_contiguous_profiled_diff_chain():
              ("103", [("100.6", "1")], [("101.6", "1")], "ok")],
             checksum="ok",
         )
+
+
+def test_ten_venue_profile_registry_is_complete_and_fail_closed():
+    import json
+    from pathlib import Path
+    from radar.b01.profiles import validate_profile_registry, REQUIRED_VENUES
+    registry_path = Path(__file__).resolve().parents[1] / "radar" / "b01" / "profiles" / "registry.json"
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    validated = validate_profile_registry(registry)
+    assert set(validated) == REQUIRED_VENUES
+    assert all(v["orderbook"] == "PROFILE_REQUIRED" for v in validated.values())
+    assert all(v["derivatives"] == "ADAPTER_REQUIRED" for v in validated.values())
