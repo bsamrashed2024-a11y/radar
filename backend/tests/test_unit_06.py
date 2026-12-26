@@ -854,6 +854,48 @@ def test_engine_does_not_repersist_goldprice_cache_hit(db):
     assert log["status"] == "skipped" and log["error_code"] == "provider_cache_hit"
 
 
+def test_engine_persists_access_denied_and_blocks_retries_for_source(db):
+    class ForbiddenYahoo:
+        def __init__(self):
+            self.calls = []
+
+        def fetch_chart(self, symbol, **kwargs):
+            self.calls.append(symbol)
+            raise YahooUnavailable("yahoo_request_failed:http_status_403")
+
+        def close(self):
+            pass
+
+    registry = InstrumentRegistry([
+        instrument(),
+        instrument(id="sample_other", symbol="XAGUSD", source_symbol="XAGUSD=X"),
+    ])
+    source = ForbiddenYahoo()
+    engine = MarketEngine(
+        db, registry=registry, yahoo=source,
+        fred=EmptySource(), eia=EmptySource(),
+    )
+
+    result = engine.run_once()
+
+    # The second instrument shares the source and must be skipped after HTTP 403.
+    assert source.calls == ["XAUUSD=X"]
+    assert result["failures"] == 1
+    assert result["skipped"] == 1
+    assert result["sources"] == {"yahoo_finance": "access_denied"}
+    status = db.execute(
+        "SELECT status,last_error FROM market_source_status WHERE source_id='yahoo_finance'"
+    ).fetchone()
+    assert status["status"] == "access_denied"
+    assert "http_status_403" in status["last_error"]
+    logs = db.execute(
+        "SELECT status,error_code FROM market_ingestion_log ORDER BY rowid"
+    ).fetchall()
+    assert [(row["status"], row["error_code"]) for row in logs] == [
+        ("failed", "access_denied"),
+        ("skipped", "access_denied"),
+    ]
+
 def test_engine_batch_collection_writes_quote(db):
     engine = MarketEngine(db, registry=InstrumentRegistry([instrument()]),
                           yahoo=FakeYahoo(), fred=EmptySource(), eia=EmptySource())

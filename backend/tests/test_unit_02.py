@@ -1,4 +1,4 @@
-"""اختبارات الوحدة 2 — 51 اختبارًا.
+"""اختبارات الوحدة 2 — 52 اختبارًا.
 
 المجموعات:
 A (10) نجاح أساسي
@@ -7,10 +7,12 @@ C (7)  إضافية
 D (6)  اختبارات التصحيحات
 E (3)  اختبارات نهائية
 F (4)  تشديد التحقق + NULL ticker
-الإجمالي = 51
+G (1)  ترحيل حالة المصدر access_denied
+الإجمالي = 52
 """
 import sqlite3
 import threading
+from pathlib import Path
 import json
 from datetime import datetime, timezone, timedelta
 from uuid import uuid4
@@ -135,15 +137,58 @@ def test_audit_chain_valid_after_5_inserts(db):
 def test_migrations_apply_in_order(tmp_path):
     p = tmp_path / "m.db"
     applied = reset_and_apply(str(p))
-    assert applied == [1, 2, 3, 4]
+    assert applied == [1, 2, 3, 4, 5]
     conn = open_connection(str(p))
     rows = conn.execute(
         "SELECT version FROM schema_version ORDER BY version"
     ).fetchall()
-    assert [r[0] for r in rows] == [1, 2, 3, 4]
+    assert [r[0] for r in rows] == [1, 2, 3, 4, 5]
     assert apply_migrations(conn) == []
     conn.close()
 
+
+
+def test_migration_005_preserves_existing_source_status_rows():
+    conn = sqlite3.connect(":memory:", isolation_level=None)
+    schema_dir = Path(__file__).resolve().parents[1] / "radar" / "db" / "schema" / "sqlite"
+    conn.execute(
+        """CREATE TABLE schema_version (
+             version INTEGER PRIMARY KEY,
+             applied_at TEXT NOT NULL,
+             description TEXT
+           )"""
+    )
+    for version in range(1, 5):
+        path = next(schema_dir.glob(f"{version:03d}_*.sql"))
+        conn.executescript(path.read_text(encoding="utf-8"))
+        conn.execute(
+            "INSERT INTO schema_version(version, applied_at, description) VALUES (?,?,?)",
+            (version, "2026-01-01T00:00:00Z", path.name),
+        )
+    conn.execute(
+        """INSERT INTO market_source_status
+           (source_id,status,last_success_at,last_error_at,last_error,checked_at)
+           VALUES(?,?,?,?,?,?)""",
+        ("existing_source", "degraded", "2026-01-01T00:00:00Z",
+         "2026-01-02T00:00:00Z", "previous provider issue", "2026-01-02T00:00:00Z"),
+    )
+    assert apply_migrations(conn) == [5]
+    preserved = conn.execute(
+        """SELECT status,last_success_at,last_error_at,last_error,checked_at
+           FROM market_source_status WHERE source_id='existing_source'"""
+    ).fetchone()
+    assert preserved == (
+        "degraded", "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z",
+        "previous provider issue", "2026-01-02T00:00:00Z",
+    )
+    conn.execute(
+        """INSERT INTO market_source_status(source_id,status,checked_at)
+           VALUES('forbidden_source','access_denied','2026-01-03T00:00:00Z')"""
+    )
+    assert conn.execute(
+        "SELECT status FROM market_source_status WHERE source_id='forbidden_source'"
+    ).fetchone()[0] == "access_denied"
+    conn.close()
 
 def test_prune_respects_retention(db):
     mid, *_ = seed_market(db)
