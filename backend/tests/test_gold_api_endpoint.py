@@ -1,6 +1,5 @@
 from datetime import datetime, timedelta, timezone
 
-import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -66,9 +65,23 @@ def test_gold_api_rejects_stale_quote():
         source.fetch_spot("XAU")
 
 
-def test_gold_api_rejects_invalid_price():
-    source = GoldApiSource(client=FakeHttpClient(payload(price=-1)))
+@pytest.mark.parametrize("bad_price", [-1, "NaN", "Infinity", "1e10000"])
+def test_gold_api_rejects_invalid_price(bad_price):
+    source = GoldApiSource(client=FakeHttpClient(payload(price=bad_price)))
     with pytest.raises(SourceUnavailable, match="price_invalid"):
+        source.fetch_spot("XAU")
+
+
+def test_gold_api_rejects_future_timestamp():
+    future = (datetime.now(timezone.utc) + timedelta(minutes=3)).isoformat()
+    source = GoldApiSource(client=FakeHttpClient(payload(updated=future)))
+    with pytest.raises(SourceUnavailable, match="future_timestamp"):
+        source.fetch_spot("XAU")
+
+
+def test_gold_api_rejects_timestamp_without_timezone():
+    source = GoldApiSource(client=FakeHttpClient(payload(updated="2026-12-26T05:00:00")))
+    with pytest.raises(SourceUnavailable, match="timezone_missing"):
         source.fetch_spot("XAU")
 
 
