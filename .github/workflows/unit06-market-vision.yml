@@ -17,15 +17,20 @@ on:
       - "docs/UNIT-06-DATA-SOURCES.md"
       - "frontend/js/**"
       - "frontend/css/**"
+      - "frontend/service-worker.js"
       - ".github/workflows/unit06-market-vision.yml"
+      - ".github/workflows/static.yml"
   push:
     branches:
       - feature/unit-06-market-vision
       - feature/unit06-energy-prices
+      - feature/unit06-metals-pages-snapshot
     paths:
       - "backend/**"
+      - "frontend/**"
       - "docs/UNIT-06-DATA-SOURCES.md"
       - ".github/workflows/unit06-market-vision.yml"
+      - ".github/workflows/static.yml"
   workflow_dispatch:
     inputs:
       run_live:
@@ -42,7 +47,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-
   frontend-validation:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -59,13 +63,16 @@ jobs:
       - name: Validate frontend JavaScript syntax
         run: |
           find frontend/js -type f -name '*.js' -print0 | xargs -0 -n1 node --check
-      - name: Verify live metals widget contracts
+      - name: Verify scheduled metals widget contracts
         run: |
           grep -q "api/v1/markets/metals/spot/" frontend/js/metals.js
-          grep -q "REFRESH_MS = 30_000" frontend/js/metals.js
-          grep -q "MAX_AGE_MS = 90_000" frontend/js/metals.js
+          grep -q "REFRESH_MS = 300_000" frontend/js/metals.js
+          grep -q "API_MAX_AGE_MS = 90_000" frontend/js/metals.js
+          grep -q "SNAPSHOT_MAX_AGE_MS = 900_000" frontend/js/metals.js
+          grep -q "data/metals.json" frontend/js/metals.js
           grep -q "https://gold-api.com" frontend/js/views/home.js
           grep -q "XPT" frontend/js/metals.js
+          grep -q "*/5 * * * *" .github/workflows/static.yml
           grep -q "GoldApiSource" backend/radar/api.py
           grep -q "gold_api_stale_quote" backend/radar/markets/source_gold_api.py
       - name: Test backend Gold API endpoint
@@ -91,31 +98,44 @@ jobs:
           from datetime import datetime, timezone
           import json
 
+          now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+          symbols = ("XAU", "XAG", "XPT", "XPD", "HG")
+          snapshot = {
+              "schema_version": 1,
+              "source_id": "gold_api",
+              "generated_at": now,
+              "update_interval_seconds": 300,
+              "max_age_seconds": 900,
+              "quotes": {
+                  symbol: {
+                      "symbol": symbol, "currency": "USD", "price": 1234.56,
+                      "updatedAt": now, "source_id": "gold_api", "status": "available"
+                  } for symbol in symbols
+              }
+          }
           errors = []
           with sync_playwright() as p:
               browser = p.chromium.launch()
               page = browser.new_page(service_workers="block")
               page.on("pageerror", lambda error: errors.append(str(error)))
-              def mock_quote(route):
-                  symbol = route.request.url.rsplit("/", 1)[-1]
-                  route.fulfill(status=200, content_type="application/json", body=json.dumps({
-                      "symbol": symbol, "currency": "USD", "price": 1234.56,
-                      "updatedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-                      "source_id": "gold_api"
-                  }))
-              page.route("**/api/v1/markets/metals/spot/**", mock_quote)
+              page.route("**/api/v1/markets/metals/spot/**",
+                         lambda route: route.fulfill(status=503, body="unavailable"))
+              page.route("**/data/metals.json",
+                         lambda route: route.fulfill(status=200, content_type="application/json",
+                                                      body=json.dumps(snapshot)))
               page.goto("http://127.0.0.1:8000/#/home", wait_until="networkidle")
               page.locator("#metals-grid .metal-tile").nth(4).wait_for()
               assert page.locator("#metals-grid .metal-tile").count() == 5
               assert page.locator("#metals-status").get_attribute("role") == "status"
               assert page.locator("#metals-status").get_attribute("aria-live") == "polite"
               assert page.locator("#metals-grid").get_attribute("aria-live") is None
-              assert page.get_by_text("الأسعار محدثة").count() == 1
+              assert page.get_by_text("تحديث مجدول عبر GitHub · 5 من 5").count() == 1
+              assert "لقطة مجدولة" in page.locator("#metals-grid .metal-tile").first.inner_text()
               assert not errors, errors
               browser.close()
           PY
+
   gold-api-live-smoke:
-    # Informational reachability probe; provider availability is external to Radar.
     continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 3
@@ -228,6 +248,7 @@ jobs:
           path: backend/unit06-package-report.html
           if-no-files-found: warn
           retention-days: 14
+
   full-regression:
     needs: package-tests
     runs-on: ubuntu-latest
@@ -260,8 +281,6 @@ jobs:
           retention-days: 14
 
   optional-live:
-    # Run authenticated free-tier provider checks on the dedicated Unit 06
-    # feature branch after each push; manual runs remain explicitly opt-in.
     if: (github.event_name == 'workflow_dispatch' && inputs.run_live) || (github.event_name == 'push' && github.ref == 'refs/heads/feature/unit06-energy-prices')
     needs: full-regression
     runs-on: ubuntu-latest

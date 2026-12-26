@@ -33,7 +33,7 @@ export function renderHome() {
           <span>المصدر: <a href="https://gold-api.com" target="_blank" rel="noopener noreferrer">Gold API</a></span>
           <span id="metals-updated">لم يصل تحديث بعد</span>
         </div>
-        <p class="metals-disclaimer">تُحدّث بيانات المصدر كل 30 ثانية تقريبًا. هذا تحديث دوري لأسعار حية، وليس بثًا لحظيًا لكل حركة سعرية. قد تختلف الأسعار عن أسعار التجار المحلية.</p>
+        <p class="metals-disclaimer">تُحدّث الواجهة كل خمس دقائق عبر GitHub Actions عند تعذّر الاتصال بخادم Radar. قد يتأخر التشغيل المجدول؛ تُخفى اللقطة بعد 15 دقيقة من إنشائها أو إذا كانت بيانات المصدر قديمة. هذا تحديث دوري وليس بثًا لحظيًا، وقد تختلف الأسعار عن أسعار التجار المحلية.</p>
       </section>
 
       <section class="card">
