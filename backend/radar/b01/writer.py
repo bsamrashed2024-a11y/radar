@@ -86,8 +86,9 @@ class B01ObservationWriter:
                       contract_version: str, origin: str = "LIVE",
                       data_state: str = "LIVE") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
+        self._market_is_derivative(market_id)
         observation_id = str(uuid4())
-        with self.conn:
+        with transaction(self.conn, immediate=True):
             self.conn.execute(
                 """INSERT INTO funding_observations(
                     observation_id,market_id,source_id,connection_epoch,sequence_id,
@@ -109,8 +110,9 @@ class B01ObservationWriter:
                             contract_version: str, origin: str = "LIVE",
                             data_state: str = "LIVE", comparability_key: dict | None = None) -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
+        self._market_is_derivative(market_id)
         observation_id = str(uuid4())
-        with self.conn:
+        with transaction(self.conn, immediate=True):
             self.conn.execute(
                 """INSERT INTO open_interest_observations(
                     observation_id,market_id,source_id,connection_epoch,sequence_id,
