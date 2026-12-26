@@ -13,7 +13,7 @@ from radar.b01.decimal_utils import canonical_decimal
 from radar.b01.liquidity import NormalizedBook, BookIntegrity
 from radar.b01.derivatives import FundingObservation, OpenInterestObservation
 from radar.connectors.data_states import validate_state
-from radar.quality.origin import DataGate
+from radar.quality.origin import DataGate\nfrom radar.db.connection import transaction
 
 
 class B01WriteRejected(ValueError):
@@ -51,7 +51,7 @@ class B01ObservationWriter:
         if checksum_status not in {"VERIFIED", "UNSUPPORTED"}:
             raise B01WriteRejected("checksum_not_acceptable")
         observation_id = str(uuid4())
-        with self.conn:
+        with transaction(self.conn, immediate=True):
             self.conn.execute(
                 """INSERT INTO orderbook_observations(
                     observation_id,market_id,source_id,connection_epoch,sequence_id,
@@ -125,3 +125,80 @@ class B01ObservationWriter:
                  profile_version, contract_version, origin, data_state),
             )
         return observation_id
+
+    def _market_is_derivative(self, market_id: str) -> None:
+        row = self.conn.execute(
+            "SELECT market_type FROM markets WHERE id=?", (market_id,)
+        ).fetchone()
+        if row is None:
+            raise B01WriteRejected("unknown_market")
+        if row["market_type"] not in {"futures", "swap"}:
+            raise B01WriteRejected("derivatives_market_required")
+
+    def write_long_short(self, *, market_id: str, source_id: str,
+                         connection_epoch: str, sequence_id: str,
+                         long_pct, short_pct, ratio, population_definition: str,
+                         source_ts: str | None, received_at: str, as_of: str,
+                         profile_version: str, contract_version: str,
+                         time_window_seconds: int | None = None,
+                         comparability_key: dict | None = None,
+                         origin: str = "LIVE", data_state: str = "LIVE") -> str:
+        self._validate(source_id=source_id, origin=origin, data_state=data_state)
+        self._market_is_derivative(market_id)
+        if not population_definition:
+            raise B01WriteRejected("population_definition_required")
+        values = [None if v is None else canonical_decimal(v, non_negative=True)
+                  for v in (long_pct, short_pct, ratio)]
+        for pct in values[:2]:
+            if pct is not None and not (0 <= float(pct) <= 100):
+                raise B01WriteRejected("percentage_out_of_range")
+        observation_id = str(uuid4())
+        with transaction(self.conn, immediate=True):
+            self.conn.execute(
+                """INSERT INTO long_short_observations(
+                    observation_id,market_id,source_id,connection_epoch,sequence_id,
+                    source_ts,received_at,as_of,long_pct_decimal,short_pct_decimal,
+                    ratio_decimal,population_definition,time_window_seconds,comparability_key,
+                    exchange_profile_version,contract_version,origin,data_state)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (observation_id, market_id, source_id, connection_epoch, sequence_id,
+                 source_ts, received_at, as_of, values[0], values[1], values[2],
+                 population_definition, time_window_seconds,
+                 None if comparability_key is None else json.dumps(comparability_key, sort_keys=True),
+                 profile_version, contract_version, origin, data_state),
+            )
+        return observation_id
+
+    def write_liquidation(self, *, market_id: str, source_id: str,
+                          connection_epoch: str, provider_event_id: str | None,
+                          dedupe_key: str, source_event_ts: str, received_at: str,
+                          side: str, amount, amount_unit: str, price=None,
+                          dedupe_method_version: str, profile_version: str,
+                          contract_version: str, integrity_status: str = "SYNCED",
+                          origin: str = "LIVE", data_state: str = "LIVE") -> str:
+        self._validate(source_id=source_id, origin=origin, data_state=data_state)
+        self._market_is_derivative(market_id)
+        if side not in {"LONG", "SHORT"}:
+            raise B01WriteRejected("invalid_liquidation_side")
+        if not dedupe_key or not dedupe_method_version:
+            raise B01WriteRejected("liquidation_dedupe_identity_required")
+        allowed_units = {"USD", "CONTRACTS", "BASE_ASSET", "QUOTE_ASSET", "OTHER"}
+        if amount_unit not in allowed_units:
+            raise B01WriteRejected("invalid_liquidation_amount_unit")
+        event_id = str(uuid4())
+        with transaction(self.conn, immediate=True):
+            self.conn.execute(
+                """INSERT INTO liquidation_events(
+                    event_id,market_id,source_id,connection_epoch,provider_event_id,
+                    dedupe_key,source_event_ts,received_at,side,amount_decimal,
+                    amount_unit,price_decimal,dedupe_method_version,
+                    exchange_profile_version,contract_version,integrity_status,origin,data_state)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (event_id, market_id, source_id, connection_epoch, provider_event_id,
+                 dedupe_key, source_event_ts, received_at, side,
+                 canonical_decimal(amount, non_negative=True), amount_unit,
+                 None if price is None else canonical_decimal(price, positive=True),
+                 dedupe_method_version, profile_version, contract_version,
+                 integrity_status, origin, data_state),
+            )
+        return event_id
