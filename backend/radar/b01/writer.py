@@ -79,10 +79,8 @@ class B01ObservationWriter:
         if not received_at or not as_of:
             raise B01WriteRejected("observation_timestamps_required")
         self._market_is_spot(market_id, source_id)
-        self._validate_identity(
-            connection_epoch, snapshot.provider_snapshot_ref or "REST_SNAPSHOT",
-            snapshot.profile_version, contract_version,
-        )
+        if not connection_epoch or not snapshot.profile_version or not contract_version:
+            raise B01WriteRejected("missing_rest_snapshot_identity_or_version")
         if snapshot.exchange_id != source_id:
             raise B01WriteRejected("rest_snapshot_source_mismatch")
         if connection_health != "CONNECTED":
