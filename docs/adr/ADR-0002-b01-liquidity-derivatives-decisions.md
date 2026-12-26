@@ -1,0 +1,184 @@
+# ADR-0002 — B01 Liquidity and Derivatives Owner Decisions
+
+- **Status:** `PROPOSED — OWNER APPROVAL REQUIRED`
+- **Date:** 2026-12-27
+- **Repository baseline:** `main @ eab2507ab22a6810a36e3286ce0cdb7f3a3ef698`
+- **Related specifications:** `docs/units/07-liquidity.md`, `docs/units/08-derivatives.md`, `docs/units/README.md`
+- **Related governance:** `docs/adr/ADR-0001-a0a-governance-baseline.md`
+- **Scope:** B01 (Units 07 + 08), including shared storage, connector, clock, rate-limit, API and evidence contracts.
+- **Decision authority:** repository owner. No item in this ADR is approved merely by being proposed here.
+
+> This ADR is a decision proposal, not implementation evidence. It authorizes no SQL, runtime code, provider-live claim, public API exposure, paid service, or change to historical migrations. All recommendations remain `PROPOSED` until the owner explicitly approves them.
+
+## 1. Context and verified baseline
+
+PR #22 was merged into `main` as merge commit `eab2507ab22a6810a36e3286ce0cdb7f3a3ef698`. Its first parent is the former `main` baseline `d56a69c09da86458c6a949228a31956fb8b334d7`; its second parent is PR head `e63f12b7d4b6a3a9ea784995a01a3cbfb598533b`. PR #22 changed three documentation files only. A0a succeeded on the PR head; the merge commit itself had a separate `deploy` success and must not be represented as having run A0a.
+
+At the specification baseline, migrations 001–006 exist. Existing crypto tables have incomplete provenance and semantic metadata. Ten exchange adapters expose REST order-book methods, but this does not prove normalized correctness or capability support; derivatives fetch methods have no proven usable implementation in the recorded audit. Existing websocket support is ticker-oriented, not proven depth/derivatives sequence streaming. The crypto `DataGate` and `validate_state` remain mandatory; Unit 06 `ExternalDataGate` is not a crypto order-book or derivatives gate.
+
+Before implementation, re-read the live repository at the exact implementation branch SHA. If the migration head, code, schema, provider terms, endpoint behavior or CI contracts have changed, record the difference and revise this proposal through a new ADR revision or superseding ADR. Do not rely on stale observations.
+
+## 2. Decision status and classification
+
+Each decision below has:
+- **Options:** plausible alternatives, not a hidden approval.
+- **Recommendation:** the preferred design direction and rationale.
+- **Safe default:** behavior until explicit owner approval.
+- **Class:** `BUILD` means needed to finalize schema/contracts and deterministic tests; `LIVE` means needed before fresh/live eligibility, `SUPPORTED`, or continuity claims; `BOTH` means both.
+
+No numeric limit is invented in this ADR. Where a value requires measurement or venue-specific evidence, the recommendation is to store it as an explicit versioned policy and leave its value unset until approved.
+
+## 3. Unit 07 decisions — liquidity and order book
+
+| ID | Class | Decision and options | Recommendation | Safe default until approval |
+|---|---|---|---|---|
+| U07-OD-01 | LIVE | Freshness windows per venue × spot metric × REST/WS. Options: one global age; separate policy per metric/transport; derive age from provider cadence. | Separate versioned policy per venue, metric and transport; provider cadence is evidence, not a substitute for an owner-approved maximum age. | No fresh/LIVE eligibility; deterministic age-boundary tests use injected test policies only. |
+| U07-OD-02 | BUILD | Depth bands and basis. Options: fixed absolute price; percentage from mid; basis points from mid; configurable named bands. | Named bands expressed in bps from mid, with side and notional/base-quantity basis explicit; allow additional bands only through versioned registry entries. This is deterministic and comparable when units match. | Do not publish band-depth metric until band set and unit are approved. |
+| U07-OD-03 | BUILD | Slippage target sizes and denomination. Options: fixed quote notional; fixed base quantity; configurable per market. | Explicit target ladder in quote notional for spot execution-cost estimation, with a separate base-quantity mode only where needed. Never infer legacy `1k/10k` suffix semantics. | Existing legacy fields remain uninterpreted until mapped; return unavailable for unapproved target sizes. |
+| U07-OD-04 | BUILD | Locked/crossed book policy. Options: reject all; accept locked only with venue evidence; venue-specific classifier. | Reject crossed books. Treat locked books as invalid by default; allow a venue-specific exception only with a documented venue profile, recorded evidence and explicit test fixture. | Reject locked/crossed books; do not compute spread/depth metrics. |
+| U07-OD-05 | BUILD | Decimal precision, rounding and duplicate price levels. Options: binary float; Decimal with reject-on-duplicate; Decimal with deterministic aggregation. | Decimal/exact decimal parsing; tick/lot rules from the versioned venue profile; deterministic aggregation only when provider semantics establish that duplicate levels are additive, otherwise reject. Explicit rounding per formula output. | Reject ambiguous precision/duplicates; no silent float rounding. |
+| U07-OD-06 | BOTH | Raw depth/diff retention, compaction and diagnostic payload size. Options: retain all; retain normalized only; bounded raw sample plus normalized observations; tiered retention. | Bounded, configurable retention with normalized observations as the durable analytical record and tightly bounded/redacted raw samples for diagnostics. Exact durations, byte caps and compaction schedule require measured storage and owner approval. | No unbounded persistence; do not introduce raw payload retention or purge jobs until policy is approved. |
+| U07-OD-07 | BUILD | Migration columns, constraints, indexes and raw-depth representation. Options: store full JSON only; normalized level tables; hybrid normalized levels plus bounded raw diagnostic reference. | Hybrid design: normalized depth levels/snapshots with explicit source, origin/state, timestamps, connection epoch, sequence/checksum/integrity and profile/normalizer versions; optional bounded redacted raw sample reference. Final names/nullability/indexes require schema review. | No SQL. Existing legacy rows stay `LEGACY_UNVERIFIED`; no fabricated provenance/backfill. |
+| U07-OD-08 | LIVE | Minimum observation window for continuity claims. Options: one global duration; per venue/capability window; claim only after a defined count plus elapsed duration. | Per venue × capability evidence policy combining elapsed observation window, sample/sequence coverage, reconnect/gap accounting and independent test SHA. A duration alone is insufficient. | No CONTINUOUS claim; point-in-time success is not continuity proof. |
+
+## 4. Unit 08 decisions — derivatives
+
+| ID | Class | Decision and options | Recommendation | Safe default until approval |
+|---|---|---|---|---|
+| U08-OD-01 | LIVE | Freshness limits by venue × metric × transport. Options: global max age; per-metric policy; derive from provider update cadence. | Separate versioned policy for funding, OI, long/short and liquidation events, by venue and transport. Preserve source/receive timestamps independently. | No fresh/LIVE eligibility; no invented max age. |
+| U08-OD-02 | BUILD | Contract multiplier/unit source and refresh. Options: static local map; provider market metadata; versioned provider metadata with reconciliation. | Versioned venue market metadata is the primary source, with source timestamp and mapping version; cross-check when independent public metadata is available. Refresh triggers on listing/spec changes and scheduled revalidation, with cadence owner-approved. | Do not convert contract counts or aggregate unlike contracts. |
+| U08-OD-03 | BUILD | Funding convention and annualization. Options: raw per interval only; simple linear annualization; compounded annualization. | Preserve raw provider rate and documented interval/convention. Display raw rate first; annualize only as a separately named derived metric with formula/version and explicit compounding convention. | Raw rate only; no annualized value if interval/convention unknown. |
+| U08-OD-04 | BUILD | OI normalized quote currency and price source. Options: raw only; provider-reported quote notional; Radar conversion using a permitted same-venue price. | Preserve raw value/unit and provider-reported notional separately. Radar conversion only from an approved, same-contract, same-venue price reference with timestamp/freshness lineage and explicit formula. | Raw OI only; no USD/quote conversion from unrelated or stale ticker. |
+| U08-OD-05 | BUILD | Long/short population eligible for comparison. Options: accounts; positions; top traders; provider-defined population kept separate. | Keep each population as a distinct metric identity; compare/aggregate only identical documented population, endpoint methodology and time window. No universal “long/short” aggregate. | No cross-population or cross-venue aggregation; missing population means incomparable. |
+| U08-OD-06 | BUILD | Liquidation deduplication key and retention. Options: provider event ID; composite event key; time-window heuristic. | Use provider event ID where available; otherwise a documented deterministic composite key scoped to venue, market, event time, side, raw amount/unit and price. Heuristics must expose collision risk; retention is bounded and owner-approved. | Do not claim complete liquidation totals or silently count reconnect duplicates. |
+| U08-OD-07 | BUILD | Leverage formulas, margin assumptions and maintenance tiers. Options: reported-only; simple notional/equity ratio; contract-specific margin engine. | Separate provider-reported values from Radar-calculated exposure/leverage. Start with validated unit conversion and notional exposure only. Add leverage ratio only after approved denominator semantics; liquidation estimates require venue/contract-specific maintenance tiers, fees and margin rules. | No liquidation price or risk probability; missing/stale inputs => unavailable. |
+| U08-OD-08 | BUILD | Migration columns, constraints and indexes. Options: add metadata to existing tables; new observation tables; hybrid with normalized event table. | Prefer additive semantic/provenance columns to existing tables where one row maps to one observation; use a dedicated event identity/uniqueness structure for liquidations if required. Exact schema follows the shared migration decision below. | No SQL; preserve all existing rows and migration files. |
+| U08-OD-09 | LIVE | Minimum live observation window for continuity claims. Options: global duration; per venue/metric window; duration plus event/sequence coverage. | Per venue × metric capability evidence combining elapsed window, expected observation cadence, gap/error accounting and test SHA. Event streams require event/heartbeat evidence appropriate to their semantics. | No CONTINUOUS claim; no `SUPPORTED` based on method presence. |
+
+## 5. Shared B01 decisions
+
+| ID | Class | Decision and options | Recommendation | Safe default until approval |
+|---|---|---|---|---|
+| B01-OD-01 | LIVE | Resync retry count, backoff and maximum elapsed time. Options: unbounded retry; fixed count/time; bounded policy per venue profile. | Bounded per-venue profile policy with retry budget, maximum elapsed time, jittered backoff where allowed, and explicit terminal state `STALE` or `DISABLED`. Determine values from venue limits and deterministic failure tests; no universal number. | Stop publishing the affected book; terminate safely as stale/disabled with reason when configured budget is exhausted. |
+| B01-OD-02 | BOTH | Clock-skew threshold and future timestamp tolerance. Options: accept provider time; fixed global tolerance; per-source policy. | Inject clock provider; keep UTC wall-clock timestamps and monotonic elapsed durations distinct. Use per-source policy based on provider timestamp semantics and measured clock behavior. | Reject invalid/naive timestamps; mark suspicious future/skewed observations unverified; no LIVE eligibility without approved threshold. |
+| B01-OD-03 | LIVE | Request budget, concurrency and Retry-After behavior. Options: one global budget; per-venue token bucket; per-venue × endpoint-class budgets. | Reuse existing rate limiter and apply bounded per-venue × endpoint-class budgets; honor provider `Retry-After`; distinguish 429 `RATE_LIMITED`, 403 `ACCESS_DENIED`, 451 `GEO_BLOCKED`. Do not bypass provider restrictions. | No retry storm; obey Retry-After; if no safe budget is configured, disable the affected polling/stream action. |
+| B01-OD-04 | LIVE | `capability_evidence` validity and revalidation cadence. Options: never expire; fixed global expiry; per capability policy plus profile-change invalidation. | Evidence binds venue × capability × market type × profile version × tested SHA × date. Profile change invalidates evidence immediately; otherwise revalidate on an owner-approved cadence based on provider stability and risk. | Missing/expired evidence => `UNTESTED`; never retain `SUPPORTED` by assumption. |
+| B01-OD-05 | BUILD | API exposure: internal-only contract or public read API. Options: internal service/read model only; authenticated public read API; unauthenticated public endpoint. | B01 first exposes an internal, read-only service contract and testable repository boundary. A public API route is a separate decision after auth, rate limits, privacy, abuse and security review. No unauthenticated public endpoint in B01. | Internal-only; no new externally reachable route. |
+| B01-OD-06 | BUILD | Migration numbering and grouping. Options: one combined `007`; `007` for Unit 07 and `008` for Unit 08; defer schema to later batch. | One additive `007` for B01 because Units 07/08 share provenance, capability, clock and integrity contracts and are delivered as one batch. Re-check the migration tree at implementation HEAD; if 007 is already taken, stop and propose the next valid forward number—never overwrite. | No SQL until owner approves this decision and migration head is reverified. |
+| B01-OD-07 | BOTH | Failure isolation and state model. Options: global circuit breaker; per-source breaker; per-source × market × metric isolation. | Per-source × market × metric isolation; maintain distinct `connection_health` and `orderbook_integrity`; derivatives metric state is independent of order-book integrity. | No global disable; invalid data remains unavailable only for affected source/market/metric. |
+| B01-OD-08 | BUILD | Shared metric registry and comparability contract. Options: ad hoc formulas per unit; central registry; shared registry plus unit-owned implementations. | Central declarative registry for `metric_id`, unit, `formula_id/version`, rounding and `comparability_key`; Units 07/08 produce canonical values using it and later Units 19/22 consume the same definitions. | No cross-venue aggregate without exact comparability match. |
+
+## 6. Cross-cutting non-negotiable invariants
+
+1. **BASELINE-MASTER-LOCKED + ADDITIVE ONLY.** Do not delete, replace, weaken or silently reinterpret accepted code, APIs, schema, tests, behavior or decisions.
+2. Migrations 001–006 are immutable. Migration 007 (if approved and still next) is forward-only and additive. No destructive backfill, reset or rewrite.
+3. No fabricated source, sequence, timestamp, contract unit, multiplier, event ID, depth, price, capability, probability or test result.
+4. Pre-007 observations lacking real provenance remain `LEGACY_UNVERIFIED`; preserve `origin=ADAPTER_REQUIRED` until actual provenance exists. Never invent source/epoch/sequence.
+5. `connection_epoch` is generated by Radar per connection session. Sequence numbers are comparable only within the same epoch. Reconnect requires a new snapshot before synchronization.
+6. `connection_health` and `orderbook_integrity` are separate. A readable book requires allowed connection health, `SYNCED` integrity, valid data and approved freshness.
+7. `checksum_status` is `VERIFIED` only after a supported checksum actually passes. Unsupported checksum => `UNSUPPORTED`, never success.
+8. Dropped/overflowed depth diff invalidates the complete candidate book and triggers resync. No silent drop-oldest continuation.
+9. Cross-venue derivatives aggregation requires matching `comparability_key` across contract type, settlement currency, multiplier/size, interval where relevant, population, unit and time window. Otherwise `NOT_COMPARABLE`.
+10. Spoofing/wall-persistence remains a probabilistic heuristic, not proof of manipulation.
+11. FREE-FIRST: public/free interfaces only within published terms, rate limits, access and geographic restrictions. Paid APIs, hosting, services or subscriptions require separate explicit owner approval.
+12. No use of Unit 06 `ExternalDataGate` for crypto depth or derivatives. Do not weaken crypto `DataGate` or `validate_state`.
+13. Radar AI read tools are read-only and return source, timestamps, state, integrity, freshness, units, formula/profile/contract/tool versions and limitations.
+14. No numeric liquidation prediction, risk probability or forecast confidence until the relevant model/formula has approved inputs and validation evidence.
+15. No `LIVE`, `SUPPORTED` or `CONTINUOUS` claim without evidence tied to venue, capability, profile version, tested SHA and date. Optional-live skips are not passes.
+16. No new dependency without a separate justification and owner approval. Deterministic property/fuzz-style tests should use the standard library unless separately approved.
+
+## 7. Proposed migration 007 — design sketch only, not SQL
+
+This section is a semantic proposal for review. It does not freeze physical table names, SQL types, nullability, indexes or constraints.
+
+### 7.1 Shared observation metadata
+Candidate fields, attached to the relevant crypto observation records or normalized observation tables:
+- `source_id`, `origin`, `data_state`, `capability_status`;
+- `source_ts`, `received_at`, `evaluated_as_of`, and monotonic elapsed durations (durations are not wall-clock timestamps);
+- `exchange_profile_version`, `normalizer_version`, `formula_version`, `contract_version`;
+- `connection_epoch` for stream observations;
+- `integrity_status`, `freshness_status`, `completeness_status`;
+- raw unit and normalized unit, with explicit denomination.
+
+### 7.2 Unit 07 order-book candidates
+- snapshot identity, sequence kind/range, checksum value/status, depth limit and truncation marker;
+- normalized bid/ask level representation with exact decimal semantics;
+- `connection_health` and `orderbook_integrity` as distinct fields;
+- source × market × metric idempotency identity, including epoch and sequence;
+- bounded diagnostic raw-payload reference only if retention/redaction policy is approved.
+
+### 7.3 Unit 08 derivatives candidates
+- funding raw rate, convention, settled/predicted classification, funding interval and next funding timestamp;
+- OI raw value/unit, contract multiplier/denomination, normalized value and price reference lineage;
+- long/short population and sampling window;
+- liquidation provider event ID or documented deterministic dedupe key, side and raw amount unit;
+- reported-vs-computed leverage status, input references and formula version.
+
+### 7.4 Constraints and indexes to evaluate
+- uniqueness for order-book observation identity `(market_id, source_id, connection_epoch, seq)` where sequence semantics permit it;
+- unique provider liquidation event identity scoped by source/market where provider guarantees it;
+- indexes for market/source/time, metric/time and state/time read patterns;
+- foreign keys to existing source/market registries where compatible with current schema;
+- explicit handling of nullable provider timestamps/event IDs without fake substitutes.
+
+### 7.5 Migration acceptance requirements
+- Verify latest migration at implementation SHA; do not assume 006 remains latest.
+- Fresh database migration and upgrade from the exact pre-007 schema.
+- Preserve all pre-existing rows and verify legacy classification without fabricated metadata.
+- Idempotency/deduplication, transaction rollback and forward-fix tests.
+- No migration is written until the owner approves the physical schema plan and the PR includes a reviewed migration diff.
+
+## 8. Acceptance test matrix derived from decisions
+
+| Decision family | Deterministic tests | Integration / negative evidence | Live evidence required for claims |
+|---|---|---|---|
+| U07-OD-01, U08-OD-01, B01-OD-02 | Fresh/stale boundaries, future/naive timestamps, injected clock, exact `as_of` behavior | Persistence/API read preserves source/receive/evaluation timestamps | Per venue × metric freshness observation and approved threshold |
+| U07-OD-02..05 | Depth bands, units, spread/imbalance/slippage arithmetic, decimals, duplicates, locked/crossed, NaN/Inf | Real schema/API serialization and invalid payload rejection | Venue profile and source behavior only where claiming provider capability |
+| U07-OD-06, U08-OD-06 | Retention cutoff, redaction, dedupe collisions, reconnect replay | Bounded storage and transaction behavior | No LIVE claim; operational storage measurements support selected caps |
+| U07-OD-07, U08-OD-08, B01-OD-06 | Migration fresh/upgrade/preservation/rollback-forward-fix; legacy state | Query/index/constraint integration and Unit 02 regression | None for schema correctness; exact tested SHA required |
+| U07-OD-08, U08-OD-09, B01-OD-04 | Evidence expiry, profile version change, evidence-to-SHA binding | Capability registry state transitions | Independent venue × feature observation window; point-in-time probe is insufficient for continuity |
+| U08-OD-02..05 | Linear/inverse conversion, settlement currency, funding convention, population mismatch, comparability key | Provider metadata normalization and contract identity persistence | Provider endpoint evidence for each claimed capability |
+| U08-OD-07 | Reported/computed separation, denominator validation, stale/mixed inputs, formula version | Integration with exact contract metadata; negative tests for unsupported liquidation inputs | No liquidation estimate claim until venue-specific rules are validated |
+| B01-OD-01, B01-OD-03 | Retry budget, backoff, 429/403/451 classification, Retry-After, queue overflow | Resync race/gap/overflow, bounded worker/resource use | Real provider limits and observed behavior; never bypass restrictions |
+| B01-OD-05 | Route absence/internal boundary tests; read-only contract tests | Auth/rate-limit/security tests before any later public API | Public API requires separate approval and security acceptance |
+| B01-OD-07..08 | Per-source isolation, registry schema, incompatible comparability rejection | Read-model/AI serialization and no-write tests | None unless underlying source/capability claim is live |
+
+All test reports must identify exact repository SHA, commands, counts (pass/fail/skip), environment and artifacts. A skipped test is not a pass. Any optional-live probe is separately labelled and cannot replace deterministic/integration coverage.
+
+## 9. Alternatives rejected or deferred
+
+- **One global freshness or retry number:** rejected because venues, metrics and transports have different semantics and rate constraints.
+- **Unbounded retries or automatic continuation after a dropped diff:** rejected because it can publish an invalid book and create uncontrolled provider load.
+- **Treating method presence or HTTP 200 as `SUPPORTED`:** rejected; capability is venue × feature × market type and requires independent evidence.
+- **Treating provider-reported values as Radar-calculated values:** rejected; provenance and formula lineage differ.
+- **Combining unlike contracts/populations/units:** rejected; values without matching comparability keys are `NOT_COMPARABLE`.
+- **Public unauthenticated API in B01:** deferred; it expands attack surface before auth/rate-limit/security design.
+- **One migration per unit:** not preferred because B01 shares core contracts; reconsider only if implementation review establishes an independent release boundary or a technical dependency.
+- **Backfilling legacy provenance:** rejected because missing historical evidence cannot be reconstructed safely.
+
+## 10. Rollback and recovery policy
+
+- Database evolution is forward-only. Do not edit or delete migration 001–006, and do not ship destructive down migrations as the recovery strategy.
+- If migration 007 causes a defect, stop affected writes/read eligibility, preserve evidence, and issue a reviewed additive forward-fix migration. Restore from a verified backup only under an owner-approved operational recovery plan.
+- If an adapter/profile fails, downgrade only the affected venue × market × capability to `UNTESTED`, `STALE`, `DISABLED` or `ADAPTER_REQUIRED` as appropriate; do not globally disable unrelated sources.
+- If a sequence gap, overflow or checksum mismatch occurs, invalidate the candidate book and resynchronize from a new snapshot. Do not patch missing sequence data.
+- If rate-limited or access-restricted, honor provider instructions and disable/back off the affected request path. Never evade access or geographic controls.
+- If an API contract is defective, preserve the internal read contract and withdraw only the affected exposure; no public route is authorized by this ADR.
+
+## 11. Approval record
+
+The owner must explicitly approve or amend every decision ID. Approval should record:
+- decision ID;
+- selected option or exact approved value;
+- rationale/source evidence (including provider documentation URL and access date where relevant);
+- approver and approval date;
+- whether the decision is `BUILD`, `LIVE` or `BOTH`;
+- any deferred conditions and the fail-closed behavior that remains.
+
+**Current approval state:** all `U07-OD-01..08`, `U08-OD-01..09` and `B01-OD-01..08` remain `PROPOSED / OWNER_DECISION_REQUIRED`.
+
+No B01 implementation PR may start until all `BUILD` decisions are approved and the remaining `LIVE` decisions are either approved or explicitly isolated behind fail-closed gates. No production `LIVE`/continuity claim may be made until all relevant `LIVE` decisions and evidence requirements are satisfied.
+
+## 12. Change control
+
+This ADR is additive. Do not rewrite the merged Unit 07/08 specifications as part of this proposal; they remain the historical specification record from PR #22. Once approved, record the accepted decision IDs and link this ADR from implementation PRs. Any later change to an approved decision requires a superseding ADR or explicit versioned amendment with impact analysis.
