@@ -22,8 +22,8 @@
 
 ## Explicitly not delivered / not LIVE
 
-- All ten venue entries remain `PROFILE_REQUIRED` for order-book protocol and `ADAPTER_REQUIRED` for derivatives. No capability is marked SUPPORTED.
-- No exchange-specific REST depth normalizer or WebSocket depth/diff adapter has passed independent recorded-payload tests.
+- Binance SPOT depth protocol is `FIXTURE_VERIFIED` against deterministic official-shape fixtures only; it is not LIVE or SUPPORTED. The remaining nine venue entries remain `PROFILE_REQUIRED` for order-book protocol. All ten venues remain `ADAPTER_REQUIRED` for derivatives. No capability is marked SUPPORTED.
+- Binance SPOT has a fixture-tested REST snapshot parser and WebSocket diff-depth protocol adapter; no live end-to-end synchronization/continuity test has passed. The other nine venues have no validated depth profile.
 - No production resync worker, bounded queue integration, freshness/clock policy, retention/compaction policy, request budget or evidence revalidation scheduler is enabled.
 - No source adapter is enabled for funding, OI, liquidations or long/short populations.
 - No production public API or Radar AI tool is added.
