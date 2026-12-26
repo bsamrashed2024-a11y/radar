@@ -52,18 +52,18 @@ def test_funding_record_without_interval_cannot_be_annualized():
         record.observation.annualized_simple_rate()
 
 
-def test_open_interest_keeps_contract_units_and_provider_notional_currency_explicit():
+def test_open_interest_preserves_unspecified_native_units_and_explicit_value_currency():
     current = parse_open_interest({
         "symbol": "BTCUSDT", "openInterest": "10659.509", "time": 1_700_000_000_000,
     })
-    assert current.observation.raw_unit == "CONTRACTS"
+    assert current.observation.raw_unit == "OTHER"
     assert current.observation.raw_value == Decimal("10659.509")
 
     historical = parse_open_interest_history({
         "symbol": "BTCUSDT", "sumOpenInterest": "20403.123",
         "sumOpenInterestValue": "176196512.12", "timestamp": 1_700_000_000_000,
     })
-    assert historical.observation.raw_unit == "CONTRACTS"
+    assert historical.observation.raw_unit == "OTHER"
     assert historical.provider_notional_raw == Decimal("176196512.12")
     assert historical.notional_currency is None
 
