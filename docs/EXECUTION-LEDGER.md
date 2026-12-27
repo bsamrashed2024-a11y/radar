@@ -163,3 +163,26 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - **Skipped optional-live tests/jobs** are SKIPPED / UNVERIFIED and never PASS.
 - **Point-in-time provider probes** demonstrate only that the configured probe passed at that time; they do not demonstrate continuity or a streaming service level.
 - **Current main at this reconciliation:** `c8d23c3643ea0141229ddd97830919b2c18e3601`. Branch protection remains owner-controlled and was not changed by these PRs.
+
+
+## Live refresh — 2026-12-27 (append-only)
+
+### Protected baseline and active implementation
+- Current protected `main` observed at `618bb10a735c80f0284200bdf6aaeecb442be908` (commit: `docs(B01): refresh implementation status and link execution ledger`).
+- PR #35 is OPEN, non-draft, mergeable, based on that exact main SHA; branch `fix/b01-utc-timestamp-writer-validation`, head `43c042a95938e2076c53479af0ef0d08b78e3a55`.
+- PR #35 scope: enforce explicit UTC timestamps in B01 observation writes and stream state; changed files: `backend/radar/b01/writer.py`, `backend/tests/test_b01_writer.py` (2 files; 73 additions, 20 deletions).
+- Exact-head workflows retrieved: A0a Governance Gate #130 — SUCCESS (run 52052095261); A0b HTTP Status Policy #95 — SUCCESS (52052095270); A0c Source Provenance Gate #98 — SUCCESS (52052095285); Unit 04 Connector Tests #340 — SUCCESS (52052095286).
+- No push-event workflows were returned for this head. The retrieved exact-head pull_request workflow set did not include B01-focused, Unit 06 or full-regression runs. PR #35 therefore remains NOT READY for merge until these required exact-head checks are found/run and recorded. Passing A0a/A0b/A0c/Unit 04 alone is insufficient.
+- No merge was performed and no main-branch changes were made by this documentation update.
+
+### Documentation branch reconciliation
+- Earlier documentation PR #11 remains OPEN/DRAFT on `docs/radar-master-blueprint`, head `0bda36d48c6384ddaa651c65c712ac27281f9da9`, based on old main `c8f2a713516c9b987d29a58334aaa54f14a5a22f`.
+- Comparing that head with current main `618bb10a735c80f0284200bdf6aaeecb442be908` reports DIVERGED: 20 commits ahead and 230 behind. Do not merge the stale PR #11 branch as-is. Preserve its reference docs and Unit 06 specification as source material; carry the six references forward on a current-main-based branch.
+- Fixed documentation target remains exactly 32 files: six shared references plus 26 standalone unit specifications. Exact titles/scopes/dependencies for every unit are NOT YET fully reconciled. Unit 01 remains BLOCKED pending its standalone specification. Do not invent titles or claim the 26-unit catalogue is complete.
+
+### Next actions
+1. Complete exact-head PR #35 test evidence, including B01-focused and Unit 06/full regression; repair only a reproducible failure.
+2. Refresh/reconcile the six shared references on a branch based on current main; retain append-only history.
+3. Recover exact unit titles/specifications from historical conversations and repository evidence; author missing unit files in approved batches, without exceeding 32 documentation files.
+4. Do not begin a later unit when an upstream unit/specification/acceptance gate is BLOCKED.
+5. No merge to main without explicit user approval.
