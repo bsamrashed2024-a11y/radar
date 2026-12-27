@@ -193,3 +193,27 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Contents: six shared reference documents plus recovered `docs/UNIT-06-MARKET-VISION.md` (7 files total); documentation only, no application code or migrations.
 - Purpose: provide an up-to-date, current-main-based review surface for the third-party reviewer while preserving the older PR #11 as historical source material. PR #11 is stale/diverged and must not be merged as-is.
 - PR #36 remains draft and unmerged. The exact 26-unit catalogue and remaining 25 standalone unit specifications (including Unit 01 blocker) still require historical recovery and authoring; target remains 32 documentation files total.
+
+
+## Exact-head evidence refresh — 2026-12-27 (append-only; supersedes earlier uncertainty where noted)
+
+### PR #35 — exact-head workflow and test-log reconciliation
+- PR #35 remains OPEN, non-draft, unmerged, mergeable; base `main @ 618bb10a735c80f0284200bdf6aaeecb442be908`; head `43c042a95938e2076c53479af0ef0d08b78e3a55`.
+- Exact-head A0a run 52052095261: SUCCESS. Retrieved job `governance-and-regression`; both retrospective main baseline and PR-head complete deterministic regression steps succeeded. Raw job log confirms the PR-head command `pytest tests -ra --tb=short --html=a0a-regression-report.html --self-contained-html` and result **601 passed, 27 skipped, 1 warning in 67.08s**. The 27 skips are opt-in live-market tests and remain UNVERIFIED, not passes. Regression HTML artifact: https://github.com/bsamrashed2024-a11y/radar/actions/runs/52052095261/artifacts/17952304546.
+- Exact-head A0b run 52052095270: SUCCESS; focused HTTP policy tests and complete deterministic backend regression steps succeeded.
+- Exact-head A0c run 52052095285: SUCCESS; stream provenance regression and complete deterministic backend regression steps succeeded.
+- Exact-head Unit 04 run 52052095286: SUCCESS; both `unit04` and `live-connectivity` jobs succeeded. Live-connectivity here is a point-in-time probe, not proof of continuous connectivity.
+- The A0a PR-head full `pytest tests` regression covers the repository's discovered test suite, including the changed test file `backend/tests/test_b01_writer.py`; however, the retrieved log does not provide a separate B01-only test count/report. No standalone Unit 06 workflow was found in the exact-head workflow set. Thus the previous statement that no full-regression evidence was present is superseded: full deterministic regression **is present and passed**. The remaining evidence gap is a separately identifiable B01-focused result (if required by the acceptance contract) and explicit Unit 06 workflow evidence (if required); do not represent either as a distinct successful workflow.
+- D6 guard in A0a: PASS; 2 changed files; no matching hard-coded credentials in added lines; dependency manifests unchanged; protected migrations 001–004 unchanged; final repository status clean.
+- Decision: PR #35 has strong exact-head deterministic regression evidence, but remains unmerged pending confirmation whether a dedicated Unit 06 gate is mandatory for this narrow B01 writer change and whether the acceptance checklist requires a standalone B01 report. No merge performed.
+
+### PR #36 — current documentation handoff refresh
+- PR #36 remains OPEN / DRAFT / unmerged / mergeable; branch `docs/radar-current-main-ledger`; base `main @ 618bb10a735c80f0284200bdf6aaeecb442be908`; current head observed as `7c4c9f4fbfd17502730373f3914eaf056ee8cb7e` (7 documentation files; 984 additions, 0 deletions).
+- Exact-head A0a Governance Gate run 52053085925: SUCCESS; job `governance-and-regression` completed successfully. This is the governance/integrity check for the documentation branch head. It is not an application-unit acceptance run.
+- A previous subsection above recorded PR #36 head as `f3523e9fec9af9f5369abd3b695f29aadcf0150a`; that was an intermediate head and is superseded by the latest PR metadata/head above.
+- The older PR #11 remains historical source only and must not be merged as-is. The 32-file documentation target and recovery gaps remain unchanged; no unverified unit specification has been invented.
+
+### Current decision snapshot
+- PR #35: implementation change and broad deterministic regression pass on exact head; no merge authorization; Unit 06-specific gate requirement still to be resolved against the locked acceptance plan.
+- PR #36: documentation handoff branch passes A0a governance; remains draft and unmerged.
+- Protected `main` was not modified in this execution batch.
