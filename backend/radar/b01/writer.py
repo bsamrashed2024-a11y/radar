@@ -365,6 +365,7 @@ class B01ObservationWriter:
             for input_source in sources:
                 max_age = policy_limits[input_source]
                 source_ts = source_timestamps[input_source]
+                self._validate_utc_timestamp(source_ts, "leverage_source_timestamp")
                 try:
                     source_time = datetime.fromisoformat(source_ts.replace("Z", "+00:00"))
                     if source_time.tzinfo is None:
