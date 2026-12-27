@@ -264,3 +264,36 @@ Unit 06 is not automatically a required gate for B01. The approved Unit 07/08 sp
 
 ### Documentation PR #36 governance run state
 - PR #36 latest head at this checkpoint: 0e502552da8c5b79e3867cdc7c490787e6e277bc, draft/open/unmerged; its A0a run 52053666368 was still in progress at the time this append was prepared. This run is for that exact documentation head only. Any later ledger commit creates a new head and requires its own exact-head governance check.
+
+
+## B01 current-main implementation reconciliation — 2026-12-27 (append-only)
+
+### Verified existing implementation on protected main
+A fresh repository search/read corrected the assumption that B01 was still only a writer skeleton. The current main baseline used by PR #35 is `618bb10a735c80f0284200bdf6aaeecb442be908`. On that baseline, the following B01 implementation artifacts already exist:
+- `backend/radar/b01/writer.py`, `derivatives.py`, `binance_usdm_derivatives.py`, `binance_usdm_service.py`, Binance Spot depth adapter, decimal/metric/profile modules, and `backend/radar/db/schema/sqlite/007_b01_observations.sql` plus `008_b01_derivative_semantics.sql`.
+- `backend/tests/test_b01_contracts.py`, `test_b01_writer.py`, Binance Spot depth tests, and Binance USDⓈ-M adapter/service tests.
+- `docs/units/B01-IMPLEMENTATION-STATUS.md`, `docs/units/B01-EXECUTION-LEDGER.md`, and `docs/adr/ADR-0002-b01-liquidity-derivatives-decisions.md`.
+
+The implementation-status document records prior merged work #24, #25, #28, #29, #33 and #34. It describes Binance Spot as fixture-verified (not LIVE/SUPPORTED), Binance USDⓈ-M derivatives as READY_FOR_TEST with PARTIAL/UNVERIFIED REST observations, and the other nine venues as PROFILE_REQUIRED / ADAPTER_REQUIRED. It also records no production resync/retry worker, scheduler, approved freshness/clock thresholds, retention/compaction policy, request-budget scheduler, capability revalidation scheduler, public API or Radar AI tool. These limits remain in force unless newer exact-head evidence changes them.
+
+### ADR-0002 approval boundary
+The current ADR-0002 is still headed `PROPOSED — OWNER APPROVAL REQUIRED`. Its later section 13 records the owner's staged BUILD-first direction and selected design decisions (new observation tables; exact decimal semantics; deterministic source/market-scoped liquidation identity; preserve raw funding/OI semantics; internal read-only service boundary; conditional forward migration; per-source/market/metric isolation; shared metric/comparability registry). It explicitly keeps production numeric values and LIVE policies unresolved. Remaining owner-controlled decisions include U07 depth bands/slippage targets/locked-book exceptions and freshness/retention/continuity, U08 unit/contract mapping and several comparison/freshness policies, plus shared resync/clock-skew/request budgets/capability revalidation. Do not treat every row in ADR tables as approved merely because a recommendation is present. Only section 13's explicit selections are approved design clarifications.
+
+### PR #35 corrected writer guard — final exact-head proof
+- Current head `59b77eb8a89f76e4b470499efd07190f34a2988c`, OPEN / non-draft / unmerged / mergeable; base `main @ 618bb10a735c80f0284200bdf6aaeecb442be908`.
+- A0a run 52053499318, A0b run 52053499277, A0c run 52053499282 and Unit 04 run 52053499280 all completed SUCCESS on this exact head.
+- A0a log confirms baseline regression 597 passed / 27 skipped and PR-head regression 603 passed / 27 skipped / 1 warning. The 27 skips are the opt-in tests in `tests/test_integration_06.py` requiring `RADAR_RUN_LIVE_MARKET_TESTS=1`; they are live-market probes, not deterministic failures or passes. The warning includes Starlette/AnyIO deprecation and the workflow reports deprecated Node 20 actions; no failing test resulted.
+- The strict UTC timestamp validation now also covers nested computed-leverage input timestamps. No separate B01-only workflow is needed to substantiate this patch because the changed writer tests are included in the full deterministic suite; the complete B01 units still remain NO-GO.
+
+### PR #36 exact-head governance result
+- PR #36 head `35296cd551fd219ff2ed99478343b8d0d1eb3a84`, OPEN / DRAFT / unmerged / mergeable; 7 documentation files, no runtime code or migration changes.
+- A0a Governance Gate run 52053875612 completed SUCCESS on this exact head. Job `governance-and-regression`: D6 PASS, 14 isolated D6 self-tests PASS, 597 passed / 27 skipped / 1 warning for the documentation-head regression; changed files = 7.
+- This result validates the documentation branch's governance and regression only. It is not Unit 07/08 acceptance.
+
+### Documentation freshness discrepancy
+`docs/units/B01-IMPLEMENTATION-STATUS.md` still identifies `bb484bc36c3d2ecdbab271452b74777a06f1e4af` as latest verified main, which predates the current PR #35 base `618bb10...`. Treat its implementation inventory as a useful prior snapshot, not a current-main SHA attestation. Reconcile that file and the B01-specific ledger only in a later focused docs update after refreshing current main and preserving the fixed PR #36 seven-file scope; do not silently change its historical entries.
+
+### Next safe execution boundary
+- No merge to main has been performed; user approval remains required.
+- PR #35 is a narrow writer-integrity correction with exact-head CI proof, not full B01 acceptance.
+- Continue only deterministic BUILD work that is within section 13's explicit approvals and does not select unresolved production thresholds. Any further feature depending on unresolved BUILD decisions must remain blocked or unavailable. No production LIVE/SUPPORTED/CONTINUOUS claim, scheduler, retry budget, public API or AI tool is authorized by the existing evidence.
