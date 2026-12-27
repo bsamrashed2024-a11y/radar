@@ -359,3 +359,50 @@ def test_migration_008_does_not_guess_existing_funding_rate_kind():
     ).fetchone()
     assert row["rate_kind"] == "UNCLASSIFIED"
     conn.close()
+
+
+def test_orderbook_writer_rolls_back_observation_when_level_insert_fails(writer_db):
+    writer = B01ObservationWriter(writer_db)
+    profile = VenueBookProfile("test-v1", lambda old, new: int(new) == int(old) + 1,
+        lambda snap, diff: int(diff) >= int(snap), lambda book, checksum: checksum == "ok")
+    session = BookSession("market-1", "binance", "epoch-rollback", profile)
+    session.accept_snapshot("101", [("100", "2")], [("101", "3")], checksum="ok")
+    writer_db.execute(
+        """CREATE TRIGGER reject_orderbook_level BEFORE INSERT ON orderbook_observation_levels
+           BEGIN SELECT RAISE(ABORT, 'injected_level_write_failure'); END"""
+    )
+    with pytest.raises(sqlite3.IntegrityError, match="injected_level_write_failure"):
+        writer.write_orderbook(
+            market_id="market-1", source_id="binance", connection_epoch="epoch-rollback",
+            sequence_id="101", session=session, source_ts=None,
+            received_at="2026-12-27T00:00:00Z", as_of="2026-12-27T00:00:01Z",
+            profile_version="test-v1", contract_version="b01-v1",
+            observation_kind="SNAPSHOT", connection_health="CONNECTED",
+        )
+    assert writer_db.execute("SELECT COUNT(*) FROM orderbook_observations").fetchone()[0] == 0
+    assert writer_db.execute("SELECT COUNT(*) FROM orderbook_observation_levels").fetchone()[0] == 0
+    assert writer_db.execute("SELECT COUNT(*) FROM orderbook_stream_state").fetchone()[0] == 0
+
+
+def test_long_short_writer_rejects_zero_ratio(derivatives_writer_db):
+    writer = B01ObservationWriter(derivatives_writer_db)
+    with pytest.raises(ValueError):
+        writer.write_long_short(
+            market_id="market-1", source_id="binance", connection_epoch="e", sequence_id="zero-ratio",
+            long_pct="50", short_pct="50", ratio="0", population_definition="accounts",
+            source_ts=None, received_at="2026-12-27T00:00:00Z", as_of="2026-12-27T00:00:01Z",
+            profile_version="p1", contract_version="c1", time_window_seconds=3600,
+        )
+
+
+def test_liquidation_writer_rejects_zero_amount(derivatives_writer_db):
+    writer = B01ObservationWriter(derivatives_writer_db)
+    with pytest.raises(ValueError):
+        writer.write_liquidation(
+            market_id="market-1", source_id="binance", connection_epoch="e",
+            provider_event_id="zero-amount", dedupe_key="provider:market-1:zero-amount",
+            source_event_ts="2026-12-27T00:00:00Z", received_at="2026-12-27T00:00:01Z",
+            side="LONG", amount="0", amount_unit="CONTRACTS",
+            dedupe_method_version="provider-id-v1", profile_version="p1",
+            contract_version="c1",
+        )
