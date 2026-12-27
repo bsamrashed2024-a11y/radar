@@ -248,3 +248,19 @@ Current implementation gate remains NO-GO for B01 until all applicable Unit 07/0
 ## B01 gate applicability clarification — 2026-12-27
 
 Unit 06 is not automatically a required gate for B01. The approved Unit 07/08 specification explicitly says crypto order-book/derivatives must use the existing crypto DataGate and must not use Unit 06 ExternalDataGate, which is limited to external-market quote reads. B01 is a crypto exchange-data batch. Therefore a Unit 06 workflow is not a direct acceptance prerequisite unless a later, explicit dependency is demonstrated. Relevant gates are the B01 deterministic/unit tests, full regression, Unit 04 connector/capability evidence, applicable stream/provenance checks, and cross-cutting Unit 24/25 controls. Keep any separately requested Unit 06 check as informational only, not a fabricated requirement. This clarification supersedes the earlier tentative phrasing that Unit 06 evidence was necessarily required for PR #35.
+
+
+## Corrected B01 writer PR — exact-head acceptance evidence (2026-12-27)
+
+- Current PR #35 head: 59b77eb8a89f76e4b470499efd07190f34a2988c; base main remains 618bb10a735c80f0284200bdf6aaeecb442be908. PR OPEN, non-draft, unmerged, mergeable at final check.
+- The follow-up strict-UTC correction for computed leverage source_timestamps and its two negative cases are included in this exact head.
+- A0a Governance Gate #135, run 52053499318: SUCCESS. D6 PASS. Exact PR-head full regression: 603 passed, 27 skipped, 1 warning in 68.39s. Exact main-baseline regression in the same run: 597 passed, 27 skipped, 1 warning in 68.57s. PR-head regression artifact: https://github.com/bsamrashed2024-a11y/radar/actions/runs/52053499318/artifacts/17953597457.
+- A0b HTTP Status Policy #96, run 52053499277: SUCCESS; full regression 603 passed, 27 skipped, 1 warning.
+- A0c Source Provenance Gate #99, run 52053499282: SUCCESS; stream provenance regression and full regression 603 passed, 27 skipped, 1 warning.
+- Unit 04 Connector Tests #341, run 52053499280: SUCCESS; both unit04 and live-connectivity jobs succeeded. Live-connectivity artifact 17952903940 is point-in-time exchange/stream evidence, not proof of continuous connectivity.
+- The 27 skips are opt-in live-market tests and are not passes. The 1 warning is recorded; it did not fail the run. The changed B01 writer test module is part of the full pytest tests suite; the two new parametrized leverage timestamp rejection cases account for the increase from the earlier 601-pass run to 603 passes.
+- Unit 06 is not a direct B01 prerequisite because B01 uses crypto DataGate and excludes Unit 06 ExternalDataGate. Units 07/08 themselves remain NO-GO as complete units; PR #35 is only a narrow timestamp-integrity correction.
+- No merge to main was performed. User approval is still required before merge.
+
+### Documentation PR #36 governance run state
+- PR #36 latest head at this checkpoint: 0e502552da8c5b79e3867cdc7c490787e6e277bc, draft/open/unmerged; its A0a run 52053666368 was still in progress at the time this append was prepared. This run is for that exact documentation head only. Any later ledger commit creates a new head and requires its own exact-head governance check.
