@@ -81,7 +81,7 @@ def test_writer_rejects_fixture_origin(writer_db):
     with pytest.raises(Exception, match="non_live_origin"):
         writer.write_orderbook(
             market_id="market-1", source_id="binance", connection_epoch="e",
-            sequence_id="1", session=session, source_ts=None, received_at="r", as_of="a",
+            sequence_id="1", session=session, source_ts=None, received_at="2026-12-27T00:00:00Z", as_of="2026-12-27T00:00:01Z",
             profile_version="p1", contract_version="c1",
             observation_kind="SNAPSHOT", connection_health="CONNECTED",
             origin="TEST_FIXTURE", data_state="TEST_FIXTURE",
@@ -95,7 +95,7 @@ def test_writer_rejects_derivatives_data_in_spot_market(writer_db):
         writer.write_funding(
             market_id="market-1", source_id="binance", connection_epoch="e", sequence_id="1",
             observation=FundingObservation.parse("0.001"), source_ts=None,
-            received_at="r", as_of="a", profile_version="p1", contract_version="c1",
+            received_at="2026-12-27T00:00:00Z", as_of="2026-12-27T00:00:01Z", profile_version="p1", contract_version="c1",
             rate_kind="SETTLED",
         )
 
@@ -208,7 +208,7 @@ def test_writer_rejects_mismatched_profile_version(writer_db):
     with pytest.raises(B01WriteRejected, match="exchange_profile_version_mismatch"):
         writer.write_orderbook(
             market_id="market-1", source_id="binance", connection_epoch="e",
-            sequence_id="1", session=session, source_ts=None, received_at="r", as_of="a",
+            sequence_id="1", session=session, source_ts=None, received_at="2026-12-27T00:00:00Z", as_of="2026-12-27T00:00:01Z",
             profile_version="different", contract_version="c1",
             observation_kind="SNAPSHOT", connection_health="CONNECTED",
         )
@@ -220,7 +220,7 @@ def test_writer_rejects_invalid_long_short_window(derivatives_writer_db):
         writer.write_long_short(
             market_id="market-1", source_id="binance", connection_epoch="e", sequence_id="1",
             long_pct="50", short_pct="50", ratio="1", population_definition="accounts",
-            source_ts=None, received_at="r", as_of="a", profile_version="p1",
+            source_ts=None, received_at="2026-12-27T00:00:00Z", as_of="2026-12-27T00:00:01Z", profile_version="p1",
             contract_version="c1", time_window_seconds=-1,
         )
 
@@ -234,7 +234,7 @@ def test_writer_rejects_source_from_different_exchange(writer_db):
     with pytest.raises(B01WriteRejected, match="market_source_exchange_mismatch"):
         writer.write_orderbook(
             market_id="market-1", source_id="bybit", connection_epoch="epoch",
-            sequence_id="1", session=session, source_ts=None, received_at="r", as_of="a",
+            sequence_id="1", session=session, source_ts=None, received_at="2026-12-27T00:00:00Z", as_of="2026-12-27T00:00:01Z",
             profile_version="profile-v1", contract_version="c1",
             observation_kind="SNAPSHOT", connection_health="CONNECTED",
         )
@@ -306,7 +306,7 @@ def test_leverage_writer_rejects_computed_value_without_freshness_policy(derivat
             sequence_id="s2", status="COMPUTED", value="4", input_source_ids=["binance"],
             formula_id="f1", formula_version="1", freshness_policy_id="test-policy-v1",
             source_timestamps={"binance": "2026-12-27T00:00:00Z"},
-            source_ts=None, received_at="r", as_of="2026-12-27T00:00:01Z",
+            source_ts=None, received_at="2026-12-27T00:00:00Z", as_of="2026-12-27T00:00:01Z",
             profile_version="p1", contract_version="c1",
         )
 
@@ -321,7 +321,7 @@ def test_leverage_writer_rejects_future_input_timestamp(derivatives_writer_db):
             sequence_id="s3", status="COMPUTED", value="4", input_source_ids=["binance"],
             formula_id="f1", formula_version="1", freshness_policy_id="test-policy-v1",
             source_timestamps={"binance": "2026-12-27T00:00:02Z"},
-            source_ts=None, received_at="r", as_of="2026-12-27T00:00:01Z",
+            source_ts=None, received_at="2026-12-27T00:00:00Z", as_of="2026-12-27T00:00:01Z",
             profile_version="p1", contract_version="c1",
         )
 
@@ -405,4 +405,36 @@ def test_liquidation_writer_rejects_zero_amount(derivatives_writer_db):
             side="LONG", amount="0", amount_unit="CONTRACTS",
             dedupe_method_version="provider-id-v1", profile_version="p1",
             contract_version="c1",
+        )
+
+
+@pytest.mark.parametrize("value", [
+    "2026-12-27T00:00:00",
+    "2026-12-27T00:00:00+03:00",
+    "not-a-timestamp",
+])
+def test_writer_rejects_naive_non_utc_or_invalid_observation_timestamps(writer_db, value):
+    writer = B01ObservationWriter(writer_db)
+    with pytest.raises(B01WriteRejected, match="invalid_received_at"):
+        writer.write_stream_state(
+            market_id="market-1", source_id="binance", metric_id="funding",
+            connection_epoch="epoch", connection_health="CONNECTED",
+            integrity_status="SYNCED", last_sequence_id="1", last_source_ts=None,
+            reason_code=None, updated_at=value,
+        )
+
+
+def test_writer_rejects_naive_optional_source_timestamp(writer_db):
+    writer = B01ObservationWriter(writer_db)
+    profile = VenueBookProfile("test-v1", lambda old, new: int(new) == int(old) + 1,
+        lambda snap, diff: int(diff) >= int(snap), lambda book, checksum: checksum == "ok")
+    session = BookSession("market-1", "binance", "epoch-ts", profile)
+    session.accept_snapshot("101", [("100", "1")], [("101", "1")], checksum="ok")
+    with pytest.raises(B01WriteRejected, match="invalid_source_ts"):
+        writer.write_orderbook(
+            market_id="market-1", source_id="binance", connection_epoch="epoch-ts",
+            sequence_id="101", session=session, source_ts="2026-12-27T00:00:00",
+            received_at="2026-12-27T00:00:00Z", as_of="2026-12-27T00:00:01Z",
+            profile_version="test-v1", contract_version="b01-v1",
+            observation_kind="SNAPSHOT", connection_health="CONNECTED",
         )
