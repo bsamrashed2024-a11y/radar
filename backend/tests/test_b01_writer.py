@@ -415,7 +415,7 @@ def test_liquidation_writer_rejects_zero_amount(derivatives_writer_db):
 ])
 def test_writer_rejects_naive_non_utc_or_invalid_observation_timestamps(writer_db, value):
     writer = B01ObservationWriter(writer_db)
-    with pytest.raises(B01WriteRejected, match="invalid_received_at"):
+    with pytest.raises(B01WriteRejected, match="invalid_updated_at"):
         writer.write_stream_state(
             market_id="market-1", source_id="binance", metric_id="funding",
             connection_epoch="epoch", connection_health="CONNECTED",
