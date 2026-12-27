@@ -227,8 +227,11 @@ class B01ObservationWriter:
             or time_window_seconds <= 0
         ):
             raise B01WriteRejected("invalid_long_short_time_window")
-        values = [None if v is None else canonical_decimal(v, non_negative=True)
-                  for v in (long_pct, short_pct, ratio)]
+        values = [
+            None if long_pct is None else canonical_decimal(long_pct, non_negative=True),
+            None if short_pct is None else canonical_decimal(short_pct, non_negative=True),
+            None if ratio is None else canonical_decimal(ratio, positive=True),
+        ]
         for pct in values[:2]:
             if pct is not None and not (Decimal("0") <= Decimal(pct) <= Decimal("100")):
                 raise B01WriteRejected("percentage_out_of_range")
@@ -282,7 +285,7 @@ class B01ObservationWriter:
                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (event_id, market_id, source_id, connection_epoch, provider_event_id,
                  dedupe_key, source_event_ts, received_at, side,
-                 canonical_decimal(amount, non_negative=True), amount_unit,
+                 canonical_decimal(amount, positive=True), amount_unit,
                  None if price is None else canonical_decimal(price, positive=True),
                  dedupe_method_version, profile_version, contract_version,
                  integrity_status, origin, data_state),
