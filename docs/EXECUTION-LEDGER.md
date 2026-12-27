@@ -217,3 +217,15 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - PR #35: implementation change and broad deterministic regression pass on exact head; no merge authorization; Unit 06-specific gate requirement still to be resolved against the locked acceptance plan.
 - PR #36: documentation handoff branch passes A0a governance; remains draft and unmerged.
 - Protected `main` was not modified in this execution batch.
+
+
+## B01 follow-up review — 2026-12-27 (append-only)
+
+- A targeted read-only review of PR #35 found one remaining UTC-validation bypass in `write_leverage`: nested `source_timestamps` values were parsed and normalized when timezone-aware, but a non-UTC offset such as `+03:00` was accepted even though the PR contract requires explicit UTC timestamps. This was separate from the top-level `source_ts` validation.
+- Corrective additive change pushed to the existing PR #35 branch (no main changes):
+  - `backend/radar/b01/writer.py`: apply the shared strict UTC validator to every computed leverage input timestamp before age evaluation.
+  - `backend/tests/test_b01_writer.py`: add deterministic rejection cases for timezone-naive and +03:00 input timestamps.
+- New PR #35 head: `59b77eb8a89f76e4b470499efd07190f34a2988c`; 2 files; 94 additions / 20 deletions; 5 commits. The prior 601-passed / 27-skipped A0a regression was on the **previous** head `43c042a...` and must not be attributed to this new head.
+- No pull_request or push workflow run and no combined status check was returned for new head `59b77eb...` at the time of this record. The GitHub Contents API commits used to make these additive changes did not yield a new workflow run. Therefore the correction is **UNVERIFIED by CI** and PR #35 must not be merged until tests execute on this exact head. Do not rerun or reuse the prior-head success as proof for the new head.
+- PR #35 currently reports `mergeable=false` while checks are absent; re-fetch before any later decision.
+- No Unit 06-specific run has been established for the corrected head. The full-suite evidence on the earlier head is retained as historical evidence only.
