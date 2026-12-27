@@ -186,3 +186,10 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 3. Recover exact unit titles/specifications from historical conversations and repository evidence; author missing unit files in approved batches, without exceeding 32 documentation files.
 4. Do not begin a later unit when an upstream unit/specification/acceptance gate is BLOCKED.
 5. No merge to main without explicit user approval.
+
+
+## Documentation handoff PR — 2026-12-27
+- PR #36: OPEN / DRAFT, branch `docs/radar-current-main-ledger`, base `main` at `618bb10a735c80f0284200bdf6aaeecb442be908`, current head `f3523e9fec9af9f5369abd3b695f29aadcf0150a`.
+- Contents: six shared reference documents plus recovered `docs/UNIT-06-MARKET-VISION.md` (7 files total); documentation only, no application code or migrations.
+- Purpose: provide an up-to-date, current-main-based review surface for the third-party reviewer while preserving the older PR #11 as historical source material. PR #11 is stale/diverged and must not be merged as-is.
+- PR #36 remains draft and unmerged. The exact 26-unit catalogue and remaining 25 standalone unit specifications (including Unit 01 blocker) still require historical recovery and authoring; target remains 32 documentation files total.
