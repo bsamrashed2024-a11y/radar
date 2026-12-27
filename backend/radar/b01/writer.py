@@ -42,6 +42,20 @@ class B01ObservationWriter:
         self.data_gate.validate_origin(origin, source_id, self.conn)
         validate_state(data_state)
 
+    @staticmethod
+    def _validate_utc_timestamp(value: str | None, field: str, *, required: bool = True) -> None:
+        """Require RFC3339-like timestamps with an explicit UTC offset."""
+        if value is None and not required:
+            return
+        if not isinstance(value, str) or not value:
+            raise B01WriteRejected(f"invalid_{field}")
+        try:
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise B01WriteRejected(f"invalid_{field}") from exc
+        if parsed.tzinfo is None or parsed.utcoffset() != timezone.utc.utcoffset(parsed):
+            raise B01WriteRejected(f"invalid_{field}")
+
     @contextmanager
     def _transaction(self):
         try:
@@ -77,8 +91,9 @@ class B01ObservationWriter:
                         connection_health: str,
                         origin: str = "LIVE", data_state: str = "PARTIAL") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
-        if not received_at or not as_of:
-            raise B01WriteRejected("observation_timestamps_required")
+        self._validate_utc_timestamp(received_at, "received_at")
+        self._validate_utc_timestamp(as_of, "as_of")
+        self._validate_utc_timestamp(source_ts, "source_ts", required=False)
         self._market_is_spot(market_id, source_id)
         self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         if session.profile is None or session.profile.profile_version != profile_version:
@@ -144,8 +159,9 @@ class B01ObservationWriter:
                       contract_version: str, rate_kind: str,
                       origin: str = "LIVE", data_state: str = "PARTIAL") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
-        if not received_at or not as_of:
-            raise B01WriteRejected("observation_timestamps_required")
+        self._validate_utc_timestamp(received_at, "received_at")
+        self._validate_utc_timestamp(as_of, "as_of")
+        self._validate_utc_timestamp(source_ts, "source_ts", required=False)
         if rate_kind not in {"SETTLED", "PREDICTED"}:
             raise B01WriteRejected("invalid_funding_rate_kind")
         self._market_is_derivative(market_id, source_id)
@@ -173,8 +189,9 @@ class B01ObservationWriter:
                             contract_version: str, origin: str = "LIVE",
                             data_state: str = "PARTIAL", comparability_key: dict | None = None) -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
-        if not received_at or not as_of:
-            raise B01WriteRejected("observation_timestamps_required")
+        self._validate_utc_timestamp(received_at, "received_at")
+        self._validate_utc_timestamp(as_of, "as_of")
+        self._validate_utc_timestamp(source_ts, "source_ts", required=False)
         self._market_is_derivative(market_id, source_id)
         self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         observation_id = str(uuid4())
@@ -216,8 +233,9 @@ class B01ObservationWriter:
                          comparability_key: dict | None = None,
                          origin: str = "LIVE", data_state: str = "PARTIAL") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
-        if not received_at or not as_of:
-            raise B01WriteRejected("observation_timestamps_required")
+        self._validate_utc_timestamp(received_at, "received_at")
+        self._validate_utc_timestamp(as_of, "as_of")
+        self._validate_utc_timestamp(source_ts, "source_ts", required=False)
         self._market_is_derivative(market_id, source_id)
         self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         if not population_definition:
@@ -260,8 +278,8 @@ class B01ObservationWriter:
                           contract_version: str, integrity_status: str = "SYNCED",
                           origin: str = "LIVE", data_state: str = "PARTIAL") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
-        if not received_at or not source_event_ts:
-            raise B01WriteRejected("observation_timestamps_required")
+        self._validate_utc_timestamp(received_at, "received_at")
+        self._validate_utc_timestamp(source_event_ts, "source_event_ts")
         self._market_is_derivative(market_id, source_id)
         if side not in {"LONG", "SHORT"}:
             raise B01WriteRejected("invalid_liquidation_side")
@@ -303,8 +321,9 @@ class B01ObservationWriter:
                        source_timestamps: dict[str, str] | None = None,
                        origin: str = "LIVE", data_state: str = "PARTIAL") -> str:
         self._validate(source_id=source_id, origin=origin, data_state=data_state)
-        if not received_at or not as_of:
-            raise B01WriteRejected("observation_timestamps_required")
+        self._validate_utc_timestamp(received_at, "received_at")
+        self._validate_utc_timestamp(as_of, "as_of")
+        self._validate_utc_timestamp(source_ts, "source_ts", required=False)
         self._market_is_derivative(market_id, source_id)
         self._validate_identity(connection_epoch, sequence_id, profile_version, contract_version)
         if status not in {"VENUE_REPORTED", "COMPUTED", "UNAVAILABLE"}:
@@ -405,8 +424,10 @@ class B01ObservationWriter:
             raise B01WriteRejected("invalid_connection_health")
         if integrity_status not in allowed_integrity:
             raise B01WriteRejected("invalid_orderbook_integrity")
-        if not market_id or not source_id or not metric_id or not updated_at:
+        if not market_id or not source_id or not metric_id:
             raise B01WriteRejected("stream_state_identity_required")
+        self._validate_utc_timestamp(updated_at, "updated_at")
+        self._validate_utc_timestamp(last_source_ts, "last_source_ts", required=False)
         source = self.conn.execute(
             "SELECT kind FROM data_sources WHERE id=?", (source_id,)
         ).fetchone()
