@@ -1,9 +1,9 @@
 # B01 — Units 07 + 08 implementation status
 
-**Baseline:** `main @ f1c221288e8c66508e69558bdebf959021e66d46`
+**Latest verified main:** `bb484bc36c3d2ecdbab271452b74777a06f1e4af` (PR #34 squash merge).\n**Earlier implementation baseline:** `f1c221288e8c66508e69558bdebf959021e66d46`.
 **Prior merged PRs:** #24 (SQLite observation foundation), #25 (Binance Spot depth fixture profile)
-**Current implementation stack:** #28 (writer/adapter hardening), #29 (derivative schema semantics)
-**Status:** BUILD IN PROGRESS — Units 07 and 08 remain NO-GO
+**Current implementation stack:** #28 (writer/adapter hardening), #29 (derivative schema semantics), #33 (explicit liquidity depth bands), #34 (writer positive-metric validation and transaction rollback regression).
+**Status:** BUILD IN PROGRESS — Units 07 and 08 remain NO-GO. PR #34 is merged; see [B01 execution ledger](B01-EXECUTION-LEDGER.md) for exact SHAs and CI run IDs.
 **Policy:** BASELINE-MASTER-LOCKED + ADDITIVE ONLY; FREE-FIRST.
 
 ## Delivered in merged baseline
@@ -42,7 +42,7 @@
 - No live continuity, live freshness or continuous-stream claim is made.
 - PostgreSQL/Supabase migrations are not included; migrations 007–008 remain SQLite-only.
 
-## Acceptance gates still open
+## Latest verified change (2026-12-27)\n\n- PR #34 merged to main as `bb484bc36c3d2ecdbab271452b74777a06f1e4af`; tested head `5456d12e01321ca15134d0a0d011803ebff28d70`.\n- Exact-head workflows passed: A0a run `52051532960`, A0b run `52051532953`, A0c run `52051532940`, Unit 04 run `52051532919`. All listed jobs completed successfully.\n- Added positive validation for non-null long/short ratio and liquidation amount; added injected-failure atomic rollback regression for order-book observation header, levels and stream state.\n- This change is not Unit 07/08 acceptance and does not establish any new LIVE/SUPPORTED capability.\n\n## Acceptance gates still open
 
 1. A0a governance and complete deterministic regression on the exact latest PR head.
 2. A0b/A0c and relevant Unit 04/06 regression workflows on the same head.
