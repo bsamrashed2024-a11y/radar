@@ -311,6 +311,26 @@ def test_leverage_writer_rejects_computed_value_without_freshness_policy(derivat
         )
 
 
+@pytest.mark.parametrize("source_timestamp", [
+    "2026-12-27T00:00:00",
+    "2026-12-27T03:00:00+03:00",
+])
+def test_leverage_writer_rejects_non_utc_input_timestamps(derivatives_writer_db, source_timestamp):
+    writer = B01ObservationWriter(
+        derivatives_writer_db, freshness_policies={"test-policy-v1": {"binance": 60}}
+    )
+    with pytest.raises(B01WriteRejected, match="invalid_leverage_source_timestamp"):
+        writer.write_leverage(
+            market_id="market-1", source_id="binance", connection_epoch="e",
+            sequence_id="s-invalid-ts", status="COMPUTED", value="4",
+            input_source_ids=["binance"], formula_id="f1", formula_version="1",
+            freshness_policy_id="test-policy-v1",
+            source_timestamps={"binance": source_timestamp},
+            source_ts=None, received_at="2026-12-27T00:00:00Z",
+            as_of="2026-12-27T00:00:01Z", profile_version="p1", contract_version="c1",
+        )
+
+
 def test_leverage_writer_rejects_future_input_timestamp(derivatives_writer_db):
     writer = B01ObservationWriter(
         derivatives_writer_db, freshness_policies={"test-policy-v1": {"binance": 30}}
