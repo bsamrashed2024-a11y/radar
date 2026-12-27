@@ -467,3 +467,30 @@ def test_migration_008_preserves_legacy_funding_kind_as_unclassified(tmp_path):
         row["name"] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
     }
     conn.close()
+
+
+def test_depth_at_explicit_mid_price_band_uses_quote_notional_and_no_default():
+    from radar.b01.metrics import METRIC_REGISTRY, compute_depth_at_band
+    book = normalize_book(
+        [("100", "2"), ("99", "3")],
+        [("102", "2"), ("103", "3")],
+    )
+    result = compute_depth_at_band(book, "100")
+    assert result["mid_price"] == Decimal("101")
+    assert result["lower_price"] == Decimal("99.99")
+    assert result["upper_price"] == Decimal("102.01")
+    assert result["bid_depth_quote"] == Decimal("200")
+    assert result["ask_depth_quote"] == Decimal("204")
+    assert result["bid_levels_included"] == 1
+    assert result["ask_levels_included"] == 1
+    assert result["unit"] == "QUOTE_CURRENCY"
+    assert result["formula_version"] == "1"
+    assert METRIC_REGISTRY["depth_band_quote"].comparability_key == "market_id|side|band_bps"
+
+
+@pytest.mark.parametrize("band", [0, -1, True, "NaN", "Infinity"])
+def test_depth_at_band_rejects_invalid_owner_supplied_band(band):
+    from radar.b01.metrics import compute_depth_at_band
+    book = normalize_book([("100", "1")], [("101", "1")])
+    with pytest.raises((ValueError, DecimalValueError)):
+        compute_depth_at_band(book, band)

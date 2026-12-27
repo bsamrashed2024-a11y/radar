@@ -31,6 +31,9 @@ METRIC_REGISTRY = {
         "spread_over_mid_times_10000", "1", "market_id|quote_currency"),
     "depth_quote": MetricDefinition("depth_quote", "quote_currency",
         "sum_price_times_quantity", "1", "market_id|side|depth_limit"),
+    "depth_band_quote": MetricDefinition("depth_band_quote", "quote_currency",
+        "sum_price_times_quantity_within_mid_price_band", "1",
+        "market_id|side|band_bps"),
     "depth_imbalance": MetricDefinition("depth_imbalance", "ratio",
         "bid_minus_ask_over_bid_plus_ask", "1", "market_id|depth_limit"),
     "slippage_bps": MetricDefinition("slippage_bps", "basis_points",
@@ -67,7 +70,39 @@ def compute_depth_metrics(book: NormalizedBook, *, depth_limit: int | None = Non
     }
 
 
+def compute_depth_at_band(book: NormalizedBook, band_bps) -> dict:
+    """Sum quote depth inside a caller-selected band around the book mid.
+
+    The band is symmetric and measured in basis points from mid. No default
+    band is supplied: choosing one is an owner/product policy decision.
+    """
+    band = decimal_value(band_bps, positive=True)
+    mid = (book.best_bid + book.best_ask) / Decimal(2)
+    fraction = band / Decimal(10000)
+    lower = mid * (Decimal(1) - fraction)
+    upper = mid * (Decimal(1) + fraction)
+    bids = tuple(level for level in book.bids if level.price >= lower)
+    asks = tuple(level for level in book.asks if level.price <= upper)
+    bid_quote = sum((level.price * level.quantity for level in bids), Decimal(0))
+    ask_quote = sum((level.price * level.quantity for level in asks), Decimal(0))
+    return {
+        "band_bps": band,
+        "mid_price": mid,
+        "lower_price": lower,
+        "upper_price": upper,
+        "bid_depth_quote": bid_quote,
+        "ask_depth_quote": ask_quote,
+        "bid_levels_included": len(bids),
+        "ask_levels_included": len(asks),
+        "unit": "QUOTE_CURRENCY",
+        "formula_id": METRIC_REGISTRY["depth_band_quote"].formula_id,
+        "formula_version": METRIC_REGISTRY["depth_band_quote"].formula_version,
+    }
+
+
 def compute_slippage(book: NormalizedBook, quote_notional, *, side: str) -> dict:
+    if side not in {"BUY", "SELL"}:
+        raise ValueError("side_must_be_BUY_or_SELL")
     levels: Iterable[Level] = book.asks if side == "BUY" else book.bids
     result = slippage_bps(levels, decimal_value(quote_notional, positive=True), side=side)
     return {
