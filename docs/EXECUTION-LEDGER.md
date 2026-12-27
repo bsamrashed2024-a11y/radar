@@ -229,3 +229,17 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - No pull_request or push workflow run and no combined status check was returned for new head `59b77eb...` at the time of this record. The GitHub Contents API commits used to make these additive changes did not yield a new workflow run. Therefore the correction is **UNVERIFIED by CI** and PR #35 must not be merged until tests execute on this exact head. Do not rerun or reuse the prior-head success as proof for the new head.
 - PR #35 currently reports `mergeable=false` while checks are absent; re-fetch before any later decision.
 - No Unit 06-specific run has been established for the corrected head. The full-suite evidence on the earlier head is retained as historical evidence only.
+
+
+## Historical specification reconciliation — B01 already present on protected main (2026-12-27)
+
+A repository check corrected the earlier documentation-recovery count. PR #22 was merged on 2026-12-26 (merge commit eab2507ab22a6810a36e3286ce0cdb7f3a3ef698) and its three documentation files are present on current main:
+- docs/units/07-liquidity.md — blob 8363c8071661b9f4b9f089d5b91b7bf101031a1d; title: Unit 07 — Liquidity and Order-Book Integrity; explicitly SPECIFICATION DRAFT / NOT IMPLEMENTED / NO-GO.
+- docs/units/08-derivatives.md — blob 635f853bfb4e4a023876cc2a45e05cade51df796; title: Unit 08 — Derivatives and Independent Leverage Engine; explicitly SPECIFICATION DRAFT / NOT IMPLEMENTED / NO-GO.
+- docs/units/README.md — blob 7bc1d04cacd1afd77c75295a0ea0c89400dcccaa; master batch map and agent entry point, not a standalone unit spec.
+
+PR #22 explicitly states docs-only, no runtime code/migration/schema/workflow/secret/dependency/branch-protection changes, and no implementation authorization. It preserves B01 NO-GO and owner decisions. The master map places Unit 24 Testing and Unit 25 Security as cross-cutting gates from B01 onward. Its approved B01 amendments include exchange profiles/capability evidence, connection epochs, separate connection health/order-book integrity, LEGACY_UNVERIFIED, UTC/time/history semantics, metric/version registry, per-source isolation, retry/rate-limit semantics, and the Unit 08 funding/population/liquidation/contract/leverage/comparability amendments. These specifications must be followed; do not recreate or replace them in PR #36.
+
+The earlier note that 25 standalone unit specifications remained is superseded: Unit 06 exists on PR #36's documentation branch, and Units 07 and 08 already exist on current main. Thus three of the 26 standalone unit specs are confirmed (06, 07, 08); 23 remain to be located/recovered (01–05 and 09–26), subject to a complete repository inventory. Unit 01 remains BLOCKED until its own approved spec is recovered. Do not count docs/units/README.md as one of the 26 standalone unit specs. The six shared-reference + 26-unit target remains a separate planning inventory; do not silently add or delete inventory entries.
+
+Current implementation gate remains NO-GO for B01 until all applicable Unit 07/08 acceptance requirements, owner decisions, exact-head test evidence and user acceptance are satisfied. The existing PR #35 writer timestamp change is a narrow correction, not completion of either unit.
