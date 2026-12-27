@@ -165,3 +165,10 @@ Accordingly, Unit 06 source-ingestion and FastAPI/UI code are implemented and te
 Current main is `618bb10a735c80f0284200bdf6aaeecb442be908`. PR #35 (`fix/b01-utc-timestamp-writer-validation`) is open, non-draft and mergeable at exact head `43c042a95938e2076c53479af0ef0d08b78e3a55`. A0a, A0b, A0c and Unit 04 exact-head workflows succeeded (runs 52052095261, 52052095270, 52052095285 and 52052095286). The retrieved exact-head workflow set did not include Unit 06 or B01-focused/full-regression evidence; these remain required before merge readiness. No merge performed.
 
 Documentation PR #11 is stale relative to current main (20 ahead / 230 behind, diverged). Preserve its six reference docs and Unit 06 specification as source material, but carry them forward on a new branch based on current main. The 32-file target remains six references + 26 unit specifications. Exact titles/scope/dependencies for all 26 units are still a historical-recovery task; Unit 01 remains blocked pending its standalone spec. This plan does not claim that all 26 specs exist.
+
+
+## Live execution checkpoint — 2026-12-27
+
+Current main is `618bb10a735c80f0284200bdf6aaeecb442be908`. PR #35 (`fix/b01-utc-timestamp-writer-validation`) is open, non-draft and mergeable at exact head `43c042a95938e2076c53479af0ef0d08b78e3a55`. A0a, A0b, A0c and Unit 04 exact-head workflows succeeded (runs 52052095261, 52052095270, 52052095285 and 52052095286). The retrieved exact-head workflow set did not include B01-focused, Unit 06 or full-regression evidence; these remain required before merge readiness. No merge performed.
+
+Documentation PR #11 is stale relative to current main (20 ahead / 230 behind, diverged). Preserve its six references and Unit 06 specification as source material, but carry them forward on a current-main-based branch. The 32-file target remains six references + 26 unit specifications. Exact titles/scope/dependencies for all 26 units are still a historical-recovery task; Unit 01 remains blocked pending its standalone specification. This plan does not claim that all 26 specs exist.
