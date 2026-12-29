@@ -44,7 +44,7 @@ def test_depth_metrics_respect_explicit_depth_limit(book):
     assert top["depth_limit"] == 1
 
 
-@pytest.mark.parametrize("invalid", [0, -1, True])
+@pytest.mark.parametrize("invalid", [0, -1, True, 1.5, "2"])
 def test_depth_limit_rejects_invalid_values(book, invalid):
     with pytest.raises(ValueError, match="depth_limit_must_be_positive"):
         compute_depth_metrics(book, depth_limit=invalid)
