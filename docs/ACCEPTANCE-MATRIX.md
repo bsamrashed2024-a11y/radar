@@ -12,8 +12,8 @@ This is a gate template, not a declaration that any unit is complete. Every row 
 | 04 Connectors | Capability matrix, adapter contract, per-exchange provenance | Unsupported capability must not return fabricated data; 403/451 distinction | Pending |
 | 05 Stream Engine | WS lifecycle, timestamps, latency distribution, sequence/gap handling, reconnect and subscription recovery | Disconnect, duplicate, out-of-order, gap, stale stream, ack/nack failure | Pending revalidation |
 | 06 Market Vision | Instrument/unit contract, source tier, point-in-time data, external gate, macro vintage | Spot/futures confusion, naive timestamps, clock skew, stale source, provider 403/404 | Pending |
-| 07 Liquidity | Owner-approved limited scope: Binance/Bybit/OKX SPOT `FIXTURE_VERIFIED`; evidence job on exact head | Spoofed/crossed/locked, malformed levels, gap/reset, stale/unverified, unsupported venue fail-closed; heuristic/freshness/live/API/AI excluded or unproven | **OWNER APPROVED — LIMITED SCOPE; 167 passed in selected shared-B01 + Unit 07 suite (preliminary); independent review pending; NO-GO for LIVE/SUPPORTED** |
-| 08 Derivatives | Owner-approved limited scope: Binance USD-M only; evidence job on exact head | Spot/futures mismatch, unknown units, stale inputs, duplicate replay, mixed populations/contracts; dated/inverse/leverage/API/AI/live excluded or unproven | **OWNER APPROVED — LIMITED SCOPE; 157 passed in selected shared-B01 + Binance USD-M suite (preliminary); independent review pending; NO-GO for LIVE/SUPPORTED** |
+| 07 Liquidity | Owner-approved limited scope: Binance/Bybit/OKX SPOT `FIXTURE_VERIFIED`; evidence job on exact head | Spoofed/crossed/locked, malformed levels, gap/reset, stale/unverified, unsupported venue fail-closed; heuristic/freshness/live/API/AI excluded or unproven | **ACCEPTED — LIMITED SCOPE (2026-12-30); 167 selected-suite passed; NO LIVE/SUPPORTED** |
+| 08 Derivatives | Owner-approved limited scope: Binance USD-M only; evidence job on exact head | Spot/futures mismatch, unknown units, stale inputs, duplicate replay, mixed populations/contracts; dated/inverse/leverage/API/AI/live excluded or unproven | **ACCEPTED — LIMITED SCOPE (2026-12-30); 157 selected-suite passed; NO LIVE/SUPPORTED** |
 | 09 Whales | Wallet/entity attribution confidence, flow provenance, chain coverage | False attribution, duplicate flows, incomplete chain data | Pending |
 | 10 Indicators | Deterministic indicator calculations and warm-up/period contracts | Insufficient history, NaN/zero division, timeframe leakage | Pending |
 | 11 Schools | Reproducible rule definitions and evidence links | Contradictory signals and missing inputs | Pending |
@@ -68,3 +68,13 @@ This is a scope-selection record, not acceptance. Units 07 and 08 remain NO-GO u
 - On PR #83 evidence head `0d691b3880952bedd813342e754ca3148ca66bb2`, Unit 07 selected suite: 167 passed; Unit 08 selected suite: 157 passed. Reports are linked in the respective acceptance dockets. Shared B01 modules overlap; do not sum these counts.
 - A0a, A0b, A0c and Unit 04 workflows all completed SUCCESS on that evidence head; their exact run IDs and artifacts are recorded in both acceptance dockets.
 - The final PR head after this docket update is subject to a fresh exact-head run of all five workflows. Unit 07/08 final acceptance remains pending independent reviewer sign-off; no LIVE/SUPPORTED/CONTINUOUS claim.
+
+
+## 2026-12-30 — Final limited-scope acceptance docket
+
+- Unit 07 accepted within Binance/Bybit/OKX SPOT fixture-profile scope only: 167 passed / 0 failed / 0 skipped, run 52622767535, artifact 18187528192.
+- Unit 08 accepted within Binance USD-M raw/partial metric scope only: 157 passed / 0 failed / 0 skipped, run 52622767535, artifact 18187154426.
+- Shared B01 modules overlap between selected suites; counts are not additive or exclusive.
+- A0a 52622767581, A0b 52622767603, A0c 52622767540, Unit 04 52622767558: all SUCCESS on exact evidence head 0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a.
+- Independent read-only review attestation supplied by the project owner is recorded in §§11 of the two acceptance records. This is not human review.
+- Live remains UNVERIFIED — NOT CLAIMED; no LIVE/SUPPORTED/CONTINUOUS, production freshness/resync, public API, Radar AI, or excluded capability is approved.
