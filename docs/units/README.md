@@ -196,3 +196,11 @@ Read the separate evidence dockets:
 - [B01 append-only execution ledger](B01-EXECUTION-LEDGER.md)
 - [B01 implementation status](B01-IMPLEMENTATION-STATUS.md)
 - [ADR-0002 decisions and scope boundary](../adr/ADR-0002-b01-liquidity-derivatives-decisions.md)
+
+## B04 specification preparation — Units 11 and 12
+
+- Draft specifications added: [Unit 11 — Analysis Schools](11-analysis-schools.md) and [Unit 12 — Strategies](12-strategies.md).
+- Unit 11 defines a 50-method catalog target; catalog inclusion does not imply executable source/input support.
+- Unit 12 defines 12 initial strategy templates as research-only hypotheses; no trading, leverage, account access, hidden risk defaults or performance claims.
+- Both are DRAFT / NOT IMPLEMENTED. Runtime work is blocked until Units 10 and 13 are accepted and upstream contracts are revalidated.
+- This documentation preparation does not change the official B04 batch, dependency map, or any acceptance status.
