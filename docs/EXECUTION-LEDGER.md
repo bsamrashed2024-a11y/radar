@@ -40,8 +40,8 @@ See [audit-baseline.md](audit-baseline.md). The original audit at `c8f2a71` and 
 | 04 | Exchange connectors / capability matrix | Partial; derivatives adapters unverified | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | Exchange public APIs |
 | 05 | Stream Engine / WebSocket | Merged to main; ticker scope only, continuity not proven | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | Exchange public WS |
 | 06 | Market Vision / external markets | Partial; selected external-market ingestion plus metals API and scheduled snapshot display; not a complete market-family implementation | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | FRED/EIA credentials optional; no paid source |
-| 07 | Liquidity / order book | Owner-approved limited scope: Binance/Bybit/OKX SPOT fixture profiles; independent review pending | FIXTURE_VERIFIED | 167 passed (shared B01 + Unit 07 adapters; preliminary run 52621233498) | UNVERIFIED — NOT CLAIMED | 2026-12-30 | ADR-0002 §15; Unit 07 acceptance docket | FIXTURE ONLY | Free-first; no new paid dependency |
-| 08 | Derivatives / leverage | Owner-approved limited scope: Binance USD-M raw/partial metrics; leverage disabled; independent review pending | FIXTURE / READY_FOR_TEST | 157 passed (shared B01 + Binance USD-M; preliminary run 52621233498) | UNVERIFIED — NOT CLAIMED | 2026-12-30 | ADR-0002 §15; Unit 08 acceptance docket | RAW / PARTIAL | Free-first; no new paid dependency |
+| 07 | Liquidity / order book | Limited scope accepted 2026-12-30; evidence run 52622767535 on 0571f6e0 | FIXTURE_VERIFIED | 167 passed (shared B01 + Unit 07 adapters; run 52622767535) | UNVERIFIED — NOT CLAIMED | 2026-12-30 | 07-ACCEPTANCE-RECORD.md; ADR-0002 §15.2 | FIXTURE ONLY | Free-first; no new paid dependency |
+| 08 | Derivatives / leverage | Limited scope accepted 2026-12-30; evidence run 52622767535 on 0571f6e0 | FIXTURE / READY_FOR_TEST | 157 passed (shared B01 + Binance USD-M; run 52622767535) | UNVERIFIED — NOT CLAIMED | 2026-12-30 | 08-ACCEPTANCE-RECORD.md; ADR-0002 §15.2 | RAW / PARTIAL | Free-first; no new paid dependency |
 | 09 | Whales / smart money | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
 | 10 | Technical indicators | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
 | 11 | Analysis schools | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
@@ -200,3 +200,12 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - A0a `52622000569`, A0b `52622000455`, A0c `52622000431`, and Unit 04 `52622000516` all SUCCESS on the same source head. A0a/A0b/A0c each reported 690 passed / 27 skipped / 1 warning. Unit 04 point-in-time connectivity job succeeded; this is not continuous service.
 - The 27 optional live-market skips remain UNVERIFIED. The 167/157 selected-suite counts overlap on shared B01 modules and must not be added together.
 - The PR-head rerun after this ledger update is the merge gate. Independent reviewer sign-off remains pending; final unit acceptance is not declared.
+
+
+## 2026-12-30 — Final limited-scope acceptance (PR #83 evidence head)
+
+- Unit 07: accepted limited scope, 167 selected-suite passed (shared B01 + Binance/Bybit/OKX SPOT adapter tests), run 52622767535, artifact 18187528192.
+- Unit 08: accepted limited scope, 157 selected-suite passed (shared B01 + Binance USD-M tests), run 52622767535, artifact 18187154426.
+- Shared B01 tests overlap between selected commands; do not add the counts.
+- A0a 52622767581, A0b 52622767603, A0c 52622767540 and Unit 04 52622767558 all SUCCESS on exact evidence head 0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a.
+- Independent read-only review attestation is owner-supplied and recorded in both acceptance records. Live remains UNVERIFIED — NOT CLAIMED. No LIVE/SUPPORTED/CONTINUOUS claim or excluded capability is approved.
