@@ -88,3 +88,19 @@ A passing CI run on the current stack is necessary but not sufficient to close e
 - Validate historical order-book observation/level consistency and exact source identity.
 - Extend historical derivative tests across all metric families while preserving NOT_STORED continuity.
 - Keep owner-controlled thresholds and all production capability decisions blocked pending approval.
+
+
+## Latest verified change (2026-12-29) — PR #58
+
+- PR #58 merged by squash into main as 87205ebe285e56cf51bb1989aa86a37633afae43; tested exact head e7d5296869e45bcad424e154da4757bd1401267f.
+- Added historical order-book fail-closed tests for GAP_DETECTED, MOCK origin, MISMATCH and UNVERIFIED checksum states; UNSUPPORTED checksum remains explicitly distinguishable and does not enable production eligibility. Added derivative metric allowlist and cross-exchange identity rejection tests.
+- Exact-head A0a/A0b/A0c and Unit 04 workflows all succeeded. Deterministic regression: 637 passed, 27 skipped, 1 warning; A0a D6 PASS. Optional live-market tests remain skipped/unverified; point-in-time connectivity does not prove continuous operation.
+- An invalid test fixture enum (FAILED) was corrected to the persisted MISMATCH enum. No runtime, schema, migration, dependency, public API, threshold or capability changes.
+- PR #57 was closed as superseded because PR #58 included its test additions and corrected fixture.
+- Units 07 and 08 remain BUILD IN PROGRESS / NO-GO. No LIVE/SUPPORTED capability is inferred.
+
+## Next active work
+
+- Unit 07: test exact observation-to-level consistency, missing/orphaned/duplicate levels and identity isolation without inventing depth/completeness thresholds.
+- Unit 08: expand historical derivative coverage across funding, open-interest current/history, long-short and leverage; preserve NOT_STORED continuity where the schema does not persist per-observation continuity.
+- Review ADR decisions before any schema/migration change; keep all unapproved production thresholds blocked.
