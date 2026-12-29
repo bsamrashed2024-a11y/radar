@@ -174,3 +174,17 @@ A passing CI run on the current stack is necessary but not sufficient to close e
 - Unit 07: continue adapter normalization coverage, exact observation/source identity, and any uncovered read/write/migration regressions; inspect before adding tests.
 - Unit 08: continue metric-family raw-unit, contract/comparability and historical identity audit; retain fail-closed behavior where semantic inputs or provider evidence are missing.
 - Keep production freshness, retry, retention and continuity policies gated by owner-approved values; preserve separate acceptance matrices for Units 07 and 08.
+
+
+## Latest verified change (2026-12-29) — PR #70
+
+- PR #70 merged by squash into main as 508f404f25c47f699dc712b959a1e7555dbf3ee4; tested exact head 29889a3bf3e81f0e1517f28b525429ffb5e063d7; base 09bfec736cbeb5ba7567c09e0d89c57dcfc34068.
+- Funding writer now rejects malformed, naive or non-UTC next-settlement timestamps while continuing to allow a genuinely missing optional timestamp.
+- Added negative and positive persistence tests. Exact-head A0a/A0b/A0c/Unit 04 checks all succeeded; A0a D6 and full deterministic regression succeeded (artifacts: 18182241563 and 18182625521).
+- No schema/migration/dependency/API/threshold/freshness/capability-status changes. Unit 08 remains BUILD IN PROGRESS / NO-GO.
+
+## Next active work
+
+- Unit 07: continue per-venue adapter normalization and acceptance evidence; Binance Spot remains the only implemented depth adapter, with other venue profiles fail-closed.
+- Unit 08: add an exact historical liquidation-event read boundary; preserve stored event integrity, avoid borrowing current stream state, and keep freshness/production eligibility unassessed.
+- Maintain separate Unit 07/08 acceptance matrices; no invented freshness, continuity, contract conversion or cross-venue comparability policy.
