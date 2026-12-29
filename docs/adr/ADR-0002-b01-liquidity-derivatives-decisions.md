@@ -312,3 +312,8 @@ The repository owner explicitly directed execution of the limited-scope route fo
 - A0a `52622000569`, A0b `52622000455`, A0c `52622000431`, Unit 04 `52622000516`: all SUCCESS on that same source head. A0a/A0b/A0c each reported 690 passed / 27 skipped / 1 warning. Live optional skips remain unverified; Unit 04 connectivity is point-in-time only.
 - Shared B01 test files overlap between the selected unit commands; these counts are not exclusive or additive.
 - Independent review remains pending. No final acceptance or production capability is implied.
+
+
+## 15.2 Final limited-scope acceptance — 2026-12-30
+
+Units 07 and 08 are accepted within the bounded scopes recorded in `docs/units/07-ACCEPTANCE-RECORD.md` and `docs/units/08-ACCEPTANCE-RECORD.md`, based on exact-head evidence run `52622767535` (head `0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a`) and the independent read-only review attestation supplied by the project owner. All unresolved decisions remain excluded and fail-closed; no LIVE/SUPPORTED/CONTINUOUS, public API, AI tool, production freshness/resync or production threshold is approved. Unit 07 is limited to Binance/Bybit/OKX SPOT fixture profiles; Unit 08 is limited to Binance USD-M raw/partial metric semantics with leverage disabled. Final documentation commit requires exact-head CI before merge.
