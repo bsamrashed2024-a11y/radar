@@ -324,6 +324,12 @@ def reconcile_buffered_events(
         parse_depth_event(event, expected_inst_id=expected_inst_id)
         for event in buffered_events
     ]
+    if any(
+        event.action == "update"
+        and event.sequence_id < event.previous_sequence_id
+        for event in parsed
+    ):
+        raise BookValidationError("sequence_reset_requires_snapshot")
     pending = [event for event in parsed if event.sequence_id > snapshot.sequence_id]
     previous = snapshot.sequence_id
     diffs = []
@@ -453,6 +459,6 @@ class OKXSpotDepthAdapter:
                     continue
                 if payload.get("event") == "error":
                     raise OKXDepthProtocolError("provider_subscription_rejected")
-                if payload.get("arg") is None:
+                if payload.get("event") is not None or payload.get("arg") is None:
                     continue
                 yield parse_depth_event(payload, expected_inst_id=normalized)
