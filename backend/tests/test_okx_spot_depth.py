@@ -101,7 +101,7 @@ def test_okx_spot_reconciliation_checks_prev_seq_chain_and_ignores_heartbeat():
     book, sequence = reconcile_buffered_events(
         rest_snapshot(10),
         [
-            ws_event(10, 15, bids=[["100", "0", "0", "0"], ["99.5", "1", "0", "1"]], asks=[]),
+            ws_event(8, 15, bids=[["100", "0", "0", "0"], ["99.5", "1", "0", "1"]], asks=[]),
             ws_event(15, 15, bids=[], asks=[]),
             ws_event(15, 18, bids=[], asks=[["101.5", "2", "0", "1"]]),
         ],
