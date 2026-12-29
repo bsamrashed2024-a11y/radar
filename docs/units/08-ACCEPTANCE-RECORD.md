@@ -1,7 +1,7 @@
 # Unit 08 — Limited-Scope Acceptance Record
 
-**Status:** `NOT ACCEPTED — NO-GO`  
-**Record type:** evidence docket / acceptance preparation, not approval  
+**Status:** `OWNER APPROVED — LIMITED SCOPE; INDEPENDENT REVIEW PENDING; FINAL ACCEPTANCE NO-GO`  
+**Record type:** owner-approved limited-scope decision with evidence docket; independent acceptance is still pending  
 **Selected candidate scope:** Binance USD-M only, with metric-specific raw/partial semantics  
 **Verified implementation main:** `0b5d78f1b002821ff12d512536ed619618556635`  
 **Relevant exact tested implementation heads:** PR #52 `2a11c6c128af311d75f91e005151214f9659d1fc`; PR #54 `bc222a9dc8ce5f46385758a627c18f7c22312f1a`; PR #70 `29889a3bf3e81f0e1517f28b525429ffb5e063d7`; PR #71 `e750af11997ab8448f2638cd3c0b83629ccc79b2`; PR #74 `755fc4222744cec29cc91e4f41cb440c7d61cd09`  
@@ -68,8 +68,8 @@ The current exact main after PR #78 also passed the complete backend regression 
 | Leverage | EXCLUDED | Keep disabled; do not calculate or publish leverage/liquidation estimates |
 | Historical integrity/freshness | PARTIAL | Keep `NOT_STORED`/`UNASSESSED` visible and production eligibility false |
 | Live/integration | UNVERIFIED FOR CONTINUITY | Point-in-time connectivity is not continuous derivatives service; optional live skips are not passes |
-| Per-unit test counts | OPEN | Shared B01 tests are not fully tagged by unit; aggregate 690/27/1 is not a Unit-08 count |
-| Independent acceptance | PENDING | Reviewer sign-off and owner approval on this exact scope |
+| Per-unit test counts | AUTOMATED RUN PENDING | Separate Unit 08 suite is defined in `.github/workflows/b01-acceptance.yml`; report/count must be attached to exact final head |
+| Independent acceptance | PENDING — NOT SATISFIED | A reviewer other than the implementation/audit session must sign off on this exact scope |
 
 ## 7. Merge and current status
 
@@ -107,3 +107,14 @@ The available PR #78 exact-head aggregate A0a report is **690 passed / 27 skippe
 - Dated/inverse contracts, cross-venue derivatives adapters, computed leverage, public API, AI context, production freshness and continuity: excluded or unproven.
 - Per-unit test counts and independent reviewer/owner approval: OPEN.
 - Final status remains `NOT ACCEPTED — NO-GO`.
+
+
+## 10. Owner-approved limited-scope decision — 2026-12-30
+
+- **Owner approval:** The repository owner explicitly directed execution of the limited-scope route on 2026-12-30. This records approval of the scope in this docket only; it is not approval of excluded capabilities or production operation.
+- **Exact tested head:** PENDING — to be filled only from the final successful B01 Acceptance Evidence workflow run.
+- **Evidence:** The new Unit 08 job runs the shared B01 suite plus Binance USD-M derivatives adapter/service tests. Shared B01 tests are reported as a shared suite and must not be represented as exclusive Unit 08 tests.
+- **Independent review:** PENDING. The implementation/audit session cannot truthfully act as its own independent reviewer. Do not mark this gate APPROVED until a separate reviewer records a sign-off against the exact tested head.
+- **Limited scope:** Binance USD-M only, with settled/raw funding semantics, raw OI units, global all-account long/short population, sampled liquidation observations and disabled computed leverage.
+- **Explicit exclusions remain:** nine other derivatives venues; dated/inverse contracts; predicted funding; unsupported unit/multiplier conversions; complete liquidation tape/totals; leverage/liquidation-risk estimates; production freshness/continuity/retry; public API; Radar AI context; LIVE/SUPPORTED/CONTINUOUS.
+- Until the exact-head workflow succeeds and independent review is recorded, this docket remains **OWNER APPROVED — LIMITED SCOPE / FINAL ACCEPTANCE NO-GO**.
