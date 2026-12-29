@@ -1,9 +1,9 @@
 # B01 — Units 07 + 08 implementation status
 
-**Latest verified main:** `94b31801ca1cee29b7593b40af94850d0b37b512` (PR #37 squash merge; documentation-only reconciliation).
+**Latest verified main:** `0b5d78f1b002821ff12d512536ed619618556635` (PR #78 squash merge; OKX SPOT fixture profile).\n**Historical status baseline:** `94b31801ca1cee29b7593b40af94850d0b37b512` (PR #37 documentation-only reconciliation).
 **Earlier implementation baseline:** `f1c221288e8c66508e69558bdebf959021e66d46`.
 **Prior merged PRs:** #24 (SQLite observation foundation), #25 (Binance Spot depth fixture profile)
-**Current implementation stack:** #28–#29 (combined writer/adapter hardening and Binance Spot + USD-M fixture adapters; PR #29 is a retry/integration PR over the reviewed #28 head), #30 (funding-kind and leverage-observation schema semantics), #33 (explicit liquidity depth bands), #34 (writer positive-metric validation and transaction rollback regression), #35 (explicit UTC timestamp validation).
+**Current implementation stack:** #28–#29 (writer/adapter hardening and Binance Spot + USD-M fixture adapters), #30 (funding-kind and leverage-observation schema semantics), #33 (explicit liquidity depth bands), #34–#35 (writer integrity and UTC validation), #47/#50 (derivatives metric isolation and depth-limit validation), #52/#54 (liquidation replay and historical read boundary), #58/#60/#62 (historical book integrity), #64/#66/#68/#70/#71/#74 (derivative identity, atomicity, replay and historical-read hardening), #76 (Bybit SPOT fixture profile), #78 (OKX SPOT fixture profile).
 **Status:** BUILD IN PROGRESS — Units 07 and 08 remain NO-GO. PRs #34, #35 and #37 are merged; see [B01 execution ledger](B01-EXECUTION-LEDGER.md) for exact SHAs and CI run IDs.
 **Policy:** BASELINE-MASTER-LOCKED + ADDITIVE ONLY; FREE-FIRST.
 
@@ -230,3 +230,22 @@ A passing CI run on the current stack is necessary but not sufficient to close e
 - Unit 07: implement and fixture-test the next venue profile one at a time, then add venue-specific adapter normalization and evidence; do not mark live capability based on fixtures.
 - Unit 08: continue raw-unit, contract identity, comparability and historical coverage acceptance; liquidation historical read now exists but remains non-production eligible.
 - Keep all freshness, retry, retention, conversion and continuity thresholds evidence-backed and owner-approved.
+
+
+## Latest verified change (2026-12-29) — PR #78
+
+- Verified `main`: `0b5d78f1b002821ff12d512536ed619618556635`; PR #78 tested head `fc371467db546b1f4a4dceca1c80b64bff9c7dba`.
+- Added the OKX V5 SPOT books fixture adapter. Registry states: Binance/Bybit/OKX orderbook `FIXTURE_VERIFIED`; seven other orderbook venues `PROFILE_REQUIRED`. Binance USD-M derivatives remains `READY_FOR_TEST`; nine other derivatives venues remain `ADAPTER_REQUIRED`.
+- Exact-head A0a/A0b/A0c/Unit 04 and all five check runs succeeded. A0a D6 PASS; regression 690 passed / 27 skipped / 1 warning; baseline 674 passed / 27 skipped / 1 warning. Artifacts: regression `18183953869`, baseline `18184606916`, Unit 04 report `18183248243`, connectivity evidence `18185165138`.
+- OKX checksum remains `UNSUPPORTED`; profile is fixture-verified only. No live continuity, freshness or production support claim is made.
+
+## Limited-scope candidate — not accepted
+
+**Selected work direction:** prepare separate limited-scope acceptance records rather than expanding immediately to all ten venues. This does not change either unit's NO-GO status.
+
+- **Unit 07 candidate:** Binance + Bybit + OKX SPOT order-book fixture profiles only. The other seven venues remain `PROFILE_REQUIRED`. No production freshness, continuity, depth-band or slippage output is enabled without approved policy and evidence. Spoofing/wall persistence remains heuristic and is excluded from any claim of proven manipulation.
+- **Unit 08 candidate:** Binance USD-M only, with funding settled/raw semantics, raw OI without unsupported unit conversion, global all-account long/short population kept distinct, and sampled liquidation observations explicitly partial. Nine other derivatives venues remain `ADAPTER_REQUIRED`.
+- Computed leverage and liquidation-price/risk estimates are disabled in B01. No leverage formula, denominator, maintenance tier or cross-contract conversion is inferred.
+- No public API, Radar AI tool, production scheduler, automatic retry/resync budget or continuous collection is enabled.
+- The 27 optional live-market skips are not passes. Point-in-time connectivity is not continuous-service evidence.
+- Acceptance remains blocked on the unit-specific §11/§10 traceability review, owner decision record, migration and contract checks, per-test-family counts, evidence links, and separate signed acceptance records.
