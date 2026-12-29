@@ -434,3 +434,15 @@ These entries were present in the superseded open PR #55 but absent from the cur
 - Unit 04 Connector Tests: run [52622000516](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000516) SUCCESS; unit04 and point-in-time connectivity jobs SUCCESS. Artifacts: backend report [18186889585](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000516/artifacts/18186889585), connectivity evidence [18185784602](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000516/artifacts/18185784602). Point-in-time connectivity is not continuous-service evidence.
 - The 27 skipped optional live-market tests remain **UNVERIFIED**, not passes. The one pytest warning is retained in the regression record; it does not change the successful exit status.
 - Independent reviewer sign-off remains **PENDING**. This implementation/audit session is not an independent reviewer. Owner approval applies only to the bounded scopes stated above; final acceptance remains NO-GO until independent review is recorded.
+
+
+## 2026-12-30 — PR #83 final limited-scope acceptance docket
+
+- PR: #83, branch `acceptance/b01-unit07-08-evidence`; evidence-bearing head `0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a`.
+- Unit 07 selected suite: 167 passed / 0 failed / 0 skipped; run `52622767535`, job `162841252471`, artifact `18187528192`.
+- Unit 08 selected suite: 157 passed / 0 failed / 0 skipped; run `52622767535`, job `162841251605`, artifact `18187154426`.
+- Shared B01 tests are included in both commands; counts overlap and are not additive.
+- Exact-head workflows: A0a `52622767581`, A0b `52622767603`, A0c `52622767540`, Unit 04 `52622767558` — all SUCCESS.
+- Independent read-only review attestation was supplied by the project owner and is transcribed in the acceptance records; it is not a human sign-off and is not represented as performed by this implementation session.
+- Decision: Unit 07 ACCEPTED — LIMITED SCOPE (Binance/Bybit/OKX SPOT fixture profiles only); Unit 08 ACCEPTED — LIMITED SCOPE (Binance USD-M raw/partial metrics; leverage disabled). No LIVE/SUPPORTED/CONTINUOUS, production freshness/resync, public API, Radar AI or excluded capabilities.
+- Final documentation head and post-update CI outcomes must be added after the final documentation commit; no merge until all required exact-head checks succeed.
