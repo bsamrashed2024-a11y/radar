@@ -227,7 +227,7 @@ def test_open_interest_current_and_history_reads_remain_separate_and_match_strea
                  exchange_profile_version,contract_version,origin,data_state)
                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (observation_id, "market-1", "binance", "epoch-oi", sequence_id,
-             None, "2026-12-29T00:00:01Z", "2026-12-29T00:00:01Z",
+             "2023-11-14T22:13:20Z", "2026-12-29T00:00:01Z", "2026-12-29T00:00:01Z",
              value, "CONTRACTS", "profile-v1", "b01-v1", "LIVE", "PARTIAL"),
         )
     read_db.execute(
