@@ -85,6 +85,8 @@ class B01ReadService:
             and state["connection_epoch"] == result["connection_epoch"]
         )
         result["integrity_eligible"] = integrity_ok
+        result["origin_eligible"] = result["origin"] == "LIVE"
+        result["production_eligible"] = False
         result["freshness"] = "UNASSESSED"
         result["read_contract_version"] = self.CONTRACT_VERSION
         if integrity_ok:
@@ -135,6 +137,8 @@ class B01ReadService:
             and state["connection_epoch"] == result["connection_epoch"]
             and state["last_sequence_id"] == result["sequence_id"]
         )
+        result["origin_eligible"] = result["origin"] == "LIVE"
+        result["production_eligible"] = False
         result["freshness"] = "UNASSESSED"
         result["read_contract_version"] = self.CONTRACT_VERSION
         return result
