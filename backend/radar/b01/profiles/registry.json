@@ -3,7 +3,7 @@
   "policy": "FAIL_CLOSED",
   "venues": [
     {"exchange_id": "binance", "orderbook": "FIXTURE_VERIFIED", "derivatives": "READY_FOR_TEST"},
-    {"exchange_id": "bybit", "orderbook": "PROFILE_REQUIRED", "derivatives": "ADAPTER_REQUIRED"},
+    {"exchange_id": "bybit", "orderbook": "FIXTURE_VERIFIED", "derivatives": "ADAPTER_REQUIRED"},
     {"exchange_id": "okx", "orderbook": "PROFILE_REQUIRED", "derivatives": "ADAPTER_REQUIRED"},
     {"exchange_id": "coinbase", "orderbook": "PROFILE_REQUIRED", "derivatives": "ADAPTER_REQUIRED"},
     {"exchange_id": "kraken", "orderbook": "PROFILE_REQUIRED", "derivatives": "ADAPTER_REQUIRED"},
