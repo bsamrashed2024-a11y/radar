@@ -113,3 +113,33 @@ The 27 optional live-market skips are not passes. The connectivity job is point-
 2. Continue deterministic repository/read-boundary and migration-upgrade/replay/idempotency work without inventing owner-controlled thresholds.
 3. Preserve separate Unit 07 and Unit 08 acceptance evidence; do not expose stale, unsynchronized or semantically incomplete observations as current.
 4. Record exact-head CI, test artifacts, review outcome and merge SHA for every subsequent change.
+
+
+## 2026-12-29 — PR #42 merged (internal B01 observation read boundary)
+
+- Base: `main @ 721f84f5010cc3f4e6e0e9acfeb11a92b27be5c6`.
+- PR #42 tested head: `88bb36f0eb45a087a3b13a23e996404f48fee316`.
+- Changed files: `backend/radar/b01/read_service.py`, `backend/tests/test_b01_read_service.py`.
+- Exact-head workflows: A0a `52545304161` SUCCESS; A0b `52545304111` SUCCESS; A0c `52545303967` SUCCESS; Unit 04 `52545304027` SUCCESS (unit04 and point-in-time live-connectivity jobs).
+- A0a D6 PASS; 14 isolated D6 cases passed. Exact-head complete regression: 616 passed, 27 skipped, 1 warning. A0b and A0c complete regressions also: 616 passed, 27 skipped, 1 warning each. Skipped optional live-market tests remain SKIPPED/UNVERIFIED, not passes.
+- Artifacts: A0a baseline `18154976751`, A0a regression `18154508879`, A0b `18154413891`, A0c `18154417673`, Unit 04 report `18155655889`, point-in-time connectivity evidence `18154513500`.
+- Merge method: squash. Merge commit / new main HEAD: `366f1f50c256c2f27f040acb8ece0537ac43dd6e`.
+- Read boundary is internal only; no public route. It checks exact market/source identity and spot-vs-derivatives market type; hides order-book levels when stream integrity/connection/epoch/sequence/origin disagree; keeps MOCK out of verified continuity; separates OI current/history stream identities; orders derivative observations by source event time; exposes raw semantics and provenance.
+- `freshness=UNASSESSED` and `production_eligible=false` are explicit. No freshness threshold, API exposure, semantic conversion, production schedule or capability SUPPORTED/LIVE claim is added.
+- Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+## 2026-12-29 — PR #43 superseded; PR #44 metrics tests rebased
+
+- PR #43 test-only metrics coverage passed all exact-head workflows (A0a/A0b/A0c/Unit 04); A0b/A0c each reported 612 passed, 27 skipped, 1 warning. It was closed unmerged because PR #42 advanced main.
+- PR #44 reapplies the same test-only coverage on current main `366f1f50c256c2f27f040acb8ece0537ac43dd6e`.
+- PR #44 head at this ledger update: `7c79db8ce52e753ccb70554879c60e9534334dde`; its exact-head workflows are pending/in progress and must all pass before merge.
+- Test scope: Decimal spread/mid/spread-bps, explicit depth limit and band, imbalance, BUY/SELL VWAP slippage, insufficient-depth and invalid-input boundaries. No default depth band or slippage target is introduced.
+- Units 07/08 remain BUILD IN PROGRESS / NO-GO. The metrics test PR is not unit acceptance.
+
+### Next checkpoint
+
+1. Validate and merge PR #44 only after all exact-head A0a/A0b/A0c/Unit 04 checks succeed.
+2. Continue Unit 07 deterministic gaps: resync/replay/queue overflow, persistence of versioned metrics only after migration/ADR review, historical integrity reads, telemetry and acceptance evidence.
+3. Continue Unit 08 metric-specific repository/identity tests, liquidation replay/dedupe, market metadata and source/metric failure isolation.
+4. Preserve owner decisions for freshness, depth bands, slippage targets, retention, resync/request budgets, clock skew and evidence revalidation; do not invent production values.
+5. Record every exact head, check result, artifact and merge SHA. Keep both units NO-GO until separate acceptance matrices pass.
