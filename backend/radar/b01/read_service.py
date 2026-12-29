@@ -53,7 +53,7 @@ class B01ReadService:
             return None
         result = dict(row)
         state = self.conn.execute(
-            """SELECT connection_health, integrity_status, last_sequence_id,
+            """SELECT connection_epoch, connection_health, integrity_status, last_sequence_id,
                       last_source_ts, reason_code, updated_at
                FROM orderbook_stream_state
                WHERE market_id=? AND source_id=? AND metric_id='orderbook'""",
