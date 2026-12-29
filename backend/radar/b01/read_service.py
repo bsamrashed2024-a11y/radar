@@ -63,6 +63,7 @@ class B01ReadService:
         integrity_ok = (
             result["integrity_status"] == "SYNCED"
             and result["connection_health"] == "CONNECTED"
+            and result["origin"] == "LIVE"
             and result["checksum_status"] in {"VERIFIED", "UNSUPPORTED"}
             and state is not None
             and state["integrity_status"] == "SYNCED"
@@ -104,6 +105,21 @@ class B01ReadService:
         if row is None:
             return None
         result = dict(row)
+        state = self.conn.execute(
+            """SELECT connection_epoch, connection_health, integrity_status,
+                      last_sequence_id, last_source_ts, reason_code, updated_at
+               FROM orderbook_stream_state
+               WHERE market_id=? AND source_id=? AND metric_id=?""",
+            (market_id, source_id, metric),
+        ).fetchone()
+        result["stream_state"] = None if state is None else dict(state)
+        result["continuity_verified"] = bool(
+            state is not None
+            and state["connection_health"] == "CONNECTED"
+            and state["integrity_status"] == "SYNCED"
+            and state["connection_epoch"] == result["connection_epoch"]
+            and state["last_sequence_id"] == result["sequence_id"]
+        )
         result["freshness"] = "UNASSESSED"
         result["read_contract_version"] = self.CONTRACT_VERSION
         return result
