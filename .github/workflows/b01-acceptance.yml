@@ -1,0 +1,95 @@
+name: B01 Acceptance Evidence
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/tests/test_b01_*.py"
+      - "backend/tests/test_binance_*.py"
+      - "backend/tests/test_bybit_*.py"
+      - "backend/tests/test_okx_*.py"
+      - "docs/units/07-ACCEPTANCE-RECORD.md"
+      - "docs/units/08-ACCEPTANCE-RECORD.md"
+      - ".github/workflows/b01-acceptance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: b01-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit07-evidence:
+    name: Unit 07 limited-scope evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+      - name: Run Unit 07 evidence suite (shared B01 + Unit 07 adapters)
+        working-directory: backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
+          PYTEST_ASYNCIO_DEFAULT_FIXTURE_LOOP_SCOPE: function
+        run: >
+          pytest
+          tests/test_b01_contracts.py
+          tests/test_b01_metrics.py
+          tests/test_b01_writer.py
+          tests/test_b01_read_service.py
+          tests/test_b01_migration_upgrade.py
+          tests/test_binance_spot_service.py
+          tests/test_bybit_spot_depth.py
+          tests/test_okx_spot_depth.py
+          -ra --tb=short --html=u07-report.html --self-contained-html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit07-acceptance-report
+          path: backend/u07-report.html
+          retention-days: 14
+
+  unit08-evidence:
+    name: Unit 08 limited-scope evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+      - name: Run Unit 08 evidence suite (shared B01 + Binance USD-M)
+        working-directory: backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
+          PYTEST_ASYNCIO_DEFAULT_FIXTURE_LOOP_SCOPE: function
+        run: >
+          pytest
+          tests/test_b01_contracts.py
+          tests/test_b01_metrics.py
+          tests/test_b01_writer.py
+          tests/test_b01_read_service.py
+          tests/test_b01_migration_upgrade.py
+          tests/test_binance_usdm_derivatives.py
+          tests/test_binance_usdm_service.py
+          -ra --tb=short --html=u08-report.html --self-contained-html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit08-acceptance-report
+          path: backend/u08-report.html
+          retention-days: 14
