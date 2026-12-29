@@ -207,3 +207,78 @@ def test_readers_reject_cross_exchange_source_identity(read_db):
         B01ReadService(read_db).latest_derivative(
             metric="funding", market_id="market-1", source_id="bybit"
         )
+
+
+def test_open_interest_current_and_history_reads_remain_separate_and_match_stream_ids(read_db):
+    read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
+    common = (
+        "market-1", "binance", "epoch-oi", None,
+        "2026-12-29T00:00:01Z", "2026-12-29T00:00:01Z",
+        "CONTRACTS", "profile-v1", "b01-v1", "LIVE", "PARTIAL",
+    )
+    for observation_id, sequence_id, value in (
+        ("oi-current", "current:1700000000000", "10"),
+        ("oi-history", "history:5m:1700000000000", "20"),
+    ):
+        read_db.execute(
+            """INSERT INTO open_interest_observations(
+                 observation_id,market_id,source_id,connection_epoch,sequence_id,
+                 source_ts,received_at,as_of,raw_value_decimal,raw_unit,
+                 exchange_profile_version,contract_version,origin,data_state)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (observation_id, "market-1", "binance", "epoch-oi", sequence_id,
+             None, "2026-12-29T00:00:01Z", "2026-12-29T00:00:01Z",
+             value, "CONTRACTS", "profile-v1", "b01-v1", "LIVE", "PARTIAL"),
+        )
+    for metric_id, sequence_id in (
+        ("open_interest_current", "current:1700000000000"),
+        ("open_interest_history", "history:5m:1700000000000"),
+    ):
+        read_db.execute(
+            """INSERT INTO orderbook_stream_state(
+                 market_id,source_id,metric_id,connection_epoch,connection_health,
+                 integrity_status,last_sequence_id,last_source_ts,reason_code,updated_at)
+               VALUES('market-1','binance',?,'epoch-oi','CONNECTED','SYNCED',?,
+                 NULL,NULL,'2026-12-29T00:00:01Z')""",
+            (metric_id, sequence_id),
+        )
+    service = B01ReadService(read_db)
+    current = service.latest_derivative(
+        metric="open_interest_current", market_id="market-1", source_id="binance"
+    )
+    history = service.latest_derivative(
+        metric="open_interest_history", market_id="market-1", source_id="binance"
+    )
+    assert current["observation_id"] == "oi-current"
+    assert current["raw_value_decimal"] == "10"
+    assert current["continuity_verified"] is True
+    assert history["observation_id"] == "oi-history"
+    assert history["raw_value_decimal"] == "20"
+    assert history["continuity_verified"] is True
+
+
+def test_long_short_reader_uses_collector_metric_identity(read_db):
+    read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
+    read_db.execute(
+        """INSERT INTO long_short_observations(
+             observation_id,market_id,source_id,connection_epoch,sequence_id,
+             source_ts,received_at,as_of,long_pct_decimal,short_pct_decimal,
+             ratio_decimal,population_definition,time_window_seconds,
+             exchange_profile_version,contract_version,origin,data_state)
+           VALUES('ls-1','market-1','binance','epoch-ls','global_accounts:5m:1700000000000',
+             NULL,'2026-12-29T00:00:01Z','2026-12-29T00:00:01Z','60','40','1.5',
+             'ALL_TRADER_ACCOUNTS',300,'profile-v1','b01-v1','LIVE','PARTIAL')"""
+    )
+    read_db.execute(
+        """INSERT INTO orderbook_stream_state(
+             market_id,source_id,metric_id,connection_epoch,connection_health,
+             integrity_status,last_sequence_id,last_source_ts,reason_code,updated_at)
+           VALUES('market-1','binance','long_short_global_accounts','epoch-ls',
+             'CONNECTED','SYNCED','global_accounts:5m:1700000000000',NULL,NULL,
+             '2026-12-29T00:00:01Z')"""
+    )
+    result = B01ReadService(read_db).latest_derivative(
+        metric="long_short", market_id="market-1", source_id="binance"
+    )
+    assert result["population_definition"] == "ALL_TRADER_ACCOUNTS"
+    assert result["continuity_verified"] is True
