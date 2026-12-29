@@ -6,6 +6,9 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "backend/**"
+      - "docs/units/07-ACCEPTANCE-RECORD.md"
+      - "docs/units/08-ACCEPTANCE-RECORD.md"
+      - ".github/workflows/b01-acceptance.yml"
       - ".github/workflows/a0b-http-status-policy.yml"
   push:
     branches: [fix/a0b-http-status-policy]
