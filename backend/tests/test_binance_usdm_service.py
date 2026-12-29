@@ -295,3 +295,66 @@ async def test_collector_isolates_one_metric_persistence_semantic_failure(collec
     assert states["long_short_global_accounts"] == (
         "CONNECTED", "UNVERIFIED", "rest_poll_no_continuity_proof"
     )
+
+@pytest.mark.asyncio
+async def test_liquidation_reconnect_replay_is_deduplicated_across_connection_epochs(collector_db):
+    event = BinanceLiquidationRecord(
+        symbol="BTCUSDT",
+        side="LONG",
+        amount=Decimal("0.01"),
+        amount_unit="BASE_ASSET",
+        price=Decimal("65000"),
+        source_event_ts="2026-12-27T00:00:00Z",
+        event_time_ms=1_700_000_000_000,
+        order_side="SELL",
+        provider_event_id=None,
+        dedupe_key="composite-replay-key-v1",
+        dedupe_method_version="composite-sha256-v1",
+    )
+
+    class ReplayAdapter:
+        def __init__(self, *, stop_after_yield):
+            self.stop_after_yield = stop_after_yield
+
+        async def liquidation_events(self, stop, *, amount_unit, market_id_by_symbol):
+            yield event
+            if self.stop_after_yield:
+                stop.set()
+
+    first = BinanceUSDMDerivativesCollector(
+        writer=B01ObservationWriter(collector_db),
+        adapter=ReplayAdapter(stop_after_yield=True),
+        clock=lambda: "2026-12-27T00:00:01Z",
+        epoch_factory=lambda: "epoch-before-reconnect",
+    )
+    first_stop = asyncio.Event()
+    assert await first.collect_liquidations(
+        stop=first_stop, symbol="BTCUSDT", market_id="market-1",
+        amount_unit="BASE_ASSET",
+    ) == 1
+
+    second = BinanceUSDMDerivativesCollector(
+        writer=B01ObservationWriter(collector_db),
+        adapter=ReplayAdapter(stop_after_yield=False),
+        clock=lambda: "2026-12-27T00:00:02Z",
+        epoch_factory=lambda: "epoch-after-reconnect",
+    )
+    second_stop = asyncio.Event()
+    with pytest.raises(Exception, match="duplicate_observation_identity"):
+        await second.collect_liquidations(
+            stop=second_stop, symbol="BTCUSDT", market_id="market-1",
+            amount_unit="BASE_ASSET",
+        )
+
+    rows = collector_db.execute(
+        "SELECT connection_epoch,dedupe_key FROM liquidation_events"
+    ).fetchall()
+    assert len(rows) == 1
+    assert tuple(rows[0]) == ("epoch-before-reconnect", "composite-replay-key-v1")
+    state = collector_db.execute(
+        """SELECT connection_epoch,connection_health,integrity_status,reason_code
+           FROM orderbook_stream_state WHERE metric_id='liquidations_sampled'"""
+    ).fetchone()
+    assert tuple(state) == (
+        "epoch-after-reconnect", "DEGRADED", "STALE", "liquidation_stream_error"
+    )
