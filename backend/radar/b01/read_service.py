@@ -18,11 +18,15 @@ class B01ReadRejected(ValueError):
 class B01ReadService:
     CONTRACT_VERSION = "b01-read-v1"
 
+    # (table, stream metric ID, optional sequence prefix). Open-interest
+    # current/history are distinct evidence families in the collector and must
+    # never be silently mixed by one generic read.
     _DERIVATIVE_TABLES = {
-        "funding": "funding_observations",
-        "open_interest": "open_interest_observations",
-        "long_short": "long_short_observations",
-        "leverage": "leverage_observations",
+        "funding": ("funding_observations", "funding", None),
+        "open_interest_current": ("open_interest_observations", "open_interest_current", "current:%"),
+        "open_interest_history": ("open_interest_observations", "open_interest_history", "history:%"),
+        "long_short": ("long_short_observations", "long_short_global_accounts", None),
+        "leverage": ("leverage_observations", None, None),
     }
 
     def __init__(self, conn: sqlite3.Connection):
@@ -110,24 +114,27 @@ class B01ReadService:
         self._validate_market(market_id, source_id, expected="derivatives")
         if metric not in self._DERIVATIVE_TABLES:
             raise B01ReadRejected("unsupported_derivative_metric")
-        table = self._DERIVATIVE_TABLES[metric]
-        row = self.conn.execute(
-            f"""SELECT * FROM {table}
-                WHERE market_id=? AND source_id=?
-                ORDER BY as_of DESC, received_at DESC, observation_id DESC
-                LIMIT 1""",
-            (market_id, source_id),
-        ).fetchone()
+        table, stream_metric_id, sequence_prefix = self._DERIVATIVE_TABLES[metric]
+        sql = f"""SELECT * FROM {table}
+                  WHERE market_id=? AND source_id=?"""
+        params = (market_id, source_id)
+        if sequence_prefix is not None:
+            sql += " AND sequence_id LIKE ?"
+            params += (sequence_prefix,)
+        sql += " ORDER BY as_of DESC, received_at DESC, observation_id DESC LIMIT 1"
+        row = self.conn.execute(sql, params).fetchone()
         if row is None:
             return None
         result = dict(row)
-        state = self.conn.execute(
-            """SELECT connection_epoch, connection_health, integrity_status,
-                      last_sequence_id, last_source_ts, reason_code, updated_at
-               FROM orderbook_stream_state
-               WHERE market_id=? AND source_id=? AND metric_id=?""",
-            (market_id, source_id, metric),
-        ).fetchone()
+        state = None
+        if stream_metric_id is not None:
+            state = self.conn.execute(
+                """SELECT connection_epoch, connection_health, integrity_status,
+                          last_sequence_id, last_source_ts, reason_code, updated_at
+                   FROM orderbook_stream_state
+                   WHERE market_id=? AND source_id=? AND metric_id=?""",
+                (market_id, source_id, stream_metric_id),
+            ).fetchone()
         result["stream_state"] = None if state is None else dict(state)
         result["continuity_verified"] = bool(
             state is not None
