@@ -40,8 +40,8 @@ See [audit-baseline.md](audit-baseline.md). The original audit at `c8f2a71` and 
 | 04 | Exchange connectors / capability matrix | Partial; derivatives adapters unverified | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | Exchange public APIs |
 | 05 | Stream Engine / WebSocket | Merged to main; ticker scope only, continuity not proven | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | Exchange public WS |
 | 06 | Market Vision / external markets | Partial; selected external-market ingestion plus metals API and scheduled snapshot display; not a complete market-family implementation | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | FRED/EIA credentials optional; no paid source |
-| 07 | Liquidity / order book | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
-| 08 | Derivatives / leverage | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
+| 07 | Liquidity / order book | Limited candidate implemented: Binance/Bybit/OKX SPOT fixture profiles; not accepted | FIXTURE_VERIFIED | PARTIAL — internal writer/read/migration tests; no public API end-to-end | UNVERIFIED | 2026-12-30 | ADR-0002 §14; Unit 07 acceptance docket | FIXTURE ONLY | Free-first; no new paid dependency |
+| 08 | Derivatives / leverage | Limited candidate implemented: Binance USD-M raw/partial metrics; leverage disabled; not accepted | FIXTURE / READY_FOR_TEST | PARTIAL — internal writer/read/history tests; no public API end-to-end | UNVERIFIED | 2026-12-30 | ADR-0002 §14; Unit 08 acceptance docket | RAW / PARTIAL | Free-first; no new paid dependency |
 | 09 | Whales / smart money | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
 | 10 | Technical indicators | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
 | 11 | Analysis schools | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
@@ -172,3 +172,12 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - PR #78 exact-head evidence: A0a run `52614030414` SUCCESS (D6 PASS; 690 passed / 27 skipped / 1 warning; baseline 674 passed / 27 skipped / 1 warning); A0b `52614030370`, A0c `52614030526`, Unit 04 `52614030457` all SUCCESS. Regression artifact `18183953869`; baseline artifact `18184606916`; Unit 04 report `18183248243`; point-in-time connectivity evidence `18185165138`.
 - Registry after merge: Binance/Bybit/OKX orderbook `FIXTURE_VERIFIED`; seven other orderbook venues `PROFILE_REQUIRED`; Binance USD-M derivatives `READY_FOR_TEST`; remaining nine derivatives venues `ADAPTER_REQUIRED`.
 - Units 07 and 08 remain BUILD IN PROGRESS / NO-GO. No `LIVE`, `SUPPORTED` or `CONTINUOUS` capability is established by fixture tests or point-in-time connectivity.
+
+
+## 2026-12-30 — B01 limited-scope traceability reconciliation
+
+- The Unit 07 and Unit 08 acceptance dockets now map the requirements to exact test names and state the limits of each evidence family.
+- Unit 07 fixture tier covers Binance, Bybit and OKX SPOT order-book adapters only. Unit 08 fixture/raw tier covers Binance USD-M only; leverage remains disabled.
+- PR #78 A0a aggregate result: 690 passed / 27 skipped / 1 warning; run [52614030414](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52614030414), report [18183953869](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52614030414/artifacts/18183953869). This count is aggregate and is not assigned to either unit individually.
+- Per-unit unit/integration/live counts are unavailable because shared B01 tests are not completely tagged by unit. The 27 optional-live skips are UNVERIFIED, not PASS.
+- Both units remain NO-GO pending separate counts, independent reviewer review and explicit owner acceptance. No LIVE/SUPPORTED/CONTINUOUS claim.

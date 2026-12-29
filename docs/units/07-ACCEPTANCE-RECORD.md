@@ -68,16 +68,16 @@ The 27 optional live-market tests are skipped/unverified, not passes. The connec
 
 | Gate | Current result | Required before partial acceptance |
 |---|---|---|
-| §11 traceability | PENDING | Map each in-scope requirement to exact code, test and evidence; mark exclusions explicitly |
-| Structural integrity | PARTIAL EVIDENCE | Confirm all snapshot/header/level identity and malformed-level cases are mapped |
-| Sequence/snapshot bridge/gap/reset | Fixture evidence exists | Complete per-venue test traceability and failure-state assertions |
-| Metrics | PARTIAL / POLICY-DEPENDENT | Separate spread/imbalance from disabled depth-band/slippage outputs; verify formula versions and unit contracts |
+| §11 traceability | COMPLETED — LIMITED-SCOPE MAP | Exact code/test names and excluded requirements are mapped in §7; remaining gaps are explicit |
+| Structural integrity | PARTIAL — MAPPED | Covered structural cases are linked in §7; do not generalize beyond those tests |
+| Sequence/snapshot bridge/gap/reset | FIXTURE EVIDENCE MAPPED | Binance/Bybit/OKX tests are linked in §7; no production continuity claim |
+| Metrics | PARTIAL / POLICY-DEPENDENT | Spread/depth/slippage tests are linked in §7; depth bands/slippage remain unavailable absent explicit inputs |
 | Historical read boundary | Implemented with tests | Complete exact identity/source isolation traceability |
 | Stale/freshness | UNASSESSED | Keep production eligibility disabled; deterministic injected test policy only |
-| Spoofing/wall persistence | NOT ACCEPTED | Verify tests and preserve heuristic-only wording, or explicitly exclude |
+| Spoofing/wall persistence | EXCLUDED | No dedicated required heuristic test set identified; not part of limited candidate and never proof of manipulation |
 | Internal AI context | OUT OF SCOPE | No AI tool exists in B01; do not claim one |
 | Integration/live | POINT-IN-TIME ONLY | No continuity claim; optional-live skips remain unverified |
-| Per-unit test counts | NOT SEPARATED | Produce Unit 07-only unit/integration/live counts from exact tested SHA |
+| Per-unit test counts | OPEN | Shared B01 tests are not fully tagged by unit; aggregate 690/27/1 is not a Unit-07 count |
 | Independent acceptance | PENDING | Reviewer sign-off and owner approval on this exact scope |
 
 ## 6. Merge and current status
@@ -85,3 +85,35 @@ The 27 optional live-market tests are skipped/unverified, not passes. The connec
 - PR #78 merged by squash: `0b5d78f1b002821ff12d512536ed619618556635`.
 - Registry marks Binance/Bybit/OKX orderbook `FIXTURE_VERIFIED`; remaining seven venues `PROFILE_REQUIRED`.
 - **Decision: NOT ACCEPTED / NO-GO.** This docket records a limited-scope candidate and evidence, not completion. Upgrade only after the outstanding gates and separate approval are recorded.
+
+
+## 7. Requirement-to-code/test traceability review — 2026-12-30
+
+This section is an evidence map, not an acceptance decision. Test names below were read from the current `main` implementation tree (implementation baseline `0b5d78f1b002821ff12d512536ed619618556635`; subsequent changes through `470aa2d` were documentation-only).
+
+| §11 requirement family | Code/test evidence | Result for the limited candidate | Boundary / remaining evidence |
+|---|---|---|---|
+| Binance/Bybit/OKX snapshot and adapter normalization | Binance SPOT adapter contract tests in `test_b01_contracts.py`; `test_bybit_spot_depth.py`; `test_okx_spot_depth.py` | FIXTURE-VERIFIED per registry | Fixture evidence only; no production support/live claim |
+| Book ordering, duplicate levels, decimal precision, invalid/crossed structure | `test_b01_contracts.py::test_book_validates_order_duplicates_and_crossed`; `test_b01_read_service.py::test_historical_orderbook_fails_closed_on_malformed_multi_level_depth`; multi-level historical tests | PARTIAL/VERIFIED for covered structures | Do not infer coverage of every provider-specific depth truncation or malformed case beyond named tests |
+| Snapshot/diff bridge, duplicates, gaps, reset, reconnect | Binance tests in `test_b01_contracts.py`; Bybit snapshot/delta/resync tests; OKX prevSeq/heartbeat/reset/reconciliation tests; `test_b01_contracts.py::test_resync_reconciles_only_contiguous_profiled_diff_chain` | FIXTURE-VERIFIED | No continuous reconnect/resync worker or production retry policy |
+| Bounded queue/buffer and overflow | `test_binance_spot_service.py::test_spot_collector_requires_explicit_bounded_buffer`; `...::test_spot_collector_buffer_overflow_fails_closed_without_publishing` | VERIFIED for Binance collector | Bybit/OKX have adapter fixture tests, not a demonstrated production collector/queue |
+| Checksum behavior | Binance checksum verdict contract tests; Bybit and OKX tests explicitly preserve unsupported checksum status | PARTIAL | No checksum verification claim for Bybit/OKX; no general checksum-capable venue expansion |
+| Spread/depth/imbalance/slippage arithmetic | `test_b01_metrics.py` six metric tests; `test_b01_contracts.py::test_liquidity_metric_registry_and_metrics_are_exact`; `test_depth_at_explicit_mid_price_band_uses_quote_notional_and_no_default` | PARTIAL | Depth-band and slippage outputs remain unavailable unless explicit owner-supplied inputs are provided; no production defaults |
+| Timestamp and writer integrity | `test_b01_writer.py::test_writer_rejects_naive_non_utc_or_invalid_observation_timestamps`; optional source/future timestamp tests | PARTIAL | No approved production freshness, clock-skew or stale-window policy |
+| Persistence/read isolation and transaction rollback | `test_b01_writer.py` atomic rollback tests; `test_b01_read_service.py` exact observation/epoch/sequence/history tests | VERIFIED at internal persistence/read-boundary level | No public API route or end-to-end connector→API integration claim |
+| Migration upgrade/legacy compatibility | `test_b01_migration_upgrade.py::test_migration_007_preserves_legacy_rows_and_primary_keys`; migration 008 compatibility tests in contracts/writer | PARTIAL | Evidence is split across tests; no separate Unit-07-only migration report/count |
+| DataGate/ExternalDataGate and AI context | No Unit-07-specific full connector→DataGate→API→AI-context test is identified in the cited B01 suite | OUT OF SCOPE / NOT PROVEN | No public route or AI tool in B01; do not claim these integration criteria met |
+| Spoofing/wall persistence heuristic | No dedicated B01 test proving the required insufficient-history/missing-next-snapshot/missing-trades cases was identified | EXCLUDED | Heuristic is not a manipulation detector and is not part of this candidate acceptance claim |
+| Optional live provider probe | 27 optional live-market tests were skipped in the aggregate run | UNVERIFIED | Skipped is not pass; point-in-time probe is not continuity |
+
+### Exact test-count disposition
+
+The available PR #78 exact-head aggregate A0a report is **690 passed / 27 skipped / 1 warning** (run `52614030414`; report artifact `18183953869`). It is a complete backend aggregate, not a Unit-07-only count. The existing suite does not label every shared B01 test by unit, so a defensible Unit-07-only unit/integration/live count is **NOT AVAILABLE**. No aggregate count is relabelled as a per-unit count. The 27 optional-live skips remain UNVERIFIED.
+
+### Updated gate disposition
+
+- Traceability: completed for the named evidence above; uncovered and excluded items remain explicit.
+- Structural integrity, sequence handling, metrics, historical reads and persistence: evidence exists at fixture/internal-boundary level, with the limits stated above.
+- Freshness, continuous service, production resync, AI context, public API and spoofing heuristic: excluded or unproven; not silently passed.
+- Per-unit test counts and independent reviewer/owner approval: OPEN.
+- Final status remains `NOT ACCEPTED — NO-GO`.

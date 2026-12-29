@@ -59,19 +59,51 @@ The current exact main after PR #78 also passed the complete backend regression 
 
 | Gate | Current result | Required before partial acceptance |
 |---|---|---|
-| §10 traceability | PENDING | Map each in-scope requirement to exact code/test/evidence and mark exclusions |
-| Contract identity | PARTIAL | Verify all candidate market rows are exact Binance USD-M contracts; document excluded dated/inverse coverage |
-| Funding | PARTIAL | Prove raw/settled classification, interval handling and no annualization when unknown |
-| OI | PARTIAL | Prove raw unit preservation and `OTHER` fail-closed conversion; no inferred USD |
-| Long/short | PARTIAL | Prove global all-account population identity and non-comparability with other populations |
-| Liquidations | PARTIAL | Prove sampled scope, replay dedupe, raw amount/unit and historical read limitations |
+| §10 traceability | COMPLETED — LIMITED-SCOPE MAP | Exact code/test names and excluded requirements are mapped in §8; remaining gaps are explicit |
+| Contract identity | PARTIAL — MAPPED | Binance USD-M symbol/market identity tests are linked in §8; dated/inverse/expiry coverage excluded |
+| Funding | VERIFIED AT RAW/SETTLED SCOPE | Raw/settled, unknown interval and no-annualization tests are linked in §8 |
+| OI | VERIFIED AT RAW-UNIT SCOPE | Native unit preservation and no inferred conversion tests are linked in §8 |
+| Long/short | VERIFIED AT GLOBAL-ACCOUNT SCOPE | Population/window identity tests are linked in §8; other populations remain incomparable |
+| Liquidations | PARTIAL — MAPPED | Sampled semantics, replay identity and historical read tests are linked in §8; no complete tape/total claim |
 | Leverage | EXCLUDED | Keep disabled; do not calculate or publish leverage/liquidation estimates |
 | Historical integrity/freshness | PARTIAL | Keep `NOT_STORED`/`UNASSESSED` visible and production eligibility false |
 | Live/integration | UNVERIFIED FOR CONTINUITY | Point-in-time connectivity is not continuous derivatives service; optional live skips are not passes |
-| Per-unit test counts | NOT SEPARATED | Produce Unit 08-only unit/integration/live counts from exact tested SHA |
+| Per-unit test counts | OPEN | Shared B01 tests are not fully tagged by unit; aggregate 690/27/1 is not a Unit-08 count |
 | Independent acceptance | PENDING | Reviewer sign-off and owner approval on this exact scope |
 
 ## 7. Merge and current status
 
 - Relevant implementation merges are recorded in `B01-EXECUTION-LEDGER.md`; latest main: `0b5d78f1b002821ff12d512536ed619618556635`.
 - **Decision: NOT ACCEPTED / NO-GO.** This docket records a limited-scope candidate and existing evidence, not completion. Upgrade only after outstanding gates and separate approval are recorded.
+
+
+## 8. Requirement-to-code/test traceability review — 2026-12-30
+
+This is an evidence map, not an acceptance decision. Test names below were read from the current implementation tree (implementation baseline `0b5d78f1b002821ff12d512536ed619618556635`; subsequent changes through `470aa2d` were documentation-only).
+
+| §10 requirement family | Code/test evidence | Result for the limited candidate | Boundary / remaining evidence |
+|---|---|---|---|
+| Spot market rejection from derivatives reads/writes | `test_b01_read_service.py::test_derivative_reader_rejects_spot_market`; `test_b01_writer.py::test_writer_rejects_derivatives_data_in_spot_market` | VERIFIED for these boundaries | Does not establish full contract discovery coverage |
+| Binance USD-M contract/symbol identity | `test_binance_usdm_derivatives.py::test_symbol_normalization_handles_ccxt_settlement_suffix_and_rejects_unicode`; market-scoped identity tests in contracts/writer | PARTIAL | Candidate is USD-M perpetual only; dated futures, expiry validation and inverse contracts are excluded |
+| Funding raw/settled semantics and interval | `test_binance_usdm_derivatives.py::test_funding_record_preserves_raw_settled_rate_and_interval_semantics`; missing-interval and no-annualization tests; writer UTC timestamp tests | VERIFIED for raw/settled semantics | Unknown interval/convention remains non-annualized; no extrapolation to expected funding |
+| OI raw-unit preservation | `test_binance_usdm_derivatives.py::test_open_interest_preserves_unspecified_native_units_and_explicit_value_currency`; `...::test_open_interest_native_units_remain_unspecified_without_contract_metadata`; current/history identity tests | VERIFIED for preservation/fail-closed conversion | Native unit is unresolved; no contract multiplier conversion or USD inference |
+| Long/short population and window identity | `test_binance_usdm_derivatives.py::test_global_long_short_accounts_are_population_labeled_and_time_windowed`; invalid range/period tests; `test_b01_read_service.py::test_long_short_reader_uses_collector_metric_identity` | VERIFIED for global all-account population identity | No comparison or aggregation with top-trader/position populations or other venues |
+| Liquidation event identity, amount and sampled scope | `test_binance_usdm_derivatives.py` sampled-partial and invalid-unit tests; `test_b01_writer.py` provider replay/market-scope tests; `test_binance_usdm_service.py` reconnect replay test | VERIFIED for sampled/replay semantics | Samples are not a complete tape or total; raw amount/unit constraints remain |
+| Missing capability and HTTP error classification | `test_b01_contracts.py::test_ten_venue_profile_registry_is_complete_and_fail_closed`; `test_binance_usdm_derivatives.py::test_http_error_classification`; rate-limit transport tests | PARTIAL | Test coverage is adapter-specific; no nine-venue derivatives capability |
+| Leverage and liquidation estimates | `test_b01_contracts.py::test_leverage_never_invents_missing_inputs`; writer tests reject stale/missing freshness-policy inputs; provenance test | EXCLUDED / FAIL-CLOSED | Computed leverage, liquidation price and risk estimates remain disabled |
+| Historical read identity and stored integrity | `test_b01_read_service.py` historical derivative, OI current/history and liquidation event identity tests | VERIFIED at internal read-boundary level | Historical continuity/freshness remains `NOT_STORED` / `UNASSESSED`; production eligibility false |
+| Migration and legacy semantics | `test_b01_contracts.py::test_migration_008_preserves_legacy_funding_kind_as_unclassified`; writer migration-008 test; migration-007 upgrade test | PARTIAL | No standalone Unit-08-only migration report/count |
+| Full adapter→normalizer→writer→repository→API and AI context | Internal writer/read tests exist; no public derivatives API or AI tool is present in B01 | NOT IMPLEMENTED / OUT OF SCOPE | Do not claim public API or AI-context integration |
+| Optional live capability/continuity | 27 optional live-market tests skipped in aggregate PR #78 run | UNVERIFIED | Skips are not passes; point-in-time connectivity does not establish continuity |
+
+### Exact test-count disposition
+
+The available PR #78 exact-head aggregate A0a report is **690 passed / 27 skipped / 1 warning** (run `52614030414`; report artifact `18183953869`). It is a complete backend aggregate, not a Unit-08-only count. The current suite does not consistently label shared B01 tests by unit, so a defensible Unit-08-only unit/integration/live count is **NOT AVAILABLE**. No aggregate count is relabelled as a per-unit count. The 27 optional-live skips remain UNVERIFIED.
+
+### Updated gate disposition
+
+- Traceability: completed for the named evidence above; uncovered and excluded items remain explicit.
+- Funding, OI, long/short, liquidation identity, historical read and fail-closed leverage semantics: evidence exists at the documented raw/partial scope.
+- Dated/inverse contracts, cross-venue derivatives adapters, computed leverage, public API, AI context, production freshness and continuity: excluded or unproven.
+- Per-unit test counts and independent reviewer/owner approval: OPEN.
+- Final status remains `NOT ACCEPTED — NO-GO`.

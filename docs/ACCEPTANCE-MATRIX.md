@@ -12,8 +12,8 @@ This is a gate template, not a declaration that any unit is complete. Every row 
 | 04 Connectors | Capability matrix, adapter contract, per-exchange provenance | Unsupported capability must not return fabricated data; 403/451 distinction | Pending |
 | 05 Stream Engine | WS lifecycle, timestamps, latency distribution, sequence/gap handling, reconnect and subscription recovery | Disconnect, duplicate, out-of-order, gap, stale stream, ack/nack failure | Pending revalidation |
 | 06 Market Vision | Instrument/unit contract, source tier, point-in-time data, external gate, macro vintage | Spot/futures confusion, naive timestamps, clock skew, stale source, provider 403/404 | Pending |
-| 07 Liquidity | Separate limited-scope record: Binance/Bybit/OKX SPOT fixture profiles; order-book structure, sequence bridge/gap/reset, persistence/read integrity, deterministic metric contracts, provenance; no LIVE claim | Spoofed/crossed/locked book, malformed levels, sequence gap/reset, stale/unverified state, unsupported venue fail-closed | **NO-GO — limited-scope candidate; acceptance record pending** |
-| 08 Derivatives | Separate limited-scope record: Binance USD-M only; settled/raw funding, raw OI units, global all-account long/short population, sampled liquidation semantics; leverage disabled | Missing capability, spot/futures mismatch, unknown units/multiplier, stale funding/OI, duplicate replay, mixed populations/contracts | **NO-GO — limited-scope candidate; acceptance record pending** |
+| 07 Liquidity | Limited candidate: Binance/Bybit/OKX SPOT `FIXTURE_VERIFIED`; traceability map appended to Unit 07 acceptance docket; internal writer/read/migration/adapter evidence | Spoofed/crossed/locked, malformed levels, gap/reset, stale/unverified, unsupported venue fail-closed; heuristic/freshness/live/API/AI excluded or unproven | **NO-GO — traceability mapped; per-unit counts and independent/owner approval OPEN** |
+| 08 Derivatives | Limited candidate: Binance USD-M only; traceability map appended to Unit 08 docket for funding/OI/long-short/liquidation/history and fail-closed leverage | Spot/futures mismatch, unknown units, stale inputs, duplicate replay, mixed populations/contracts; dated/inverse/leverage/API/AI/live excluded or unproven | **NO-GO — traceability mapped; per-unit counts and independent/owner approval OPEN** |
 | 09 Whales | Wallet/entity attribution confidence, flow provenance, chain coverage | False attribution, duplicate flows, incomplete chain data | Pending |
 | 10 Indicators | Deterministic indicator calculations and warm-up/period contracts | Insufficient history, NaN/zero division, timeframe leakage | Pending |
 | 11 Schools | Reproducible rule definitions and evidence links | Contradictory signals and missing inputs | Pending |
@@ -47,3 +47,10 @@ This is a scope-selection record, not acceptance. Units 07 and 08 remain NO-GO u
 - Leverage calculations, liquidation price/risk estimates, complete liquidation totals, cross-population aggregation, unsupported contract conversions, public API and Radar AI exposure are excluded.
 - Unresolved numeric policies (freshness, depth bands, slippage targets, retention, retry/resync, clock skew, request/concurrency and capability revalidation) remain unset; deterministic fixture values never become production defaults.
 - The 27 optional live-market skips are UNVERIFIED, not passes. Point-in-time connectivity does not prove continuity.
+
+
+## 2026-12-30 B01 evidence reconciliation
+
+- Unit 07 and Unit 08 records now contain requirement-to-code/test traceability maps with explicit VERIFIED / PARTIAL / EXCLUDED / UNPROVEN boundaries.
+- The PR #78 aggregate report (690 passed / 27 skipped / 1 warning) is retained as aggregate evidence only; it is not attributed to either unit separately.
+- Per-unit counts, independent reviewer sign-off and owner acceptance remain open. Both units remain NO-GO; no LIVE or SUPPORTED claim is made.

@@ -398,3 +398,13 @@ These entries were present in the superseded open PR #55 but absent from the cur
 - PR #55 was closed unmerged after its unique #47/#50 evidence was preserved in the current ledger; its PR #52/#54 material was already present in main.
 - PR #80 merged by squash as `2ba5e12729410ebe105af02da2db645908662136`; it corrected the status header to distinguish implementation baseline from later documentation-only changes. Exact-head A0a run `52616125148` SUCCESS, D6 PASS; 690 passed / 27 skipped / 1 warning; baseline 690 passed / 27 skipped / 1 warning. Artifacts: regression `18185605882`, baseline `18185836387`.
 - These were documentation-only changes. They did not change B01 runtime, schema, migration, dependencies, public API, venue registry, production thresholds or capability states. Unit 07 and Unit 08 remain NO-GO.
+
+
+## 2026-12-30 — Unit 07/08 acceptance traceability review
+
+- Base: `main @ 470aa2d383795123e2d3a536ab7554fdaf01aeab` (documentation reconciliation; B01 implementation baseline remains `0b5d78f1b002821ff12d512536ed619618556635`).
+- Added requirement-to-code/test maps to `docs/units/07-ACCEPTANCE-RECORD.md` and `docs/units/08-ACCEPTANCE-RECORD.md`.
+- Unit 07 traceability covers Binance/Bybit/OKX fixture adapters, book structure, sequence handling, metric contracts, writer/read isolation and migration evidence. Explicit gaps: spoofing heuristic tests, production freshness/continuity/resync, full API/AI integration, and per-unit counts.
+- Unit 08 traceability covers Binance USD-M funding, OI, global all-account long/short, sampled liquidation identity/replay, historical read boundaries and fail-closed leverage. Explicit gaps: dated/inverse coverage, other venues, full API/AI integration, and per-unit counts.
+- Aggregate PR #78 A0a evidence: run `52614030414`, 690 passed / 27 skipped / 1 warning; artifact `18183953869`. Do not attribute aggregate totals to either unit. 27 live skips remain UNVERIFIED.
+- No runtime, schema, migration, dependency, API, capability, freshness, threshold or production-policy change. Both units remain NOT ACCEPTED / NO-GO pending independent review and owner approval.

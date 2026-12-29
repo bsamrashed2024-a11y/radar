@@ -277,3 +277,10 @@ The following remain `OWNER_DECISION_REQUIRED`: freshness windows, depth/slippag
 - The 27 skipped optional-live tests are excluded from passing counts.
 - Unit 07 and Unit 08 require separate acceptance records tied to exact final tested SHAs and exact command/environment/count/artifact evidence.
 - No public API, Radar AI tool, paid service, new dependency or production threshold is authorized by this section.
+
+
+## 14.5 Traceability review execution — 2026-12-30
+
+The owner-directed limited-scope route in §14.1 has been advanced to a requirement-to-test traceability review. The two separate acceptance dockets now list exact test names and distinguish verified internal/fixture behavior from partial, excluded and unproven requirements.
+
+This review does not approve any previously unresolved production numeric policy, does not convert a conservative exclusion into a general BUILD decision, and does not constitute final acceptance. Per-unit test counts, independent reviewer sign-off and explicit final owner acceptance remain outstanding. Units 07 and 08 remain NO-GO until those items are resolved and their records are approved.
