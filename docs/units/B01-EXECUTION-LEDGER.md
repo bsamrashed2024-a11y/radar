@@ -321,3 +321,16 @@ The 27 optional live-market skips are not passes. The connectivity job is point-
 - All five exact-head check runs completed SUCCESS. Point-in-time connectivity is not continuous-service evidence; optional live-market skips are not passes.
 - Merge method: squash. Merge commit / verified main HEAD: 5c03c864500319b071e399d9f0d30f426f565039.
 - Additive read validation and tests only; no schema, migration, dependency, API, threshold, freshness policy or capability-status changes. Unit 08 remains BUILD IN PROGRESS / NO-GO.
+
+ 
+## 2026-12-29 — PR #76 merged (Bybit SPOT depth fixture profile)
+
+- Base before merge: main @ 858f3ddae0fe1a7f917d7acf5f4fecbe4e43e3e8.
+- Final tested exact PR head: 7ffb55ada683ff8d7a2dec44fafa59dc5e158266. The earlier superseded head dd4f5fc90f42873d7f0b3b4a11f8224a31cabc11 had one test-expectation failure: the test expected last_sequence to clear on a gap, while the shared BookSession deliberately retains the last accepted sequence for diagnostics. The test was corrected; the implementation still invalidates the book.
+- Added backend/radar/b01/bybit_spot_depth.py and backend/tests/test_bybit_spot_depth.py; updated backend/radar/b01/profiles/registry.json and test_b01_contracts.py.
+- Implements Bybit V5 SPOT REST 1000-level snapshot and WebSocket orderbook.1000.{symbol} fixture protocol: strict decimal-string/symbol/topic validation, timestamps, u continuity, stale duplicate handling, gap invalidation, u=1 resnapshot, zero-size deletion, buffered reconciliation and explicit checksum UNSUPPORTED.
+- Registry state: Bybit orderbook FIXTURE_VERIFIED only; Bybit derivatives remain ADAPTER_REQUIRED; other eight venues remain PROFILE_REQUIRED for orderbook. No production auto-enable or live Bybit orderbook claim.
+- Exact final-head CI: A0a run 52611055094 SUCCESS (D6 PASS; full deterministic regression 674 passed / 27 skipped / 1 warning; retrospective main baseline 660 passed / 27 skipped; artifacts: regression 18183251263, baseline 18182958273); A0b run 52611055105 SUCCESS; A0c run 52611055103 SUCCESS; Unit 04 run 52611055174 SUCCESS (full backend suite and point-in-time connectivity jobs).
+- All five final exact-head checks completed SUCCESS. The 27 optional live-market tests remain SKIPPED/UNVERIFIED. The point-in-time connectivity job does not test or prove continuous Bybit orderbook service.
+- Merge method: squash. Merge commit / verified main HEAD: d8d5d15870cc2b54316a5c4951a865f433d5938f.
+- No schema, migration, dependency, public API, freshness threshold, production capability promotion or live-status change. Unit 07 remains BUILD IN PROGRESS / NO-GO.
