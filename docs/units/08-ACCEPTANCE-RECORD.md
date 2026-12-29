@@ -59,16 +59,16 @@ The current exact main after PR #78 also passed the complete backend regression 
 
 | Gate | Current result | Required before partial acceptance |
 |---|---|---|
-| §10 traceability | PENDING | Map each in-scope requirement to exact code/test/evidence and mark exclusions |
-| Contract identity | PARTIAL | Verify all candidate market rows are exact Binance USD-M contracts; document excluded dated/inverse coverage |
-| Funding | PARTIAL | Prove raw/settled classification, interval handling and no annualization when unknown |
-| OI | PARTIAL | Prove raw unit preservation and `OTHER` fail-closed conversion; no inferred USD |
-| Long/short | PARTIAL | Prove global all-account population identity and non-comparability with other populations |
-| Liquidations | PARTIAL | Prove sampled scope, replay dedupe, raw amount/unit and historical read limitations |
+| §10 traceability | COMPLETED — LIMITED-SCOPE MAP | Exact code/test names and excluded requirements are mapped in §8; remaining gaps are explicit |
+| Contract identity | PARTIAL — MAPPED | Binance USD-M symbol/market identity tests are linked in §8; dated/inverse/expiry coverage excluded |
+| Funding | VERIFIED AT RAW/SETTLED SCOPE | Raw/settled, unknown interval and no-annualization tests are linked in §8 |
+| OI | VERIFIED AT RAW-UNIT SCOPE | Native unit preservation and no inferred conversion tests are linked in §8 |
+| Long/short | VERIFIED AT GLOBAL-ACCOUNT SCOPE | Population/window identity tests are linked in §8; other populations remain incomparable |
+| Liquidations | PARTIAL — MAPPED | Sampled semantics, replay identity and historical read tests are linked in §8; no complete tape/total claim |
 | Leverage | EXCLUDED | Keep disabled; do not calculate or publish leverage/liquidation estimates |
 | Historical integrity/freshness | PARTIAL | Keep `NOT_STORED`/`UNASSESSED` visible and production eligibility false |
 | Live/integration | UNVERIFIED FOR CONTINUITY | Point-in-time connectivity is not continuous derivatives service; optional live skips are not passes |
-| Per-unit test counts | NOT SEPARATED | Produce Unit 08-only unit/integration/live counts from exact tested SHA |
+| Per-unit test counts | OPEN | Shared B01 tests are not fully tagged by unit; aggregate 690/27/1 is not a Unit-08 count |
 | Independent acceptance | PENDING | Reviewer sign-off and owner approval on this exact scope |
 
 ## 7. Merge and current status
