@@ -80,7 +80,7 @@ def test_bybit_spot_ignores_duplicate_update_and_invalidates_sequence_gap():
         apply_event(session, parse_depth_event(ws_event(103), expected_symbol="BTCUSDT"))
     assert session.integrity is BookIntegrity.GAP_DETECTED
     assert session.book is None
-    assert session.last_sequence is None
+    assert session.last_sequence == "101"  # retain last accepted sequence for diagnostics
 
 
 def test_bybit_spot_update_id_one_requires_fresh_snapshot():
