@@ -74,6 +74,8 @@ def test_latest_orderbook_returns_levels_with_integrity_and_no_freshness_claim(r
     )
     assert result["integrity_eligible"] is True
     assert result["freshness"] == "UNASSESSED"
+    assert result["origin_eligible"] is True
+    assert result["production_eligible"] is False
     assert [x["side"] for x in result["levels"]] == ["ASK", "BID"]
     assert result["read_contract_version"] == "b01-read-v1"
 
@@ -136,6 +138,8 @@ def test_derivative_reader_preserves_raw_semantics_and_marks_rest_continuity_unv
     assert result["funding_rate_decimal"] == "0.001"
     assert result["funding_interval_seconds"] == 28800
     assert result["rate_kind"] == "SETTLED"
+    assert result["origin_eligible"] is True
+    assert result["production_eligible"] is False
     assert result["continuity_verified"] is False
     assert result["freshness"] == "UNASSESSED"
 
