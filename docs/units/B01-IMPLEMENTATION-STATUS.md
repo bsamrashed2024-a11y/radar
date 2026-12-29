@@ -159,3 +159,18 @@ A passing CI run on the current stack is necessary but not sufficient to close e
 - Unit 07: continue the adapter normalization contract and migration-upgrade/read-write evidence audit; add only uncovered regressions after inspecting existing tests.
 - Unit 08: retain PR #52 reconnect-epoch replay evidence; inspect provider-event identity, raw-unit/comparability and market/contract isolation for genuinely uncovered cases.
 - Keep both acceptance matrices separate; do not promote either unit to GO based on CI alone.
+
+
+## Latest verified change (2026-12-29) — PR #68
+
+- PR #68 merged by squash into main as cb6e9b8a490a7c1a31968e47511c5a0ff5edf1a1; tested exact head f8af729936fccb4ecb95b41aac36bc308e07ab12; base e78fd7528a1c961fbdc1e42ff52c7db9b5f5c090.
+- Added test-only coverage for provider liquidation event replay across reconnect epochs and market-scoped identity allowing the same provider ID on distinct markets.
+- Exact-head A0a/A0b/A0c/Unit 04 all succeeded. A0a D6/governance regression succeeded; artifacts: regression 18181486602 and retrospective baseline 18181666368. Unit 04 included successful unit04 and point-in-time live-connectivity jobs.
+- Optional live-market tests remain SKIPPED/UNVERIFIED; point-in-time connectivity does not prove continuous service.
+- No runtime, schema, migration, dependency, public API, threshold or capability-status changes. Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+## Next active work
+
+- Unit 07: continue adapter normalization coverage, exact observation/source identity, and any uncovered read/write/migration regressions; inspect before adding tests.
+- Unit 08: continue metric-family raw-unit, contract/comparability and historical identity audit; retain fail-closed behavior where semantic inputs or provider evidence are missing.
+- Keep production freshness, retry, retention and continuity policies gated by owner-approved values; preserve separate acceptance matrices for Units 07 and 08.

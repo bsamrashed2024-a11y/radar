@@ -270,3 +270,15 @@ The 27 optional live-market skips are not passes. The connectivity job is point-
 - All five exact-head check runs completed successfully. The 27 optional live-market tests remain SKIPPED/UNVERIFIED; point-in-time connectivity is not continuous-service evidence.
 - Merge method: squash. Merge commit / verified main HEAD: f5e0c9230ba2d189a0df59220bbcc712d12bda24.
 - Test-only; no runtime, schema, migration, dependency, API, threshold, or capability-status changes. Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+
+## 2026-12-29 — PR #68 merged (provider liquidation identity scope)
+
+- Base before merge: main @ e78fd7528a1c961fbdc1e42ff52c7db9b5f5c090.
+- Tested exact PR head: f8af729936fccb4ecb95b41aac36bc308e07ab12.
+- Changed file: backend/tests/test_b01_writer.py (test-only; 59 additions).
+- Added deterministic regressions for (1) replay of the same provider liquidation event ID across different connection epochs being rejected with one original row retained, and (2) identical provider event IDs being independently accepted for distinct market identities when dedupe keys are market-scoped.
+- Exact-head CI: A0a run 52606480689 SUCCESS (D6/governance regression completed; artifacts: regression 18181486602, baseline 18181666368); A0b run 52606480812 SUCCESS; A0c run 52606480581 SUCCESS; Unit 04 run 52606480688 SUCCESS (unit04 and point-in-time live-connectivity jobs).
+- All exact-head check runs succeeded. The 27 optional live-market tests remain SKIPPED/UNVERIFIED; point-in-time connectivity is not continuous-service evidence.
+- Merge method: squash. Merge commit / verified main HEAD: cb6e9b8a490a7c1a31968e47511c5a0ff5edf1a1.
+- Test-only; no runtime/schema/migration/dependency/API/threshold/capability-status changes. Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
