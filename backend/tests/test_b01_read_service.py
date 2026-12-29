@@ -567,7 +567,7 @@ def test_historical_orderbook_fails_closed_on_malformed_multi_level_depth(read_d
         )
     elif mutation == "wrong_side_order":
         read_db.execute(
-            """UPDATE orderbook_observation_levels SET price_decimal='101.5'
+            """UPDATE orderbook_observation_levels SET price_decimal='100.5'
                WHERE observation_id='obs-1' AND side='ASK' AND level_index=1"""
         )
     result = B01ReadService(read_db).historical_orderbook(
