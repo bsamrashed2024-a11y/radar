@@ -116,7 +116,10 @@ def test_okx_spot_reconciliation_rejects_gap_and_sequence_reset():
     with pytest.raises(BookValidationError, match="sequence_gap"):
         reconcile_buffered_events(
             rest_snapshot(10),
-            [ws_event(11, 15)],
+            [
+                ws_event(8, 15),
+                ws_event(17, 20),
+            ],
             expected_inst_id="BTC-USDT",
         )
     with pytest.raises(BookValidationError, match="sequence_reset_requires_snapshot"):
