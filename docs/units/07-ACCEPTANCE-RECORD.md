@@ -122,8 +122,8 @@ The available PR #78 exact-head aggregate A0a report is **690 passed / 27 skippe
 ## 9. Owner-approved limited-scope decision — 2026-12-30
 
 - **Owner approval:** The repository owner explicitly directed execution of the limited-scope route on 2026-12-30. This records approval of the scope in this docket only; it is not approval of excluded capabilities or production operation.
-- **Exact tested head:** PENDING — to be filled only from the final successful B01 Acceptance Evidence workflow run.
-- **Evidence:** The new Unit 07 job runs the shared B01 suite plus Binance SPOT, Bybit SPOT and OKX SPOT adapter tests. Shared B01 tests are reported as a shared suite and must not be represented as exclusive Unit 07 tests.
+- **Preliminary exact-head evidence:** run [52621233498](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52621233498), head `915b90e9c9c9500d98fdcb9b80d282ee5267fc6b`: **167 passed**; job SUCCESS; report artifact [18187026973](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52621233498/artifacts/18187026973). A final run will be recorded against the final PR head after the workflow configuration update.
+- **Evidence:** The new Unit 07 job runs the shared B01 suite plus Binance SPOT, Bybit SPOT and OKX SPOT adapter tests. Initial exact-head command result: 167 passed, 0 failed, 0 skipped; final exact-head rerun is required after the workflow's explicit asyncio setting change. Shared B01 tests are reported as a shared suite and must not be represented as exclusive Unit 07 tests.
 - **Independent review:** PENDING. The implementation/audit session cannot truthfully act as its own independent reviewer. Do not mark this gate APPROVED until a separate reviewer records a sign-off against the exact tested head.
 - **Limited scope:** Binance + Bybit + OKX SPOT order-book fixture profiles and the specifically mapped internal persistence/read/metric evidence only.
 - **Explicit exclusions remain:** seven other order-book venues; spoofing/wall-persistence heuristic; production freshness/continuity/resync/retry; public API; Radar AI context; LIVE/SUPPORTED/CONTINUOUS.
