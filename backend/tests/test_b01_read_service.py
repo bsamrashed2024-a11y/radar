@@ -292,3 +292,69 @@ def test_long_short_reader_uses_collector_metric_identity(read_db):
     )
     assert result["population_definition"] == "ALL_TRADER_ACCOUNTS"
     assert result["continuity_verified"] is True
+
+
+def test_historical_orderbook_uses_observation_integrity_not_mutable_current_stream_state(read_db):
+    _insert_book(read_db)
+    read_db.execute(
+        """UPDATE orderbook_stream_state
+           SET connection_epoch='epoch-2',connection_health='DEGRADED',
+               integrity_status='GAP_DETECTED',last_sequence_id='11',
+               reason_code='later_sequence_gap'
+           WHERE market_id='market-1' AND source_id='binance' AND metric_id='orderbook'"""
+    )
+    service = B01ReadService(read_db)
+    latest = service.latest_orderbook(market_id="market-1", source_id="binance")
+    historical = service.historical_orderbook(
+        observation_id="obs-1", market_id="market-1", source_id="binance"
+    )
+    assert latest["integrity_eligible"] is False
+    assert latest["levels"] == []
+    assert historical["historical_integrity_status"] == "SYNCED"
+    assert historical["historical_integrity_eligible"] is True
+    assert historical["current_stream_state_applied"] is False
+    assert historical["production_eligible"] is False
+    assert historical["freshness"] == "UNASSESSED"
+    assert len(historical["levels"]) == 2
+
+
+def test_historical_orderbook_requires_exact_observation_identity(read_db):
+    _insert_book(read_db)
+    service = B01ReadService(read_db)
+    assert service.historical_orderbook(
+        observation_id="missing", market_id="market-1", source_id="binance"
+    ) is None
+    assert service.historical_orderbook(
+        observation_id="obs-1", market_id="market-1", source_id="bybit"
+    ) is None
+
+
+def test_historical_derivative_does_not_infer_rest_integrity_from_current_state(read_db):
+    read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
+    read_db.execute(
+        """INSERT INTO funding_observations(
+             observation_id,market_id,source_id,connection_epoch,sequence_id,
+             source_ts,received_at,as_of,funding_rate_decimal,funding_interval_seconds,
+             next_funding_ts,funding_convention,exchange_profile_version,contract_version,
+             origin,data_state,rate_kind)
+           VALUES('funding-historical','market-1','binance','epoch-1','funding:1',NULL,
+             '2026-12-29T00:00:01Z','2026-12-29T00:00:01Z','0.001',28800,NULL,
+             'SIMPLE_PER_INTERVAL','profile-v1','b01-v1','LIVE','PARTIAL','SETTLED')"""
+    )
+    read_db.execute(
+        """INSERT INTO orderbook_stream_state(
+             market_id,source_id,metric_id,connection_epoch,connection_health,
+             integrity_status,last_sequence_id,last_source_ts,reason_code,updated_at)
+           VALUES('market-1','binance','funding','epoch-1','CONNECTED','SYNCED',
+             'funding:1',NULL,NULL,'2026-12-29T00:00:01Z')"""
+    )
+    result = B01ReadService(read_db).historical_derivative(
+        metric="funding", observation_id="funding-historical",
+        market_id="market-1", source_id="binance"
+    )
+    assert result["funding_rate_decimal"] == "0.001"
+    assert result["historical_integrity_status"] == "NOT_STORED"
+    assert result["continuity_verified"] is False
+    assert result["current_stream_state_applied"] is False
+    assert result["production_eligible"] is False
+    assert result["freshness"] == "UNASSESSED"
