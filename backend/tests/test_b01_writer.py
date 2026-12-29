@@ -184,6 +184,58 @@ def test_derivatives_writer_persists_semantics_and_rejects_replay(derivatives_wr
         )
 
 
+@pytest.mark.parametrize("next_funding_ts", [
+    "2026-12-27T08:00:00",
+    "2026-12-27T11:00:00+03:00",
+    "not-a-timestamp",
+])
+def test_funding_writer_rejects_invalid_next_funding_timestamp(
+    derivatives_writer_db, next_funding_ts
+):
+    from radar.b01.derivatives import FundingObservation
+
+    writer = B01ObservationWriter(derivatives_writer_db)
+    observation = FundingObservation.parse(
+        "0.0001", 28800, "SIMPLE_PER_INTERVAL", next_funding_ts
+    )
+    with pytest.raises(B01WriteRejected, match="invalid_next_funding_ts"):
+        writer.write_funding(
+            market_id="market-1", source_id="binance",
+            connection_epoch="epoch-funding", sequence_id="invalid-next-funding",
+            observation=observation, source_ts=None,
+            received_at="2026-12-27T00:00:00Z",
+            as_of="2026-12-27T00:00:01Z",
+            profile_version="profile-v1", contract_version="b01-v1",
+            rate_kind="PREDICTED",
+        )
+    assert derivatives_writer_db.execute(
+        "SELECT COUNT(*) FROM funding_observations"
+    ).fetchone()[0] == 0
+
+
+def test_funding_writer_persists_valid_utc_next_funding_timestamp(derivatives_writer_db):
+    from radar.b01.derivatives import FundingObservation
+
+    writer = B01ObservationWriter(derivatives_writer_db)
+    observation = FundingObservation.parse(
+        "0.0001", 28800, "SIMPLE_PER_INTERVAL", "2026-12-27T08:00:00Z"
+    )
+    observation_id = writer.write_funding(
+        market_id="market-1", source_id="binance",
+        connection_epoch="epoch-funding", sequence_id="valid-next-funding",
+        observation=observation, source_ts=None,
+        received_at="2026-12-27T00:00:00Z",
+        as_of="2026-12-27T00:00:01Z",
+        profile_version="profile-v1", contract_version="b01-v1",
+        rate_kind="PREDICTED",
+    )
+    row = derivatives_writer_db.execute(
+        "SELECT next_funding_ts FROM funding_observations WHERE observation_id=?",
+        (observation_id,),
+    ).fetchone()
+    assert row["next_funding_ts"] == "2026-12-27T08:00:00Z"
+
+
 def test_stream_state_separates_connection_and_integrity(derivatives_writer_db):
     writer = B01ObservationWriter(derivatives_writer_db)
     writer.write_stream_state(
