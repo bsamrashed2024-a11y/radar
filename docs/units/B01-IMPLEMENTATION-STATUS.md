@@ -5,7 +5,7 @@
 **Earlier implementation baseline:** `f1c221288e8c66508e69558bdebf959021e66d46`.
 **Prior merged PRs:** #24 (SQLite observation foundation), #25 (Binance Spot depth fixture profile)
 **Current implementation stack:** #28–#29 (writer/adapter hardening and Binance Spot + USD-M fixture adapters), #30 (funding-kind and leverage-observation schema semantics), #33 (explicit liquidity depth bands), #34–#35 (writer integrity and UTC validation), #47/#50 (derivatives metric isolation and depth-limit validation), #52/#54 (liquidation replay and historical read boundary), #58/#60/#62 (historical book integrity), #64/#66/#68/#70/#71/#74 (derivative identity, atomicity, replay and historical-read hardening), #76 (Bybit SPOT fixture profile), #78 (OKX SPOT fixture profile).
-**Status:** OWNER-APPROVED LIMITED-SCOPE CANDIDATES — final acceptance pending exact-head evidence reports and independent reviewer sign-off; NO LIVE/SUPPORTED/CONTINUOUS claim. PRs #34, #35 and #37 are merged; see [B01 execution ledger](B01-EXECUTION-LEDGER.md) for exact SHAs and CI run IDs.
+**Status:** UNITS 07 AND 08 ACCEPTED — LIMITED SCOPE (NO LIVE/SUPPORTED/CONTINUOUS CLAIM). Exact-head evidence run 52622767535 on 0571f6e0; independent read-only review attestation recorded in the acceptance dockets; final documentation head requires CI verification before merge. PRs #34, #35 and #37 are merged; see [B01 execution ledger](B01-EXECUTION-LEDGER.md) for exact SHAs and CI run IDs.
 **Policy:** BASELINE-MASTER-LOCKED + ADDITIVE ONLY; FREE-FIRST.
 
 ## Delivered in merged baseline
@@ -291,3 +291,8 @@ The owner-directed limited-scope route has been carried into detailed evidence m
 - Unit 04 Connector Tests: run [52622000516](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000516) SUCCESS; unit04 and point-in-time connectivity jobs SUCCESS. Artifacts: backend report [18186889585](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000516/artifacts/18186889585), connectivity evidence [18185784602](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000516/artifacts/18185784602). Point-in-time connectivity is not continuous-service evidence.
 - The 27 skipped optional live-market tests remain **UNVERIFIED**, not passes. The one pytest warning is retained in the regression record; it does not change the successful exit status.
 - Independent reviewer sign-off remains **PENDING**. This implementation/audit session is not an independent reviewer. Owner approval applies only to the bounded scopes stated above; final acceptance remains NO-GO until independent review is recorded.
+
+
+## 2026-12-30 — Final limited-scope acceptance
+
+Units 07 and 08 are accepted only within the bounded scopes in their acceptance records. Exact evidence head: 0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a (PR #83). B01 Acceptance Evidence: Unit 07 167 passed (artifact 18187528192); Unit 08 157 passed (artifact 18187154426). A0a 52622767581, A0b 52622767603, A0c 52622767540 and Unit 04 52622767558 all succeeded on that head. Independent read-only review attestation is owner-supplied and recorded in §§11 of the acceptance records. No LIVE/SUPPORTED/CONTINUOUS, production freshness/resync, public API, Radar AI or excluded capability is authorized. Final documentation commit must pass exact-head CI before merge.
