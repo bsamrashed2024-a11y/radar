@@ -216,3 +216,17 @@ A passing CI run on the current stack is necessary but not sufficient to close e
 - Unit 07: complete the remaining adapter normalization contract and venue-by-venue evidence; Binance Spot remains the only implemented depth adapter, with other venues fail-closed.
 - Unit 08: continue raw-unit/contract/comparability and market identity checks, then build the separate acceptance matrix. Historical liquidation reads now validate raw structure but still do not establish stream completeness, freshness or production readiness.
 - Keep owner-controlled freshness, retention, conversion and continuity policies unresolved until supported by evidence and explicit approval.
+
+ 
+## Latest verified change (2026-12-29) — PR #76
+
+- PR #76 merged by squash into main as d8d5d15870cc2b54316a5c4951a865f433d5938f; final tested head 7ffb55ada683ff8d7a2dec44fafa59dc5e158266.
+- Added Bybit V5 SPOT 1000-level snapshot/delta fixture adapter. Bybit orderbook registry is now FIXTURE_VERIFIED only; no live/production support claim. Bybit derivatives remain ADAPTER_REQUIRED and eight other venues remain PROFILE_REQUIRED for orderbook.
+- Exact final-head A0a/A0b/A0c/Unit 04 checks all succeeded. D6 PASS; regression 674 passed, 27 skipped, 1 warning; baseline 660 passed, 27 skipped. Artifacts: 18183251263 and 18182958273.
+- No schema/migration/dependency/public API/freshness/production capability changes. Unit 07 remains BUILD IN PROGRESS / NO-GO.
+
+## Next active work
+
+- Unit 07: implement and fixture-test the next venue profile one at a time, then add venue-specific adapter normalization and evidence; do not mark live capability based on fixtures.
+- Unit 08: continue raw-unit, contract identity, comparability and historical coverage acceptance; liquidation historical read now exists but remains non-production eligible.
+- Keep all freshness, retry, retention, conversion and continuity thresholds evidence-backed and owner-approved.
