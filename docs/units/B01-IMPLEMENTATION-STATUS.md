@@ -104,3 +104,19 @@ A passing CI run on the current stack is necessary but not sufficient to close e
 - Unit 07: test exact observation-to-level consistency, missing/orphaned/duplicate levels and identity isolation without inventing depth/completeness thresholds.
 - Unit 08: expand historical derivative coverage across funding, open-interest current/history, long-short and leverage; preserve NOT_STORED continuity where the schema does not persist per-observation continuity.
 - Review ADR decisions before any schema/migration change; keep all unapproved production thresholds blocked.
+
+
+## Latest verified change (2026-12-29) — PR #60
+
+- PR #60 merged by squash into main as 0acbbd34c0864d2c7807b41bcbc72518f98ae103; tested exact head ba682dca9d6904a5a074882b1702c53e522dc77b.
+- Historical and latest order-book readers now fail closed when stored depth levels are missing, malformed, unordered, inconsistent with the observation's top-of-book header, or crossed. Structural level integrity is reported separately from stream integrity; no freshness or depth-completeness threshold was invented.
+- Historical derivative regression now covers funding (existing), open-interest current/history, long-short and leverage, and preserves NOT_STORED continuity.
+- Exact-head A0a/A0b/A0c/Unit 04 succeeded. PR regression 641 passed, 27 skipped, 1 warning; baseline 637 passed, 27 skipped; D6 PASS. Optional live-market tests remain skipped/unverified.
+- No schema, migration, dependency, public API, production threshold or capability status changes.
+- Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+## Next active work
+
+- Unit 07: expand deterministic cases for multi-level order, index gaps, invalid decimal strings and crossed header quotes; preserve separate stream and level integrity evidence.
+- Unit 08: audit historical derivative identity/query isolation, replay/deduplication and contract metadata semantics across each metric family.
+- Keep unapproved production thresholds and all LIVE/SUPPORTED claims blocked.
