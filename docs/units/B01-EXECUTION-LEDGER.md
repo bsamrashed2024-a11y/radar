@@ -295,3 +295,16 @@ The 27 optional live-market skips are not passes. The connectivity job is point-
 - All five exact-head check runs completed SUCCESS. Point-in-time connectivity does not establish continuous service; optional live-market skips are not passes.
 - Merge method: squash. Merge commit / verified main HEAD: 508f404f25c47f699dc712b959a1e7555dbf3ee4.
 - Narrow validation and tests only; no schema, migration, dependency, public API, threshold, freshness policy or capability-status changes. Unit 08 remains BUILD IN PROGRESS / NO-GO.
+
+
+## 2026-12-29 — PR #71 merged (historical liquidation event read boundary)
+
+- Main before PR merge: 9b561c193b77b65c23610390c859eaccb1a0176b (PR base was refreshed after the independent docs-only PR #72 merge).
+- Tested exact PR head: e750af11997ab8448f2638cd3c0b83629ccc79b2.
+- Changed files: backend/radar/b01/read_service.py and backend/tests/test_b01_read_service.py.
+- Added exact-identity historical liquidation read by event ID + market ID + source ID. Returns raw event/provider identity, side, amount/unit and stored event integrity; does not borrow mutable stream state. Freshness remains UNASSESSED and production_eligible remains false.
+- Added deterministic tests for valid event reads, stored GAP_DETECTED status, missing event, blank event ID and cross-source rejection.
+- Exact-head CI: A0a run 52608578687 SUCCESS (D6 guard, isolated fixtures, governance checks, retrospective baseline and full deterministic backend regression; artifacts: regression 18179994422, baseline 18180923233); A0b run 52608578742 SUCCESS; A0c run 52608578661 SUCCESS; Unit 04 run 52608578759 SUCCESS (unit04 and point-in-time live-connectivity jobs).
+- All five exact-head check runs completed SUCCESS. Point-in-time connectivity is not continuous-service evidence; optional live-market skips are not passes.
+- Merge method: squash. Merge commit / verified main HEAD: 4647403e6ae44044388ef0799d97cdc0a5704ba0.
+- Additive read-service/test change only; no schema, migration, dependency, public HTTP route, threshold, freshness or capability-status changes. Unit 08 remains BUILD IN PROGRESS / NO-GO.
