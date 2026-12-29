@@ -301,3 +301,6 @@ The repository owner explicitly directed execution of the limited-scope route fo
 - No `LIVE`, `SUPPORTED`, `CONTINUOUS`, public API or Radar AI integration is authorized.
 - The B01 Acceptance Evidence workflow supplies separate report artifacts; shared B01 tests overlap between unit selections and must not be represented as disjoint counts.
 - Independent reviewer sign-off is still required. Owner approval does not substitute for independent acceptance, and final unit status must remain NO-GO until that sign-off is recorded against the exact tested head.
+
+
+- Preliminary selected-suite evidence: Unit 07 167 passed and Unit 08 157 passed on head `915b90e9c9c9500d98fdcb9b80d282ee5267fc6b` (run `52621233498`; artifacts `18187026973` and `18186763994`). Shared B01 modules overlap; do not sum these as independent tests. A final exact-head rerun and separate reviewer sign-off remain outstanding.
