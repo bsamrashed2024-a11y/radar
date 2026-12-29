@@ -284,3 +284,20 @@ The following remain `OWNER_DECISION_REQUIRED`: freshness windows, depth/slippag
 The owner-directed limited-scope route in §14.1 has been advanced to a requirement-to-test traceability review. The two separate acceptance dockets now list exact test names and distinguish verified internal/fixture behavior from partial, excluded and unproven requirements.
 
 This review does not approve any previously unresolved production numeric policy, does not convert a conservative exclusion into a general BUILD decision, and does not constitute final acceptance. Per-unit test counts, independent reviewer sign-off and explicit final owner acceptance remain outstanding. Units 07 and 08 remain NO-GO until those items are resolved and their records are approved.
+
+
+## 15. Limited-scope owner decision and acceptance boundaries — 2026-12-30
+
+The repository owner explicitly directed execution of the limited-scope route for Units 07 and 08 on 2026-12-30. This is an owner approval of the bounded candidate scopes recorded in the two acceptance dockets only. It is not a production approval or a waiver of independent review.
+
+- **Unit 07:** Binance, Bybit and OKX SPOT order-book fixture profiles only. The other seven venues remain `PROFILE_REQUIRED`.
+- **Unit 08:** Binance USD-M only, preserving raw/settled/sampled metric semantics. The other nine derivatives venues remain `ADAPTER_REQUIRED`.
+- **U07-OD-02 / U07-OD-03:** depth-band and slippage target outputs remain disabled unless explicit owner-supplied inputs/policies exist; no fixture-derived defaults.
+- **U07-OD-04:** locked/crossed books remain fail-closed; no venue exception.
+- **U08-OD-02:** no inferred multiplier, denomination or OI conversion; raw provider units remain preserved.
+- **U08-OD-05:** global all-account long/short population remains distinct; no cross-population aggregation.
+- **U08-OD-07:** computed leverage, liquidation price and liquidation-risk estimates remain disabled.
+- Production freshness, continuity, scheduler/retry/resync, clock-skew, retention, request/concurrency and capability-revalidation policies remain unresolved and excluded.
+- No `LIVE`, `SUPPORTED`, `CONTINUOUS`, public API or Radar AI integration is authorized.
+- The B01 Acceptance Evidence workflow supplies separate report artifacts; shared B01 tests overlap between unit selections and must not be represented as disjoint counts.
+- Independent reviewer sign-off is still required. Owner approval does not substitute for independent acceptance, and final unit status must remain NO-GO until that sign-off is recorded against the exact tested head.
