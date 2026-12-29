@@ -270,3 +270,10 @@ The owner-directed limited-scope route has been carried into detailed evidence m
 - New separate test jobs are defined in `.github/workflows/b01-acceptance.yml`; exact-head counts/artifacts are pending their CI run.
 - Independent reviewer approval remains pending. The implementation/audit session is not an independent reviewer.
 - No `LIVE`, `SUPPORTED`, `CONTINUOUS`, production freshness/resync, public API or Radar AI capability is authorized by this limited-scope decision.
+
+
+### Preliminary exact-head test evidence — 2026-12-30
+
+- Unit 07 selected suite: 167 passed; B01 Acceptance Evidence run `52621233498`, artifact `18187026973`, tested head `915b90e9c9c9500d98fdcb9b80d282ee5267fc6b`.
+- Unit 08 selected suite: 157 passed; same run `52621233498`, artifact `18186763994`, same tested head.
+- These are selected-command counts with shared B01 modules in both selections, not disjoint unit-exclusive totals. Final exact-head rerun pending after workflow configuration refinement. Independent reviewer sign-off remains pending.
