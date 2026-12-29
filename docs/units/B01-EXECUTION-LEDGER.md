@@ -113,3 +113,36 @@ The 27 optional live-market skips are not passes. The connectivity job is point-
 2. Continue deterministic repository/read-boundary and migration-upgrade/replay/idempotency work without inventing owner-controlled thresholds.
 3. Preserve separate Unit 07 and Unit 08 acceptance evidence; do not expose stale, unsynchronized or semantically incomplete observations as current.
 4. Record exact-head CI, test artifacts, review outcome and merge SHA for every subsequent change.
+
+
+## 2026-12-29 — PR #44 merged (deterministic Unit 07 metric tests)
+
+- Base: `main @ 366f1f50c256c2f27f040acb8ece0537ac43dd6e`.
+- Tested head: `7c79db8ce52e753ccb70554879c60e9534334dde`.
+- Changed file: `backend/tests/test_b01_metrics.py` (77 additions).
+- Exact-head A0a `52545994947`: SUCCESS; D6 PASS; baseline 616 passed, 27 skipped; PR-head 624 passed, 27 skipped, 1 warning.
+- A0b `52545994967`: SUCCESS, 624 passed, 27 skipped, 1 warning.
+- A0c `52545994938`: SUCCESS, 624 passed, 27 skipped, 1 warning.
+- Unit 04 `52545994953`: SUCCESS (unit04 and point-in-time live-connectivity jobs).
+- Artifacts: A0a regression `18155452015`, baseline `18153574828`, A0b `18153504592`, A0c `18156155466`, Unit 04 report `18155246669`, connectivity evidence `18155980027`.
+- Merge method: squash. Merge commit / new main HEAD: `2eab2c12ab7e2b3c5a4a712ac86e306db7e12d15`.
+- Scope is test-only: exact Decimal spread/depth/imbalance/slippage calculations and invalid/insufficient-depth boundaries. No metric implementation, schema, runtime, dependency or owner threshold changed.
+- This does not close Unit 07. Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+## 2026-12-29 — PR #46 superseded; PR #47 rebased
+
+- PR #46 added a deterministic regression proving a current-OI persistence semantic failure does not block historical OI and long/short writes.
+- PR #46 exact-head A0a `52546463757`, A0b `52546463753`, A0c `52546463678`, Unit 04 `52546463815`: all SUCCESS. A0a/A0b/A0c each reported 617 passed, 27 skipped, 1 warning. A0a D6 PASS.
+- Artifacts: A0a baseline `18156125553`, A0a regression `18154674593`, A0b `18155865910`, A0c `18154892808`, Unit 04 report `18155307797`, connectivity evidence `18155441405`.
+- PR #46 was closed unmerged because PR #44 advanced main; evidence is retained for audit.
+- PR #47 reapplies the same test on current main `2eab2c12ab7e2b3c5a4a712ac86e306db7e12d15`.
+- PR #47 head at this update: `f6de0981f7cdcd05b4ce3a80103c990dc0438131`; exact-head A0a/A0b/A0c/Unit 04 checks are pending/in progress.
+- Test remains test-only; no runtime/schema/dependency/policy change.
+
+### Next checkpoint
+
+1. Validate and merge PR #47 only after all exact-head gates succeed.
+2. Continue B01 with deterministic replay/reconnect tests, metric-specific failure isolation, historical integrity reads and safe operational telemetry.
+3. Review any additional migration or metric persistence schema through the ADR before implementation; keep all migrations additive and legacy keys immutable.
+4. Preserve unresolved owner decisions for freshness, depth bands, slippage targets, retention, resync/request budgets, clock skew and evidence revalidation.
+5. Keep Unit 07 and Unit 08 acceptance separate; neither is complete or LIVE/SUPPORTED.
