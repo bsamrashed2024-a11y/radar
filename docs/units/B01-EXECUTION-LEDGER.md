@@ -55,3 +55,41 @@ Job summaries were fetched after completion; all listed jobs concluded `success`
 - PR #33 added explicit liquidity depth bands and was merged before PR #34; the base of PR #34 was `acca8493a10e4ca57c5222bd6cd021f7be775f35`.
 - PR #34 then advanced main to `bb484bc36c3d2ecdbab271452b74777a06f1e4af`.
 
+
+
+## 2026-12-29 — PR #35 merged (UTC timestamp integrity)
+
+- Repository: `bsamrashed2024-a11y/radar`.
+- Base before merge: `main @ 618bb10a735c80f0284200bdf6aaeecb442be908`.
+- PR: [#35 — fix(B01): enforce explicit UTC timestamps at observation writes](https://github.com/bsamrashed2024-a11y/radar/pull/35).
+- Branch: `fix/b01-utc-timestamp-writer-validation`.
+- Tested PR head: `59b77eb8a89f76e4b470499efd07190f34a2988c`.
+- Changed files: `backend/radar/b01/writer.py`, `backend/tests/test_b01_writer.py` (2 files; 94 additions, 20 deletions).
+- Merge method: squash. Merge commit / new main HEAD: `0803f73ef523bd55e6f88b2f8798bcf255730cd5`.
+- Merge result: successful; PR #35 is merged.
+
+### Exact-head CI evidence
+
+| Workflow | Run ID | Result | Evidence |
+|---|---:|---|---|
+| A0a Governance Gate | 52053499318 | success | D6 PASS; PR-head regression 603 passed, 27 skipped, 1 warning; baseline 597 passed, 27 skipped; [HTML artifact](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52053499318/artifacts/17953597457) |
+| A0b HTTP Status Policy | 52053499277 | success | Exact-head workflow completed successfully |
+| A0c Source Provenance Gate | 52053499282 | success | Exact-head workflow completed successfully |
+| Unit 04 Connector Tests | 52053499280 | success | unit04 and point-in-time live-connectivity jobs succeeded |
+
+The 27 optional live-market skips are not passes. The connectivity job is point-in-time evidence only and does not establish continuous production service. No separate B01-only workflow was present; the changed writer tests were included in the A0a complete deterministic backend regression.
+
+### Change and scope limits
+
+- Observation and stream-state timestamp fields now reject malformed, timezone-naive and non-UTC-offset values; computed leverage input timestamps receive the same UTC validation.
+- No schema, dependency, public API, freshness threshold, or capability-status change was made.
+- This is a shared-writer data-integrity correction only. Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+- Binance Spot remains FIXTURE_VERIFIED, not LIVE/SUPPORTED; Binance USD-M remains PARTIAL/UNVERIFIED / READY_FOR_TEST; no other venue support is inferred.
+
+### Next handoff point
+
+1. Start from `main @ 0803f73ef523bd55e6f88b2f8798bcf255730cd5`.
+2. Reconcile the ADR decision register with the owner-approved design clarifications in §13; preserve all unresolved numeric and semantic decisions as OWNER_DECISION_REQUIRED.
+3. Implement and test the remaining repository/read boundary, migration-upgrade/replay/idempotency, and separately scoped Unit 07/08 acceptance evidence.
+4. Do not claim LIVE/SUPPORTED or close either unit without its own acceptance record and independent evidence.
+
