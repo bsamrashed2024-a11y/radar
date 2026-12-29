@@ -417,3 +417,6 @@ These entries were present in the superseded open PR #55 but absent from the cur
 - New workflow: `.github/workflows/b01-acceptance.yml`; separate Unit 07 and Unit 08 test selections, each with an HTML artifact. Shared `test_b01_*.py` modules overlap and must be identified as shared evidence.
 - New PR exact-head run and report IDs: PENDING. Do not infer test counts before successful completion.
 - Owner-approved scope only. Independent reviewer sign-off remains PENDING; final acceptance remains NO-GO; live capability UNVERIFIED.
+
+
+- Preliminary B01 Acceptance Evidence run `52621233498` on `915b90e9c9c9500d98fdcb9b80d282ee5267fc6b`: Unit 07 167 passed (job `162836016165`, artifact `18187026973`); Unit 08 157 passed (job `162836028801`, artifact `18186763994`). Both jobs SUCCESS. A final exact-head rerun follows the explicit pytest asyncio configuration update; independent review is still pending.
