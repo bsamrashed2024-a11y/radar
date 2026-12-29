@@ -1,5 +1,6 @@
 import asyncio
 from decimal import Decimal
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -10,7 +11,10 @@ from radar.b01.writer import B01ObservationWriter
 from radar.b01.binance_usdm_derivatives import (
     BinanceUSDMDerivativesAdapter,
     BinanceLiquidationRecord,
+    parse_global_long_short,
+    parse_open_interest_history,
 )
+from radar.b01.derivatives import OpenInterestObservation
 from radar.b01.binance_usdm_service import BinanceUSDMDerivativesCollector
 
 
@@ -208,3 +212,86 @@ async def test_collector_persists_liquidation_stream_as_partial_unverified_and_s
         assert tuple(state) == ("DISCONNECTED", "STALE", "stop_requested")
     finally:
         conn.close()
+
+
+@pytest.mark.asyncio
+async def test_collector_isolates_one_metric_persistence_semantic_failure(collector_db):
+    class FakeAdapter:
+        async def fetch_funding_history(self, symbol, *, limit, client=None):
+            return []
+
+        async def fetch_open_interest(self, symbol, *, client=None):
+            return SimpleNamespace(
+                source_time_ms=1_700_000_000_000,
+                source_ts="2023-11-14T22:13:20Z",
+                observation=OpenInterestObservation.parse("12", "CONTRACTS"),
+            )
+
+        async def fetch_open_interest_history(
+            self, symbol, *, period, limit, notional_currency=None, client=None
+        ):
+            return [
+                parse_open_interest_history({
+                    "symbol": "BTCUSDT",
+                    "sumOpenInterest": "100",
+                    "sumOpenInterestValue": "6500000",
+                    "timestamp": 1_700_000_000_100,
+                })
+            ]
+
+        async def fetch_global_long_short(self, symbol, *, period, limit, client=None):
+            return [
+                parse_global_long_short({
+                    "symbol": "BTCUSDT",
+                    "longShortRatio": "1.5",
+                    "longAccount": "0.6",
+                    "shortAccount": "0.4",
+                    "timestamp": 1_700_000_000_200,
+                }, period=period)
+            ]
+
+    collector = BinanceUSDMDerivativesCollector(
+        writer=B01ObservationWriter(collector_db),
+        adapter=FakeAdapter(),
+        clock=lambda: "2026-12-27T00:00:01Z",
+        epoch_factory=lambda: "epoch-persistence-isolation",
+    )
+    result = await collector.collect_market(
+        market_id="market-1",
+        symbol="BTC/USDT",
+        comparability_key={"metric_id": "open_interest", "unit": "OTHER"},
+    )
+
+    metrics = result["metrics"]
+    assert metrics["open_interest_current"] == {
+        "status": "UNAVAILABLE",
+        "reason": "adapter_or_persistence_error",
+        "written": 0,
+    }
+    assert metrics["open_interest_history"]["status"] == "PARTIAL"
+    assert metrics["open_interest_history"]["written"] == 1
+    assert metrics["long_short_global_accounts"]["status"] == "PARTIAL"
+    assert metrics["long_short_global_accounts"]["written"] == 1
+
+    assert collector_db.execute(
+        "SELECT COUNT(*) FROM open_interest_observations"
+    ).fetchone()[0] == 1
+    assert collector_db.execute(
+        "SELECT COUNT(*) FROM long_short_observations"
+    ).fetchone()[0] == 1
+
+    states = {
+        row["metric_id"]: (row["connection_health"], row["integrity_status"], row["reason_code"])
+        for row in collector_db.execute(
+            "SELECT metric_id,connection_health,integrity_status,reason_code FROM orderbook_stream_state"
+        )
+    }
+    assert states["open_interest_current"] == (
+        "DEGRADED", "STALE", "adapter_or_persistence_error"
+    )
+    assert states["open_interest_history"] == (
+        "CONNECTED", "UNVERIFIED", "rest_poll_no_continuity_proof"
+    )
+    assert states["long_short_global_accounts"] == (
+        "CONNECTED", "UNVERIFIED", "rest_poll_no_continuity_proof"
+    )
