@@ -168,7 +168,7 @@ class B01ReadService:
         self._validate_market(market_id, source_id, expected="derivatives")
         if metric not in self._DERIVATIVE_TABLES:
             raise B01ReadRejected("unsupported_derivative_metric")
-        table, _, _ = self._DERIVATIVE_TABLES[metric]
+        table, _, sequence_prefix = self._DERIVATIVE_TABLES[metric]
         row = self.conn.execute(
             f"""SELECT * FROM {table}
                 WHERE observation_id=? AND market_id=? AND source_id=?""",
@@ -177,6 +177,8 @@ class B01ReadService:
         if row is None:
             return None
         result = dict(row)
+        if sequence_prefix is not None and not result["sequence_id"].startswith(sequence_prefix[:-1]):
+            raise B01ReadRejected("historical_derivative_metric_identity_mismatch")
         result["historical_integrity_status"] = "NOT_STORED"
         result["continuity_verified"] = False
         result["current_stream_state_applied"] = False

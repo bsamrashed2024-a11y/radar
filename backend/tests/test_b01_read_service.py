@@ -578,3 +578,39 @@ def test_historical_orderbook_fails_closed_on_malformed_multi_level_depth(read_d
     assert result["historical_integrity_eligible"] is False
     assert result["levels"] == []
     assert result["production_eligible"] is False
+
+
+def test_historical_open_interest_rejects_current_history_metric_cross_read(read_db):
+    read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
+    read_db.execute(
+        """INSERT INTO open_interest_observations(
+             observation_id,market_id,source_id,connection_epoch,sequence_id,
+             source_ts,received_at,as_of,raw_value_decimal,raw_unit,
+             exchange_profile_version,contract_version,origin,data_state)
+           VALUES
+             ('oi-current-x','market-1','binance','epoch-x','current:123',NULL,
+              '2026-12-29T00:00:01Z','2026-12-29T00:00:01Z','10','CONTRACTS',
+              'profile-v1','b01-v1','LIVE','PARTIAL'),
+             ('oi-history-x','market-1','binance','epoch-x','history:5m:123',NULL,
+              '2026-12-29T00:00:01Z','2026-12-29T00:00:01Z','9','CONTRACTS',
+              'profile-v1','b01-v1','LIVE','PARTIAL')"""
+    )
+    service = B01ReadService(read_db)
+    with pytest.raises(B01ReadRejected, match="historical_derivative_metric_identity_mismatch"):
+        service.historical_derivative(
+            metric="open_interest_current", observation_id="oi-history-x",
+            market_id="market-1", source_id="binance"
+        )
+    with pytest.raises(B01ReadRejected, match="historical_derivative_metric_identity_mismatch"):
+        service.historical_derivative(
+            metric="open_interest_history", observation_id="oi-current-x",
+            market_id="market-1", source_id="binance"
+        )
+    assert service.historical_derivative(
+        metric="open_interest_current", observation_id="oi-current-x",
+        market_id="market-1", source_id="binance"
+    )["raw_value_decimal"] == "10"
+    assert service.historical_derivative(
+        metric="open_interest_history", observation_id="oi-history-x",
+        market_id="market-1", source_id="binance"
+    )["raw_value_decimal"] == "9"
