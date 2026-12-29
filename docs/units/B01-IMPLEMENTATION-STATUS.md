@@ -73,3 +73,16 @@ A passing CI run on the current stack is necessary but not sufficient to close e
 - PR #35 is a narrow shared-writer integrity fix, not Unit 07/08 acceptance and not evidence of LIVE/SUPPORTED capability.
 - Main HEAD was verified after merge at `0803f73ef523bd55e6f88b2f8798bcf255730cd5`.
 
+
+
+## Latest verified change (2026-12-29) — PR #44
+
+- PR #44 merged by squash into main as `2eab2c12ab7e2b3c5a4a712ac86e306db7e12d15`; tested head `7c79db8ce52e753ccb70554879c60e9534334dde`.
+- Added test-only deterministic coverage for spread, depth, imbalance and slippage formulas, including invalid-input and insufficient-depth cases.
+- Exact-head A0a/A0b/A0c/Unit 04 all succeeded; A0b/A0c each reported 624 passed, 27 skipped, 1 warning. No production band or slippage target was selected.
+- Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+## Current validation — PR #47
+
+- PR #47 adds a test-only regression for per-metric derivatives persistence failure isolation, rebased onto current main.
+- Exact-head A0a/A0b/A0c/Unit 04 checks are pending/in progress. No runtime, schema, dependency or policy changes.
