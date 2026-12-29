@@ -129,3 +129,18 @@ A passing CI run on the current stack is necessary but not sufficient to close e
 - Exact-head A0a/A0b/A0c/Unit 04 succeeded. PR regression 646 passed, 27 skipped, 1 warning; baseline 641 passed, 27 skipped; D6 PASS. Optional live-market tests remain skipped/unverified.
 - Test-only; no runtime, schema, migration, dependency, public API, threshold or capability change.
 - Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+
+## Latest verified change (2026-12-29) — PR #64
+
+- PR #64 merged by squash into main as 6cf521dd7ecbb6d0a7faea8c81699c1284b38485; tested exact head dc8e227a0ed8dfa1b8992ba63022b8395d533848.
+- Historical derivative reads now reject cross-family open-interest observations: open_interest_current cannot read a history: sequence and open_interest_history cannot read a current: sequence. Matching reads preserve the stored raw values.
+- Exact-head A0a/A0b/A0c/Unit 04 succeeded. PR regression 647 passed, 27 skipped, 1 warning; baseline 646 passed, 27 skipped; D6 PASS. Optional live-market tests remain skipped/unverified.
+- No schema, migration, dependency, public API, threshold or capability changes. Historical derivative continuity remains NOT_STORED.
+- Unit 08 remains BUILD IN PROGRESS / NO-GO.
+
+## Next active work
+
+- Unit 07: complete remaining writer/read transaction, migration-upgrade, adapter contract and evidence tests.
+- Unit 08: validate replay/deduplication and raw-unit/contract identity isolation; do not aggregate incomparable observations.
+- Preserve separate acceptance matrices and fail-closed LIVE/SUPPORTED policy.
