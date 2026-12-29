@@ -35,6 +35,18 @@ class B01ReadService:
         if not isinstance(source_id, str) or not source_id.strip():
             raise B01ReadRejected("source_id_required")
 
+    def _validate_market(self, market_id: str, source_id: str, *, expected: str) -> None:
+        row = self.conn.execute(
+            "SELECT market_type, exchange_id FROM markets WHERE id=?", (market_id,)
+        ).fetchone()
+        if row is None:
+            raise B01ReadRejected("unknown_market")
+        if row["exchange_id"] != source_id:
+            raise B01ReadRejected("market_source_exchange_mismatch")
+        allowed = {"spot"} if expected == "spot" else {"swap", "futures"}
+        if row["market_type"] not in allowed:
+            raise B01ReadRejected("spot_market_required" if expected == "spot" else "derivatives_market_required")
+
     def latest_orderbook(self, *, market_id: str, source_id: str) -> dict[str, Any] | None:
         """Return the newest stored book with levels only when integrity permits.
 
@@ -42,6 +54,7 @@ class B01ReadService:
         applied, and the response always reports freshness as UNASSESSED.
         """
         self._required_identity(market_id, source_id)
+        self._validate_market(market_id, source_id, expected="spot")
         row = self.conn.execute(
             """SELECT * FROM orderbook_observations
                WHERE market_id=? AND source_id=?
@@ -92,6 +105,7 @@ class B01ReadService:
                           source_id: str) -> dict[str, Any] | None:
         """Return one raw observation; never normalize or aggregate semantics."""
         self._required_identity(market_id, source_id)
+        self._validate_market(market_id, source_id, expected="derivatives")
         if metric not in self._DERIVATIVE_TABLES:
             raise B01ReadRejected("unsupported_derivative_metric")
         table = self._DERIVATIVE_TABLES[metric]
