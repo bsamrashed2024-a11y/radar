@@ -162,6 +162,7 @@ class B01ObservationWriter:
         self._validate_utc_timestamp(received_at, "received_at")
         self._validate_utc_timestamp(as_of, "as_of")
         self._validate_utc_timestamp(source_ts, "source_ts", required=False)
+        self._validate_utc_timestamp(observation.next_funding_ts, "next_funding_ts", required=False)
         if rate_kind not in {"SETTLED", "PREDICTED"}:
             raise B01WriteRejected("invalid_funding_rate_kind")
         self._market_is_derivative(market_id, source_id)
