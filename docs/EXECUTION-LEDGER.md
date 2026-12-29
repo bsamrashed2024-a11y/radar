@@ -209,3 +209,12 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Shared B01 tests overlap between selected commands; do not add the counts.
 - A0a 52622767581, A0b 52622767603, A0c 52622767540 and Unit 04 52622767558 all SUCCESS on exact evidence head 0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a.
 - Independent read-only review attestation is owner-supplied and recorded in both acceptance records. Live remains UNVERIFIED — NOT CLAIMED. No LIVE/SUPPORTED/CONTINUOUS claim or excluded capability is approved.
+
+## 2026-12-30 — B05 specification preparation (Unit 09)
+
+- Branch: spec/b05-onchain-whales.
+- Added docs/units/09-onchain-whales.md.
+- The draft defines chain-aware observation identity, finality/reorg states, provenance, evidence-backed attribution, bridge/deduplication controls and free-first provider boundaries.
+- Whale thresholds, USD valuation source, first-wave chain/provider matrix, attribution policy and retention remain OWNER_DECISION_REQUIRED / NOT READY.
+- No runtime code, schema, migration, dependency, API, connector, paid service or production capability changed.
+- Unit 09 remains DRAFT / NOT IMPLEMENTED / PENDING; no chain coverage or WHALE classification is claimed.
