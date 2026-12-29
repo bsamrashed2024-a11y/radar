@@ -113,3 +113,41 @@ The 27 optional live-market skips are not passes. The connectivity job is point-
 2. Continue deterministic repository/read-boundary and migration-upgrade/replay/idempotency work without inventing owner-controlled thresholds.
 3. Preserve separate Unit 07 and Unit 08 acceptance evidence; do not expose stale, unsynchronized or semantically incomplete observations as current.
 4. Record exact-head CI, test artifacts, review outcome and merge SHA for every subsequent change.
+
+
+## 2026-12-29 — PR #47 merged (Unit 08 per-metric persistence failure isolation)
+
+- Base: main @ 2eab2c12ab7e2b3c5a4a712ac86e306db7e12d15.
+- Tested head: f6de0981f7cdcd05b4ce3a80103c990dc0438131.
+- Changed file: backend/tests/test_binance_usdm_service.py (87 additions).
+- Exact-head A0a 52546901845: SUCCESS; D6 PASS; baseline 624 passed, 27 skipped; PR-head 625 passed, 27 skipped, 1 warning.
+- A0b 52546902020: SUCCESS, 625 passed, 27 skipped, 1 warning.
+- A0c 52546901876: SUCCESS, 625 passed, 27 skipped, 1 warning.
+- Unit 04 52546901880: SUCCESS (unit04 and point-in-time live-connectivity jobs).
+- Artifacts: A0a regression 18156560796, baseline 18155566866, A0b 18154784410, A0c 18155995951, Unit 04 report 18154857658, connectivity evidence 18154363531.
+- Merge method: squash. Merge commit / new main HEAD: 476e067f7b6f301e587013e09b7833939fcf09bd.
+- Test proves one current-OI semantic persistence failure does not block historical OI or long/short persistence; each metric retains its own state/reason. Test-only; no runtime/schema/dependency/policy change.
+- Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+## 2026-12-29 — PR #49 superseded; PR #50 merged (depth-limit type validation)
+
+- PR #49 was tested on base 2eab2c12ab7e2b3c5a4a712ac86e306db7e12d15; exact-head A0a 52547301124, A0b 52547301371, A0c 52547301250, Unit 04 52547301101 all succeeded. A0a/A0b/A0c each reported 626 passed, 27 skipped, 1 warning. It was closed unmerged after PR #47 advanced main; evidence retained.
+- PR #50 rebased the same change onto current main 476e067f7b6f301e587013e09b7833939fcf09bd.
+- Tested head: 9b4e420c92836bfaccdfee0e0f559d62892b227f.
+- Changed files: backend/radar/b01/metrics.py, backend/tests/test_b01_metrics.py (2 files; 4 additions, 2 deletions).
+- Exact-head A0a 52547626497: SUCCESS; D6 PASS; baseline 625 passed, 27 skipped; PR-head 627 passed, 27 skipped, 1 warning.
+- A0b 52547626413: SUCCESS, 627 passed, 27 skipped, 1 warning.
+- A0c 52547626460: SUCCESS, 627 passed, 27 skipped, 1 warning.
+- Unit 04 52547626420: SUCCESS (unit04 and point-in-time live-connectivity jobs).
+- Artifacts: A0a baseline 18156726282, A0a regression 18156521585, A0b 18156161313, A0c 18155747907, Unit 04 report 18156656172, connectivity evidence 18155257302.
+- Merge method: squash. Merge commit / new main HEAD: adb241d0b7ae5de4bd1f32fdd31d27633006f16c.
+- compute_depth_metrics now rejects boolean, float and string depth limits explicitly, instead of raising a later slice TypeError. No default depth/band/slippage target, schema, dependency or capability state was added.
+- Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+### Next checkpoint
+
+1. Continue B01 deterministic acceptance work from main @ adb241d0b7ae5de4bd1f32fdd31d27633006f16c.
+2. Unit 07: preserve fail-closed snapshot/diff sequencing and overflow behavior; continue historical integrity reads, deterministic metric coverage and operational telemetry. Any metric persistence schema requires ADR review first.
+3. Unit 08: extend replay/reconnect liquidation dedupe, market/contract identity, metric-specific failure isolation and read-contract coverage.
+4. Do not introduce production freshness, depth-band, slippage, retention, resync/request-budget, clock-skew or evidence-revalidation values without owner approval.
+5. Keep separate Unit 07 and Unit 08 acceptance records. Neither unit is complete; no LIVE/SUPPORTED claims are authorized by these merges.
