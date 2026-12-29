@@ -334,3 +334,52 @@ The 27 optional live-market skips are not passes. The connectivity job is point-
 - All five final exact-head checks completed SUCCESS. The 27 optional live-market tests remain SKIPPED/UNVERIFIED. The point-in-time connectivity job does not test or prove continuous Bybit orderbook service.
 - Merge method: squash. Merge commit / verified main HEAD: d8d5d15870cc2b54316a5c4951a865f433d5938f.
 - No schema, migration, dependency, public API, freshness threshold, production capability promotion or live-status change. Unit 07 remains BUILD IN PROGRESS / NO-GO.
+
+
+## 2026-12-29 — Historical PR #47 and PR #50 evidence reconciled
+
+These entries were present in the superseded open PR #55 but absent from the current main ledger. They are recorded here once, without duplicating PR #52/#54 entries already present above.
+
+### PR #47 — Unit 08 per-metric persistence failure isolation
+
+- PR: https://github.com/bsamrashed2024-a11y/radar/pull/47
+- Tested exact head: `f6de0981f7cdcd05b4ce3a80103c990dc0438131`; base: `2eab2c12ab7e2b3c5a4a712ac86e306db7e12d15`.
+- Changed file: `backend/tests/test_binance_usdm_service.py` (test-only).
+- Added regression proving one current-OI semantic persistence failure does not block historical OI or long/short persistence; each metric retains its own state/reason.
+- Exact-head workflows: A0a `52546901845`, A0b `52546902020`, A0c `52546901876`, Unit 04 `52546901880`; all completed SUCCESS.
+- Recorded regression count: 625 passed / 27 skipped / 1 warning.
+- Merge commit: `476e067f7b6f301e587013e09b7833939fcf09bd` (squash).
+
+### PR #50 — explicit integer depth-limit validation
+
+- PR: https://github.com/bsamrashed2024-a11y/radar/pull/50
+- Tested exact head: `9b4e420c92836bfaccdfee0e0f559d62892b227f`; base: `476e067f7b6f301e587013e09b7833939fcf09bd`.
+- Changed files: `backend/radar/b01/metrics.py`, `backend/tests/test_b01_metrics.py`.
+- `compute_depth_metrics` rejects boolean, float and string depth limits explicitly; no default band, slippage target or production threshold was introduced.
+- Exact-head workflows: A0a `52547626497`, A0b `52547626413`, A0c `52547626460`, Unit 04 `52547626420`; all completed SUCCESS.
+- Recorded regression count: 627 passed / 27 skipped / 1 warning.
+- Merge commit: `adb241d0b7ae5de4bd1f32fdd31d27633006f16c` (squash).
+
+## 2026-12-29 — PR #78 merged (OKX SPOT books fixture profile)
+
+- Base before merge: `main @ 0b8522dcedf753de29e891b590ffb6931111d243`.
+- PR: https://github.com/bsamrashed2024-a11y/radar/pull/78
+- Final tested exact head: `fc371467db546b1f4a4dceca1c80b64bff9c7dba`.
+- Change: added `backend/radar/b01/okx_spot_depth.py` and `backend/tests/test_okx_spot_depth.py`; updated the fail-closed venue registry and its contract test.
+- Protocol profile: OKX V5 SPOT REST `/api/v5/market/books` (depth 1..400) plus public `books` WebSocket snapshot/update; strict instrument identity, decimal-string four-field rows, deprecated field must be zero, timestamp and sequence validation.
+- Sequence behavior: first buffered update must bridge the REST snapshot boundary; later updates require exact `prevSeqId` chain. Empty same-sequence messages are heartbeats; non-empty same-sequence updates fail closed; lower sequence requires a new snapshot; zero quantity deletes a level.
+- Checksum is explicitly `UNSUPPORTED`; no checksum verification is claimed. Crossed pre-open books are not eligible. HTTP status classification preserves rate-limit/access/geo/degraded distinctions.
+- An initial test incorrectly expected a sequence gap before the first update had bridged the snapshot. The fixture was corrected to establish the bridge first and then introduce a real chain gap. No production sequence rule was weakened.
+- Exact-head CI (all five check runs SUCCESS): A0a run `52614030414` (D6 PASS; PR regression **690 passed / 27 skipped / 1 warning**; exact main baseline **674 passed / 27 skipped / 1 warning**; artifacts regression `18183953869`, baseline `18184606916`); A0b run `52614030370`; A0c run `52614030526`; Unit 04 run `52614030457` (unit04 and point-in-time live-connectivity jobs SUCCESS; artifacts report `18183248243`, connectivity evidence `18185165138`). The additional deterministic-regression check also completed SUCCESS.
+- Merge method: squash. Merge commit / verified `main` HEAD: `0b5d78f1b002821ff12d512536ed619618556635`.
+- Registry state after merge: Binance, Bybit and OKX orderbook profiles are `FIXTURE_VERIFIED`; the remaining seven venues are `PROFILE_REQUIRED`. All derivatives profiles other than Binance USD-M remain `ADAPTER_REQUIRED`; Binance USD-M remains `READY_FOR_TEST`.
+- Fixture verification is not `SUPPORTED`, `LIVE` or continuity evidence. The 27 optional live-market tests remain skipped/unverified; the point-in-time connectivity job does not prove a continuous OKX order-book service.
+- No schema, migration, dependency, public API, freshness threshold, retry budget or production capability promotion was introduced. Units 07 and 08 remain **BUILD IN PROGRESS / NO-GO**.
+
+## Current B01 checkpoint after PR #78
+
+- Verified main: `0b5d78f1b002821ff12d512536ed619618556635`.
+- Candidate limited scope for later separate acceptance: Unit 07 fixture profiles for Binance/Bybit/OKX only; Unit 08 Binance USD-M only, and only the individually evidenced raw/settled/sampled metric semantics documented in the implementation status. This is a candidate scope, not an acceptance decision or a completion claim.
+- Explicitly excluded: all production `LIVE`/`SUPPORTED`/`CONTINUOUS` claims; unapproved freshness/depth/slippage/retention/retry/clock/request/revalidation values; unproven venues and metrics; computed leverage; complete liquidation totals; cross-population or unlike-contract aggregation; public API and Radar AI tools.
+- ADR §13.4–§13.5 remains the authority for already approved staged BUILD design. The unresolved decision IDs and their fail-closed behavior are restated in the current acceptance appendix; no numerical policy is inferred from test fixtures.
+- Unit 07 and Unit 08 remain NO-GO until their own gap-by-gap acceptance records, reports and owner approval are complete.
