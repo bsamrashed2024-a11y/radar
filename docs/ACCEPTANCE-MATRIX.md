@@ -54,3 +54,10 @@ This is a scope-selection record, not acceptance. Units 07 and 08 remain NO-GO u
 - Unit 07 and Unit 08 records now contain requirement-to-code/test traceability maps with explicit VERIFIED / PARTIAL / EXCLUDED / UNPROVEN boundaries.
 - The PR #78 aggregate report (690 passed / 27 skipped / 1 warning) is retained as aggregate evidence only; it is not attributed to either unit separately.
 - Per-unit counts, independent reviewer sign-off and owner acceptance remain open. Both units remain NO-GO; no LIVE or SUPPORTED claim is made.
+
+
+## 2026-12-30 — Limited-scope owner decision and evidence workflow
+
+- Unit 07: owner-approved limited scope is Binance/Bybit/OKX SPOT fixture profiles only. Final acceptance remains pending exact-head Unit 07 evidence report and independent reviewer sign-off.
+- Unit 08: owner-approved limited scope is Binance USD-M only, preserving raw/partial semantics and disabled leverage. Final acceptance remains pending exact-head Unit 08 evidence report and independent reviewer sign-off.
+- Both units: **NO-GO for final acceptance and NO-GO for LIVE/SUPPORTED/CONTINUOUS** until all remaining gates are independently satisfied. The owner approval does not expand venue or capability scope.
