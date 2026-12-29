@@ -518,3 +518,63 @@ def test_historical_derivative_metric_families_keep_continuity_not_stored(read_d
         assert result["current_stream_state_applied"] is False
         assert result["production_eligible"] is False
         assert result["freshness"] == "UNASSESSED"
+
+
+def test_historical_orderbook_accepts_valid_multi_level_side_order(read_db):
+    _insert_book(read_db)
+    read_db.execute(
+        """INSERT INTO orderbook_observation_levels(
+             observation_id,side,level_index,price_decimal,quantity_decimal)
+           VALUES('obs-1','BID',1,'99','4'),('obs-1','ASK',1,'102','5')"""
+    )
+    result = B01ReadService(read_db).historical_orderbook(
+        observation_id="obs-1", market_id="market-1", source_id="binance"
+    )
+    assert result["historical_integrity_eligible"] is True
+    assert result["levels_integrity_eligible"] is True
+    assert len(result["levels"]) == 4
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    ["invalid_decimal", "index_gap", "crossed_header", "wrong_side_order"],
+)
+def test_historical_orderbook_fails_closed_on_malformed_multi_level_depth(read_db, mutation):
+    _insert_book(read_db)
+    read_db.execute(
+        """INSERT INTO orderbook_observation_levels(
+             observation_id,side,level_index,price_decimal,quantity_decimal)
+           VALUES('obs-1','BID',1,'99','4'),('obs-1','ASK',1,'102','5')"""
+    )
+    if mutation == "invalid_decimal":
+        read_db.execute(
+            """UPDATE orderbook_observation_levels SET price_decimal='NaN'
+               WHERE observation_id='obs-1' AND side='BID' AND level_index=1"""
+        )
+    elif mutation == "index_gap":
+        read_db.execute(
+            """UPDATE orderbook_observation_levels SET level_index=2
+               WHERE observation_id='obs-1' AND side='BID' AND level_index=1"""
+        )
+    elif mutation == "crossed_header":
+        read_db.execute(
+            """UPDATE orderbook_observations SET top_ask_price='99'
+               WHERE observation_id='obs-1'"""
+        )
+        read_db.execute(
+            """UPDATE orderbook_observation_levels SET price_decimal='99'
+               WHERE observation_id='obs-1' AND side='ASK' AND level_index=0"""
+        )
+    elif mutation == "wrong_side_order":
+        read_db.execute(
+            """UPDATE orderbook_observation_levels SET price_decimal='101.5'
+               WHERE observation_id='obs-1' AND side='ASK' AND level_index=1"""
+        )
+    result = B01ReadService(read_db).historical_orderbook(
+        observation_id="obs-1", market_id="market-1", source_id="binance"
+    )
+    assert result["observation_integrity_eligible"] is True
+    assert result["levels_integrity_eligible"] is False
+    assert result["historical_integrity_eligible"] is False
+    assert result["levels"] == []
+    assert result["production_eligible"] is False
