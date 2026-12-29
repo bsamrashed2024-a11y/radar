@@ -456,10 +456,13 @@ class OKXSpotDepthAdapter:
                     await websocket.send("ping")
                     continue
                 raw = receive_task.result()
-                if raw == "pong":
-                    continue
                 if isinstance(raw, bytes):
                     raw = raw.decode("utf-8")
+                if raw == "pong":
+                    continue
+                if raw == "ping":
+                    await websocket.send("pong")
+                    continue
                 payload = json.loads(raw)
                 if not isinstance(payload, dict):
                     continue
