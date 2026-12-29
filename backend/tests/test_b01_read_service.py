@@ -453,6 +453,30 @@ def test_historical_liquidation_preserves_untrusted_event_status(read_db):
     assert result["production_eligible"] is False
 
 
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("amount_decimal", "NaN"),
+        ("amount_decimal", "0"),
+        ("price_decimal", "Infinity"),
+    ],
+)
+def test_historical_liquidation_does_not_mark_malformed_raw_event_eligible(
+    read_db, field, value
+):
+    _insert_liquidation_event(read_db)
+    read_db.execute(
+        f"UPDATE liquidation_events SET {field}=? WHERE event_id='liq-1'",
+        (value,),
+    )
+    result = B01ReadService(read_db).historical_liquidation(
+        event_id="liq-1", market_id="market-1", source_id="binance"
+    )
+    assert result["historical_integrity_status"] == "SYNCED"
+    assert result["event_integrity_eligible"] is False
+    assert result["production_eligible"] is False
+
+
 def test_historical_liquidation_requires_exact_derivative_market_source_and_event(read_db):
     _insert_liquidation_event(read_db)
     service = B01ReadService(read_db)
