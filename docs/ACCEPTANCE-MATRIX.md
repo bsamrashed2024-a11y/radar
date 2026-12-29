@@ -78,3 +78,9 @@ This is a scope-selection record, not acceptance. Units 07 and 08 remain NO-GO u
 - A0a 52622767581, A0b 52622767603, A0c 52622767540, Unit 04 52622767558: all SUCCESS on exact evidence head 0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a.
 - Independent read-only review attestation supplied by the project owner is recorded in §§11 of the two acceptance records. This is not human review.
 - Live remains UNVERIFIED — NOT CLAIMED; no LIVE/SUPPORTED/CONTINUOUS, production freshness/resync, public API, Radar AI, or excluded capability is approved.
+
+## B04 specification preparation — 2026-12-30
+
+- Unit 11 specification draft created at docs/units/11-analysis-schools.md; 50 method IDs are catalog targets, not supported runtime capabilities.
+- Unit 12 specification draft created at docs/units/12-strategies.md; 12 templates are research-only, with trading disabled and risk/cost defaults unset.
+- Both units remain PENDING / NOT IMPLEMENTED. Implementation is dependency-gated on accepted Units 10 and 13. No unit acceptance or production capability is claimed.
