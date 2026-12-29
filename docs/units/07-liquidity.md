@@ -1,7 +1,7 @@
 # Unit 07 — Liquidity and Order-Book Integrity
 **Batch:** B01 (implemented together with Unit 08)  
 **Specification baseline:** `main @ d56a69c09da86458c6a949228a31956fb8b334d7`  
-**Status:** `SPECIFICATION DRAFT — NOT IMPLEMENTED — NO-GO`  
+**Status:** `IMPLEMENTATION IN PROGRESS — LIMITED-SCOPE CANDIDATE — NOT ACCEPTED / NO-GO`  
 **Governance:** `BASELINE-MASTER-LOCKED + ADDITIVE ONLY`
 
 ## 1. Purpose
@@ -269,3 +269,28 @@ Every metric has a registry entry: `metric_id`, unit, `formula_id/version`, roun
 - Registry status FIXTURE_VERIFIED means deterministic fixture protocol tests only. It is not SUPPORTED live capability evidence. Bybit derivatives remain ADAPTER_REQUIRED.
 - Official protocol references: https://bybit-exchange.github.io/docs/v5/market/orderbook and https://bybit-exchange.github.io/docs/v5/websocket/public/orderbook.
 - Unit 07 remains BUILD IN PROGRESS / NO-GO until remaining venues, live evidence, normalization and the complete acceptance matrix pass.
+
+
+## 15. Current implementation reconciliation — PR #78 (2026-12-29)
+
+The current codebase now contains fixture-tested SPOT order-book profiles for Binance, Bybit and OKX. This section records implementation facts; it does not change the original acceptance requirements or declare Unit 07 accepted.
+
+### OKX V5 SPOT books profile
+
+- Module: `backend/radar/b01/okx_spot_depth.py`; tests: `backend/tests/test_okx_spot_depth.py`; profile version: `okx-spot-books-v1`.
+- REST snapshot: `GET /api/v5/market/books`, explicit SPOT instrument identity and depth limit 1..400.
+- WebSocket: public `books` channel; snapshot/update actions; strict instrument/channel validation; exact decimal-string four-field rows; deprecated field must be zero.
+- Sequence: uses `seqId`/`prevSeqId`, not arithmetic increments. First buffered update must span the snapshot boundary; following updates must match the preceding accepted sequence. Empty same-sequence message is a heartbeat; non-empty same-sequence update fails closed; sequence rollback requires a fresh snapshot.
+- Zero-size updates delete levels. The deprecated provider checksum is not validated; status is `UNSUPPORTED`. Crossed pre-open book is not eligible. HTTP failures preserve rate-limit/access/geo distinctions.
+- Exact-head tests: PR #78 head `fc371467db546b1f4a4dceca1c80b64bff9c7dba`; A0a/A0b/A0c/Unit 04 all SUCCESS; A0a D6 PASS, 690 passed / 27 skipped / 1 warning; baseline 674 passed / 27 skipped / 1 warning. Merge commit `0b5d78f1b002821ff12d512536ed619618556635`.
+- Registry: OKX orderbook `FIXTURE_VERIFIED` only; derivatives `ADAPTER_REQUIRED`.
+
+### Limited-scope candidate boundary — not acceptance
+
+- Candidate venue scope: Binance + Bybit + OKX SPOT fixture profiles only; remaining seven venues are `PROFILE_REQUIRED`.
+- No venue is thereby `SUPPORTED` or `LIVE`; no freshness, continuity or continuous-stream claim is supported.
+- Depth bands and slippage target sizes remain unavailable until their owner-controlled semantic/numeric decisions are approved. Test fixtures are not production policies.
+- Locked/crossed books remain fail-closed under the documented safe default; no venue-specific exception is enabled.
+- Spoofing/wall-persistence remains a probabilistic heuristic, not proof of manipulation, and is excluded from a proven-manipulation claim.
+- No production resync/retry worker, scheduler, public route or Radar AI tool is enabled.
+- Unit 07 remains NO-GO until §11 requirements are traced to code/tests, remaining required negative cases are closed or explicitly excluded, and a separate limited-scope acceptance record is approved.

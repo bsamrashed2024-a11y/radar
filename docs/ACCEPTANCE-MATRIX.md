@@ -12,8 +12,8 @@ This is a gate template, not a declaration that any unit is complete. Every row 
 | 04 Connectors | Capability matrix, adapter contract, per-exchange provenance | Unsupported capability must not return fabricated data; 403/451 distinction | Pending |
 | 05 Stream Engine | WS lifecycle, timestamps, latency distribution, sequence/gap handling, reconnect and subscription recovery | Disconnect, duplicate, out-of-order, gap, stale stream, ack/nack failure | Pending revalidation |
 | 06 Market Vision | Instrument/unit contract, source tier, point-in-time data, external gate, macro vintage | Spot/futures confusion, naive timestamps, clock skew, stale source, provider 403/404 | Pending |
-| 07 Liquidity | Depth/order-book integrity, spread and liquidity metrics, provenance | Spoofed/crossed book, sequence gap, stale depth | Pending |
-| 08 Derivatives | OI/funding/long-short/liquidation contracts, venue/time provenance | Missing capability, mixed spot/futures, stale funding/OI | Pending |
+| 07 Liquidity | Separate limited-scope record: Binance/Bybit/OKX SPOT fixture profiles; order-book structure, sequence bridge/gap/reset, persistence/read integrity, deterministic metric contracts, provenance; no LIVE claim | Spoofed/crossed/locked book, malformed levels, sequence gap/reset, stale/unverified state, unsupported venue fail-closed | **NO-GO — limited-scope candidate; acceptance record pending** |
+| 08 Derivatives | Separate limited-scope record: Binance USD-M only; settled/raw funding, raw OI units, global all-account long/short population, sampled liquidation semantics; leverage disabled | Missing capability, spot/futures mismatch, unknown units/multiplier, stale funding/OI, duplicate replay, mixed populations/contracts | **NO-GO — limited-scope candidate; acceptance record pending** |
 | 09 Whales | Wallet/entity attribution confidence, flow provenance, chain coverage | False attribution, duplicate flows, incomplete chain data | Pending |
 | 10 Indicators | Deterministic indicator calculations and warm-up/period contracts | Insufficient history, NaN/zero division, timeframe leakage | Pending |
 | 11 Schools | Reproducible rule definitions and evidence links | Contradictory signals and missing inputs | Pending |
@@ -36,3 +36,14 @@ This is a gate template, not a declaration that any unit is complete. Every row 
 ## Acceptance record
 
 For each unit, append: commit SHA, exact command, pass/fail/skip counts, report link, data tier, approval/ADR reference, cost/dependency, reviewer, and unresolved exceptions. A skipped or unavailable test is never a pass.
+
+
+## B01 limited-scope acceptance boundary — 2026-12-29
+
+This is a scope-selection record, not acceptance. Units 07 and 08 remain NO-GO until their separate acceptance records are completed and approved.
+
+- Unit 07 candidate scope: Binance, Bybit and OKX SPOT order-book profiles at `FIXTURE_VERIFIED` only. Seven other venues remain `PROFILE_REQUIRED`. Fixture verification does not establish `SUPPORTED`, `LIVE`, freshness or continuity.
+- Unit 08 candidate scope: Binance USD-M only at `READY_FOR_TEST`; nine other derivatives venues remain `ADAPTER_REQUIRED`. Settled funding, raw OI with unresolved native unit, global all-account long/short, and sampled liquidation events must retain their individual limitations.
+- Leverage calculations, liquidation price/risk estimates, complete liquidation totals, cross-population aggregation, unsupported contract conversions, public API and Radar AI exposure are excluded.
+- Unresolved numeric policies (freshness, depth bands, slippage targets, retention, retry/resync, clock skew, request/concurrency and capability revalidation) remain unset; deterministic fixture values never become production defaults.
+- The 27 optional live-market skips are UNVERIFIED, not passes. Point-in-time connectivity does not prove continuity.

@@ -179,3 +179,20 @@ The following requirements are normative for Units 07 and 08. They refine this p
 
 ### 10.6 FREE-FIRST source governance
 Use free/public exchange interfaces only within their published terms, rate limits and geographic/access restrictions. Record source attribution and material restrictions. A source requiring payment, a paid tier, or a paid service is not enabled without prior explicit owner approval.
+
+
+## 11. B01 current status and acceptance dockets — 2026-12-29
+
+The B01 implementation has progressed beyond the historical audit snapshot above. Recheck the live repository and the dated B01 execution ledger before acting; do not use the 2026-12-26 baseline as current implementation state.
+
+- Latest B01 verified main after PR #78: `0b5d78f1b002821ff12d512536ed619618556635`.
+- Unit 07: Binance/Bybit/OKX SPOT orderbook profiles are `FIXTURE_VERIFIED`; seven other venues remain `PROFILE_REQUIRED`. This is not `SUPPORTED`/LIVE/continuity.
+- Unit 08: Binance USD-M remains `READY_FOR_TEST`; nine other derivatives venues remain `ADAPTER_REQUIRED`. Leverage calculations remain disabled.
+- Both units remain `BUILD IN PROGRESS / NO-GO`. A limited-scope candidate is being prepared; it is not accepted.
+
+Read the separate evidence dockets:
+- [Unit 07 limited-scope acceptance record](07-ACCEPTANCE-RECORD.md)
+- [Unit 08 limited-scope acceptance record](08-ACCEPTANCE-RECORD.md)
+- [B01 append-only execution ledger](B01-EXECUTION-LEDGER.md)
+- [B01 implementation status](B01-IMPLEMENTATION-STATUS.md)
+- [ADR-0002 decisions and scope boundary](../adr/ADR-0002-b01-liquidity-derivatives-decisions.md)

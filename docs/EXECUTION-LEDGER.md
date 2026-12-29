@@ -163,3 +163,12 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - **Skipped optional-live tests/jobs** are SKIPPED / UNVERIFIED and never PASS.
 - **Point-in-time provider probes** demonstrate only that the configured probe passed at that time; they do not demonstrate continuity or a streaming service level.
 - **Current main at this reconciliation:** `c8d23c3643ea0141229ddd97830919b2c18e3601`. Branch protection remains owner-controlled and was not changed by these PRs.
+
+
+## B01 reconciliation checkpoint — 2026-12-29
+
+- B01-specific verified main HEAD: `0b5d78f1b002821ff12d512536ed619618556635`, after squash merge of PR #78 (OKX SPOT order-book fixture profile).
+- This is a B01 checkpoint only; the historical project-wide baseline above is not silently re-attributed to this commit and no full-project revalidation is claimed.
+- PR #78 exact-head evidence: A0a run `52614030414` SUCCESS (D6 PASS; 690 passed / 27 skipped / 1 warning; baseline 674 passed / 27 skipped / 1 warning); A0b `52614030370`, A0c `52614030526`, Unit 04 `52614030457` all SUCCESS. Regression artifact `18183953869`; baseline artifact `18184606916`; Unit 04 report `18183248243`; point-in-time connectivity evidence `18185165138`.
+- Registry after merge: Binance/Bybit/OKX orderbook `FIXTURE_VERIFIED`; seven other orderbook venues `PROFILE_REQUIRED`; Binance USD-M derivatives `READY_FOR_TEST`; remaining nine derivatives venues `ADAPTER_REQUIRED`.
+- Units 07 and 08 remain BUILD IN PROGRESS / NO-GO. No `LIVE`, `SUPPORTED` or `CONTINUOUS` capability is established by fixture tests or point-in-time connectivity.
