@@ -137,3 +137,13 @@ The 27 optional live-market skips are not passes. The connectivity job is point-
 - No threshold, LIVE/SUPPORTED state, production schedule, semantic conversion or API exposure is introduced.
 - Because PR #40 advanced main after PR #39 was opened, PR #39 must be refreshed/rebased onto the current main and exact-head gates rerun before merge. Do not merge the stale-base head.
 - Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+
+## 2026-12-29 — PR #39 superseded; read-boundary checks completed
+
+- PR #39 exact head `9560f20d38f3aa05e81f3585b9f1e8d3e2a05a9b` eventually passed A0a run `52543666607`, A0b `52543666561`, A0c `52543666612`, and Unit 04 `52543666566`.
+- PR #39 was closed without merge because PR #40 advanced main after its base; its evidence is retained for audit.
+- PR #42 replaces it on current base `721f84f5010cc3f4e6e0e9acfeb11a92b27be5c6`. PR #42 adds market-type/source identity checks, explicit MOCK isolation and explicit `production_eligible=false` while freshness remains `UNASSESSED`.
+- PR #42 final recorded head at this update: `6a8bf1cc2f0a89f0339fc67cdd25dcb1c268fc13`; exact-head A0a/A0b/A0c/Unit 04 workflows are running. Only the point-in-time live-connectivity job has completed successfully so far; all other results remain pending.
+- PR #42 adds no public route, no schema or migration, no dependency, no owner-controlled threshold, and no LIVE/SUPPORTED capability claim.
+- Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
