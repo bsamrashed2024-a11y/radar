@@ -1,6 +1,6 @@
 # ADR-0002 — B01 Liquidity and Derivatives Owner Decisions
 
-- **Status:** `PROPOSED — OWNER APPROVAL REQUIRED`
+- **Status:** `PARTIALLY APPROVED — BUILD-FIRST CLARIFICATIONS (§13.4–§13.5); REMAINDER PROPOSED / OWNER DECISION REQUIRED`
 - **Date:** 2026-12-27
 - **Repository baseline:** `main @ eab2507ab22a6810a36e3286ce0cdb7f3a3ef698`
 - **Related specifications:** `docs/units/07-liquidity.md`, `docs/units/08-derivatives.md`, `docs/units/README.md`
@@ -238,3 +238,42 @@ The following remain `OWNER_DECISION_REQUIRED` and MUST NOT receive invented pro
 ### 13.7 Implementation acceptance split
 
 B01 implementation may be split into reviewable PRs while retaining separate Unit 07 and Unit 08 acceptance records. A shared migration/contract PR may precede adapter/engine PRs. Each PR must pass A0a and the relevant deterministic regression on its exact head. Unit 07 and Unit 08 remain NO-GO until their own acceptance matrices, evidence reports, limitations and exact tested SHAs are complete. A0a success on the current documentation-only head validates governance checks only; it is not implementation or unit-acceptance evidence.
+
+
+## 14. Limited-scope delivery direction — 2026-12-29
+
+This section records the owner's instruction to choose and execute the safest appropriate route after the independent review. It selects the staged limited-scope path; it does **not** grant blanket approval to unresolved metrics, production thresholds or LIVE capability.
+
+### 14.1 Selected route
+
+Proceed with limited-scope acceptance preparation, not full ten-venue/LIVE coverage.
+
+- **Unit 07 candidate:** Binance, Bybit and OKX SPOT order-book fixture profiles only. The other seven venues remain `PROFILE_REQUIRED`.
+- **Unit 08 candidate:** Binance USD-M only, with the exact metric limitations recorded in `docs/units/08-derivatives.md`. The other nine derivatives venues remain `ADAPTER_REQUIRED`.
+- Both units remain NO-GO until separate acceptance records, test traceability, evidence links, limitations and explicit acceptance are complete. Selecting a candidate scope is not itself acceptance.
+
+### 14.2 Conservative disposition of unresolved BUILD decisions
+
+| Decision | Current disposition for the limited candidate | Production consequence |
+|---|---|---|
+| U07-OD-02 depth bands | Not selected; no default bands or basis invented | Depth-at-band output unavailable until approved |
+| U07-OD-03 slippage targets | Not selected; legacy `1k/10k` names are not reinterpreted | Slippage estimates unavailable for unapproved targets |
+| U07-OD-04 locked/crossed books | Retain the ADR safe default: reject locked and crossed books; no venue exception | No spread/depth metric from locked/crossed book |
+| U08-OD-02 contract multiplier/unit source | Use only provider metadata with source/version/timestamp where actually validated; preserve raw value/unit otherwise | No conversion/aggregation when multiplier or denomination is unknown |
+| U08-OD-05 long/short population | Keep global all-account population as its own metric identity | No mixing with top-trader, positions or other populations |
+| U08-OD-07 leverage | Computed leverage and liquidation-price/risk calculations disabled in B01 | Values unavailable; no formula/denominator/maintenance tier invented |
+
+These dispositions are conservative scope exclusions or the already documented safe default; they do not approve any numeric production value. Any future expansion requires a versioned ADR amendment with evidence.
+
+### 14.3 Unresolved LIVE decisions — still fail-closed
+
+The following remain `OWNER_DECISION_REQUIRED`: freshness windows, depth/slippage numeric policies, retention and compaction, continuity observation windows, resync retry/time budgets, clock skew/future timestamp tolerance, request/concurrency budgets and capability evidence revalidation cadence. No scheduler, automatic retry/resync policy, production freshness or continuous operation is enabled by this scope selection.
+
+### 14.4 Evidence and approval boundary
+
+- Fixture tests prove deterministic adapter behavior for recorded payloads; they do not prove provider capability in production.
+- `FIXTURE_VERIFIED` is not `SUPPORTED`; `READY_FOR_TEST` is not `SUPPORTED`; point-in-time connectivity is not continuity.
+- Optional-live skips remain UNVERIFIED, not PASS.
+- The 27 skipped optional-live tests are excluded from passing counts.
+- Unit 07 and Unit 08 require separate acceptance records tied to exact final tested SHAs and exact command/environment/count/artifact evidence.
+- No public API, Radar AI tool, paid service, new dependency or production threshold is authorized by this section.
