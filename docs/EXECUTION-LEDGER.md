@@ -192,3 +192,11 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 
 
 - Preliminary B01 Acceptance Evidence run `52621233498` on head `915b90e9c9c9500d98fdcb9b80d282ee5267fc6b`: Unit 07 `167 passed` (artifact `18187026973`); Unit 08 `157 passed` (artifact `18186763994`). These selected suites overlap in shared B01 modules. Final counts and artifact IDs must be re-recorded from the post-configuration final-head run.
+
+
+## 2026-12-30 — B01 evidence counts and exact-head CI docket
+
+- Selected Unit 07 suite: 167 passed (shared B01 + Binance SPOT/Bybit/OKX tests); selected Unit 08 suite: 157 passed (shared B01 + Binance USD-M tests). Run `52622000380`, source head `0d691b3880952bedd813342e754ca3148ca66bb2`; artifact IDs `18186498275` and `18185499463`.
+- A0a `52622000569`, A0b `52622000455`, A0c `52622000431`, and Unit 04 `52622000516` all SUCCESS on the same source head. A0a/A0b/A0c each reported 690 passed / 27 skipped / 1 warning. Unit 04 point-in-time connectivity job succeeded; this is not continuous service.
+- The 27 optional live-market skips remain UNVERIFIED. The 167/157 selected-suite counts overlap on shared B01 modules and must not be added together.
+- The PR-head rerun after this ledger update is the merge gate. Independent reviewer sign-off remains pending; final unit acceptance is not declared.
