@@ -1,9 +1,10 @@
 # B01 — Units 07 + 08 implementation status
 
-**Latest verified main:** `bb484bc36c3d2ecdbab271452b74777a06f1e4af` (PR #34 squash merge).\n**Earlier implementation baseline:** `f1c221288e8c66508e69558bdebf959021e66d46`.
+**Latest verified main:** `0803f73ef523bd55e6f88b2f8798bcf255730cd5` (PR #35 squash merge).
+**Earlier implementation baseline:** `f1c221288e8c66508e69558bdebf959021e66d46`.
 **Prior merged PRs:** #24 (SQLite observation foundation), #25 (Binance Spot depth fixture profile)
-**Current implementation stack:** #28 (writer/adapter hardening), #29 (derivative schema semantics), #33 (explicit liquidity depth bands), #34 (writer positive-metric validation and transaction rollback regression).
-**Status:** BUILD IN PROGRESS — Units 07 and 08 remain NO-GO. PR #34 is merged; see [B01 execution ledger](B01-EXECUTION-LEDGER.md) for exact SHAs and CI run IDs.
+**Current implementation stack:** #28–#29 (combined writer/adapter hardening and Binance Spot + USD-M fixture adapters; PR #29 is a retry/integration PR over the reviewed #28 head), #30 (funding-kind and leverage-observation schema semantics), #33 (explicit liquidity depth bands), #34 (writer positive-metric validation and transaction rollback regression), #35 (explicit UTC timestamp validation).
+**Status:** BUILD IN PROGRESS — Units 07 and 08 remain NO-GO. PRs #34 and #35 are merged; see [B01 execution ledger](B01-EXECUTION-LEDGER.md) for exact SHAs and CI run IDs.
 **Policy:** BASELINE-MASTER-LOCKED + ADDITIVE ONLY; FREE-FIRST.
 
 ## Delivered in merged baseline
@@ -42,7 +43,14 @@
 - No live continuity, live freshness or continuous-stream claim is made.
 - PostgreSQL/Supabase migrations are not included; migrations 007–008 remain SQLite-only.
 
-## Latest verified change (2026-12-27)\n\n- PR #34 merged to main as `bb484bc36c3d2ecdbab271452b74777a06f1e4af`; tested head `5456d12e01321ca15134d0a0d011803ebff28d70`.\n- Exact-head workflows passed: A0a run `52051532960`, A0b run `52051532953`, A0c run `52051532940`, Unit 04 run `52051532919`. All listed jobs completed successfully.\n- Added positive validation for non-null long/short ratio and liquidation amount; added injected-failure atomic rollback regression for order-book observation header, levels and stream state.\n- This change is not Unit 07/08 acceptance and does not establish any new LIVE/SUPPORTED capability.\n\n## Acceptance gates still open
+## Latest verified change (2026-12-27)
+
+- PR #34 merged to main as `bb484bc36c3d2ecdbab271452b74777a06f1e4af`; tested head `5456d12e01321ca15134d0a0d011803ebff28d70`.
+- Exact-head workflows passed: A0a run `52051532960`, A0b run `52051532953`, A0c run `52051532940`, Unit 04 run `52051532919`. All listed jobs completed successfully.
+- Added positive validation for non-null long/short ratio and liquidation amount; added injected-failure atomic rollback regression for order-book observation header, levels and stream state.
+- This change is not Unit 07/08 acceptance and does not establish any new LIVE/SUPPORTED capability.
+
+## Acceptance gates still open
 
 1. A0a governance and complete deterministic regression on the exact latest PR head.
 2. A0b/A0c and relevant Unit 04/06 regression workflows on the same head.
@@ -52,3 +60,16 @@
 6. Explicit owner approval remains required for numeric freshness, depth, slippage, resync, clock-skew, retention, request-budget and capability-revalidation thresholds.
 
 A passing CI run on the current stack is necessary but not sufficient to close either unit. Skipped optional-live tests are not passes.
+
+
+## Latest verified change (2026-12-29) — PR #35
+
+- PR #35 merged by squash into main as `0803f73ef523bd55e6f88b2f8798bcf255730cd5`; tested PR head `59b77eb8a89f76e4b470499efd07190f34a2988c`; base `618bb10a735c80f0284200bdf6aaeecb442be908`.
+- Changed files: `backend/radar/b01/writer.py`, `backend/tests/test_b01_writer.py` (2 files; 94 additions, 20 deletions).
+- A0a run `52053499318`: SUCCESS; D6 PASS; PR-head regression 603 passed, 27 skipped, 1 warning; baseline regression 597 passed, 27 skipped. Artifact: https://github.com/bsamrashed2024-a11y/radar/actions/runs/52053499318/artifacts/17953597457.
+- A0b run `52053499277`: SUCCESS. A0c run `52053499282`: SUCCESS. Unit 04 run `52053499280`: SUCCESS (unit04 and point-in-time live-connectivity jobs).
+- The 27 optional live-market tests remain SKIPPED/UNVERIFIED, not passes. The point-in-time connectivity job does not establish continuous service.
+- PR #35 enforces explicit UTC-offset timestamps at observation writes and stream-state writes, including nested computed-leverage source timestamps. It does not change schemas, dependencies, APIs, operating thresholds, or capability status.
+- PR #35 is a narrow shared-writer integrity fix, not Unit 07/08 acceptance and not evidence of LIVE/SUPPORTED capability.
+- Main HEAD was verified after merge at `0803f73ef523bd55e6f88b2f8798bcf255730cd5`.
+
