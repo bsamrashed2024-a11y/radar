@@ -8,6 +8,7 @@ approved production policies before treating any observation as current.
 from __future__ import annotations
 
 import sqlite3
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 
@@ -51,6 +52,57 @@ class B01ReadService:
         if row["market_type"] not in allowed:
             raise B01ReadRejected("spot_market_required" if expected == "spot" else "derivatives_market_required")
 
+    @staticmethod
+    def _levels_match_observation(observation: dict[str, Any], levels: list[dict[str, Any]]) -> bool:
+        """Validate persisted depth structure against its observation header.
+
+        This is structural integrity only: it applies no depth/completeness
+        threshold and does not establish freshness or production eligibility.
+        """
+        if not levels:
+            return False
+        grouped = {"BID": [], "ASK": []}
+        try:
+            for level in levels:
+                side = level["side"]
+                if side not in grouped:
+                    return False
+                grouped[side].append(level)
+            if not grouped["BID"] or not grouped["ASK"]:
+                return False
+
+            parsed: dict[str, list[tuple[Decimal, Decimal]]] = {}
+            for side, rows in grouped.items():
+                rows.sort(key=lambda row: row["level_index"])
+                if [row["level_index"] for row in rows] != list(range(len(rows))):
+                    return False
+                parsed[side] = []
+                for row in rows:
+                    price = Decimal(str(row["price_decimal"]))
+                    quantity = Decimal(str(row["quantity_decimal"]))
+                    if not price.is_finite() or not quantity.is_finite() or price <= 0 or quantity <= 0:
+                        return False
+                    parsed[side].append((price, quantity))
+
+            bids, asks = parsed["BID"], parsed["ASK"]
+            if any(bids[i][0] <= bids[i + 1][0] for i in range(len(bids) - 1)):
+                return False
+            if any(asks[i][0] >= asks[i + 1][0] for i in range(len(asks) - 1)):
+                return False
+            header = (
+                Decimal(str(observation["top_bid_price"])),
+                Decimal(str(observation["top_bid_quantity"])),
+                Decimal(str(observation["top_ask_price"])),
+                Decimal(str(observation["top_ask_quantity"])),
+            )
+            if not all(value.is_finite() and value > 0 for value in header):
+                return False
+            if bids[0] != header[:2] or asks[0] != header[2:]:
+                return False
+            return bids[0][0] < asks[0][0]
+        except (KeyError, TypeError, ValueError, InvalidOperation):
+            return False
+
     def historical_orderbook(
         self, *, observation_id: str, market_id: str, source_id: str
     ) -> dict[str, Any] | None:
@@ -79,23 +131,26 @@ class B01ReadService:
             and result["checksum_status"] in {"VERIFIED", "UNSUPPORTED"}
         )
         result["historical_integrity_status"] = result["integrity_status"]
-        result["historical_integrity_eligible"] = eligible
+        result["observation_integrity_eligible"] = eligible
         result["current_stream_state_applied"] = False
         result["origin_eligible"] = result["origin"] == "LIVE"
         result["production_eligible"] = False
         result["freshness"] = "UNASSESSED"
         result["read_contract_version"] = self.CONTRACT_VERSION
+        levels = []
         if eligible:
-            levels = self.conn.execute(
+            rows = self.conn.execute(
                 """SELECT side, level_index, price_decimal, quantity_decimal
                    FROM orderbook_observation_levels
                    WHERE observation_id=?
                    ORDER BY side, level_index""",
                 (observation_id,),
             ).fetchall()
-            result["levels"] = [dict(level) for level in levels]
-        else:
-            result["levels"] = []
+            levels = [dict(level) for level in rows]
+        levels_ok = eligible and self._levels_match_observation(result, levels)
+        result["levels_integrity_eligible"] = levels_ok
+        result["historical_integrity_eligible"] = eligible and levels_ok
+        result["levels"] = levels if levels_ok else []
         return result
 
     def historical_derivative(
@@ -168,23 +223,26 @@ class B01ReadService:
             and state["last_sequence_id"] == result["sequence_id"]
             and state["connection_epoch"] == result["connection_epoch"]
         )
-        result["integrity_eligible"] = integrity_ok
+        result["stream_integrity_eligible"] = integrity_ok
         result["origin_eligible"] = result["origin"] == "LIVE"
         result["production_eligible"] = False
         result["freshness"] = "UNASSESSED"
         result["read_contract_version"] = self.CONTRACT_VERSION
+        levels = []
         if integrity_ok:
-            levels = self.conn.execute(
+            rows = self.conn.execute(
                 """SELECT side, level_index, price_decimal, quantity_decimal
                    FROM orderbook_observation_levels
                    WHERE observation_id=?
                    ORDER BY side, level_index""",
                 (result["observation_id"],),
             ).fetchall()
-            result["levels"] = [dict(level) for level in levels]
-        else:
-            # Never leak an unsynchronized candidate book as usable depth.
-            result["levels"] = []
+            levels = [dict(level) for level in rows]
+        levels_ok = integrity_ok and self._levels_match_observation(result, levels)
+        result["levels_integrity_eligible"] = levels_ok
+        result["integrity_eligible"] = integrity_ok and levels_ok
+        # Never leak an unsynchronized or structurally inconsistent book as usable depth.
+        result["levels"] = levels if levels_ok else []
         return result
 
     def latest_derivative(self, *, metric: str, market_id: str,
