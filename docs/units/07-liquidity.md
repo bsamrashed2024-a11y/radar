@@ -256,3 +256,16 @@ AI context is declarative and read-only. It must explain what spread/depth/slipp
 
 ### 13.6 Metric contract and AI output
 Every metric has a registry entry: `metric_id`, unit, `formula_id/version`, rounding and `comparability_key`. API/AI output includes `exchange_profile_version`, `formula_version`, `contract_version`, `tool_contract_version`, source/provenance, epoch, integrity, freshness and `as_of`. AI access remains read-only and must disclose `PROFILE_REQUIRED`, `LEGACY_UNVERIFIED`, `GAP_DETECTED`, `STALE` and other unavailable states rather than filling gaps.
+
+ 
+## 14. Bybit SPOT fixture profile (PR #76)
+
+- Implementation: backend/radar/b01/bybit_spot_depth.py; profile version: bybit-spot-depth-v1.
+- Supported fixture contract: REST GET /v5/market/orderbook?category=spot&symbol=...&limit=1000; WebSocket topic orderbook.1000.{symbol}.
+- Snapshot and delta payloads are validated by exact symbol/topic, positive integer update ID u, decimal-string price/quantity, side ordering and uncrossed-book checks. The provider seq is preserved as cross-sequence metadata; continuity uses the venue update ID u.
+- Normal deltas require the next consecutive u; stale duplicates are ignored; gaps invalidate the local book. A delta with u=1 invalidates the previous book and requires a fresh snapshot. A replacement snapshot resets the book.
+- Delta quantity zero deletes a price level. Checksum state remains UNSUPPORTED; no checksum verification is claimed.
+- Buffered snapshot/delta reconciliation is fail-closed. No automatic production enablement, no public route, and no continuous-live claim.
+- Registry status FIXTURE_VERIFIED means deterministic fixture protocol tests only. It is not SUPPORTED live capability evidence. Bybit derivatives remain ADAPTER_REQUIRED.
+- Official protocol references: https://bybit-exchange.github.io/docs/v5/market/orderbook and https://bybit-exchange.github.io/docs/v5/websocket/public/orderbook.
+- Unit 07 remains BUILD IN PROGRESS / NO-GO until remaining venues, live evidence, normalization and the complete acceptance matrix pass.
