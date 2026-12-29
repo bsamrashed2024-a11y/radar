@@ -188,6 +188,39 @@ class B01ReadService:
         result["read_contract_version"] = self.CONTRACT_VERSION
         return result
 
+    def historical_liquidation(
+        self, *, event_id: str, market_id: str, source_id: str
+    ) -> dict[str, Any] | None:
+        """Read one exact liquidation event without inferring stream continuity.
+
+        Event-level integrity is reported from the stored row only. This
+        boundary never borrows mutable current stream state or marks an event
+        production-eligible; freshness and stream completeness remain
+        unassessed.
+        """
+        self._required_identity(market_id, source_id)
+        if not isinstance(event_id, str) or not event_id.strip():
+            raise B01ReadRejected("event_id_required")
+        self._validate_market(market_id, source_id, expected="derivatives")
+        row = self.conn.execute(
+            """SELECT * FROM liquidation_events
+               WHERE event_id=? AND market_id=? AND source_id=?""",
+            (event_id, market_id, source_id),
+        ).fetchone()
+        if row is None:
+            return None
+        result = dict(row)
+        result["historical_integrity_status"] = result["integrity_status"]
+        result["event_integrity_eligible"] = (
+            result["integrity_status"] == "SYNCED" and result["origin"] == "LIVE"
+        )
+        result["current_stream_state_applied"] = False
+        result["origin_eligible"] = result["origin"] == "LIVE"
+        result["production_eligible"] = False
+        result["freshness"] = "UNASSESSED"
+        result["read_contract_version"] = self.CONTRACT_VERSION
+        return result
+
     def latest_orderbook(self, *, market_id: str, source_id: str) -> dict[str, Any] | None:
         """Return the newest stored book with levels only when integrity permits.
 
