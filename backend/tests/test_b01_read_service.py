@@ -366,7 +366,7 @@ def test_historical_derivative_does_not_infer_rest_integrity_from_current_state(
     [
         ("GAP_DETECTED", "LIVE", "VERIFIED"),
         ("SYNCED", "MOCK", "VERIFIED"),
-        ("SYNCED", "LIVE", "FAILED"),
+        ("SYNCED", "LIVE", "MISMATCH"),
         ("SYNCED", "LIVE", "UNVERIFIED"),
     ],
 )
