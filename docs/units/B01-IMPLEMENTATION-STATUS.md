@@ -1,6 +1,8 @@
 # B01 — Units 07 + 08 implementation status
 
-**Latest verified main:** `0b5d78f1b002821ff12d512536ed619618556635` (PR #78 squash merge; OKX SPOT fixture profile).\n**Historical status baseline:** `94b31801ca1cee29b7593b40af94850d0b37b512` (PR #37 documentation-only reconciliation).
+**Latest verified B01 implementation main:** `0b5d78f1b002821ff12d512536ed619618556635` (PR #78 squash merge; OKX SPOT fixture profile; subsequent PR #79 was documentation-only).
+**Latest verified repository main:** `67a3967f1f4cc8eb749f693e1fbf4bfdee112ff0` (PR #79 squash merge; documentation-only reconciliation).
+**Historical status baseline:** `94b31801ca1cee29b7593b40af94850d0b37b512` (PR #37 documentation-only reconciliation).
 **Earlier implementation baseline:** `f1c221288e8c66508e69558bdebf959021e66d46`.
 **Prior merged PRs:** #24 (SQLite observation foundation), #25 (Binance Spot depth fixture profile)
 **Current implementation stack:** #28–#29 (writer/adapter hardening and Binance Spot + USD-M fixture adapters), #30 (funding-kind and leverage-observation schema semantics), #33 (explicit liquidity depth bands), #34–#35 (writer integrity and UTC validation), #47/#50 (derivatives metric isolation and depth-limit validation), #52/#54 (liquidation replay and historical read boundary), #58/#60/#62 (historical book integrity), #64/#66/#68/#70/#71/#74 (derivative identity, atomicity, replay and historical-read hardening), #76 (Bybit SPOT fixture profile), #78 (OKX SPOT fixture profile).
