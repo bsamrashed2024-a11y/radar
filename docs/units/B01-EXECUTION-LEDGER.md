@@ -113,3 +113,43 @@ The 27 optional live-market skips are not passes. The connectivity job is point-
 2. Continue deterministic repository/read-boundary and migration-upgrade/replay/idempotency work without inventing owner-controlled thresholds.
 3. Preserve separate Unit 07 and Unit 08 acceptance evidence; do not expose stale, unsynchronized or semantically incomplete observations as current.
 4. Record exact-head CI, test artifacts, review outcome and merge SHA for every subsequent change.
+
+
+## 2026-12-29 — PR #52 merged (liquidation reconnect replay deduplication)
+
+- Base: main @ adb241d0b7ae5de4bd1f32fdd31d27633006f16c.
+- Tested head: 2a11c6c128af311d75f91e005151214f9659d1fc.
+- Changed file: backend/tests/test_binance_usdm_service.py (63 additions).
+- Exact-head A0a 52548577255: SUCCESS; D6 PASS; baseline 627 passed, 27 skipped; PR-head 628 passed, 27 skipped, 1 warning.
+- A0b 52548577372: SUCCESS, 628 passed, 27 skipped, 1 warning.
+- A0c 52548577178: SUCCESS, 628 passed, 27 skipped, 1 warning.
+- Unit 04 52548577294: SUCCESS (unit04 and point-in-time live-connectivity jobs).
+- Artifacts: A0a regression 18155628060, baseline 18155064001, A0b 18154789258, A0c 18155544064, Unit 04 report 18156910870, connectivity evidence 18155782111.
+- Merge method: squash. Merge commit / new main HEAD: 858cfc3821fd732c6028b6aa49b4e00aba3dee48.
+- Test confirms a replayed liquidation event with the same composite dedupe identity is rejected across different connection epochs; exactly one event remains and the new stream epoch is marked DEGRADED/STALE rather than silently double-counted.
+- Test-only; no schema/runtime/dependency/policy change. No complete liquidation tape or LIVE/SUPPORTED claim.
+- Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+## 2026-12-29 — PR #54 merged (historical observation read boundary)
+
+- Base: main @ 858cfc3821fd732c6028b6aa49b4e00aba3dee48.
+- Tested head: bc222a9dc8ce5f46385758a627c18f7c22312f1a.
+- Changed files: backend/radar/b01/read_service.py and backend/tests/test_b01_read_service.py (147 additions; internal service and tests only).
+- Exact-head A0a 52549510528: SUCCESS; D6 PASS; baseline 628 passed, 27 skipped; PR-head 631 passed, 27 skipped, 1 warning.
+- A0b 52549510514: SUCCESS, 631 passed, 27 skipped, 1 warning.
+- A0c 52549510651: SUCCESS, 631 passed, 27 skipped, 1 warning.
+- Unit 04 52549510563: SUCCESS (unit04 and point-in-time live-connectivity jobs).
+- Artifacts: A0a regression 18156987502, baseline 18156573477, A0b 18156247129, A0c 18157165825, Unit 04 report 18155358554, connectivity evidence 18155632914.
+- Merge method: squash. Merge commit / current main HEAD: 7c0d43e5ce2ec4e6bccad04e9298fab40d728cce.
+- Historical order-book reads use their own persisted observation integrity and do not inherit later mutable stream-state failures. Historical derivative reads explicitly report NOT_STORED continuity evidence rather than inferring it from current state. Both keep freshness UNASSESSED and production_eligible=false.
+- This is an internal read boundary, not a public API, schema change, LIVE claim or Unit 07/08 acceptance. The 27 optional live-market tests remain skipped/unverified.
+- Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+### Next implementation checkpoint
+
+1. Continue from main @ 7c0d43e5ce2ec4e6bccad04e9298fab40d728cce.
+2. Unit 07: verify historical book read integrity against malformed/missing level sets, exact identity and source isolation; do not invent completeness thresholds.
+3. Unit 08: add historical read coverage for each derivative metric family and ensure absent per-observation continuity remains explicitly NOT_STORED.
+4. Any persisted continuity/provenance schema changes require ADR review before migration changes.
+5. Keep all freshness/depth/slippage/retention/resync/request-budget/clock-skew/evidence-revalidation owner decisions unresolved until approved.
+6. Keep separate Unit 07/08 acceptance matrices; neither is complete and no LIVE/SUPPORTED claim is authorized.
