@@ -68,16 +68,16 @@ The 27 optional live-market tests are skipped/unverified, not passes. The connec
 
 | Gate | Current result | Required before partial acceptance |
 |---|---|---|
-| §11 traceability | PENDING | Map each in-scope requirement to exact code, test and evidence; mark exclusions explicitly |
-| Structural integrity | PARTIAL EVIDENCE | Confirm all snapshot/header/level identity and malformed-level cases are mapped |
-| Sequence/snapshot bridge/gap/reset | Fixture evidence exists | Complete per-venue test traceability and failure-state assertions |
-| Metrics | PARTIAL / POLICY-DEPENDENT | Separate spread/imbalance from disabled depth-band/slippage outputs; verify formula versions and unit contracts |
+| §11 traceability | COMPLETED — LIMITED-SCOPE MAP | Exact code/test names and excluded requirements are mapped in §7; remaining gaps are explicit |
+| Structural integrity | PARTIAL — MAPPED | Covered structural cases are linked in §7; do not generalize beyond those tests |
+| Sequence/snapshot bridge/gap/reset | FIXTURE EVIDENCE MAPPED | Binance/Bybit/OKX tests are linked in §7; no production continuity claim |
+| Metrics | PARTIAL / POLICY-DEPENDENT | Spread/depth/slippage tests are linked in §7; depth bands/slippage remain unavailable absent explicit inputs |
 | Historical read boundary | Implemented with tests | Complete exact identity/source isolation traceability |
 | Stale/freshness | UNASSESSED | Keep production eligibility disabled; deterministic injected test policy only |
-| Spoofing/wall persistence | NOT ACCEPTED | Verify tests and preserve heuristic-only wording, or explicitly exclude |
+| Spoofing/wall persistence | EXCLUDED | No dedicated required heuristic test set identified; not part of limited candidate and never proof of manipulation |
 | Internal AI context | OUT OF SCOPE | No AI tool exists in B01; do not claim one |
 | Integration/live | POINT-IN-TIME ONLY | No continuity claim; optional-live skips remain unverified |
-| Per-unit test counts | NOT SEPARATED | Produce Unit 07-only unit/integration/live counts from exact tested SHA |
+| Per-unit test counts | OPEN | Shared B01 tests are not fully tagged by unit; aggregate 690/27/1 is not a Unit-07 count |
 | Independent acceptance | PENDING | Reviewer sign-off and owner approval on this exact scope |
 
 ## 6. Merge and current status
