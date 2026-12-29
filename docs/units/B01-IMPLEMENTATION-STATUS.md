@@ -87,3 +87,10 @@ A passing CI run on the current stack is necessary but not sufficient to close e
 - PR #39 currently adds a fail-closed internal B01 read service and deterministic tests. A0b/A0c/Unit 04 and deterministic regression passed on its current head; A0a remains pending.
 - It does not add a public API, freshness policy, production threshold, or LIVE/SUPPORTED claim.
 - PR #39 must be rebased onto latest main and all exact-head gates rerun before merge.
+
+
+## Read-boundary status update (2026-12-29)
+
+- The first implementation PR #39 passed all four exact-head workflows but was closed unmerged because its base predated PR #40.
+- Rebased successor PR #42 is under validation on main after PR #40. It adds fail-closed internal-only reads, exact market/source identity checks, MOCK isolation and explicit production ineligibility pending owner-approved freshness policy.
+- No public API route or LIVE/SUPPORTED capability has been added. Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
