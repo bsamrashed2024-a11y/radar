@@ -73,3 +73,17 @@ A passing CI run on the current stack is necessary but not sufficient to close e
 - PR #35 is a narrow shared-writer integrity fix, not Unit 07/08 acceptance and not evidence of LIVE/SUPPORTED capability.
 - Main HEAD was verified after merge at `0803f73ef523bd55e6f88b2f8798bcf255730cd5`.
 
+
+
+## Latest verified change (2026-12-29) — PR #42
+
+- PR #42 merged by squash into main as `366f1f50c256c2f27f040acb8ece0537ac43dd6e`; tested head `88bb36f0eb45a087a3b13a23e996404f48fee316`; base `721f84f5010cc3f4e6e0e9acfeb11a92b27be5c6`.
+- Added an internal-only fail-closed read boundary for B01 observations. It enforces market/source identity and spot-vs-derivatives type, checks order-book stream epoch/sequence/integrity, separates derivative metric stream identities and source-time ordering, and prevents MOCK observations from claiming verified continuity.
+- Freshness remains UNASSESSED and production_eligible remains false pending owner-approved policy. No public API route, schema, migration, dependency, threshold or capability claim was added.
+- Exact-head A0a/A0b/A0c/Unit 04 all succeeded; 616 passed, 27 skipped, 1 warning in the full deterministic regressions. Skipped live-market tests are not passes.
+- Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+## Current validation — PR #44
+
+- PR #44 adds test-only deterministic coverage for the existing liquidity metric engine on current main.
+- It does not change runtime, schema, dependencies or owner-controlled operating values. Awaiting exact-head checks before merge.
