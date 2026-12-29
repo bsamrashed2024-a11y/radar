@@ -54,7 +54,9 @@ def compute_spread_metrics(book: NormalizedBook) -> dict[str, Decimal]:
 
 
 def compute_depth_metrics(book: NormalizedBook, *, depth_limit: int | None = None) -> dict:
-    if depth_limit is not None and (isinstance(depth_limit, bool) or depth_limit <= 0):
+    if depth_limit is not None and (
+        isinstance(depth_limit, bool) or not isinstance(depth_limit, int) or depth_limit <= 0
+    ):
         raise ValueError("depth_limit_must_be_positive")
     bids = book.bids if depth_limit is None else book.bids[:depth_limit]
     asks = book.asks if depth_limit is None else book.asks[:depth_limit]
