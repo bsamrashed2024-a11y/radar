@@ -137,7 +137,8 @@ def parse_snapshot(payload: dict, *, expected_symbol: str | None = None) -> Bybi
     if not isinstance(payload, dict):
         raise BybitDepthProtocolError("snapshot_must_be_object")
     if "result" in payload:
-        if payload.get("retCode") not in (0, "0"):
+        ret_code = payload.get("retCode")
+        if isinstance(ret_code, bool) or ret_code not in (0, "0"):
             raise BybitDepthProtocolError("provider_snapshot_rejected")
         data = payload.get("result")
         outer_ts = None
