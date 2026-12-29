@@ -383,3 +383,10 @@ These entries were present in the superseded open PR #55 but absent from the cur
 - Explicitly excluded: all production `LIVE`/`SUPPORTED`/`CONTINUOUS` claims; unapproved freshness/depth/slippage/retention/retry/clock/request/revalidation values; unproven venues and metrics; computed leverage; complete liquidation totals; cross-population or unlike-contract aggregation; public API and Radar AI tools.
 - ADR §13.4–§13.5 remains the authority for already approved staged BUILD design. The unresolved decision IDs and their fail-closed behavior are restated in the current acceptance appendix; no numerical policy is inferred from test fixtures.
 - Unit 07 and Unit 08 remain NO-GO until their own gap-by-gap acceptance records, reports and owner approval are complete.
+
+
+### Governance verification limitation — main branch protection
+
+- A read of the GitHub main-branch protection endpoint was attempted during this reconciliation and returned HTTP 403 `Resource not accessible by integration`.
+- No branch-protection or ruleset setting was changed. The current protection state is therefore **NOT VERIFIED by this session**; do not repeat the third-party `protected: false` claim as independently rechecked.
+- Repository owner should verify required reviews/status checks and prevent direct pushes in GitHub repository settings. This is a governance follow-up, not a B01 capability or acceptance pass.
