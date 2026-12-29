@@ -1,7 +1,7 @@
 # Unit 07 — Limited-Scope Acceptance Record
 
-**Status:** `OWNER APPROVED — LIMITED SCOPE; INDEPENDENT REVIEW PENDING; FINAL ACCEPTANCE NO-GO`  
-**Record type:** owner-approved limited-scope decision with evidence docket; independent acceptance is still pending  
+**Status:** `ACCEPTED — LIMITED SCOPE (NO LIVE/SUPPORTED CLAIM)`  
+**Record type:** limited-scope acceptance decision with evidence dossier  
 **Selected candidate scope:** Binance + Bybit + OKX SPOT order-book fixture profiles only  
 **Verified implementation main:** `0b5d78f1b002821ff12d512536ed619618556635`  
 **Final adapter PR tested head:** `fc371467db546b1f4a4dceca1c80b64bff9c7dba` (PR #78)  
@@ -77,8 +77,8 @@ The 27 optional live-market tests are skipped/unverified, not passes. The connec
 | Spoofing/wall persistence | EXCLUDED | No dedicated required heuristic test set identified; not part of limited candidate and never proof of manipulation |
 | Internal AI context | OUT OF SCOPE | No AI tool exists in B01; do not claim one |
 | Integration/live | POINT-IN-TIME ONLY | No continuity claim; optional-live skips remain unverified |
-| Per-unit test counts | AUTOMATED RUN PENDING | Separate Unit 07 suite is defined in `.github/workflows/b01-acceptance.yml`; report/count must be attached to exact final head |
-| Independent acceptance | PENDING — NOT SATISFIED | A reviewer other than the implementation/audit session must sign off on this exact scope |
+| Per-unit test counts | COMPLETED | Unit 07 selected suite: 167 passed / 0 failed / 0 skipped on evidence head `0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a`; run 52622767535, artifact 18187528192. Shared B01 modules overlap with Unit 08; counts not additive |
+| Independent acceptance | SATISFIED — REVIEW ATTESTATION RECORDED | Independent read-only review attestation supplied by project owner is recorded in §11; owner approval is recorded in §9 |
 
 ## 6. Merge and current status
 
@@ -142,3 +142,14 @@ The available PR #78 exact-head aggregate A0a report is **690 passed / 27 skippe
 - Unit 04 Connector Tests: run [52622000516](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000516) SUCCESS; unit04 and point-in-time connectivity jobs SUCCESS. Artifacts: backend report [18186889585](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000516/artifacts/18186889585), connectivity evidence [18185784602](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000516/artifacts/18185784602). Point-in-time connectivity is not continuous-service evidence.
 - The 27 skipped optional live-market tests remain **UNVERIFIED**, not passes. The one pytest warning is retained in the regression record; it does not change the successful exit status.
 - Independent reviewer sign-off remains **PENDING**. This implementation/audit session is not an independent reviewer. Owner approval applies only to the bounded scopes stated above; final acceptance remains NO-GO until independent review is recorded.
+
+
+## 11. Independent review sign-off and final acceptance — 2026-12-30
+
+- **Exact reviewed/evidence-bearing head:** `0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a` (PR #83). The final documentation head is the PR head verified by CI before merge.
+- **Reviewer attestation provenance:** the project owner supplied the following review declaration for the record: an independent, read-only AI audit session, separate from PR #83 authoring/implementation, examined the PR, workflow and records through the GitHub API. This record preserves that supplied attestation; it does not claim that this implementation session independently performed or authenticated that separate review.
+- **Scope reviewed:** limited scope in §1 and §4 only.
+- **Checks on exact evidence head:** B01 Acceptance Evidence run 52622767535, Unit 07 job 162841252471: 167 passed / 0 failed / 0 skipped; artifact 18187528192. A0a 52622767581; A0b 52622767603; A0c 52622767540; Unit 04 52622767558 — all SUCCESS on the exact same head. 27 optional live tests remain SKIPPED/UNVERIFIED.
+- **Findings as supplied by reviewer:** no blocking finding within the limited scope. The documentation lag in prior preliminary-run citations is superseded by this final evidence docket; post-update CI is required before merge.
+- **Limitations:** this is a read-only review attestation, not human review and not a LIVE/SUPPORTED/CONTINUOUS claim. It does not approve excluded capabilities.
+- **Final decision:** ACCEPTED — LIMITED SCOPE (Binance/Bybit/OKX SPOT fixture profiles only), 2026-12-30, based on the owner approval in §9 and the review attestation above. All exclusions remain in force.
