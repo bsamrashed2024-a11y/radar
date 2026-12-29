@@ -153,3 +153,37 @@ The 27 optional live-market skips are not passes. The connectivity job is point-
 4. Any persisted continuity/provenance schema changes require ADR review before migration changes.
 5. Keep all freshness/depth/slippage/retention/resync/request-budget/clock-skew/evidence-revalidation owner decisions unresolved until approved.
 6. Keep separate Unit 07/08 acceptance matrices; neither is complete and no LIVE/SUPPORTED claim is authorized.
+
+
+## 2026-12-29 — PR #56 merged (PR #52/#54 evidence ledger reconciliation)
+
+- Base before merge: main @ 7c0d43e5ce2ec4e6bccad04e9298fab40d728cce.
+- PR #56: docs(B01): record PR52 and PR54 exact merge evidence.
+- Exact-head A0a Governance Gate run 52553674023: SUCCESS.
+- Merge method: squash. Merge commit: 9dca14841159fb911ae9e4b2e8255d5b937d53ba.
+- Scope: append-only documentation reconciliation for the already-merged PR #52 liquidation replay regression and PR #54 historical read boundary. No runtime/schema/migration/dependency/API/policy changes.
+
+## 2026-12-29 — PR #58 merged (historical order-book fail-closed regression)
+
+- Base before merge: main @ 7c0d43e5ce2ec4e6bccad04e9298fab40d728cce.
+- PR #58: test(B01): align historical checksum test with persisted enum.
+- Tested exact PR head: e7d5296869e45bcad424e154da4757bd1401267f.
+- Changed file: backend/tests/test_b01_read_service.py. Test-only additions cover historical order-book reads hiding levels for GAP_DETECTED, MOCK origin, MISMATCH and UNVERIFIED checksum evidence; explicit UNSUPPORTED checksum remains distinguishable and non-production; derivative history rejects unapproved metric names and cross-exchange identity. Freshness remains UNASSESSED.
+- The initial test fixture used checksum value FAILED, which is not a persisted enum. Exact-head CI exposed the schema CHECK constraint; the fixture was corrected to MISMATCH. No schema/runtime change was made.
+- Exact-head CI (all completed SUCCESS):
+  - A0a Governance Gate run 52555461043: 637 passed, 27 skipped, 1 warning; D6 PASS. Regression artifact 18159746899; baseline artifact 18158852500.
+  - A0b HTTP Status Policy run 52555461084: 637 passed, 27 skipped, 1 warning. Artifact 18159347621.
+  - A0c Source Provenance Gate run 52555461018: 637 passed, 27 skipped, 1 warning. Artifact 18159700859.
+  - Unit 04 Connector Tests run 52555461098: unit04 job SUCCESS; report artifact 18157384437. Point-in-time live-connectivity job SUCCESS; evidence artifact 18158154985.
+- Merge method: squash. Merge commit / new main HEAD: 87205ebe285e56cf51bb1989aa86a37633afae43.
+- PR #58 was based on the PR #57 test branch and contains its historical fail-closed tests plus the corrected enum. PR #57 was closed as superseded; no coverage was discarded.
+- The 27 optional live-market tests remain SKIPPED/UNVERIFIED. The point-in-time connectivity probe is not evidence of continuous production operation or venue capability.
+- No schema, migration, runtime, dependency, public API, owner threshold or capability-status change. Units 07 and 08 remain BUILD IN PROGRESS / NO-GO; no LIVE/SUPPORTED claim is authorized.
+
+### Next implementation checkpoint
+
+1. Continue from main @ 87205ebe285e56cf51bb1989aa86a37633afae43.
+2. Unit 07: add exact observation-to-level consistency tests (missing/orphaned/duplicate/mismatched levels and identity isolation) without inventing completeness or depth thresholds.
+3. Unit 08: expand historical derivative reads/tests across funding, open-interest current/history, long-short and leverage; preserve raw semantics and NOT_STORED continuity where no per-observation continuity is persisted.
+4. Review ADR decision status before any schema/migration change. Do not introduce production thresholds without owner approval.
+5. Keep separate Unit 07/08 acceptance matrices and NO-GO status until all evidence gates pass.
