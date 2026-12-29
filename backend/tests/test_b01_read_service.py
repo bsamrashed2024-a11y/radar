@@ -324,9 +324,10 @@ def test_historical_orderbook_requires_exact_observation_identity(read_db):
     assert service.historical_orderbook(
         observation_id="missing", market_id="market-1", source_id="binance"
     ) is None
-    assert service.historical_orderbook(
-        observation_id="obs-1", market_id="market-1", source_id="bybit"
-    ) is None
+    with pytest.raises(B01ReadRejected, match="market_source_exchange_mismatch"):
+        service.historical_orderbook(
+            observation_id="obs-1", market_id="market-1", source_id="bybit"
+        )
 
 
 def test_historical_derivative_does_not_infer_rest_integrity_from_current_state(read_db):
