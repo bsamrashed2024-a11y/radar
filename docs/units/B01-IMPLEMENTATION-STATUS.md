@@ -144,3 +144,18 @@ A passing CI run on the current stack is necessary but not sufficient to close e
 - Unit 07: complete remaining writer/read transaction, migration-upgrade, adapter contract and evidence tests.
 - Unit 08: validate replay/deduplication and raw-unit/contract identity isolation; do not aggregate incomparable observations.
 - Preserve separate acceptance matrices and fail-closed LIVE/SUPPORTED policy.
+
+
+## Latest verified change (2026-12-29) — PR #66
+
+- PR #66 merged by squash into main as f5e0c9230ba2d189a0df59220bbcc712d12bda24; tested exact head 7f0d8316fe33826dac1ac92782d86668ab9e927f; base 29f332e53355969101e477f0f2bd3b09c38a224d.
+- Added a test-only injected failure at the final orderbook_stream_state insert and verified rollback leaves zero observation headers, depth levels and stream-state rows.
+- Exact-head A0a/A0b/A0c/Unit 04 checks all succeeded. A0a D6 guard and isolated fixtures passed; artifacts: regression 18180057354 and retrospective main baseline 18178724349. Unit 04 included successful unit04 and point-in-time live-connectivity jobs.
+- Optional live-market tests remain SKIPPED/UNVERIFIED; point-in-time connectivity does not prove continuous service.
+- No runtime, schema, migration, dependency, public API, threshold or capability-status changes. Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+## Next active work
+
+- Unit 07: continue the adapter normalization contract and migration-upgrade/read-write evidence audit; add only uncovered regressions after inspecting existing tests.
+- Unit 08: retain PR #52 reconnect-epoch replay evidence; inspect provider-event identity, raw-unit/comparability and market/contract isolation for genuinely uncovered cases.
+- Keep both acceptance matrices separate; do not promote either unit to GO based on CI alone.
