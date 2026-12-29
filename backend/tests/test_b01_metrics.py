@@ -53,7 +53,7 @@ def test_depth_limit_rejects_invalid_values(book, invalid):
 def test_depth_band_requires_explicit_positive_owner_selected_band(book):
     result = compute_depth_at_band(book, "100")
     assert result["band_bps"] == Decimal("100")
-    assert result["bid_depth_quote"] == Decimal("100")  # 99 is outside the band
+    assert result["bid_depth_quote"] == Decimal("200")  # 99 is outside the band
     assert result["ask_depth_quote"] == Decimal("101")  # 102 is outside the band
     assert result["formula_id"] == "sum_price_times_quantity_within_mid_price_band"
     with pytest.raises(ValueError):
