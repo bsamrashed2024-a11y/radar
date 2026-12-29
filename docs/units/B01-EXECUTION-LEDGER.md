@@ -113,3 +113,27 @@ The 27 optional live-market skips are not passes. The connectivity job is point-
 2. Continue deterministic repository/read-boundary and migration-upgrade/replay/idempotency work without inventing owner-controlled thresholds.
 3. Preserve separate Unit 07 and Unit 08 acceptance evidence; do not expose stale, unsynchronized or semantically incomplete observations as current.
 4. Record exact-head CI, test artifacts, review outcome and merge SHA for every subsequent change.
+
+
+## 2026-12-29 — PR #40 merged (legacy migration-upgrade preservation)
+
+- Base: `main @ 3f4e4fcda5ea3b729d3773fa20807f878b3b926f`.
+- PR #40: `test(B01): verify forward migrations preserve legacy data and keys`.
+- Tested head: `251d2c645ab74a66ab212cf2e7e99655b381d235`.
+- Changed file: `backend/tests/test_b01_migration_upgrade.py` (119 additions).
+- Exact-head A0a run `52543417953`: SUCCESS; A0b `52543417946`: SUCCESS; A0c `52543418154`: SUCCESS; Unit 04 `52543418045`: SUCCESS (both unit04 and point-in-time connectivity jobs).
+- Merge method: squash. Merge commit / new main HEAD: `721f84f5010cc3f4e6e0e9acfeb11a92b27be5c6`.
+- Test coverage: starts from schema 006, applies 007/008, asserts legacy rows and composite primary keys remain unchanged, asserts new provenance tables are not populated from legacy records, and confirms replay applies no migrations twice.
+- Scope is test-only. No schema/runtime/dependency/API changes or production threshold decisions.
+- Units 07 and 08 remain BUILD IN PROGRESS / NO-GO; migration compatibility test success is not unit acceptance.
+
+## 2026-12-29 — PR #39 read-boundary implementation (pending exact-head A0a)
+
+- PR #39: `feat(B01): add fail-closed internal observation read boundary`.
+- Current head: `9560f20d38f3aa05e81f3585b9f1e8d3e2a05a9b`; original base `94b31801ca1cee29b7593b40af94850d0b37b512`.
+- Changed files: `backend/radar/b01/read_service.py`, `backend/tests/test_b01_read_service.py`.
+- A0b, A0c, Unit 04 and deterministic regression checks have completed successfully on the current head. A0a Governance Gate run `52543666607` remains in progress at the time of this ledger update.
+- The read service is internal only; it introduces no public HTTP route. Order-book levels are withheld unless stored observation and stream-state integrity, connection health, epoch and sequence agree. Derivative reads retain raw semantics and expose continuity state without treating REST polling as continuous proof. Freshness remains `UNASSESSED`.
+- No threshold, LIVE/SUPPORTED state, production schedule, semantic conversion or API exposure is introduced.
+- Because PR #40 advanced main after PR #39 was opened, PR #39 must be refreshed/rebased onto the current main and exact-head gates rerun before merge. Do not merge the stale-base head.
+- Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
