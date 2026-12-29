@@ -218,6 +218,7 @@ async def test_okx_spot_websocket_skips_subscribe_ack_and_sends_books_subscripti
         def __init__(self):
             self.messages = [
                 json.dumps({"event": "subscribe", "arg": {"channel": "books", "instId": "BTC-USDT"}}),
+                "ping",
                 json.dumps(ws_event(-1, 10, action="snapshot", bids=[["100", "2", "0", "1"]], asks=[["102", "2", "0", "1"]])),
             ]
 
@@ -244,8 +245,8 @@ async def test_okx_spot_websocket_skips_subscribe_ack_and_sends_books_subscripti
     event = await asyncio.wait_for(stream.__anext__(), timeout=1)
     assert event.action == "snapshot"
     assert event.sequence_id == 10
-    assert sent == [{
-        "op": "subscribe",
-        "args": [{"channel": "books", "instId": "BTC-USDT"}],
-    }]
+    assert sent == [
+        {"op": "subscribe", "args": [{"channel": "books", "instId": "BTC-USDT"}]},
+        "pong",
+    ]
     await stream.aclose()
