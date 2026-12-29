@@ -359,3 +359,64 @@ def test_historical_derivative_does_not_infer_rest_integrity_from_current_state(
     assert result["current_stream_state_applied"] is False
     assert result["production_eligible"] is False
     assert result["freshness"] == "UNASSESSED"
+
+
+@pytest.mark.parametrize(
+    ("integrity_status", "origin", "checksum_status"),
+    [
+        ("GAP_DETECTED", "LIVE", "VERIFIED"),
+        ("SYNCED", "MOCK", "VERIFIED"),
+        ("SYNCED", "LIVE", "FAILED"),
+        ("SYNCED", "LIVE", "UNVERIFIED"),
+    ],
+)
+def test_historical_orderbook_with_untrusted_observation_evidence_hides_levels(
+    read_db, integrity_status, origin, checksum_status
+):
+    _insert_book(read_db)
+    read_db.execute(
+        """UPDATE orderbook_observations
+           SET integrity_status=?, origin=?, checksum_status=?
+           WHERE observation_id='obs-1'""",
+        (integrity_status, origin, checksum_status),
+    )
+    result = B01ReadService(read_db).historical_orderbook(
+        observation_id="obs-1", market_id="market-1", source_id="binance"
+    )
+    assert result["historical_integrity_status"] == integrity_status
+    assert result["historical_integrity_eligible"] is False
+    assert result["origin_eligible"] is (origin == "LIVE")
+    assert result["levels"] == []
+    assert result["freshness"] == "UNASSESSED"
+    assert result["production_eligible"] is False
+
+
+def test_historical_orderbook_allows_explicitly_unsupported_checksum_without_claiming_production(
+    read_db,
+):
+    _insert_book(read_db)
+    read_db.execute(
+        "UPDATE orderbook_observations SET checksum_status='UNSUPPORTED' WHERE observation_id='obs-1'"
+    )
+    result = B01ReadService(read_db).historical_orderbook(
+        observation_id="obs-1", market_id="market-1", source_id="binance"
+    )
+    assert result["historical_integrity_eligible"] is True
+    assert len(result["levels"]) == 2
+    assert result["production_eligible"] is False
+    assert result["freshness"] == "UNASSESSED"
+
+
+def test_historical_derivative_rejects_unapproved_metric_and_cross_exchange_identity(read_db):
+    read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
+    service = B01ReadService(read_db)
+    with pytest.raises(B01ReadRejected, match="unsupported_derivative_metric"):
+        service.historical_derivative(
+            metric="funding; DROP TABLE markets", observation_id="x",
+            market_id="market-1", source_id="binance"
+        )
+    with pytest.raises(B01ReadRejected, match="market_source_exchange_mismatch"):
+        service.historical_derivative(
+            metric="funding", observation_id="x",
+            market_id="market-1", source_id="bybit"
+        )
