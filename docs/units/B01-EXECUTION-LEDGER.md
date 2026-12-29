@@ -446,3 +446,14 @@ These entries were present in the superseded open PR #55 but absent from the cur
 - Independent read-only review attestation was supplied by the project owner and is transcribed in the acceptance records; it is not a human sign-off and is not represented as performed by this implementation session.
 - Decision: Unit 07 ACCEPTED — LIMITED SCOPE (Binance/Bybit/OKX SPOT fixture profiles only); Unit 08 ACCEPTED — LIMITED SCOPE (Binance USD-M raw/partial metrics; leverage disabled). No LIVE/SUPPORTED/CONTINUOUS, production freshness/resync, public API, Radar AI or excluded capabilities.
 - Final documentation head and post-update CI outcomes must be added after the final documentation commit; no merge until all required exact-head checks succeed.
+
+
+## 2026-12-30 — PR #83 merged; post-merge reconciliation
+
+- PR #83 (`acceptance/b01-unit07-08-evidence`) was squash-merged after all five required workflows completed SUCCESS on the exact final PR head `d80bdd4aaa655dac884dc46abe3e3921b7abfe43`.
+- Merge commit and resulting `main` head: `91a03447f78908ecb9f4cdc6ed85b3711c760b3b`.
+- Exact final-head workflows: B01 Acceptance Evidence `52625312746`; A0a Governance Gate `52625312684`; A0b HTTP Status Policy `52625312675`; A0c Source Provenance `52625312685`; Unit 04 Connector Tests `52625312715`. All completed SUCCESS on `d80bdd4aaa655dac884dc46abe3e3921b7abfe43`.
+- Final selected suites: Unit 07 167 passed / 0 failed / 0 skipped; Unit 08 157 passed / 0 failed / 0 skipped. Shared B01 modules overlap; counts are not additive or mutually exclusive.
+- The merged main acceptance records and matrix retain ACCEPTED — LIMITED SCOPE. Unit 07 scope remains Binance/Bybit/OKX SPOT fixture profiles only; Unit 08 remains Binance USD-M raw/partial metrics only with leverage disabled.
+- Live capability remains UNVERIFIED — NOT CLAIMED. The 27 optional live tests remain skipped/unverified; point-in-time connectivity is not continuous-service evidence. No LIVE/SUPPORTED/CONTINUOUS, production freshness/resync, public API, Radar AI, excluded venue, or paid capability is authorized.
+- This post-merge entry supersedes any earlier pending-merge statements in this ledger for PR #83. Historical entries are retained unchanged for auditability.
