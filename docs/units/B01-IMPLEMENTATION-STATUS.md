@@ -188,3 +188,17 @@ A passing CI run on the current stack is necessary but not sufficient to close e
 - Unit 07: continue per-venue adapter normalization and acceptance evidence; Binance Spot remains the only implemented depth adapter, with other venue profiles fail-closed.
 - Unit 08: add an exact historical liquidation-event read boundary; preserve stored event integrity, avoid borrowing current stream state, and keep freshness/production eligibility unassessed.
 - Maintain separate Unit 07/08 acceptance matrices; no invented freshness, continuity, contract conversion or cross-venue comparability policy.
+
+
+## Latest verified change (2026-12-29) — PR #71
+
+- PR #71 merged by squash into main as 4647403e6ae44044388ef0799d97cdc0a5704ba0; tested exact head e750af11997ab8448f2638cd3c0b83629ccc79b2.
+- Added an exact historical liquidation event read boundary scoped by event, market and source. Stored event integrity is preserved; current stream state is not borrowed; freshness and production eligibility remain unassessed/false.
+- Exact-head A0a/A0b/A0c/Unit 04 checks all succeeded. A0a D6 and full deterministic regression succeeded; artifacts: 18179994422 and 18180923233.
+- No schema/migration/dependency/public route/threshold/freshness/capability-status changes. Unit 08 remains BUILD IN PROGRESS / NO-GO.
+
+## Next active work
+
+- Unit 07: complete the remaining adapter normalization contract and venue-by-venue evidence. Binance Spot remains the only implemented depth adapter; other venues remain fail-closed / ADAPTER_REQUIRED.
+- Unit 08: continue contract/raw-unit/comparability validation and the independent acceptance matrix; exact liquidation read boundary is now present, but it does not prove event-stream continuity or production readiness.
+- Preserve owner decisions for freshness, retention, conversion and continuity; do not invent thresholds or broaden capability claims.
