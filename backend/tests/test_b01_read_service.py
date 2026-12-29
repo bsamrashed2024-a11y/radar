@@ -420,3 +420,101 @@ def test_historical_derivative_rejects_unapproved_metric_and_cross_exchange_iden
             metric="funding", observation_id="x",
             market_id="market-1", source_id="bybit"
         )
+
+
+def test_historical_orderbook_hides_levels_when_a_side_is_missing(read_db):
+    _insert_book(read_db)
+    read_db.execute(
+        "DELETE FROM orderbook_observation_levels WHERE observation_id='obs-1' AND side='ASK'"
+    )
+    result = B01ReadService(read_db).historical_orderbook(
+        observation_id="obs-1", market_id="market-1", source_id="binance"
+    )
+    assert result["observation_integrity_eligible"] is True
+    assert result["levels_integrity_eligible"] is False
+    assert result["historical_integrity_eligible"] is False
+    assert result["levels"] == []
+    assert result["freshness"] == "UNASSESSED"
+
+
+def test_historical_orderbook_hides_levels_when_level_header_disagrees(read_db):
+    _insert_book(read_db)
+    read_db.execute(
+        """UPDATE orderbook_observation_levels SET price_decimal='99'
+           WHERE observation_id='obs-1' AND side='BID' AND level_index=0"""
+    )
+    result = B01ReadService(read_db).historical_orderbook(
+        observation_id="obs-1", market_id="market-1", source_id="binance"
+    )
+    assert result["observation_integrity_eligible"] is True
+    assert result["levels_integrity_eligible"] is False
+    assert result["levels"] == []
+
+
+def test_latest_orderbook_hides_levels_when_level_quantity_is_invalid(read_db):
+    _insert_book(read_db)
+    read_db.execute(
+        """UPDATE orderbook_observation_levels SET quantity_decimal='0'
+           WHERE observation_id='obs-1' AND side='ASK' AND level_index=0"""
+    )
+    result = B01ReadService(read_db).latest_orderbook(
+        market_id="market-1", source_id="binance"
+    )
+    assert result["stream_integrity_eligible"] is True
+    assert result["levels_integrity_eligible"] is False
+    assert result["integrity_eligible"] is False
+    assert result["levels"] == []
+
+
+def test_historical_derivative_metric_families_keep_continuity_not_stored(read_db):
+    read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
+    read_db.execute(
+        """INSERT INTO open_interest_observations(
+             observation_id,market_id,source_id,connection_epoch,sequence_id,
+             source_ts,received_at,as_of,raw_value_decimal,raw_unit,
+             exchange_profile_version,contract_version,origin,data_state)
+           VALUES
+             ('oi-current-h','market-1','binance','epoch-oi','current:1',NULL,
+              '2026-12-29T00:00:01Z','2026-12-29T00:00:01Z','12','CONTRACTS',
+              'profile-v1','b01-v1','LIVE','PARTIAL'),
+             ('oi-history-h','market-1','binance','epoch-oi','history:5m:1',NULL,
+              '2026-12-29T00:00:01Z','2026-12-29T00:00:01Z','11','CONTRACTS',
+              'profile-v1','b01-v1','LIVE','PARTIAL')"""
+    )
+    read_db.execute(
+        """INSERT INTO long_short_observations(
+             observation_id,market_id,source_id,connection_epoch,sequence_id,
+             source_ts,received_at,as_of,long_pct_decimal,short_pct_decimal,
+             ratio_decimal,population_definition,time_window_seconds,
+             exchange_profile_version,contract_version,origin,data_state)
+           VALUES('ls-h','market-1','binance','epoch-ls','global_accounts:5m:1',
+             NULL,'2026-12-29T00:00:01Z','2026-12-29T00:00:01Z','55','45','1.22',
+             'ALL_TRADER_ACCOUNTS',300,'profile-v1','b01-v1','LIVE','PARTIAL')"""
+    )
+    read_db.execute(
+        """INSERT INTO leverage_observations(
+             observation_id,market_id,source_id,connection_epoch,sequence_id,
+             source_ts,received_at,as_of,status,value_decimal,input_source_ids_json,
+             reason_code,exchange_profile_version,contract_version,origin,data_state)
+           VALUES('lev-h','market-1','binance','epoch-lev','leverage:1',NULL,
+             '2026-12-29T00:00:01Z','2026-12-29T00:00:01Z','UNAVAILABLE',NULL,
+             '[]','not_available','profile-v1','b01-v1','LIVE','UNAVAILABLE')"""
+    )
+    service = B01ReadService(read_db)
+    cases = (
+        ("open_interest_current", "oi-current-h", "raw_value_decimal", "12"),
+        ("open_interest_history", "oi-history-h", "raw_value_decimal", "11"),
+        ("long_short", "ls-h", "population_definition", "ALL_TRADER_ACCOUNTS"),
+        ("leverage", "lev-h", "status", "UNAVAILABLE"),
+    )
+    for metric, observation_id, field, expected in cases:
+        result = service.historical_derivative(
+            metric=metric, observation_id=observation_id,
+            market_id="market-1", source_id="binance"
+        )
+        assert result[field] == expected
+        assert result["historical_integrity_status"] == "NOT_STORED"
+        assert result["continuity_verified"] is False
+        assert result["current_stream_state_applied"] is False
+        assert result["production_eligible"] is False
+        assert result["freshness"] == "UNASSESSED"
