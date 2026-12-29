@@ -407,6 +407,68 @@ def test_historical_orderbook_allows_explicitly_unsupported_checksum_without_cla
     assert result["freshness"] == "UNASSESSED"
 
 
+def _insert_liquidation_event(
+    read_db, *, event_id="liq-1", integrity_status="SYNCED", origin="LIVE"
+):
+    read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
+    read_db.execute(
+        """INSERT INTO liquidation_events(
+             event_id,market_id,source_id,connection_epoch,provider_event_id,
+             dedupe_key,source_event_ts,received_at,side,amount_decimal,amount_unit,
+             price_decimal,dedupe_method_version,exchange_profile_version,
+             contract_version,integrity_status,origin,data_state)
+           VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (event_id, "market-1", "binance", "epoch-liq", "provider-1",
+         f"provider:market-1:{event_id}", "2026-12-29T00:00:00Z",
+         "2026-12-29T00:00:01Z", "LONG", "2.5", "CONTRACTS", "50000",
+         "provider-id-v1", "profile-v1", "b01-v1", integrity_status,
+         origin, "PARTIAL"),
+    )
+
+
+def test_historical_liquidation_reads_exact_event_without_claiming_continuity(read_db):
+    _insert_liquidation_event(read_db)
+    result = B01ReadService(read_db).historical_liquidation(
+        event_id="liq-1", market_id="market-1", source_id="binance"
+    )
+    assert result["event_id"] == "liq-1"
+    assert result["provider_event_id"] == "provider-1"
+    assert result["side"] == "LONG"
+    assert result["amount_decimal"] == "2.5"
+    assert result["amount_unit"] == "CONTRACTS"
+    assert result["historical_integrity_status"] == "SYNCED"
+    assert result["event_integrity_eligible"] is True
+    assert result["current_stream_state_applied"] is False
+    assert result["production_eligible"] is False
+    assert result["freshness"] == "UNASSESSED"
+
+
+def test_historical_liquidation_preserves_untrusted_event_status(read_db):
+    _insert_liquidation_event(read_db, integrity_status="GAP_DETECTED")
+    result = B01ReadService(read_db).historical_liquidation(
+        event_id="liq-1", market_id="market-1", source_id="binance"
+    )
+    assert result["historical_integrity_status"] == "GAP_DETECTED"
+    assert result["event_integrity_eligible"] is False
+    assert result["production_eligible"] is False
+
+
+def test_historical_liquidation_requires_exact_derivative_market_source_and_event(read_db):
+    _insert_liquidation_event(read_db)
+    service = B01ReadService(read_db)
+    assert service.historical_liquidation(
+        event_id="missing", market_id="market-1", source_id="binance"
+    ) is None
+    with pytest.raises(B01ReadRejected, match="market_source_exchange_mismatch"):
+        service.historical_liquidation(
+            event_id="liq-1", market_id="market-1", source_id="bybit"
+        )
+    with pytest.raises(B01ReadRejected, match="event_id_required"):
+        service.historical_liquidation(
+            event_id=" ", market_id="market-1", source_id="binance"
+        )
+
+
 def test_historical_derivative_rejects_unapproved_metric_and_cross_exchange_identity(read_db):
     read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
     service = B01ReadService(read_db)
