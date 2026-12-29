@@ -333,13 +333,19 @@ def reconcile_buffered_events(
     pending = [event for event in parsed if event.sequence_id > snapshot.sequence_id]
     previous = snapshot.sequence_id
     diffs = []
-    for event in pending:
+    for index, event in enumerate(pending):
         if event.action != "update":
             raise BookValidationError("replacement_snapshot_requires_restart")
-        if event.previous_sequence_id != previous:
-            raise BookValidationError("sequence_gap")
         if event.sequence_id < event.previous_sequence_id:
             raise BookValidationError("sequence_reset_requires_snapshot")
+        if index == 0:
+            if not (
+                event.previous_sequence_id <= snapshot.sequence_id
+                < event.sequence_id
+            ):
+                raise BookValidationError("snapshot_diff_boundary_mismatch")
+        elif event.previous_sequence_id != previous:
+            raise BookValidationError("sequence_gap")
         if event.sequence_id == event.previous_sequence_id:
             if event.bids or event.asks:
                 raise BookValidationError("unsequenced_nonempty_update")
