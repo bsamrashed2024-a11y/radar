@@ -390,3 +390,11 @@ These entries were present in the superseded open PR #55 but absent from the cur
 - A read of the GitHub main-branch protection endpoint was attempted during this reconciliation and returned HTTP 403 `Resource not accessible by integration`.
 - No branch-protection or ruleset setting was changed. The current protection state is therefore **NOT VERIFIED by this session**; do not repeat the third-party `protected: false` claim as independently rechecked.
 - Repository owner should verify required reviews/status checks and prevent direct pushes in GitHub repository settings. This is a governance follow-up, not a B01 capability or acceptance pass.
+
+
+## 2026-12-29 — PR #79 and PR #80 documentation reconciliations
+
+- PR #79 merged by squash as `67a3967f1f4cc8eb749f693e1fbf4bfdee112ff0`; it added the separate Unit 07/08 limited-scope acceptance dockets, updated the B01/acceptance matrix/ADR/global ledger, and restored the unique historical PR #47/#50 evidence from superseded PR #55.
+- PR #55 was closed unmerged after its unique #47/#50 evidence was preserved in the current ledger; its PR #52/#54 material was already present in main.
+- PR #80 merged by squash as `2ba5e12729410ebe105af02da2db645908662136`; it corrected the status header to distinguish implementation baseline from later documentation-only changes. Exact-head A0a run `52616125148` SUCCESS, D6 PASS; 690 passed / 27 skipped / 1 warning; baseline 690 passed / 27 skipped / 1 warning. Artifacts: regression `18185605882`, baseline `18185836387`.
+- These were documentation-only changes. They did not change B01 runtime, schema, migration, dependencies, public API, venue registry, production thresholds or capability states. Unit 07 and Unit 08 remain NO-GO.
