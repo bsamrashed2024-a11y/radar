@@ -177,7 +177,7 @@ The owner must explicitly approve or amend every decision ID. Approval should re
 
 **Current approval state (reconciled with §13):** the explicit staged BUILD-first direction and the design selections enumerated in §13.5 are approved for implementation planning only. Every unselected decision ID in `U07-OD-01..08`, `U08-OD-01..09` and `B01-OD-01..08` remains `PROPOSED / OWNER_DECISION_REQUIRED`; in particular, no production numeric freshness, depth, slippage, rounding, retention, continuity, resync, clock-skew, request/concurrency budget or capability-revalidation value is approved by this ADR. The blanket wording in this section must be read subject to the limited approvals expressly listed in §13.4–§13.5.
 
-No B01 implementation PR may start until all `BUILD` decisions are approved and the remaining `LIVE` decisions are either approved or explicitly isolated behind fail-closed gates. No production `LIVE`/continuity claim may be made until all relevant `LIVE` decisions and evidence requirements are satisfied.
+Deterministic BUILD work may proceed only within the staged boundary expressly approved in §13.4–§13.5; unselected BUILD decisions remain blocked and must be approved before implementing the affected behavior. Any unresolved LIVE decision must remain isolated behind a fail-closed gate. No production `LIVE`/continuity claim may be made until all relevant `LIVE` decisions and evidence requirements are satisfied.
 
 ## 12. Change control
 
