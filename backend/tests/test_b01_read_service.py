@@ -108,3 +108,32 @@ def test_derivative_reader_uses_allowlist_and_returns_raw_observation(read_db):
         service.latest_derivative(
             metric="funding; DROP TABLE markets", market_id="market-1", source_id="binance"
         )
+
+
+def test_derivative_reader_preserves_raw_semantics_and_marks_rest_continuity_unverified(read_db):
+    read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
+    read_db.execute(
+        """INSERT INTO funding_observations(
+             observation_id,market_id,source_id,connection_epoch,sequence_id,
+             source_ts,received_at,as_of,funding_rate_decimal,funding_interval_seconds,
+             next_funding_ts,funding_convention,exchange_profile_version,contract_version,
+             origin,data_state,rate_kind)
+           VALUES('funding-1','market-1','binance','epoch-1','funding:1',NULL,
+             '2026-12-29T00:00:01Z','2026-12-29T00:00:01Z','0.001',28800,NULL,
+             'SIMPLE_PER_INTERVAL','profile-v1','b01-v1','LIVE','PARTIAL','SETTLED')"""
+    )
+    read_db.execute(
+        """INSERT INTO orderbook_stream_state(
+             market_id,source_id,metric_id,connection_epoch,connection_health,
+             integrity_status,last_sequence_id,last_source_ts,reason_code,updated_at)
+           VALUES('market-1','binance','funding','epoch-1','CONNECTED','UNVERIFIED',
+             'funding:1',NULL,'rest_poll_no_continuity_proof','2026-12-29T00:00:01Z')"""
+    )
+    result = B01ReadService(read_db).latest_derivative(
+        metric="funding", market_id="market-1", source_id="binance"
+    )
+    assert result["funding_rate_decimal"] == "0.001"
+    assert result["funding_interval_seconds"] == 28800
+    assert result["rate_kind"] == "SETTLED"
+    assert result["continuity_verified"] is False
+    assert result["freshness"] == "UNASSESSED"
