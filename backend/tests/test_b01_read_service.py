@@ -1,0 +1,110 @@
+import pytest
+
+from radar.db.connection import open_connection
+from radar.db.migrations import reset_and_apply
+from radar.b01.read_service import B01ReadRejected, B01ReadService
+
+
+def _seed(conn):
+    now = "2026-12-29T00:00:00.000Z"
+    conn.execute(
+        "INSERT INTO exchanges(id,ccxt_id,display_name,created_at) VALUES('binance','binance','Binance',?)",
+        (now,),
+    )
+    conn.execute(
+        "INSERT INTO data_sources(id,name,kind) VALUES('binance','Binance exchange','exchange')"
+    )
+    conn.execute(
+        "INSERT INTO coins(id,symbol,name,created_at,updated_at) VALUES('btc','BTC','Bitcoin',?,?)",
+        (now, now),
+    )
+    conn.execute(
+        "INSERT INTO coins(id,symbol,name,created_at,updated_at) VALUES('usdt','USDT','Tether',?,?)",
+        (now, now),
+    )
+    conn.execute(
+        """INSERT INTO markets(id,exchange_id,base_coin_id,quote_coin_id,symbol,market_type,created_at)
+           VALUES('market-1','binance','btc','usdt','BTC/USDT','spot',?)""",
+        (now,),
+    )
+
+
+@pytest.fixture
+def read_db(tmp_path):
+    path = tmp_path / "b01-read.db"
+    reset_and_apply(str(path))
+    conn = open_connection(path)
+    _seed(conn)
+    yield conn
+    conn.close()
+
+
+def _insert_book(conn, *, integrity="SYNCED", health="CONNECTED", sequence="10"):
+    conn.execute(
+        """INSERT INTO orderbook_observations(
+             observation_id,market_id,source_id,connection_epoch,sequence_id,
+             observation_kind,source_ts,received_at,as_of,connection_health,
+             integrity_status,checksum_status,origin,data_state,
+             exchange_profile_version,contract_version,
+             top_bid_price,top_bid_quantity,top_ask_price,top_ask_quantity)
+           VALUES('obs-1','market-1','binance','epoch-1',?,'SNAPSHOT',NULL,
+             '2026-12-29T00:00:01Z','2026-12-29T00:00:01Z',?,?, 'VERIFIED',
+             'LIVE','PARTIAL','profile-v1','b01-v1','100','2','101','3')""",
+        (sequence, health, integrity),
+    )
+    conn.execute(
+        """INSERT INTO orderbook_stream_state(
+             market_id,source_id,metric_id,connection_epoch,connection_health,
+             integrity_status,last_sequence_id,last_source_ts,reason_code,updated_at)
+           VALUES('market-1','binance','orderbook','epoch-1',?,?,?,NULL,NULL,
+             '2026-12-29T00:00:01Z')""",
+        (health, integrity, sequence),
+    )
+    conn.execute(
+        """INSERT INTO orderbook_observation_levels(
+             observation_id,side,level_index,price_decimal,quantity_decimal)
+           VALUES('obs-1','BID',0,'100','2'),('obs-1','ASK',0,'101','3')"""
+    )
+
+
+def test_latest_orderbook_returns_levels_with_integrity_and_no_freshness_claim(read_db):
+    _insert_book(read_db)
+    result = B01ReadService(read_db).latest_orderbook(
+        market_id="market-1", source_id="binance"
+    )
+    assert result["integrity_eligible"] is True
+    assert result["freshness"] == "UNASSESSED"
+    assert [x["side"] for x in result["levels"]] == ["ASK", "BID"]
+    assert result["read_contract_version"] == "b01-read-v1"
+
+
+def test_latest_orderbook_hides_levels_when_stream_state_is_not_synced(read_db):
+    _insert_book(read_db, integrity="GAP_DETECTED", health="DEGRADED")
+    result = B01ReadService(read_db).latest_orderbook(
+        market_id="market-1", source_id="binance"
+    )
+    assert result["integrity_eligible"] is False
+    assert result["levels"] == []
+
+
+def test_latest_orderbook_requires_matching_stream_epoch_and_sequence(read_db):
+    _insert_book(read_db)
+    read_db.execute(
+        "UPDATE orderbook_stream_state SET last_sequence_id='11' WHERE market_id='market-1'"
+    )
+    result = B01ReadService(read_db).latest_orderbook(
+        market_id="market-1", source_id="binance"
+    )
+    assert result["integrity_eligible"] is False
+    assert result["levels"] == []
+
+
+def test_derivative_reader_uses_allowlist_and_returns_raw_observation(read_db):
+    service = B01ReadService(read_db)
+    assert service.latest_derivative(
+        metric="funding", market_id="market-1", source_id="binance"
+    ) is None
+    with pytest.raises(B01ReadRejected, match="unsupported_derivative_metric"):
+        service.latest_derivative(
+            metric="funding; DROP TABLE markets", market_id="market-1", source_id="binance"
+        )
