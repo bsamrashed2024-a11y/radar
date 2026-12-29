@@ -230,6 +230,16 @@ def test_open_interest_current_and_history_reads_remain_separate_and_match_strea
              None, "2026-12-29T00:00:01Z", "2026-12-29T00:00:01Z",
              value, "CONTRACTS", "profile-v1", "b01-v1", "LIVE", "PARTIAL"),
         )
+    read_db.execute(
+        """INSERT INTO open_interest_observations(
+             observation_id,market_id,source_id,connection_epoch,sequence_id,
+             source_ts,received_at,as_of,raw_value_decimal,raw_unit,
+             exchange_profile_version,contract_version,origin,data_state)
+           VALUES('oi-history-older','market-1','binance','epoch-oi',
+             'history:5m:1699999999000','2023-11-14T22:13:19Z',
+             '2026-12-29T00:00:01Z','2026-12-29T00:00:01Z','19','CONTRACTS',
+             'profile-v1','b01-v1','LIVE','PARTIAL')"""
+    )
     for metric_id, sequence_id in (
         ("open_interest_current", "current:1700000000000"),
         ("open_interest_history", "history:5m:1700000000000"),
