@@ -1,0 +1,294 @@
+import pytest
+
+from radar.db.connection import open_connection
+from radar.db.migrations import reset_and_apply
+from radar.b01.read_service import B01ReadRejected, B01ReadService
+
+
+def _seed(conn):
+    now = "2026-12-29T00:00:00.000Z"
+    conn.execute(
+        "INSERT INTO exchanges(id,ccxt_id,display_name,created_at) VALUES('binance','binance','Binance',?)",
+        (now,),
+    )
+    conn.execute(
+        "INSERT INTO data_sources(id,name,kind) VALUES('binance','Binance exchange','exchange')"
+    )
+    conn.execute(
+        "INSERT INTO coins(id,symbol,name,created_at,updated_at) VALUES('btc','BTC','Bitcoin',?,?)",
+        (now, now),
+    )
+    conn.execute(
+        "INSERT INTO coins(id,symbol,name,created_at,updated_at) VALUES('usdt','USDT','Tether',?,?)",
+        (now, now),
+    )
+    conn.execute(
+        """INSERT INTO markets(id,exchange_id,base_coin_id,quote_coin_id,symbol,market_type,created_at)
+           VALUES('market-1','binance','btc','usdt','BTC/USDT','spot',?)""",
+        (now,),
+    )
+
+
+@pytest.fixture
+def read_db(tmp_path):
+    path = tmp_path / "b01-read.db"
+    reset_and_apply(str(path))
+    conn = open_connection(path)
+    _seed(conn)
+    yield conn
+    conn.close()
+
+
+def _insert_book(conn, *, integrity="SYNCED", health="CONNECTED", sequence="10"):
+    conn.execute(
+        """INSERT INTO orderbook_observations(
+             observation_id,market_id,source_id,connection_epoch,sequence_id,
+             observation_kind,source_ts,received_at,as_of,connection_health,
+             integrity_status,checksum_status,origin,data_state,
+             exchange_profile_version,contract_version,
+             top_bid_price,top_bid_quantity,top_ask_price,top_ask_quantity)
+           VALUES('obs-1','market-1','binance','epoch-1',?,'SNAPSHOT',NULL,
+             '2026-12-29T00:00:01Z','2026-12-29T00:00:01Z',?,?, 'VERIFIED',
+             'LIVE','PARTIAL','profile-v1','b01-v1','100','2','101','3')""",
+        (sequence, health, integrity),
+    )
+    conn.execute(
+        """INSERT INTO orderbook_stream_state(
+             market_id,source_id,metric_id,connection_epoch,connection_health,
+             integrity_status,last_sequence_id,last_source_ts,reason_code,updated_at)
+           VALUES('market-1','binance','orderbook','epoch-1',?,?,?,NULL,NULL,
+             '2026-12-29T00:00:01Z')""",
+        (health, integrity, sequence),
+    )
+    conn.execute(
+        """INSERT INTO orderbook_observation_levels(
+             observation_id,side,level_index,price_decimal,quantity_decimal)
+           VALUES('obs-1','BID',0,'100','2'),('obs-1','ASK',0,'101','3')"""
+    )
+
+
+def test_latest_orderbook_returns_levels_with_integrity_and_no_freshness_claim(read_db):
+    _insert_book(read_db)
+    result = B01ReadService(read_db).latest_orderbook(
+        market_id="market-1", source_id="binance"
+    )
+    assert result["integrity_eligible"] is True
+    assert result["freshness"] == "UNASSESSED"
+    assert result["origin_eligible"] is True
+    assert result["production_eligible"] is False
+    assert [x["side"] for x in result["levels"]] == ["ASK", "BID"]
+    assert result["read_contract_version"] == "b01-read-v1"
+
+
+def test_latest_orderbook_hides_levels_when_stream_state_is_not_synced(read_db):
+    _insert_book(read_db, integrity="GAP_DETECTED", health="DEGRADED")
+    result = B01ReadService(read_db).latest_orderbook(
+        market_id="market-1", source_id="binance"
+    )
+    assert result["integrity_eligible"] is False
+    assert result["levels"] == []
+
+
+def test_latest_orderbook_requires_matching_stream_epoch_and_sequence(read_db):
+    _insert_book(read_db)
+    read_db.execute(
+        "UPDATE orderbook_stream_state SET last_sequence_id='11' WHERE market_id='market-1'"
+    )
+    result = B01ReadService(read_db).latest_orderbook(
+        market_id="market-1", source_id="binance"
+    )
+    assert result["integrity_eligible"] is False
+    assert result["levels"] == []
+
+
+def test_derivative_reader_uses_allowlist_and_returns_raw_observation(read_db):
+    read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
+    service = B01ReadService(read_db)
+    assert service.latest_derivative(
+        metric="funding", market_id="market-1", source_id="binance"
+    ) is None
+    with pytest.raises(B01ReadRejected, match="unsupported_derivative_metric"):
+        service.latest_derivative(
+            metric="funding; DROP TABLE markets", market_id="market-1", source_id="binance"
+        )
+
+
+def test_derivative_reader_preserves_raw_semantics_and_marks_rest_continuity_unverified(read_db):
+    read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
+    read_db.execute(
+        """INSERT INTO funding_observations(
+             observation_id,market_id,source_id,connection_epoch,sequence_id,
+             source_ts,received_at,as_of,funding_rate_decimal,funding_interval_seconds,
+             next_funding_ts,funding_convention,exchange_profile_version,contract_version,
+             origin,data_state,rate_kind)
+           VALUES('funding-1','market-1','binance','epoch-1','funding:1',NULL,
+             '2026-12-29T00:00:01Z','2026-12-29T00:00:01Z','0.001',28800,NULL,
+             'SIMPLE_PER_INTERVAL','profile-v1','b01-v1','LIVE','PARTIAL','SETTLED')"""
+    )
+    read_db.execute(
+        """INSERT INTO orderbook_stream_state(
+             market_id,source_id,metric_id,connection_epoch,connection_health,
+             integrity_status,last_sequence_id,last_source_ts,reason_code,updated_at)
+           VALUES('market-1','binance','funding','epoch-1','CONNECTED','UNVERIFIED',
+             'funding:1',NULL,'rest_poll_no_continuity_proof','2026-12-29T00:00:01Z')"""
+    )
+    result = B01ReadService(read_db).latest_derivative(
+        metric="funding", market_id="market-1", source_id="binance"
+    )
+    assert result["funding_rate_decimal"] == "0.001"
+    assert result["funding_interval_seconds"] == 28800
+    assert result["rate_kind"] == "SETTLED"
+    assert result["origin_eligible"] is True
+    assert result["production_eligible"] is False
+    assert result["continuity_verified"] is False
+    assert result["freshness"] == "UNASSESSED"
+
+
+def test_mock_orderbook_never_becomes_integrity_eligible(read_db):
+    _insert_book(read_db)
+    read_db.execute(
+        "UPDATE orderbook_observations SET origin='MOCK' WHERE observation_id='obs-1'"
+    )
+    result = B01ReadService(read_db).latest_orderbook(
+        market_id="market-1", source_id="binance"
+    )
+    assert result["integrity_eligible"] is False
+    assert result["levels"] == []
+
+
+def test_mock_derivative_never_claims_verified_continuity(read_db):
+    read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
+    read_db.execute(
+        """INSERT INTO funding_observations(
+             observation_id,market_id,source_id,connection_epoch,sequence_id,
+             source_ts,received_at,as_of,funding_rate_decimal,funding_interval_seconds,
+             next_funding_ts,funding_convention,exchange_profile_version,contract_version,
+             origin,data_state,rate_kind)
+           VALUES('funding-mock','market-1','binance','epoch-1','funding:mock',NULL,
+             '2026-12-29T00:00:01Z','2026-12-29T00:00:01Z','0.001',28800,NULL,
+             'SIMPLE_PER_INTERVAL','profile-v1','b01-v1','MOCK','MOCK','SETTLED')"""
+    )
+    read_db.execute(
+        """INSERT INTO orderbook_stream_state(
+             market_id,source_id,metric_id,connection_epoch,connection_health,
+             integrity_status,last_sequence_id,last_source_ts,reason_code,updated_at)
+           VALUES('market-1','binance','funding','epoch-1','CONNECTED','SYNCED',
+             'funding:mock',NULL,NULL,'2026-12-29T00:00:01Z')"""
+    )
+    result = B01ReadService(read_db).latest_derivative(
+        metric="funding", market_id="market-1", source_id="binance"
+    )
+    assert result["continuity_verified"] is False
+
+
+def test_orderbook_reader_rejects_non_spot_market(read_db):
+    _insert_book(read_db)
+    read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
+    with pytest.raises(B01ReadRejected, match="spot_market_required"):
+        B01ReadService(read_db).latest_orderbook(
+            market_id="market-1", source_id="binance"
+        )
+
+
+def test_derivative_reader_rejects_spot_market(read_db):
+    with pytest.raises(B01ReadRejected, match="derivatives_market_required"):
+        B01ReadService(read_db).latest_derivative(
+            metric="funding", market_id="market-1", source_id="binance"
+        )
+
+
+def test_readers_reject_cross_exchange_source_identity(read_db):
+    with pytest.raises(B01ReadRejected, match="market_source_exchange_mismatch"):
+        B01ReadService(read_db).latest_orderbook(
+            market_id="market-1", source_id="bybit"
+        )
+    read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
+    with pytest.raises(B01ReadRejected, match="market_source_exchange_mismatch"):
+        B01ReadService(read_db).latest_derivative(
+            metric="funding", market_id="market-1", source_id="bybit"
+        )
+
+
+def test_open_interest_current_and_history_reads_remain_separate_and_match_stream_ids(read_db):
+    read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
+    common = (
+        "market-1", "binance", "epoch-oi", None,
+        "2026-12-29T00:00:01Z", "2026-12-29T00:00:01Z",
+        "CONTRACTS", "profile-v1", "b01-v1", "LIVE", "PARTIAL",
+    )
+    for observation_id, sequence_id, value in (
+        ("oi-current", "current:1700000000000", "10"),
+        ("oi-history", "history:5m:1700000000000", "20"),
+    ):
+        read_db.execute(
+            """INSERT INTO open_interest_observations(
+                 observation_id,market_id,source_id,connection_epoch,sequence_id,
+                 source_ts,received_at,as_of,raw_value_decimal,raw_unit,
+                 exchange_profile_version,contract_version,origin,data_state)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (observation_id, "market-1", "binance", "epoch-oi", sequence_id,
+             "2023-11-14T22:13:20Z", "2026-12-29T00:00:01Z", "2026-12-29T00:00:01Z",
+             value, "CONTRACTS", "profile-v1", "b01-v1", "LIVE", "PARTIAL"),
+        )
+    read_db.execute(
+        """INSERT INTO open_interest_observations(
+             observation_id,market_id,source_id,connection_epoch,sequence_id,
+             source_ts,received_at,as_of,raw_value_decimal,raw_unit,
+             exchange_profile_version,contract_version,origin,data_state)
+           VALUES('oi-history-older','market-1','binance','epoch-oi',
+             'history:5m:1699999999000','2023-11-14T22:13:19Z',
+             '2026-12-29T00:00:01Z','2026-12-29T00:00:01Z','19','CONTRACTS',
+             'profile-v1','b01-v1','LIVE','PARTIAL')"""
+    )
+    for metric_id, sequence_id in (
+        ("open_interest_current", "current:1700000000000"),
+        ("open_interest_history", "history:5m:1700000000000"),
+    ):
+        read_db.execute(
+            """INSERT INTO orderbook_stream_state(
+                 market_id,source_id,metric_id,connection_epoch,connection_health,
+                 integrity_status,last_sequence_id,last_source_ts,reason_code,updated_at)
+               VALUES('market-1','binance',?,'epoch-oi','CONNECTED','SYNCED',?,
+                 NULL,NULL,'2026-12-29T00:00:01Z')""",
+            (metric_id, sequence_id),
+        )
+    service = B01ReadService(read_db)
+    current = service.latest_derivative(
+        metric="open_interest_current", market_id="market-1", source_id="binance"
+    )
+    history = service.latest_derivative(
+        metric="open_interest_history", market_id="market-1", source_id="binance"
+    )
+    assert current["observation_id"] == "oi-current"
+    assert current["raw_value_decimal"] == "10"
+    assert current["continuity_verified"] is True
+    assert history["observation_id"] == "oi-history"
+    assert history["raw_value_decimal"] == "20"
+    assert history["continuity_verified"] is True
+
+
+def test_long_short_reader_uses_collector_metric_identity(read_db):
+    read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
+    read_db.execute(
+        """INSERT INTO long_short_observations(
+             observation_id,market_id,source_id,connection_epoch,sequence_id,
+             source_ts,received_at,as_of,long_pct_decimal,short_pct_decimal,
+             ratio_decimal,population_definition,time_window_seconds,
+             exchange_profile_version,contract_version,origin,data_state)
+           VALUES('ls-1','market-1','binance','epoch-ls','global_accounts:5m:1700000000000',
+             NULL,'2026-12-29T00:00:01Z','2026-12-29T00:00:01Z','60','40','1.5',
+             'ALL_TRADER_ACCOUNTS',300,'profile-v1','b01-v1','LIVE','PARTIAL')"""
+    )
+    read_db.execute(
+        """INSERT INTO orderbook_stream_state(
+             market_id,source_id,metric_id,connection_epoch,connection_health,
+             integrity_status,last_sequence_id,last_source_ts,reason_code,updated_at)
+           VALUES('market-1','binance','long_short_global_accounts','epoch-ls',
+             'CONNECTED','SYNCED','global_accounts:5m:1700000000000',NULL,NULL,
+             '2026-12-29T00:00:01Z')"""
+    )
+    result = B01ReadService(read_db).latest_derivative(
+        metric="long_short", market_id="market-1", source_id="binance"
+    )
+    assert result["population_definition"] == "ALL_TRADER_ACCOUNTS"
+    assert result["continuity_verified"] is True
