@@ -61,3 +61,10 @@ This is a scope-selection record, not acceptance. Units 07 and 08 remain NO-GO u
 - Unit 07: owner-approved limited scope is Binance/Bybit/OKX SPOT fixture profiles only. Final acceptance remains pending exact-head Unit 07 evidence report and independent reviewer sign-off.
 - Unit 08: owner-approved limited scope is Binance USD-M only, preserving raw/partial semantics and disabled leverage. Final acceptance remains pending exact-head Unit 08 evidence report and independent reviewer sign-off.
 - Both units: **NO-GO for final acceptance and NO-GO for LIVE/SUPPORTED/CONTINUOUS** until all remaining gates are independently satisfied. The owner approval does not expand venue or capability scope.
+
+
+## 2026-12-30 — Evidence run docket
+
+- On PR #83 evidence head `0d691b3880952bedd813342e754ca3148ca66bb2`, Unit 07 selected suite: 167 passed; Unit 08 selected suite: 157 passed. Reports are linked in the respective acceptance dockets. Shared B01 modules overlap; do not sum these counts.
+- A0a, A0b, A0c and Unit 04 workflows all completed SUCCESS on that evidence head; their exact run IDs and artifacts are recorded in both acceptance dockets.
+- The final PR head after this docket update is subject to a fresh exact-head run of all five workflows. Unit 07/08 final acceptance remains pending independent reviewer sign-off; no LIVE/SUPPORTED/CONTINUOUS claim.
