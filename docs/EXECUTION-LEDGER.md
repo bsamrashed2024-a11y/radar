@@ -40,8 +40,8 @@ See [audit-baseline.md](audit-baseline.md). The original audit at `c8f2a71` and 
 | 04 | Exchange connectors / capability matrix | Partial; derivatives adapters unverified | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | Exchange public APIs |
 | 05 | Stream Engine / WebSocket | Merged to main; ticker scope only, continuity not proven | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | Exchange public WS |
 | 06 | Market Vision / external markets | Partial; selected external-market ingestion plus metals API and scheduled snapshot display; not a complete market-family implementation | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | FRED/EIA credentials optional; no paid source |
-| 07 | Liquidity / order book | Limited candidate implemented: Binance/Bybit/OKX SPOT fixture profiles; not accepted | FIXTURE_VERIFIED | PARTIAL — internal writer/read/migration tests; no public API end-to-end | UNVERIFIED | 2026-12-30 | ADR-0002 §14; Unit 07 acceptance docket | FIXTURE ONLY | Free-first; no new paid dependency |
-| 08 | Derivatives / leverage | Limited candidate implemented: Binance USD-M raw/partial metrics; leverage disabled; not accepted | FIXTURE / READY_FOR_TEST | PARTIAL — internal writer/read/history tests; no public API end-to-end | UNVERIFIED | 2026-12-30 | ADR-0002 §14; Unit 08 acceptance docket | RAW / PARTIAL | Free-first; no new paid dependency |
+| 07 | Liquidity / order book | Owner-approved limited scope: Binance/Bybit/OKX SPOT fixture profiles; final acceptance pending independent review | FIXTURE_VERIFIED | AUTOMATED EVIDENCE RUN PENDING (shared B01 + Unit 07 adapters) | UNVERIFIED — NOT CLAIMED | 2026-12-30 | ADR-0002 §15; Unit 07 acceptance docket | FIXTURE ONLY | Free-first; no new paid dependency |
+| 08 | Derivatives / leverage | Owner-approved limited scope: Binance USD-M raw/partial metrics; leverage disabled; final acceptance pending independent review | FIXTURE / READY_FOR_TEST | AUTOMATED EVIDENCE RUN PENDING (shared B01 + Binance USD-M) | UNVERIFIED — NOT CLAIMED | 2026-12-30 | ADR-0002 §15; Unit 08 acceptance docket | RAW / PARTIAL | Free-first; no new paid dependency |
 | 09 | Whales / smart money | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
 | 10 | Technical indicators | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
 | 11 | Analysis schools | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
@@ -181,3 +181,11 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - PR #78 A0a aggregate result: 690 passed / 27 skipped / 1 warning; run [52614030414](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52614030414), report [18183953869](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52614030414/artifacts/18183953869). This count is aggregate and is not assigned to either unit individually.
 - Per-unit unit/integration/live counts are unavailable because shared B01 tests are not completely tagged by unit. The 27 optional-live skips are UNVERIFIED, not PASS.
 - Both units remain NO-GO pending separate counts, independent reviewer review and explicit owner acceptance. No LIVE/SUPPORTED/CONTINUOUS claim.
+
+
+## 2026-12-30 — B01 limited-scope evidence workflow initiated
+
+- PR #82 traceability reconciliation merged to main as `5ad63f03cf50970559db766a2c70ecd9dc47d54c`; its exact-head A0a Governance Gate run `52619136888` completed SUCCESS.
+- Added separate Unit 07 and Unit 08 evidence jobs in `.github/workflows/b01-acceptance.yml`. Each job intentionally includes the shared B01 test modules plus its venue-specific adapter/service tests.
+- Test counts will be recorded from the successful workflow reports on the exact final PR head. Shared B01 test modules overlap between the two jobs; counts must not be summed or described as mutually exclusive unit-only tests.
+- Current status: owner-approved limited scope; exact-head evidence workflow pending; independent review pending. Live remains `UNVERIFIED — NOT CLAIMED`.
