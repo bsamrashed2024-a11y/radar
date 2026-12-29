@@ -282,3 +282,16 @@ The 27 optional live-market skips are not passes. The connectivity job is point-
 - All exact-head check runs succeeded. The 27 optional live-market tests remain SKIPPED/UNVERIFIED; point-in-time connectivity is not continuous-service evidence.
 - Merge method: squash. Merge commit / verified main HEAD: cb6e9b8a490a7c1a31968e47511c5a0ff5edf1a1.
 - Test-only; no runtime/schema/migration/dependency/API/threshold/capability-status changes. Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+
+## 2026-12-29 — PR #70 merged (funding next-settlement timestamp validation)
+
+- Base before merge: main @ 09bfec736cbeb5ba7567c09e0d89c57dcfc34068.
+- Tested exact PR head: 29889a3bf3e81f0e1517f28b525429ffb5e063d7.
+- Changed files: backend/radar/b01/writer.py and backend/tests/test_b01_writer.py.
+- Writer now validates an optional funding `next_funding_ts` using the existing explicit UTC timestamp contract. Missing timestamps remain allowed; no value is inferred or fabricated.
+- Added deterministic negative cases for naive, non-UTC-offset and malformed timestamps, plus a positive UTC persistence case. Invalid values are rejected before insertion.
+- Exact-head CI: A0a run 52607951346 SUCCESS (D6 guard, isolated fixtures, governance checks, retrospective baseline and complete deterministic backend regression all succeeded; artifacts: regression 18182241563, baseline 18182625521); A0b run 52607951395 SUCCESS; A0c run 52607951281 SUCCESS; Unit 04 run 52607951214 SUCCESS (unit04 and point-in-time live-connectivity jobs).
+- All five exact-head check runs completed SUCCESS. Point-in-time connectivity does not establish continuous service; optional live-market skips are not passes.
+- Merge method: squash. Merge commit / verified main HEAD: 508f404f25c47f699dc712b959a1e7555dbf3ee4.
+- Narrow validation and tests only; no schema, migration, dependency, public API, threshold, freshness policy or capability-status changes. Unit 08 remains BUILD IN PROGRESS / NO-GO.
