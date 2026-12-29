@@ -5,7 +5,7 @@
 **Earlier implementation baseline:** `f1c221288e8c66508e69558bdebf959021e66d46`.
 **Prior merged PRs:** #24 (SQLite observation foundation), #25 (Binance Spot depth fixture profile)
 **Current implementation stack:** #28–#29 (writer/adapter hardening and Binance Spot + USD-M fixture adapters), #30 (funding-kind and leverage-observation schema semantics), #33 (explicit liquidity depth bands), #34–#35 (writer integrity and UTC validation), #47/#50 (derivatives metric isolation and depth-limit validation), #52/#54 (liquidation replay and historical read boundary), #58/#60/#62 (historical book integrity), #64/#66/#68/#70/#71/#74 (derivative identity, atomicity, replay and historical-read hardening), #76 (Bybit SPOT fixture profile), #78 (OKX SPOT fixture profile).
-**Status:** BUILD IN PROGRESS — Units 07 and 08 remain NO-GO. PRs #34, #35 and #37 are merged; see [B01 execution ledger](B01-EXECUTION-LEDGER.md) for exact SHAs and CI run IDs.
+**Status:** OWNER-APPROVED LIMITED-SCOPE CANDIDATES — final acceptance pending exact-head evidence reports and independent reviewer sign-off; NO LIVE/SUPPORTED/CONTINUOUS claim. PRs #34, #35 and #37 are merged; see [B01 execution ledger](B01-EXECUTION-LEDGER.md) for exact SHAs and CI run IDs.
 **Policy:** BASELINE-MASTER-LOCKED + ADDITIVE ONLY; FREE-FIRST.
 
 ## Delivered in merged baseline
@@ -261,3 +261,12 @@ The owner-directed limited-scope route has been carried into detailed evidence m
 - PR #78 exact-head aggregate A0a evidence remains 690 passed / 27 skipped / 1 warning (run `52614030414`, artifact `18183953869`). This is not a per-unit count. Per-unit counts remain OPEN; skipped live tests are UNVERIFIED.
 - The global execution ledger now describes these implemented limited candidates rather than calling them unimplemented, while keeping acceptance and LIVE states unverified.
 - **Status unchanged: BUILD IN PROGRESS / NO-GO for both units.** Independent reviewer sign-off and explicit owner acceptance are still required.
+
+
+## 2026-12-30 — Owner-approved limited scope; final gates remain open
+
+- Owner approval is recorded for the limited candidate scope only: Unit 07 Binance/Bybit/OKX SPOT fixture profiles; Unit 08 Binance USD-M raw/partial derivative evidence with computed leverage disabled.
+- PR #82 traceability docs were merged to main as `5ad63f03cf50970559db766a2c70ecd9dc47d54c`.
+- New separate test jobs are defined in `.github/workflows/b01-acceptance.yml`; exact-head counts/artifacts are pending their CI run.
+- Independent reviewer approval remains pending. The implementation/audit session is not an independent reviewer.
+- No `LIVE`, `SUPPORTED`, `CONTINUOUS`, production freshness/resync, public API or Radar AI capability is authorized by this limited-scope decision.
