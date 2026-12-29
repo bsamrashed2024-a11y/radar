@@ -73,3 +73,18 @@ A passing CI run on the current stack is necessary but not sufficient to close e
 - PR #35 is a narrow shared-writer integrity fix, not Unit 07/08 acceptance and not evidence of LIVE/SUPPORTED capability.
 - Main HEAD was verified after merge at `0803f73ef523bd55e6f88b2f8798bcf255730cd5`.
 
+
+
+## Latest verified change (2026-12-29) — PR #54
+
+- PR #54 merged by squash into main as 7c0d43e5ce2ec4e6bccad04e9298fab40d728cce; tested head bc222a9dc8ce5f46385758a627c18f7c22312f1a.
+- Added internal exact-observation historical reads. Order-book history uses observation-level integrity and is insulated from later stream-state changes. Derivative history returns raw rows while explicitly marking continuity as NOT_STORED; it does not infer integrity from the current stream state.
+- Exact-head A0a/A0b/A0c/Unit 04 all succeeded; PR-head deterministic regression 631 passed, 27 skipped, 1 warning. Point-in-time connectivity job succeeded; 27 optional live-market tests remain skipped/unverified.
+- No schema, migration, public API, dependency or policy changes. No LIVE/SUPPORTED capability enabled.
+- Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+## Next active work
+
+- Validate historical order-book observation/level consistency and exact source identity.
+- Extend historical derivative tests across all metric families while preserving NOT_STORED continuity.
+- Keep owner-controlled thresholds and all production capability decisions blocked pending approval.
