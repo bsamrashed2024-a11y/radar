@@ -304,3 +304,11 @@ The repository owner explicitly directed execution of the limited-scope route fo
 
 
 - Preliminary selected-suite evidence: Unit 07 167 passed and Unit 08 157 passed on head `915b90e9c9c9500d98fdcb9b80d282ee5267fc6b` (run `52621233498`; artifacts `18187026973` and `18186763994`). Shared B01 modules overlap; do not sum these as independent tests. A final exact-head rerun and separate reviewer sign-off remain outstanding.
+
+
+### 15.1 Evidence run docket — 2026-12-30
+
+- Selected Unit 07 suite: 167 passed; Unit 08 suite: 157 passed; run `52622000380`, source head `0d691b3880952bedd813342e754ca3148ca66bb2`; report artifacts `18186498275` and `18185499463`.
+- A0a `52622000569`, A0b `52622000455`, A0c `52622000431`, Unit 04 `52622000516`: all SUCCESS on that same source head. A0a/A0b/A0c each reported 690 passed / 27 skipped / 1 warning. Live optional skips remain unverified; Unit 04 connectivity is point-in-time only.
+- Shared B01 test files overlap between the selected unit commands; these counts are not exclusive or additive.
+- Independent review remains pending. No final acceptance or production capability is implied.
