@@ -408,3 +408,41 @@ These entries were present in the superseded open PR #55 but absent from the cur
 - Unit 08 traceability covers Binance USD-M funding, OI, global all-account long/short, sampled liquidation identity/replay, historical read boundaries and fail-closed leverage. Explicit gaps: dated/inverse coverage, other venues, full API/AI integration, and per-unit counts.
 - Aggregate PR #78 A0a evidence: run `52614030414`, 690 passed / 27 skipped / 1 warning; artifact `18183953869`. Do not attribute aggregate totals to either unit. 27 live skips remain UNVERIFIED.
 - No runtime, schema, migration, dependency, API, capability, freshness, threshold or production-policy change. Both units remain NOT ACCEPTED / NO-GO pending independent review and owner approval.
+
+
+## 2026-12-30 — PR #82 merged; limited-scope evidence workflow added
+
+- PR #82 (traceability reconciliation) merged to main: `5ad63f03cf50970559db766a2c70ecd9dc47d54c`.
+- A0a Governance Gate on exact PR #82 head `9eec6427694d8ece5f5c06c0e02e9031b745b5b8`: run `52619136888`, SUCCESS; job `governance-and-regression` ID `162828991718`.
+- New workflow: `.github/workflows/b01-acceptance.yml`; separate Unit 07 and Unit 08 test selections, each with an HTML artifact. Shared `test_b01_*.py` modules overlap and must be identified as shared evidence.
+- New PR exact-head run and report IDs: PENDING. Do not infer test counts before successful completion.
+- Owner-approved scope only. Independent reviewer sign-off remains PENDING; final acceptance remains NO-GO; live capability UNVERIFIED.
+
+
+- Preliminary B01 Acceptance Evidence run `52621233498` on `915b90e9c9c9500d98fdcb9b80d282ee5267fc6b`: Unit 07 167 passed (job `162836016165`, artifact `18187026973`); Unit 08 157 passed (job `162836028801`, artifact `18186763994`). Both jobs SUCCESS. A final exact-head rerun follows the explicit pytest asyncio configuration update; independent review is still pending.
+
+
+## 2026-12-30 — Exact-head B01 and regression evidence (initial completed pass)
+
+- Evidence source head: `0d691b3880952bedd813342e754ca3148ca66bb2` (PR #83; final PR head will be rerun after this record update; see exact-head checks attached to PR #83).
+- Unit 07 selected suite: **167 passed**, 0 failed, 0 skipped; B01 run [52622000380](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000380), job `162838602835`, report artifact [18186498275](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000380/artifacts/18186498275).
+- Unit 08 selected suite: **157 passed**, 0 failed, 0 skipped; same B01 run, job `162838603307`, report artifact [18185499463](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000380/artifacts/18185499463).
+- The two selections both include shared `test_b01_*.py` modules. Counts are per selected command and are **not mutually exclusive or additive**; do not label them as exclusive Unit-only totals.
+- A0a Governance Gate: run [52622000569](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000569) SUCCESS; D6 PASS; retrospective main baseline 690 passed / 27 skipped / 1 warning; PR regression 690 passed / 27 skipped / 1 warning. Artifacts: regression [18187162417](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000569/artifacts/18187162417), baseline [18186753248](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000569/artifacts/18186753248).
+- A0b HTTP Status Policy: run [52622000455](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000455) SUCCESS; full regression 690 passed / 27 skipped / 1 warning; artifact [18185699883](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000455/artifacts/18185699883).
+- A0c Source Provenance: run [52622000431](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000431) SUCCESS; full regression 690 passed / 27 skipped / 1 warning; artifact [18187112092](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000431/artifacts/18187112092).
+- Unit 04 Connector Tests: run [52622000516](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000516) SUCCESS; unit04 and point-in-time connectivity jobs SUCCESS. Artifacts: backend report [18186889585](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000516/artifacts/18186889585), connectivity evidence [18185784602](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52622000516/artifacts/18185784602). Point-in-time connectivity is not continuous-service evidence.
+- The 27 skipped optional live-market tests remain **UNVERIFIED**, not passes. The one pytest warning is retained in the regression record; it does not change the successful exit status.
+- Independent reviewer sign-off remains **PENDING**. This implementation/audit session is not an independent reviewer. Owner approval applies only to the bounded scopes stated above; final acceptance remains NO-GO until independent review is recorded.
+
+
+## 2026-12-30 — PR #83 final limited-scope acceptance docket
+
+- PR: #83, branch `acceptance/b01-unit07-08-evidence`; evidence-bearing head `0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a`.
+- Unit 07 selected suite: 167 passed / 0 failed / 0 skipped; run `52622767535`, job `162841252471`, artifact `18187528192`.
+- Unit 08 selected suite: 157 passed / 0 failed / 0 skipped; run `52622767535`, job `162841251605`, artifact `18187154426`.
+- Shared B01 tests are included in both commands; counts overlap and are not additive.
+- Exact-head workflows: A0a `52622767581`, A0b `52622767603`, A0c `52622767540`, Unit 04 `52622767558` — all SUCCESS.
+- Independent read-only review attestation was supplied by the project owner and is transcribed in the acceptance records; it is not a human sign-off and is not represented as performed by this implementation session.
+- Decision: Unit 07 ACCEPTED — LIMITED SCOPE (Binance/Bybit/OKX SPOT fixture profiles only); Unit 08 ACCEPTED — LIMITED SCOPE (Binance USD-M raw/partial metrics; leverage disabled). No LIVE/SUPPORTED/CONTINUOUS, production freshness/resync, public API, Radar AI or excluded capabilities.
+- Final documentation head and post-update CI outcomes must be added after the final documentation commit; no merge until all required exact-head checks succeed.

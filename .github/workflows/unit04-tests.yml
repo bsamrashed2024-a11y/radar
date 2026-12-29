@@ -6,12 +6,18 @@ on:
       - fix/unit-04-connectors
     paths:
       - "backend/**"
+      - "docs/units/07-ACCEPTANCE-RECORD.md"
+      - "docs/units/08-ACCEPTANCE-RECORD.md"
+      - ".github/workflows/b01-acceptance.yml"
       - ".github/workflows/unit04-tests.yml"
   pull_request:
     branches:
       - main
     paths:
       - "backend/**"
+      - "docs/units/07-ACCEPTANCE-RECORD.md"
+      - "docs/units/08-ACCEPTANCE-RECORD.md"
+      - ".github/workflows/b01-acceptance.yml"
       - ".github/workflows/unit04-tests.yml"
   workflow_dispatch:
 

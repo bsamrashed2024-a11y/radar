@@ -40,8 +40,8 @@ See [audit-baseline.md](audit-baseline.md). The original audit at `c8f2a71` and 
 | 04 | Exchange connectors / capability matrix | Partial; derivatives adapters unverified | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | Exchange public APIs |
 | 05 | Stream Engine / WebSocket | Merged to main; ticker scope only, continuity not proven | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | Exchange public WS |
 | 06 | Market Vision / external markets | Partial; selected external-market ingestion plus metals API and scheduled snapshot display; not a complete market-family implementation | UNVERIFIED | UNVERIFIED | UNVERIFIED | 2026-12-25 | ADR-0001 | TBC | FRED/EIA credentials optional; no paid source |
-| 07 | Liquidity / order book | Limited candidate implemented: Binance/Bybit/OKX SPOT fixture profiles; not accepted | FIXTURE_VERIFIED | PARTIAL — internal writer/read/migration tests; no public API end-to-end | UNVERIFIED | 2026-12-30 | ADR-0002 §14; Unit 07 acceptance docket | FIXTURE ONLY | Free-first; no new paid dependency |
-| 08 | Derivatives / leverage | Limited candidate implemented: Binance USD-M raw/partial metrics; leverage disabled; not accepted | FIXTURE / READY_FOR_TEST | PARTIAL — internal writer/read/history tests; no public API end-to-end | UNVERIFIED | 2026-12-30 | ADR-0002 §14; Unit 08 acceptance docket | RAW / PARTIAL | Free-first; no new paid dependency |
+| 07 | Liquidity / order book | Limited scope accepted 2026-12-30; evidence run 52622767535 on 0571f6e0 | FIXTURE_VERIFIED | 167 passed (shared B01 + Unit 07 adapters; run 52622767535) | UNVERIFIED — NOT CLAIMED | 2026-12-30 | 07-ACCEPTANCE-RECORD.md; ADR-0002 §15.2 | FIXTURE ONLY | Free-first; no new paid dependency |
+| 08 | Derivatives / leverage | Limited scope accepted 2026-12-30; evidence run 52622767535 on 0571f6e0 | FIXTURE / READY_FOR_TEST | 157 passed (shared B01 + Binance USD-M; run 52622767535) | UNVERIFIED — NOT CLAIMED | 2026-12-30 | 08-ACCEPTANCE-RECORD.md; ADR-0002 §15.2 | RAW / PARTIAL | Free-first; no new paid dependency |
 | 09 | Whales / smart money | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
 | 10 | Technical indicators | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
 | 11 | Analysis schools | Not implemented / not accepted | UNVERIFIED | UNVERIFIED | UNVERIFIED | — | — | TBC | Free-first |
@@ -181,3 +181,31 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - PR #78 A0a aggregate result: 690 passed / 27 skipped / 1 warning; run [52614030414](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52614030414), report [18183953869](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52614030414/artifacts/18183953869). This count is aggregate and is not assigned to either unit individually.
 - Per-unit unit/integration/live counts are unavailable because shared B01 tests are not completely tagged by unit. The 27 optional-live skips are UNVERIFIED, not PASS.
 - Both units remain NO-GO pending separate counts, independent reviewer review and explicit owner acceptance. No LIVE/SUPPORTED/CONTINUOUS claim.
+
+
+## 2026-12-30 — B01 limited-scope evidence workflow initiated
+
+- PR #82 traceability reconciliation merged to main as `5ad63f03cf50970559db766a2c70ecd9dc47d54c`; its exact-head A0a Governance Gate run `52619136888` completed SUCCESS.
+- Added separate Unit 07 and Unit 08 evidence jobs in `.github/workflows/b01-acceptance.yml`. Each job intentionally includes the shared B01 test modules plus its venue-specific adapter/service tests.
+- Test counts will be recorded from the successful workflow reports on the exact final PR head. Shared B01 test modules overlap between the two jobs; counts must not be summed or described as mutually exclusive unit-only tests.
+- Current status: owner-approved limited scope; exact-head evidence workflow pending; independent review pending. Live remains `UNVERIFIED — NOT CLAIMED`.
+
+
+- Preliminary B01 Acceptance Evidence run `52621233498` on head `915b90e9c9c9500d98fdcb9b80d282ee5267fc6b`: Unit 07 `167 passed` (artifact `18187026973`); Unit 08 `157 passed` (artifact `18186763994`). These selected suites overlap in shared B01 modules. Final counts and artifact IDs must be re-recorded from the post-configuration final-head run.
+
+
+## 2026-12-30 — B01 evidence counts and exact-head CI docket
+
+- Selected Unit 07 suite: 167 passed (shared B01 + Binance SPOT/Bybit/OKX tests); selected Unit 08 suite: 157 passed (shared B01 + Binance USD-M tests). Run `52622000380`, source head `0d691b3880952bedd813342e754ca3148ca66bb2`; artifact IDs `18186498275` and `18185499463`.
+- A0a `52622000569`, A0b `52622000455`, A0c `52622000431`, and Unit 04 `52622000516` all SUCCESS on the same source head. A0a/A0b/A0c each reported 690 passed / 27 skipped / 1 warning. Unit 04 point-in-time connectivity job succeeded; this is not continuous service.
+- The 27 optional live-market skips remain UNVERIFIED. The 167/157 selected-suite counts overlap on shared B01 modules and must not be added together.
+- The PR-head rerun after this ledger update is the merge gate. Independent reviewer sign-off remains pending; final unit acceptance is not declared.
+
+
+## 2026-12-30 — Final limited-scope acceptance (PR #83 evidence head)
+
+- Unit 07: accepted limited scope, 167 selected-suite passed (shared B01 + Binance/Bybit/OKX SPOT adapter tests), run 52622767535, artifact 18187528192.
+- Unit 08: accepted limited scope, 157 selected-suite passed (shared B01 + Binance USD-M tests), run 52622767535, artifact 18187154426.
+- Shared B01 tests overlap between selected commands; do not add the counts.
+- A0a 52622767581, A0b 52622767603, A0c 52622767540 and Unit 04 52622767558 all SUCCESS on exact evidence head 0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a.
+- Independent read-only review attestation is owner-supplied and recorded in both acceptance records. Live remains UNVERIFIED — NOT CLAIMED. No LIVE/SUPPORTED/CONTINUOUS claim or excluded capability is approved.

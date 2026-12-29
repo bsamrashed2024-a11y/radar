@@ -284,3 +284,36 @@ The following remain `OWNER_DECISION_REQUIRED`: freshness windows, depth/slippag
 The owner-directed limited-scope route in §14.1 has been advanced to a requirement-to-test traceability review. The two separate acceptance dockets now list exact test names and distinguish verified internal/fixture behavior from partial, excluded and unproven requirements.
 
 This review does not approve any previously unresolved production numeric policy, does not convert a conservative exclusion into a general BUILD decision, and does not constitute final acceptance. Per-unit test counts, independent reviewer sign-off and explicit final owner acceptance remain outstanding. Units 07 and 08 remain NO-GO until those items are resolved and their records are approved.
+
+
+## 15. Limited-scope owner decision and acceptance boundaries — 2026-12-30
+
+The repository owner explicitly directed execution of the limited-scope route for Units 07 and 08 on 2026-12-30. This is an owner approval of the bounded candidate scopes recorded in the two acceptance dockets only. It is not a production approval or a waiver of independent review.
+
+- **Unit 07:** Binance, Bybit and OKX SPOT order-book fixture profiles only. The other seven venues remain `PROFILE_REQUIRED`.
+- **Unit 08:** Binance USD-M only, preserving raw/settled/sampled metric semantics. The other nine derivatives venues remain `ADAPTER_REQUIRED`.
+- **U07-OD-02 / U07-OD-03:** depth-band and slippage target outputs remain disabled unless explicit owner-supplied inputs/policies exist; no fixture-derived defaults.
+- **U07-OD-04:** locked/crossed books remain fail-closed; no venue exception.
+- **U08-OD-02:** no inferred multiplier, denomination or OI conversion; raw provider units remain preserved.
+- **U08-OD-05:** global all-account long/short population remains distinct; no cross-population aggregation.
+- **U08-OD-07:** computed leverage, liquidation price and liquidation-risk estimates remain disabled.
+- Production freshness, continuity, scheduler/retry/resync, clock-skew, retention, request/concurrency and capability-revalidation policies remain unresolved and excluded.
+- No `LIVE`, `SUPPORTED`, `CONTINUOUS`, public API or Radar AI integration is authorized.
+- The B01 Acceptance Evidence workflow supplies separate report artifacts; shared B01 tests overlap between unit selections and must not be represented as disjoint counts.
+- Independent reviewer sign-off is still required. Owner approval does not substitute for independent acceptance, and final unit status must remain NO-GO until that sign-off is recorded against the exact tested head.
+
+
+- Preliminary selected-suite evidence: Unit 07 167 passed and Unit 08 157 passed on head `915b90e9c9c9500d98fdcb9b80d282ee5267fc6b` (run `52621233498`; artifacts `18187026973` and `18186763994`). Shared B01 modules overlap; do not sum these as independent tests. A final exact-head rerun and separate reviewer sign-off remain outstanding.
+
+
+### 15.1 Evidence run docket — 2026-12-30
+
+- Selected Unit 07 suite: 167 passed; Unit 08 suite: 157 passed; run `52622000380`, source head `0d691b3880952bedd813342e754ca3148ca66bb2`; report artifacts `18186498275` and `18185499463`.
+- A0a `52622000569`, A0b `52622000455`, A0c `52622000431`, Unit 04 `52622000516`: all SUCCESS on that same source head. A0a/A0b/A0c each reported 690 passed / 27 skipped / 1 warning. Live optional skips remain unverified; Unit 04 connectivity is point-in-time only.
+- Shared B01 test files overlap between the selected unit commands; these counts are not exclusive or additive.
+- Independent review remains pending. No final acceptance or production capability is implied.
+
+
+## 15.2 Final limited-scope acceptance — 2026-12-30
+
+Units 07 and 08 are accepted within the bounded scopes recorded in `docs/units/07-ACCEPTANCE-RECORD.md` and `docs/units/08-ACCEPTANCE-RECORD.md`, based on exact-head evidence run `52622767535` (head `0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a`) and the independent read-only review attestation supplied by the project owner. All unresolved decisions remain excluded and fail-closed; no LIVE/SUPPORTED/CONTINUOUS, public API, AI tool, production freshness/resync or production threshold is approved. Unit 07 is limited to Binance/Bybit/OKX SPOT fixture profiles; Unit 08 is limited to Binance USD-M raw/partial metric semantics with leverage disabled. Final documentation commit requires exact-head CI before merge.
