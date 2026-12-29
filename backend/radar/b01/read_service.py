@@ -51,6 +51,86 @@ class B01ReadService:
         if row["market_type"] not in allowed:
             raise B01ReadRejected("spot_market_required" if expected == "spot" else "derivatives_market_required")
 
+    def historical_orderbook(
+        self, *, observation_id: str, market_id: str, source_id: str
+    ) -> dict[str, Any] | None:
+        """Read one persisted book using its own historical integrity evidence.
+
+        Deliberately does not join the mutable current stream-state row: a later
+        gap or reconnect must not rewrite the recorded integrity of this
+        historical observation. This never makes the observation production-
+        eligible because freshness remains unassessed.
+        """
+        self._required_identity(market_id, source_id)
+        if not isinstance(observation_id, str) or not observation_id.strip():
+            raise B01ReadRejected("observation_id_required")
+        self._validate_market(market_id, source_id, expected="spot")
+        row = self.conn.execute(
+            """SELECT * FROM orderbook_observations
+               WHERE observation_id=? AND market_id=? AND source_id=?""",
+            (observation_id, market_id, source_id),
+        ).fetchone()
+        if row is None:
+            return None
+        result = dict(row)
+        eligible = (
+            result["integrity_status"] == "SYNCED"
+            and result["origin"] == "LIVE"
+            and result["checksum_status"] in {"VERIFIED", "UNSUPPORTED"}
+        )
+        result["historical_integrity_status"] = result["integrity_status"]
+        result["historical_integrity_eligible"] = eligible
+        result["current_stream_state_applied"] = False
+        result["origin_eligible"] = result["origin"] == "LIVE"
+        result["production_eligible"] = False
+        result["freshness"] = "UNASSESSED"
+        result["read_contract_version"] = self.CONTRACT_VERSION
+        if eligible:
+            levels = self.conn.execute(
+                """SELECT side, level_index, price_decimal, quantity_decimal
+                   FROM orderbook_observation_levels
+                   WHERE observation_id=?
+                   ORDER BY side, level_index""",
+                (observation_id,),
+            ).fetchall()
+            result["levels"] = [dict(level) for level in levels]
+        else:
+            result["levels"] = []
+        return result
+
+    def historical_derivative(
+        self, *, metric: str, observation_id: str, market_id: str, source_id: str
+    ) -> dict[str, Any] | None:
+        """Read one raw derivative row without borrowing mutable stream state.
+
+        The current schema does not persist per-observation continuity for
+        REST-derived metrics. Report that absence explicitly rather than
+        inferring historical integrity from the latest stream-state row.
+        """
+        self._required_identity(market_id, source_id)
+        if not isinstance(observation_id, str) or not observation_id.strip():
+            raise B01ReadRejected("observation_id_required")
+        self._validate_market(market_id, source_id, expected="derivatives")
+        if metric not in self._DERIVATIVE_TABLES:
+            raise B01ReadRejected("unsupported_derivative_metric")
+        table, _, _ = self._DERIVATIVE_TABLES[metric]
+        row = self.conn.execute(
+            f"""SELECT * FROM {table}
+                WHERE observation_id=? AND market_id=? AND source_id=?""",
+            (observation_id, market_id, source_id),
+        ).fetchone()
+        if row is None:
+            return None
+        result = dict(row)
+        result["historical_integrity_status"] = "NOT_STORED"
+        result["continuity_verified"] = False
+        result["current_stream_state_applied"] = False
+        result["origin_eligible"] = result["origin"] == "LIVE"
+        result["production_eligible"] = False
+        result["freshness"] = "UNASSESSED"
+        result["read_contract_version"] = self.CONTRACT_VERSION
+        return result
+
     def latest_orderbook(self, *, market_id: str, source_id: str) -> dict[str, Any] | None:
         """Return the newest stored book with levels only when integrity permits.
 
