@@ -120,3 +120,12 @@ A passing CI run on the current stack is necessary but not sufficient to close e
 - Unit 07: expand deterministic cases for multi-level order, index gaps, invalid decimal strings and crossed header quotes; preserve separate stream and level integrity evidence.
 - Unit 08: audit historical derivative identity/query isolation, replay/deduplication and contract metadata semantics across each metric family.
 - Keep unapproved production thresholds and all LIVE/SUPPORTED claims blocked.
+
+
+## Latest verified change (2026-12-29) — PR #62
+
+- PR #62 merged by squash into main as bb63c6489846c1233bc0c9cde648a4dccb6192ff; tested exact head 6866e0d28270d20b8ab1d082c4baaa2e76420393.
+- Added deterministic multi-level order-book coverage: valid ordered depth is accepted; NaN decimal, non-contiguous level indexes, crossed best quotes and incorrect ask-side ordering fail closed.
+- Exact-head A0a/A0b/A0c/Unit 04 succeeded. PR regression 646 passed, 27 skipped, 1 warning; baseline 641 passed, 27 skipped; D6 PASS. Optional live-market tests remain skipped/unverified.
+- Test-only; no runtime, schema, migration, dependency, public API, threshold or capability change.
+- Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.

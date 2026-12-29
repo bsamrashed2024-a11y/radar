@@ -211,3 +211,19 @@ The 27 optional live-market skips are not passes. The connectivity job is point-
 2. Unit 07: add tests for multi-level ordering, non-contiguous indexes, invalid decimal strings, crossed header quotes, and ensure latest/historical contracts report structural integrity separately from stream integrity.
 3. Unit 08: review historical derivative query ordering and identity/metric separation across all observation families; test duplicate/replay and market-contract metadata isolation.
 4. Preserve owner-controlled thresholds and separate Unit 07/08 acceptance matrices. No production eligibility or LIVE/SUPPORTED claims until their own gates pass.
+
+
+## 2026-12-29 — PR #62 merged (multi-level order-book structural edge cases)
+
+- Base before merge: main @ 0acbbd34c0864d2c7807b41bcbc72518f98ae103.
+- PR #62 tested exact head: 6866e0d28270d20b8ab1d082c4baaa2e76420393.
+- Changed file: backend/tests/test_b01_read_service.py (test-only).
+- Added a valid multi-level BID/ASK case and fail-closed cases for NaN decimal values, non-contiguous level indexes, crossed best quotes and incorrect ask-side ordering.
+- Exact-head CI (all SUCCESS):
+  - A0a run 52558772947: PR regression 646 passed, 27 skipped, 1 warning; retrospective baseline 641 passed, 27 skipped, 1 warning; D6 PASS. Artifacts: regression 18161261569; baseline 18159119560.
+  - A0b run 52558772864: 646 passed, 27 skipped, 1 warning. Artifact 18160571839.
+  - A0c run 52558772855: 646 passed, 27 skipped, 1 warning. Artifact 18160227454.
+  - Unit 04 run 52558772852: unit04 and point-in-time live-connectivity jobs SUCCESS. Artifacts: report 18160946330; connectivity evidence 18160791419.
+- Merge method: squash. Merge commit / new main HEAD: bb63c6489846c1233bc0c9cde648a4dccb6192ff.
+- The 27 optional live-market tests remain SKIPPED/UNVERIFIED. Connectivity is point-in-time only.
+- Test-only; no runtime/schema/migration/dependency/API/policy changes. Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
