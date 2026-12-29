@@ -73,3 +73,17 @@ A passing CI run on the current stack is necessary but not sufficient to close e
 - PR #35 is a narrow shared-writer integrity fix, not Unit 07/08 acceptance and not evidence of LIVE/SUPPORTED capability.
 - Main HEAD was verified after merge at `0803f73ef523bd55e6f88b2f8798bcf255730cd5`.
 
+
+
+## Latest verified change (2026-12-29) — PR #50
+
+- PR #50 merged by squash into main as adb241d0b7ae5de4bd1f32fdd31d27633006f16c; tested head 9b4e420c92836bfaccdfee0e0f559d62892b227f; base 476e067f7b6f301e587013e09b7833939fcf09bd.
+- Hardened Unit 07 metric input validation: non-integer depth limits are explicitly rejected. Added float/string invalid-input tests; no default band, slippage target or production threshold was introduced.
+- Exact-head A0a/A0b/A0c/Unit 04 all succeeded; A0a/A0b/A0c each reported 627 passed, 27 skipped, 1 warning. Point-in-time connectivity passed; skipped optional live-market tests remain unverified.
+- PR #47 also merged a test-only Unit 08 per-metric persistence isolation regression; exact-head A0a/A0b/A0c/Unit 04 all succeeded (625 passed, 27 skipped, 1 warning in deterministic regressions).
+- Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+## Next active work
+
+- Continue exact-head, test-backed work on Unit 07 historical integrity/read telemetry and Unit 08 liquidation replay/deduplication.
+- No public B01 API, no production freshness policy, no owner-controlled threshold, and no LIVE/SUPPORTED capability is enabled.
