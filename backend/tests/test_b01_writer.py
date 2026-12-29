@@ -484,3 +484,62 @@ def test_orderbook_writer_rolls_back_observation_and_levels_when_stream_state_wr
     assert writer_db.execute("SELECT COUNT(*) FROM orderbook_observations").fetchone()[0] == 0
     assert writer_db.execute("SELECT COUNT(*) FROM orderbook_observation_levels").fetchone()[0] == 0
     assert writer_db.execute("SELECT COUNT(*) FROM orderbook_stream_state").fetchone()[0] == 0
+
+
+def test_liquidation_provider_event_replay_is_rejected_across_connection_epochs(derivatives_writer_db):
+    writer = B01ObservationWriter(derivatives_writer_db)
+    common = dict(
+        market_id="market-1", source_id="binance", provider_event_id="provider-event-42",
+        dedupe_key="provider:market-1:provider-event-42",
+        source_event_ts="2026-12-27T00:00:00Z", side="LONG", amount="2.5",
+        amount_unit="CONTRACTS", dedupe_method_version="provider-id-v1",
+        profile_version="profile-v1", contract_version="b01-v1",
+    )
+    first_id = writer.write_liquidation(
+        **common, connection_epoch="epoch-before-reconnect",
+        received_at="2026-12-27T00:00:01Z",
+    )
+    with pytest.raises(B01WriteRejected, match="duplicate_observation_identity"):
+        writer.write_liquidation(
+            **common, connection_epoch="epoch-after-reconnect",
+            received_at="2026-12-27T00:00:02Z",
+        )
+
+    rows = derivatives_writer_db.execute(
+        "SELECT event_id,connection_epoch,provider_event_id FROM liquidation_events"
+    ).fetchall()
+    assert len(rows) == 1
+    assert tuple(rows[0]) == (first_id, "epoch-before-reconnect", "provider-event-42")
+
+
+def test_liquidation_provider_event_identity_is_scoped_to_market(derivatives_writer_db):
+    writer = B01ObservationWriter(derivatives_writer_db)
+    now = "2026-12-27T00:00:00.000Z"
+    derivatives_writer_db.execute(
+        """INSERT INTO markets(id,exchange_id,base_coin_id,quote_coin_id,symbol,market_type,created_at)
+           VALUES('market-2','binance','btc','usdt','BTC/USDT:USDT','swap',?)""",
+        (now,),
+    )
+    common = dict(
+        source_id="binance", provider_event_id="same-provider-id",
+        source_event_ts="2026-12-27T00:00:00Z", received_at="2026-12-27T00:00:01Z",
+        side="SHORT", amount="1", amount_unit="CONTRACTS",
+        dedupe_method_version="provider-id-v1", profile_version="profile-v1",
+        contract_version="b01-v1",
+    )
+    first_id = writer.write_liquidation(
+        **common, market_id="market-1", connection_epoch="epoch-1",
+        dedupe_key="provider:market-1:same-provider-id",
+    )
+    second_id = writer.write_liquidation(
+        **common, market_id="market-2", connection_epoch="epoch-1",
+        dedupe_key="provider:market-2:same-provider-id",
+    )
+
+    rows = derivatives_writer_db.execute(
+        "SELECT event_id,market_id,provider_event_id FROM liquidation_events ORDER BY market_id"
+    ).fetchall()
+    assert [tuple(row) for row in rows] == [
+        (first_id, "market-1", "same-provider-id"),
+        (second_id, "market-2", "same-provider-id"),
+    ]
