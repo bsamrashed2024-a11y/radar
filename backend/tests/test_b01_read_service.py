@@ -100,6 +100,7 @@ def test_latest_orderbook_requires_matching_stream_epoch_and_sequence(read_db):
 
 
 def test_derivative_reader_uses_allowlist_and_returns_raw_observation(read_db):
+    read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
     service = B01ReadService(read_db)
     assert service.latest_derivative(
         metric="funding", market_id="market-1", source_id="binance"
@@ -174,3 +175,31 @@ def test_mock_derivative_never_claims_verified_continuity(read_db):
         metric="funding", market_id="market-1", source_id="binance"
     )
     assert result["continuity_verified"] is False
+
+
+def test_orderbook_reader_rejects_non_spot_market(read_db):
+    _insert_book(read_db)
+    read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
+    with pytest.raises(B01ReadRejected, match="spot_market_required"):
+        B01ReadService(read_db).latest_orderbook(
+            market_id="market-1", source_id="binance"
+        )
+
+
+def test_derivative_reader_rejects_spot_market(read_db):
+    with pytest.raises(B01ReadRejected, match="derivatives_market_required"):
+        B01ReadService(read_db).latest_derivative(
+            metric="funding", market_id="market-1", source_id="binance"
+        )
+
+
+def test_readers_reject_cross_exchange_source_identity(read_db):
+    with pytest.raises(B01ReadRejected, match="market_source_exchange_mismatch"):
+        B01ReadService(read_db).latest_orderbook(
+            market_id="market-1", source_id="bybit"
+        )
+    read_db.execute("UPDATE markets SET market_type='swap' WHERE id='market-1'")
+    with pytest.raises(B01ReadRejected, match="market_source_exchange_mismatch"):
+        B01ReadService(read_db).latest_derivative(
+            metric="funding", market_id="market-1", source_id="bybit"
+        )
