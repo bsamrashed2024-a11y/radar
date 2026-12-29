@@ -73,3 +73,17 @@ A passing CI run on the current stack is necessary but not sufficient to close e
 - PR #35 is a narrow shared-writer integrity fix, not Unit 07/08 acceptance and not evidence of LIVE/SUPPORTED capability.
 - Main HEAD was verified after merge at `0803f73ef523bd55e6f88b2f8798bcf255730cd5`.
 
+
+
+## Latest verified change (2026-12-29) — PR #40
+
+- PR #40 merged by squash into main as `721f84f5010cc3f4e6e0e9acfeb11a92b27be5c6`; tested head `251d2c645ab74a66ab212cf2e7e99655b381d235`; base `3f4e4fcda5ea3b729d3773fa20807f878b3b926f`.
+- Added deterministic schema-006 forward-upgrade regression: migrations 007/008 preserve legacy data and composite primary keys, do not fabricate provenance for legacy rows, and replay idempotently.
+- Exact-head A0a/A0b/A0c/Unit 04 workflows all succeeded.
+- This is test-only evidence. Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+## Pending change — PR #39 internal read boundary
+
+- PR #39 currently adds a fail-closed internal B01 read service and deterministic tests. A0b/A0c/Unit 04 and deterministic regression passed on its current head; A0a remains pending.
+- It does not add a public API, freshness policy, production threshold, or LIVE/SUPPORTED claim.
+- PR #39 must be rebased onto latest main and all exact-head gates rerun before merge.
