@@ -408,3 +408,12 @@ These entries were present in the superseded open PR #55 but absent from the cur
 - Unit 08 traceability covers Binance USD-M funding, OI, global all-account long/short, sampled liquidation identity/replay, historical read boundaries and fail-closed leverage. Explicit gaps: dated/inverse coverage, other venues, full API/AI integration, and per-unit counts.
 - Aggregate PR #78 A0a evidence: run `52614030414`, 690 passed / 27 skipped / 1 warning; artifact `18183953869`. Do not attribute aggregate totals to either unit. 27 live skips remain UNVERIFIED.
 - No runtime, schema, migration, dependency, API, capability, freshness, threshold or production-policy change. Both units remain NOT ACCEPTED / NO-GO pending independent review and owner approval.
+
+
+## 2026-12-30 — PR #82 merged; limited-scope evidence workflow added
+
+- PR #82 (traceability reconciliation) merged to main: `5ad63f03cf50970559db766a2c70ecd9dc47d54c`.
+- A0a Governance Gate on exact PR #82 head `9eec6427694d8ece5f5c06c0e02e9031b745b5b8`: run `52619136888`, SUCCESS; job `governance-and-regression` ID `162828991718`.
+- New workflow: `.github/workflows/b01-acceptance.yml`; separate Unit 07 and Unit 08 test selections, each with an HTML artifact. Shared `test_b01_*.py` modules overlap and must be identified as shared evidence.
+- New PR exact-head run and report IDs: PENDING. Do not infer test counts before successful completion.
+- Owner-approved scope only. Independent reviewer sign-off remains PENDING; final acceptance remains NO-GO; live capability UNVERIFIED.
