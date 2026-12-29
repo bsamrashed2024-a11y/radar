@@ -187,3 +187,27 @@ The 27 optional live-market skips are not passes. The connectivity job is point-
 3. Unit 08: expand historical derivative reads/tests across funding, open-interest current/history, long-short and leverage; preserve raw semantics and NOT_STORED continuity where no per-observation continuity is persisted.
 4. Review ADR decision status before any schema/migration change. Do not introduce production thresholds without owner approval.
 5. Keep separate Unit 07/08 acceptance matrices and NO-GO status until all evidence gates pass.
+
+
+## 2026-12-29 — PR #60 merged (order-book level structural integrity + derivative history coverage)
+
+- Base before merge: main @ 87205ebe285e56cf51bb1989aa86a37633afae43.
+- PR #60 tested exact head: ba682dca9d6904a5a074882b1702c53e522dc77b.
+- Changed files: backend/radar/b01/read_service.py and backend/tests/test_b01_read_service.py.
+- Unit 07: read boundary now checks that persisted levels contain both sides, contiguous indexes, finite positive decimal prices/quantities, strict BID/ASK ordering, exact best-level agreement with the observation header, and a non-crossed best quote. Structurally inconsistent levels are hidden for both historical and latest reads. The check is structural only; no depth/completeness/freshness threshold was added.
+- Unit 08: historical read tests cover open-interest current/history, long-short and leverage, retaining raw fields and NOT_STORED continuity without borrowing mutable stream state.
+- Exact-head CI (all SUCCESS):
+  - A0a run 52557774762: PR regression 641 passed, 27 skipped, 1 warning; retrospective baseline 637 passed, 27 skipped, 1 warning; D6 PASS. Artifacts: regression 18158903719; baseline 18160915788.
+  - A0b run 52557774773: 641 passed, 27 skipped, 1 warning. Artifact 18159547798.
+  - A0c run 52557774817: 641 passed, 27 skipped, 1 warning. Artifact 18159454721.
+  - Unit 04 run 52557774720: unit04 and point-in-time live-connectivity jobs SUCCESS. Artifacts: report 18160386496; connectivity evidence 18158893656.
+- Merge method: squash. Merge commit / new main HEAD: 0acbbd34c0864d2c7807b41bcbc72518f98ae103.
+- The 27 optional live-market tests remain SKIPPED/UNVERIFIED. Point-in-time connectivity does not establish continuous operation or venue support.
+- No schema, migration, dependency, public API, production threshold or capability-status change. Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+### Next implementation checkpoint
+
+1. Continue from main @ 0acbbd34c0864d2c7807b41bcbc72518f98ae103.
+2. Unit 07: add tests for multi-level ordering, non-contiguous indexes, invalid decimal strings, crossed header quotes, and ensure latest/historical contracts report structural integrity separately from stream integrity.
+3. Unit 08: review historical derivative query ordering and identity/metric separation across all observation families; test duplicate/replay and market-contract metadata isolation.
+4. Preserve owner-controlled thresholds and separate Unit 07/08 acceptance matrices. No production eligibility or LIVE/SUPPORTED claims until their own gates pass.
