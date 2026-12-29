@@ -1,10 +1,10 @@
 # B01 — Units 07 + 08 implementation status
 
-**Latest verified main:** `0803f73ef523bd55e6f88b2f8798bcf255730cd5` (PR #35 squash merge).
+**Latest verified main:** `94b31801ca1cee29b7593b40af94850d0b37b512` (PR #37 squash merge; documentation-only reconciliation).
 **Earlier implementation baseline:** `f1c221288e8c66508e69558bdebf959021e66d46`.
 **Prior merged PRs:** #24 (SQLite observation foundation), #25 (Binance Spot depth fixture profile)
 **Current implementation stack:** #28–#29 (combined writer/adapter hardening and Binance Spot + USD-M fixture adapters; PR #29 is a retry/integration PR over the reviewed #28 head), #30 (funding-kind and leverage-observation schema semantics), #33 (explicit liquidity depth bands), #34 (writer positive-metric validation and transaction rollback regression), #35 (explicit UTC timestamp validation).
-**Status:** BUILD IN PROGRESS — Units 07 and 08 remain NO-GO. PRs #34 and #35 are merged; see [B01 execution ledger](B01-EXECUTION-LEDGER.md) for exact SHAs and CI run IDs.
+**Status:** BUILD IN PROGRESS — Units 07 and 08 remain NO-GO. PRs #34, #35 and #37 are merged; see [B01 execution ledger](B01-EXECUTION-LEDGER.md) for exact SHAs and CI run IDs.
 **Policy:** BASELINE-MASTER-LOCKED + ADDITIVE ONLY; FREE-FIRST.
 
 ## Delivered in merged baseline

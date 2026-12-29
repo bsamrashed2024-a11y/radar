@@ -93,3 +93,23 @@ The 27 optional live-market skips are not passes. The connectivity job is point-
 3. Implement and test the remaining repository/read boundary, migration-upgrade/replay/idempotency, and separately scoped Unit 07/08 acceptance evidence.
 4. Do not claim LIVE/SUPPORTED or close either unit without its own acceptance record and independent evidence.
 
+
+
+## 2026-12-29 — PR #37 merged (B01 governance reconciliation)
+
+- Base: `main @ 0803f73ef523bd55e6f88b2f8798bcf255730cd5`.
+- PR #37: `docs(B01): reconcile status and approval ledger after PR #35`.
+- Branch head tested: `2d6cf8c996509af71b6bd7c711b8ba2350b64027`.
+- Changed files: `docs/adr/ADR-0002-b01-liquidity-derivatives-decisions.md`, `docs/units/B01-EXECUTION-LEDGER.md`, `docs/units/B01-IMPLEMENTATION-STATUS.md` (3 files; 65 additions, 6 deletions).
+- Exact-head A0a Governance Gate run `52541729175`: SUCCESS; D6 and complete deterministic backend regression completed successfully. Regression and baseline HTML artifacts were uploaded and retained (run artifacts `18152633717` and `18152498014`).
+- Merge method: squash. Merge commit / new main HEAD: `94b31801ca1cee29b7593b40af94850d0b37b512`.
+- Scope: documentation-only; no runtime, schema, migration, dependency or capability change.
+- Approval boundary: staged BUILD-first direction and selected design clarifications in ADR §13.4–§13.5 are approved for implementation planning only. Unselected BUILD decisions remain blocked; unresolved LIVE decisions remain fail-closed. No production numeric freshness/depth/slippage/retention/resync/clock/request limits are approved.
+- Unit 07 and Unit 08 remain BUILD IN PROGRESS / NO-GO. No LIVE/SUPPORTED capability is inferred.
+
+### Next implementation checkpoint
+
+1. Start from `main @ 94b31801ca1cee29b7593b40af94850d0b37b512`.
+2. Continue deterministic repository/read-boundary and migration-upgrade/replay/idempotency work without inventing owner-controlled thresholds.
+3. Preserve separate Unit 07 and Unit 08 acceptance evidence; do not expose stale, unsynchronized or semantically incomplete observations as current.
+4. Record exact-head CI, test artifacts, review outcome and merge SHA for every subsequent change.
