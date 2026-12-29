@@ -223,7 +223,10 @@ async def test_okx_spot_websocket_skips_subscribe_ack_and_sends_books_subscripti
             ]
 
         async def send(self, raw):
-            sent.append(json.loads(raw))
+            try:
+                sent.append(json.loads(raw))
+            except json.JSONDecodeError:
+                sent.append(raw)
 
         async def recv(self):
             if self.messages:
