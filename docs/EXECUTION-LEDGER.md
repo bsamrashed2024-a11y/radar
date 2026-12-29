@@ -209,3 +209,13 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Shared B01 tests overlap between selected commands; do not add the counts.
 - A0a 52622767581, A0b 52622767603, A0c 52622767540 and Unit 04 52622767558 all SUCCESS on exact evidence head 0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a.
 - Independent read-only review attestation is owner-supplied and recorded in both acceptance records. Live remains UNVERIFIED — NOT CLAIMED. No LIVE/SUPPORTED/CONTINUOUS claim or excluded capability is approved.
+
+## 2026-12-30 — B04 specification preparation (Units 11 and 12)
+
+- Branch: spec/b04-schools-strategies.
+- Added docs/units/11-analysis-schools.md and docs/units/12-strategies.md.
+- Unit 11 draft defines 50 versioned method families with evidence lineage, conflict/correlation handling and disabled states for unsupported inputs.
+- Unit 12 draft defines 12 versioned strategy templates with mandatory entry/exit/stop/cost/risk contracts; no execution, leverage or private account access.
+- Both remain DRAFT / NOT IMPLEMENTED. Unit 11 runtime depends on accepted Units 10 and 13; Unit 12 depends on accepted Units 10, 11 and 13. Risk/cost thresholds remain OWNER_DECISION_REQUIRED.
+- No runtime code, schema, migration, dependency, API, connector, paid service or production claim changed.
+- This entry records specification preparation only; no acceptance or merge is claimed.
