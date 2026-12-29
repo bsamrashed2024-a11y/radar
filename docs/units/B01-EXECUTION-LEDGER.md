@@ -227,3 +227,34 @@ The 27 optional live-market skips are not passes. The connectivity job is point-
 - Merge method: squash. Merge commit / new main HEAD: bb63c6489846c1233bc0c9cde648a4dccb6192ff.
 - The 27 optional live-market tests remain SKIPPED/UNVERIFIED. Connectivity is point-in-time only.
 - Test-only; no runtime/schema/migration/dependency/API/policy changes. Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
+
+
+## 2026-12-29 — PR #63 merged (PR #62 evidence ledger)
+
+- Base before merge: main @ bb63c6489846c1233bc0c9cde648a4dccb6192ff.
+- PR #63 documentation-only reconciliation records PR #62 exact-head tests and artifacts.
+- Exact-head A0a Governance Gate run 52559541981: SUCCESS; PR and baseline regressions each 646 passed, 27 skipped, 1 warning; D6 PASS. Artifacts: regression 18160317885; baseline 18159274226.
+- Merge method: squash. Merge commit: 0acbfabb961f721556e158fcc3ccd80903e36388.
+- No runtime/schema/migration/dependency/API/policy changes.
+
+## 2026-12-29 — PR #64 merged (historical derivative metric identity isolation)
+
+- Base before merge: main @ bb63c6489846c1233bc0c9cde648a4dccb6192ff.
+- Tested exact PR head: dc8e227a0ed8dfa1b8992ba63022b8395d533848.
+- Changed files: backend/radar/b01/read_service.py and backend/tests/test_b01_read_service.py.
+- Historical derivative reads now enforce the sequence identity prefix for open-interest current versus history. A historical observation from the other family is rejected with historical_derivative_metric_identity_mismatch; matching family reads preserve raw values. No continuity inference is introduced.
+- Exact-head CI (all SUCCESS):
+  - A0a run 52559665563: PR regression 647 passed, 27 skipped, 1 warning; retrospective baseline 646 passed, 27 skipped, 1 warning; D6 PASS. Artifacts: regression 18160627539; baseline 18162140328.
+  - A0b run 52559665567: 647 passed, 27 skipped, 1 warning. Artifact 18160224942.
+  - A0c run 52559665515: 647 passed, 27 skipped, 1 warning. Artifact 18162350567.
+  - Unit 04 run 52559665585: unit04 and point-in-time live-connectivity jobs SUCCESS. Artifacts: report 18160563846; connectivity evidence 18160903212.
+- Merge method: squash. Merge commit / new main HEAD: 6cf521dd7ecbb6d0a7faea8c81699c1284b38485.
+- The 27 optional live-market tests remain SKIPPED/UNVERIFIED. Point-in-time connectivity is not continuous-service evidence.
+- No schema, migration, dependency, public API, owner threshold or capability-status changes. Unit 08 remains BUILD IN PROGRESS / NO-GO.
+
+### Next implementation checkpoint
+
+1. Continue from main @ 6cf521dd7ecbb6d0a7faea8c81699c1284b38485.
+2. Unit 07: review multi-level structural validation against the venue normalization contract, then complete writer/read transaction and migration-upgrade regression evidence.
+3. Unit 08: audit historical read coverage, event replay/deduplication, raw-unit and contract identity isolation; keep non-comparable values unaggregated.
+4. Maintain separate Unit 07/08 acceptance matrices and do not close either unit on CI alone.
