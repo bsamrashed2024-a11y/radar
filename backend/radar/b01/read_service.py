@@ -188,6 +188,28 @@ class B01ReadService:
         result["read_contract_version"] = self.CONTRACT_VERSION
         return result
 
+    @staticmethod
+    def _liquidation_event_structure_valid(event: dict[str, Any]) -> bool:
+        """Check raw event fields before exposing event-level integrity eligibility."""
+        if event.get("side") not in {"LONG", "SHORT"}:
+            return False
+        if event.get("amount_unit") not in {
+            "USD", "CONTRACTS", "BASE_ASSET", "QUOTE_ASSET", "OTHER"
+        }:
+            return False
+        try:
+            amount = Decimal(str(event.get("amount_decimal")))
+            if not amount.is_finite() or amount <= 0:
+                return False
+            price_raw = event.get("price_decimal")
+            if price_raw is not None:
+                price = Decimal(str(price_raw))
+                if not price.is_finite() or price <= 0:
+                    return False
+        except (InvalidOperation, TypeError, ValueError):
+            return False
+        return event.get("data_state") in {"LIVE", "DELAYED", "PARTIAL"}
+
     def historical_liquidation(
         self, *, event_id: str, market_id: str, source_id: str
     ) -> dict[str, Any] | None:
@@ -212,7 +234,9 @@ class B01ReadService:
         result = dict(row)
         result["historical_integrity_status"] = result["integrity_status"]
         result["event_integrity_eligible"] = (
-            result["integrity_status"] == "SYNCED" and result["origin"] == "LIVE"
+            result["integrity_status"] == "SYNCED"
+            and result["origin"] == "LIVE"
+            and self._liquidation_event_structure_valid(result)
         )
         result["current_stream_state_applied"] = False
         result["origin_eligible"] = result["origin"] == "LIVE"
