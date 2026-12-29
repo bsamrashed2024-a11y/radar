@@ -1,7 +1,7 @@
 # Unit 08 — Derivatives and Independent Leverage Engine
 **Batch:** B01 (implemented together with Unit 07)  
 **Specification baseline:** `main @ d56a69c09da86458c6a949228a31956fb8b334d7`  
-**Status:** `SPECIFICATION DRAFT — NOT IMPLEMENTED — NO-GO`  
+**Status:** `IMPLEMENTATION IN PROGRESS — LIMITED-SCOPE CANDIDATE — NOT ACCEPTED / NO-GO`  
 **Governance:** `BASELINE-MASTER-LOCKED + ADDITIVE ONLY`
 
 ## 1. Purpose
@@ -209,3 +209,26 @@ Append exact tested SHA, commands, pass/fail/skip counts, CI run IDs/links, arti
 - Forward-only migration 007+ may add explicit semantic/provenance columns only after the migration ADR is approved. Migrations 001–006 remain immutable.
 - Rows created before migration 007 default to `integrity_status=LEGACY_UNVERIFIED`; do not fabricate source_id, event ID, sequence, epoch, contract size, funding population or settlement semantics. Preserve `origin=ADAPTER_REQUIRED` until verified provenance is available.
 - Snapshot/history storage, retention, and reuse of summary tables remain owner decisions. No guessed retention policy or unbounded writes.
+
+
+## 14. Current implementation reconciliation — limited-scope candidate (2026-12-29)
+
+The implementation includes a Binance USD-M fixture adapter and internal read/write boundaries. This is not full Unit 08 acceptance and does not establish a live or continuously operating derivatives service.
+
+### Candidate scope
+
+- Venue: Binance USD-M only; registry state `READY_FOR_TEST`, not `SUPPORTED`.
+- Funding: settled historical funding observations only. Predicted funding is not supported; unknown interval/convention remains unknown and no annualization is inferred.
+- Open interest: preserve the raw provider value and raw unit. Where the endpoint does not establish a native unit, retain `OTHER`; do not convert to base/quote/USD without verified contract metadata and valid same-contract/same-venue price lineage.
+- Long/short: global all-account population only, explicitly identified. Do not combine with top-trader, positions or other population definitions.
+- Liquidations: Binance public stream samples the largest liquidation order per symbol per 1000 ms interval. This is partial sampled evidence, not a complete event tape or total liquidation volume.
+- Other nine derivatives venues remain `ADAPTER_REQUIRED`.
+
+### Explicit exclusions and fail-closed rules
+
+- Dated futures/inverse contracts are not included in this candidate scope unless their market identity, expiry, contract type, multiplier and settlement semantics are separately evidenced.
+- Venue-reported leverage is not available in the current B01 scope. Computed leverage, liquidation price and liquidation-risk estimates are disabled; no denominator, maintenance tier or formula is invented.
+- No cross-contract OI conversion, cross-population long/short aggregation, annualized funding, complete liquidation totals or predicted funding claim is made.
+- No production scheduler, automatic retry policy, freshness limit, continuity claim, public API or Radar AI tool is enabled.
+- The 27 optional live-market tests remain skipped/unverified; point-in-time connectivity does not prove continuous derivatives collection.
+- Unit 08 remains NO-GO until §10 requirements are traced to exact tests and implementation, unresolved semantics are explicitly excluded, and a separate limited-scope acceptance record is approved.
