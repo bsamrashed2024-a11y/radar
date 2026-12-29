@@ -121,7 +121,7 @@ class B01ReadService:
         if sequence_prefix is not None:
             sql += " AND sequence_id LIKE ?"
             params += (sequence_prefix,)
-        sql += " ORDER BY as_of DESC, received_at DESC, observation_id DESC LIMIT 1"
+        sql += " ORDER BY (source_ts IS NULL) ASC, source_ts DESC, as_of DESC, received_at DESC, observation_id DESC LIMIT 1"
         row = self.conn.execute(sql, params).fetchone()
         if row is None:
             return None
