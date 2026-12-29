@@ -258,3 +258,15 @@ The 27 optional live-market skips are not passes. The connectivity job is point-
 2. Unit 07: review multi-level structural validation against the venue normalization contract, then complete writer/read transaction and migration-upgrade regression evidence.
 3. Unit 08: audit historical read coverage, event replay/deduplication, raw-unit and contract identity isolation; keep non-comparable values unaggregated.
 4. Maintain separate Unit 07/08 acceptance matrices and do not close either unit on CI alone.
+
+
+## 2026-12-29 — PR #66 merged (order-book stream-state transaction atomicity)
+
+- Base before merge: main @ 29f332e53355969101e477f0f2bd3b09c38a224d.
+- Tested exact PR head: 7f0d8316fe33826dac1ac92782d86668ab9e927f.
+- Changed file: backend/tests/test_b01_writer.py (test-only; 26 additions).
+- Added deterministic failure injection at the final orderbook_stream_state insert, after observation header and depth-level writes. The test asserts the IntegrityError and verifies that orderbook_observations, orderbook_observation_levels and orderbook_stream_state all remain empty, proving transaction rollback across all three writes.
+- Exact-head CI (all SUCCESS): A0a run 52605376827 (D6 guard and isolated positive/negative fixtures passed; retrospective main baseline and complete deterministic PR regression completed; artifacts: regression 18180057354 and baseline 18178724349); A0b run 52605376715 SUCCESS; A0c run 52605376773 SUCCESS; Unit 04 run 52605376763 SUCCESS (unit04 and point-in-time live-connectivity jobs).
+- All five exact-head check runs completed successfully. The 27 optional live-market tests remain SKIPPED/UNVERIFIED; point-in-time connectivity is not continuous-service evidence.
+- Merge method: squash. Merge commit / verified main HEAD: f5e0c9230ba2d189a0df59220bbcc712d12bda24.
+- Test-only; no runtime, schema, migration, dependency, API, threshold, or capability-status changes. Units 07 and 08 remain BUILD IN PROGRESS / NO-GO.
