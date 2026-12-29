@@ -308,3 +308,16 @@ The 27 optional live-market skips are not passes. The connectivity job is point-
 - All five exact-head check runs completed SUCCESS. Point-in-time connectivity is not continuous-service evidence; optional live-market skips are not passes.
 - Merge method: squash. Merge commit / verified main HEAD: 4647403e6ae44044388ef0799d97cdc0a5704ba0.
 - Additive read-service/test change only; no schema, migration, dependency, public HTTP route, threshold, freshness or capability-status changes. Unit 08 remains BUILD IN PROGRESS / NO-GO.
+
+
+## 2026-12-29 — PR #74 merged (liquidation read structural integrity)
+
+- Base before merge: main @ a40cf05c302b5a2332a4cad15a962ee5c4458901.
+- Tested exact PR head: 755fc4222744cec29cc91e4f41cb440c7d61cd09.
+- Changed files: backend/radar/b01/read_service.py and backend/tests/test_b01_read_service.py.
+- Historical liquidation event eligibility now also requires structurally valid raw side, amount/unit, optional price and supported data state. Malformed raw values remain visible for diagnosis but cannot be marked event-integrity eligible.
+- Added deterministic read-side regressions for NaN/zero amounts and infinite price. No freshness, stream-completeness or production eligibility is inferred.
+- Exact-head CI: A0a run 52609736643 SUCCESS (D6 guard, isolated fixtures, governance checks, retrospective baseline and full deterministic backend regression; artifacts: regression 18183081441, baseline 18182701311); A0b run 52609736629 SUCCESS; A0c run 52609736738 SUCCESS; Unit 04 run 52609736620 SUCCESS (unit04 and point-in-time live-connectivity jobs).
+- All five exact-head check runs completed SUCCESS. Point-in-time connectivity is not continuous-service evidence; optional live-market skips are not passes.
+- Merge method: squash. Merge commit / verified main HEAD: 5c03c864500319b071e399d9f0d30f426f565039.
+- Additive read validation and tests only; no schema, migration, dependency, API, threshold, freshness policy or capability-status changes. Unit 08 remains BUILD IN PROGRESS / NO-GO.

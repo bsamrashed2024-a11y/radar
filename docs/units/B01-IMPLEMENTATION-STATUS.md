@@ -202,3 +202,17 @@ A passing CI run on the current stack is necessary but not sufficient to close e
 - Unit 07: complete the remaining adapter normalization contract and venue-by-venue evidence. Binance Spot remains the only implemented depth adapter; other venues remain fail-closed / ADAPTER_REQUIRED.
 - Unit 08: continue contract/raw-unit/comparability validation and the independent acceptance matrix; exact liquidation read boundary is now present, but it does not prove event-stream continuity or production readiness.
 - Preserve owner decisions for freshness, retention, conversion and continuity; do not invent thresholds or broaden capability claims.
+
+
+## Latest verified change (2026-12-29) — PR #74
+
+- PR #74 merged by squash into main as 5c03c864500319b071e399d9f0d30f426f565039; tested exact head 755fc4222744cec29cc91e4f41cb440c7d61cd09; base a40cf05c302b5a2332a4cad15a962ee5c4458901.
+- Historical liquidation read eligibility now validates side, amount/unit, optional price and data state in addition to stored SYNCED status and LIVE origin. Malformed raw values are retained for diagnosis but fail event-integrity eligibility.
+- Added malformed amount/price regressions. Exact-head A0a/A0b/A0c/Unit 04 all succeeded; A0a D6 and full deterministic regression succeeded (artifacts: 18183081441 and 18182701311).
+- No schema/migration/dependency/API/threshold/freshness/capability-status changes. Unit 08 remains BUILD IN PROGRESS / NO-GO.
+
+## Next active work
+
+- Unit 07: complete the remaining adapter normalization contract and venue-by-venue evidence; Binance Spot remains the only implemented depth adapter, with other venues fail-closed.
+- Unit 08: continue raw-unit/contract/comparability and market identity checks, then build the separate acceptance matrix. Historical liquidation reads now validate raw structure but still do not establish stream completeness, freshness or production readiness.
+- Keep owner-controlled freshness, retention, conversion and continuity policies unresolved until supported by evidence and explicit approval.
