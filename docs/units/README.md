@@ -196,3 +196,10 @@ Read the separate evidence dockets:
 - [B01 append-only execution ledger](B01-EXECUTION-LEDGER.md)
 - [B01 implementation status](B01-IMPLEMENTATION-STATUS.md)
 - [ADR-0002 decisions and scope boundary](../adr/ADR-0002-b01-liquidity-derivatives-decisions.md)
+
+## B05 specification preparation — Unit 09
+
+- Draft specification added: [Unit 09 — On-Chain Flows and Whale Intelligence](09-onchain-whales.md).
+- The draft separates observed chain events from inferred attribution and intent, defines finality/reorg and duplicate/bridge controls, and prohibits whale labels until thresholds and valuation policies are owner-approved.
+- Unit 09 remains DRAFT / NOT IMPLEMENTED. First-wave chain/provider coverage, free-tier limits, attribution, thresholds and retention are not yet approved.
+- The official B05 pairing with Unit 20 remains unchanged.
