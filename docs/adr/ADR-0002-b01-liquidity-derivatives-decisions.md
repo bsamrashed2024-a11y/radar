@@ -175,7 +175,7 @@ The owner must explicitly approve or amend every decision ID. Approval should re
 - whether the decision is `BUILD`, `LIVE` or `BOTH`;
 - any deferred conditions and the fail-closed behavior that remains.
 
-**Current approval state:** all `U07-OD-01..08`, `U08-OD-01..09` and `B01-OD-01..08` remain `PROPOSED / OWNER_DECISION_REQUIRED`.
+**Current approval state (reconciled with §13):** the explicit staged BUILD-first direction and the design selections enumerated in §13.5 are approved for implementation planning only. Every unselected decision ID in `U07-OD-01..08`, `U08-OD-01..09` and `B01-OD-01..08` remains `PROPOSED / OWNER_DECISION_REQUIRED`; in particular, no production numeric freshness, depth, slippage, rounding, retention, continuity, resync, clock-skew, request/concurrency budget or capability-revalidation value is approved by this ADR. The blanket wording in this section must be read subject to the limited approvals expressly listed in §13.4–§13.5.
 
 No B01 implementation PR may start until all `BUILD` decisions are approved and the remaining `LIVE` decisions are either approved or explicitly isolated behind fail-closed gates. No production `LIVE`/continuity claim may be made until all relevant `LIVE` decisions and evidence requirements are satisfied.
 
