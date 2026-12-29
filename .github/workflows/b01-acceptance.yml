@@ -42,6 +42,7 @@ jobs:
           PYTEST_ASYNCIO_DEFAULT_FIXTURE_LOOP_SCOPE: function
         run: >
           pytest
+          -o asyncio_default_fixture_loop_scope=function
           tests/test_b01_contracts.py
           tests/test_b01_metrics.py
           tests/test_b01_writer.py
