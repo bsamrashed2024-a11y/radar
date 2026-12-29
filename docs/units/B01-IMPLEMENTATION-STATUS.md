@@ -250,3 +250,14 @@ A passing CI run on the current stack is necessary but not sufficient to close e
 - No public API, Radar AI tool, production scheduler, automatic retry/resync budget or continuous collection is enabled.
 - The 27 optional live-market skips are not passes. Point-in-time connectivity is not continuous-service evidence.
 - Acceptance remains blocked on the unit-specific §11/§10 traceability review, owner decision record, migration and contract checks, per-test-family counts, evidence links, and separate signed acceptance records.
+
+
+## 2026-12-30 — limited-scope traceability review
+
+The owner-directed limited-scope route has been carried into detailed evidence mapping; this is not a final acceptance signature.
+
+- Unit 07: Binance/Bybit/OKX SPOT fixture profile tests, shared order-book contracts/metrics, writer/read isolation, bounded Binance collector buffer and migration evidence are mapped in `07-ACCEPTANCE-RECORD.md`. Spoofing heuristics, production freshness/continuity/resync, public API and AI context are excluded or unproven.
+- Unit 08: Binance USD-M funding/OI/long-short/liquidation semantics, replay identity, historical reads and disabled leverage behavior are mapped in `08-ACCEPTANCE-RECORD.md`. Dated/inverse contracts, other venue adapters, public API and AI context are excluded or unproven.
+- PR #78 exact-head aggregate A0a evidence remains 690 passed / 27 skipped / 1 warning (run `52614030414`, artifact `18183953869`). This is not a per-unit count. Per-unit counts remain OPEN; skipped live tests are UNVERIFIED.
+- The global execution ledger now describes these implemented limited candidates rather than calling them unimplemented, while keeping acceptance and LIVE states unverified.
+- **Status unchanged: BUILD IN PROGRESS / NO-GO for both units.** Independent reviewer sign-off and explicit owner acceptance are still required.
