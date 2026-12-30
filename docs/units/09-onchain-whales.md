@@ -2,7 +2,7 @@
 
 **Batch:** B05 (paired with Unit 20 — Radar Memory / Meme Intelligence)  
 **Specification:** DRAFT BASELINE — SOURCE COVERAGE UNVERIFIED  
-**Implementation:** NOT STARTED  
+**Implementation:** PROVIDER-NEUTRAL TEST CONTRACTS ONLY; PRODUCTION ADAPTERS NOT STARTED  
 **Governance:** BASELINE-MASTER-LOCKED + ADDITIVE ONLY / FREE-FIRST STUDENT MODE
 
 ## 1. Purpose
@@ -87,3 +87,12 @@ Unit 09 remains PENDING until each enabled chain/provider pair has independent e
 ## Provider readiness register
 
 See [Unit 09 Provider and Chain Readiness Register](09-provider-readiness.md). The register is a decision/evidence template only; no chain or provider is selected or approved.
+
+
+## Preparatory implementation — raw identity and replay contract
+
+- Added provider-neutral, no-I/O contracts in backend/radar/b05/onchain.py for chain-scoped event identity, raw native-unit transfer observations, explicit finality states and idempotent replay classification.
+- Event locator is opaque and must be canonicalized by a future chain adapter; no EVM/UTXO/account-chain event-index assumption is made.
+- Block hash is excluded from stable event identity so reorg/provider corrections can be represented as append-only revisions; conflicting payload fingerprints are returned as CONFLICT and are never silently overwritten.
+- No wallet attribution, USD valuation, WHALE label, provider, chain capability, database migration, API, secret, network I/O, new dependency or production adapter is included.
+- Dedicated deterministic TEST_FIXTURE workflow: B05 run 52781111926 SUCCESS; artifact 18251709574. This is preparatory contract evidence only, not Unit 09 acceptance.

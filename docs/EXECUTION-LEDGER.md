@@ -369,3 +369,11 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - First chain/network, asset standards, provider, finality, attribution, thresholds and retention remain OWNER_DECISION_REQUIRED or UNTESTED. No chain/provider has been selected or represented as supported.
 - Unit 09 remains NOT READY / NOT ACCEPTED. Only provider-neutral contracts and deterministic TEST_FIXTURE preparation are permitted. No adapter, migration, paid endpoint, key, WHALE label or production coverage claim is authorized.
 - Follow-up technical review comment on exact head 4d495d50d2e9df6b8fff42191cf88608453684a5: review ID 6562417704, COMMENT ONLY / NOT APPROVAL.
+
+
+## 2026-12-30 — Unit 09 provider-neutral contract preparation
+
+- Added backend/radar/b05/onchain.py and its package initializer: deterministic chain-scoped event identity, raw native-unit transfer contract, explicit finality enum and replay NEW/DUPLICATE/CONFLICT classification. No I/O or provider-specific assumptions.
+- Added backend/tests/test_unit_09_onchain.py and .github/workflows/b05-onchain.yml. Dedicated B05 run 52781111926 completed SUCCESS; artifact 18251709574.
+- Reorg-safe identity excludes block hash; changed payload under the same event identity is classified CONFLICT, never overwritten. No attribution, USD valuation, WHALE label, database, API, migration, secret, new dependency or network call is included.
+- Updated Unit 09 acceptance docket. The implementation is preparatory only; Unit 09 remains NOT READY / NOT ACCEPTED pending first-chain/provider and owner policy decisions. No production capability is claimed.
