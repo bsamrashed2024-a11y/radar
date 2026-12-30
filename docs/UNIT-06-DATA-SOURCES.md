@@ -119,6 +119,7 @@ Provider references:
 - Gold API is keyless for current-price endpoints; no secret or paid API is required. The browser never receives provider credentials. The five symbols are requested concurrently, remaining below the documented six-request-per-second rate limit under a single refresh.
 - Gold API display data is a presentation feed. It is not silently merged into the MetalCharts/EIA/FRED/Yahoo ingestion records, is not an official exchange benchmark, and must not be substituted for futures or local dealer prices.
 - Deterministic tests cover symbol/currency/price/timestamp validation, stale rejection and HTTP response behavior. Static CI alone does not prove provider reachability or quote accuracy.
+- The browser schedules a freshness-boundary refresh for every rendered quote and hides/replaces it when its provider timestamp exceeds the applicable 90-second API or six-minute snapshot limit; it does not leave an expired card visible until the next five-minute polling interval. The Unit 06 Playwright gate advances the browser clock to verify the 90-second API expiry behavior.
 
 
 ## M-01 — independent external-market provenance gate
