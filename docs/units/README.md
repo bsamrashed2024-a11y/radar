@@ -216,3 +216,18 @@ Read the separate evidence dockets:
 
 
 - Final B02 acceptance docket creation recorded on branch head `c444bf4ad99231ad7f887c543518a97b2d55a440`. Per-unit records explicitly remain NOT ACCEPTED pending independent review and a fresh CI run on the final head.
+
+
+## 2026-12-30 — B03 draft specification entry
+
+- [Unit 15 — News Intelligence](15-news-intelligence.md): source attribution, deduplication, entity relevance and correction/retraction history.
+- [Unit 16 — Macroeconomics](16-macroeconomics.md): official/free sources, unit/frequency contracts and vintage-safe point-in-time data.
+- [Unit 17 — Events and Geopolitics](17-events-geopolitics.md): evidence-graded event states and strict separation of facts from impact hypotheses.
+- These are draft specifications only, not approved implementation baselines. No paid source or unverified causal/impact claim is authorized.
+
+
+## B03 shared contract — Units 15, 16 and 17
+
+- [B03 Shared Evidence, Event and Time Contract](B03-SHARED-EVIDENCE-CONTRACT.md) defines the common source envelope, typed entity links, UTC time semantics, independent-source deduplication, append-only corrections and point-in-time reconstruction.
+- B03 execution order follows the approved delivery map: B03 (15–17) precedes B04 (11–12). B04 remains downstream and must not be treated as the next implementation package until B03 has passed its own gates.
+- All three B03 unit specifications remain drafts; source candidates are not connected adapters and no unit is accepted.
