@@ -70,7 +70,7 @@ jobs:
           grep -q "api/v1/markets/metals/spot/" frontend/js/metals.js
           grep -q "REFRESH_MS = 300_000" frontend/js/metals.js
           grep -q "API_MAX_AGE_MS = 90_000" frontend/js/metals.js
-          grep -q "SNAPSHOT_MAX_AGE_MS = 900_000" frontend/js/metals.js
+          grep -q "SNAPSHOT_MAX_AGE_MS = 360_000" frontend/js/metals.js
           grep -q "data/metals.json" frontend/js/metals.js
           grep -q "https://gold-api.com" frontend/js/views/home.js
           ! grep -q "الفورية" frontend/js/views/home.js
@@ -113,7 +113,7 @@ jobs:
               "source_id": "gold_api",
               "generated_at": now,
               "update_interval_seconds": 300,
-              "max_age_seconds": 900,
+              "max_age_seconds": 360,
               "quotes": {
                   symbol: {
                       "symbol": symbol, "currency": "USD", "price": 1234.56,
@@ -140,8 +140,170 @@ jobs:
               assert page.locator("#metals-grid").get_attribute("aria-live") is None
               assert page.get_by_text("تحديث مجدول عبر GitHub · 5 من 5").count() == 1
               assert "لقطة مجدولة" in page.locator("#metals-grid .metal-tile").first.inner_text()
+              assert "عمر البيانات" in page.locator("#metals-grid .metal-tile").first.inner_text()
               assert not errors, errors
               browser.close()
+          PY
+
+
+      - name: Verify provider quotes disappear at the 90-second freshness boundary
+        run: |
+          uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8000/health >/dev/null; then break; fi
+            sleep 1
+          done
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from datetime import datetime, timezone
+          import json
+
+          now = datetime.now(timezone.utc)
+          stamp = now.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+          errors = []
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page(service_workers="block")
+              page.clock.install(time=now)
+              page.on("pageerror", lambda error: errors.append(str(error)))
+              def provider(route):
+                  symbol = route.request.url.rsplit("/", 1)[-1]
+                  route.fulfill(status=200, content_type="application/json", body=json.dumps({
+                      "symbol": symbol, "currency": "USD", "price": 1234.56,
+                      "updatedAt": stamp, "source_id": "gold_api",
+                  }))
+              page.route("**/api/v1/markets/metals/spot/**", provider)
+              page.route("**/data/metals.json", lambda route: route.fulfill(status=404, body="not found"))
+              page.goto("http://127.0.0.1:8000/#/home", wait_until="networkidle")
+              page.wait_for_function(
+                  "() => document.querySelector('#metals-status')?.textContent === 'الأسعار محدثة من المصدر'"
+              )
+              assert page.locator("#metals-grid .metal-tile.api-delivery").count() == 5
+              page.clock.fast_forward(91_000)
+              page.wait_for_function(
+                  "() => [...document.querySelectorAll('#metals-grid .metal-tile')].length === 5 && "
+                  "[...document.querySelectorAll('#metals-grid .metal-tile')].every(x => "
+                  "x.innerText.includes('السعر قديم — مخفي'))"
+              )
+              assert page.locator("#metals-grid .metal-tile.api-delivery").count() == 0
+              assert page.locator("#metals-grid .metal-price").all_text_contents() == ["—"] * 5
+              assert not errors, errors
+              browser.close()
+          print("Freshness expiry passed: provider quotes are hidden after 90 seconds.")
+          PY
+
+      - name: Verify snapshot envelope expiry independently of quote timestamp
+        run: |
+          uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8000/health >/dev/null; then break; fi
+            sleep 1
+          done
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from datetime import datetime, timezone, timedelta
+          import json
+
+          now = datetime.now(timezone.utc)
+          stamp = now.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+          generated = (now - timedelta(seconds=359)).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+          symbols = ("XAU", "XAG", "XPT", "XPD", "HG")
+          snapshot = {
+              "schema_version": 1, "source_id": "gold_api", "generated_at": generated,
+              "update_interval_seconds": 300, "max_age_seconds": 360,
+              "quotes": {
+                  symbol: {"symbol": symbol, "currency": "USD", "price": 1234.56,
+                           "updatedAt": stamp, "source_id": "gold_api", "status": "available"}
+                  for symbol in symbols
+              },
+          }
+          errors = []
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page(service_workers="block")
+              page.clock.install(time=now)
+              page.on("pageerror", lambda error: errors.append(str(error)))
+              page.route("**/api/v1/markets/metals/spot/**",
+                         lambda route: route.fulfill(status=503, body="unavailable"))
+              page.route("**/data/metals.json", lambda route: route.fulfill(
+                  status=200, content_type="application/json", body=json.dumps(snapshot)))
+              page.goto("http://127.0.0.1:8000/#/home", wait_until="networkidle")
+              page.wait_for_function(
+                  "() => document.querySelectorAll('#metals-grid .metal-tile.snapshot-delivery').length === 5"
+              )
+              page.clock.fast_forward(3_000)
+              page.wait_for_function(
+                  "() => document.querySelectorAll('#metals-grid .metal-tile.snapshot-delivery').length === 0"
+              )
+              assert not errors, errors
+              browser.close()
+          print("Snapshot envelope expiry passed independently of quote timestamp.")
+          PY
+
+      - name: Exercise scheduled snapshot fallback failure matrix
+        run: |
+          uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8000/health >/dev/null; then break; fi
+            sleep 1
+          done
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from datetime import datetime, timezone
+          import json
+
+          now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+          symbols = ("XAU", "XAG", "XPT", "XPD", "HG")
+          snapshot = {
+              "schema_version": 1, "source_id": "gold_api", "generated_at": now,
+              "update_interval_seconds": 300, "max_age_seconds": 360,
+              "quotes": {
+                  symbol: {"symbol": symbol, "currency": "USD", "price": 1234.56,
+                           "updatedAt": now, "source_id": "gold_api", "status": "available"}
+                  for symbol in symbols
+              },
+          }
+          scenarios = (
+              ("http_500", "status", 500),
+              ("http_502", "status", 502),
+              ("http_503", "status", 503),
+              ("http_504", "status", 504),
+              ("http_429", "status", 429),
+              ("timeout", "abort", None),
+              ("invalid_json", "invalid_json", None),
+          )
+          errors = []
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              for name, mode, status in scenarios:
+                  page = browser.new_page(service_workers="block")
+                  page.on("pageerror", lambda error: errors.append(str(error)))
+                  def api_failure(route, mode=mode, status=status):
+                      if mode == "status":
+                          route.fulfill(status=status, body="provider unavailable")
+                      elif mode == "abort":
+                          route.abort("timedout")
+                      else:
+                          route.fulfill(status=200, content_type="application/json", body="{invalid")
+                  page.route("**/api/v1/markets/metals/spot/**", api_failure)
+                  page.route("**/data/metals.json", lambda route: route.fulfill(
+                      status=200, content_type="application/json", body=json.dumps(snapshot)))
+                  page.goto("http://127.0.0.1:8000/#/home", wait_until="networkidle")
+                  page.wait_for_function(
+                      "() => document.querySelector('#metals-status')?.textContent.includes('تحديث مجدول')"
+                  )
+                  assert page.locator("#metals-grid .metal-tile").count() == 5, name
+                  assert page.locator("#metals-grid .metal-tile").first.inner_text().find("عمر البيانات") >= 0, name
+                  page.close()
+              browser.close()
+          assert not errors, errors
+          print("Fallback matrix passed: HTTP 500/502/503/504/429, timeout, invalid JSON.")
           PY
 
   gold-api-live-proof:

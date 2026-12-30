@@ -43,6 +43,8 @@ def test_gold_api_source_normalizes_valid_quote():
     assert result["source_id"] == "gold_api"
     assert result["unit"] == "USD per troy ounce"
     assert result["is_realtime"] is False
+    assert result["source_ts"] == result["updatedAt"]
+    assert datetime.fromisoformat(result["received_at"].replace("Z", "+00:00")).tzinfo is not None
 
 
 @pytest.mark.parametrize("symbol", ["", "BTC", "xau-usd"])

@@ -78,3 +78,46 @@ This is a scope-selection record, not acceptance. Units 07 and 08 remain NO-GO u
 - A0a 52622767581, A0b 52622767603, A0c 52622767540, Unit 04 52622767558: all SUCCESS on exact evidence head 0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a.
 - Independent read-only review attestation supplied by the project owner is recorded in §§11 of the two acceptance records. This is not human review.
 - Live remains UNVERIFIED — NOT CLAIMED; no LIVE/SUPPORTED/CONTINUOUS, production freshness/resync, public API, Radar AI, or excluded capability is approved.
+
+
+## 2026-12-30 — Unit 06 PR #89 status reconciliation
+
+- Unit 06 remains **PENDING / NO-GO**. PR #89 exact-head CI evidence is recorded in `docs/units/06-ACCEPTANCE-RECORD.md`; that docket is explicitly not an acceptance.
+- Required workflows passed on evidence head `407eb17b81a0f4910282d412daa4a4afc59c5aa2`; a documentation-only commit followed, so the required workflows must be verified again on the new exact PR head.
+- Independent review submission, reviewer findings, and explicit owner acceptance are still missing. No merge and no Unit 07 start is authorized by CI success alone.
+- Optional live checks remain skipped / UNVERIFIED; no LIVE, SUPPORTED, or CONTINUOUS claim is approved.
+
+
+## 2026-12-30 — Unit 06 freshness-expiry follow-up
+
+- Additional fail-closed browser expiry logic and a Playwright clock-advance test were added on PR #89 after identifying that fetched quotes could otherwise remain rendered past their maximum age until the next regular poll.
+- Latest known implementation evidence head before this docket update: `d1a222e20bc43407c32f80e307b93a80f997156e`. The subsequent docket commit must be checked on the final exact PR head.
+- Exact-head CI for this follow-up is pending; earlier CI results on `407eb17b...` do not verify the new code.
+- Unit 06 remains **NO-GO / NOT ACCEPTED** pending fresh CI, independent review, and owner acceptance. Unit 07 remains gated.
+
+
+## 2026-12-30 — Owner-directed review-route amendment (prospective)
+
+The former blanket requirement for an independent human reviewer is replaced for Units 06–26 by a documented technical-review gate with these acceptable routes:
+- Independent human review; or
+- Independent review by a separate technical reviewer/model, explicitly labelled by reviewer type; or
+- A structured maintainer self-review by the implementation agent, explicitly labelled **NOT INDEPENDENT**, with findings, exact SHA, limitations, and unresolved risks recorded. This route is permitted by the project owner's explicit direction to amend the acceptance conditions. It is not a human review and must not be represented as independent or as a GitHub APPROVE event.
+
+For every route, exact-head CI and all applicable technical gates remain mandatory. Skips are UNVERIFIED, not PASS. No LIVE/SUPPORTED/CONTINUOUS claim follows from fixture tests or point-in-time probes. Unit acceptance still requires a separate explicit owner decision recorded in that unit's acceptance docket. This amendment does not itself accept any unit or authorize a merge.
+
+
+
+## 2026-12-30 — Unit 06 review route and CI reconciliation (PR #89)
+
+- The owner-directed amendment above permits a disclosed owner-waived maintainer self-review when independent review is unavailable. The review is labelled **NOT INDEPENDENT** and is not a GitHub approval.
+- Maintainer review was performed on exact head `13f19bc4962970da0a425437d1a447d18f263380`. It found and corrected three expiry issues: in-flight timer loss, independent snapshot-envelope expiry, and stale numeric value remaining visible during revalidation.
+- Required exact-head workflows all SUCCESS: Unit 06 52685446601; A0a 52685446607; A0b 52685446615; A0c 52685446659; Unit 04 52685446605.
+- Optional integration remains skipped/UNVERIFIED; the public provider probe is point-in-time only.
+- Unit 06 is **PENDING EXPLICIT OWNER ACCEPTANCE**, not yet accepted. This record does not itself authorize merge or Unit 07.
+
+
+## 2026-12-30 — Unit 06 owner acceptance (superseding status)
+
+- Project owner explicitly accepted Unit 06 limited scope and authorized merge of PR #89 after the documented **OWNER-WAIVED SELF-REVIEW — NOT INDEPENDENT** and successful five-workflow CI on implementation head `93101cb81751c1b5a90adf3a6c32ca0e31e021ed`.
+- Acceptance is limited to the implemented Unit 06 scope. Optional live integration remains UNVERIFIED; point-in-time provider probing does not establish LIVE/SUPPORTED/CONTINUOUS service.
+- This entry supersedes earlier pending-owner-acceptance statements for Unit 06 only. Final merge is gated on rerunning all five required workflows on the final documentation head.

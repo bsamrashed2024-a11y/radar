@@ -209,3 +209,91 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Shared B01 tests overlap between selected commands; do not add the counts.
 - A0a 52622767581, A0b 52622767603, A0c 52622767540 and Unit 04 52622767558 all SUCCESS on exact evidence head 0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a.
 - Independent read-only review attestation is owner-supplied and recorded in both acceptance records. Live remains UNVERIFIED — NOT CLAIMED. No LIVE/SUPPORTED/CONTINUOUS claim or excluded capability is approved.
+
+
+## 2026-12-30 — Unit 06 independent review follow-up (PR #13)
+
+- Read-only review findings were checked against current `main` and the merged PR #13 implementation. PR #9 and PR #12 are both merged into `main`; PR #13 is merged as `cec9d30cea2819a94770e13ebf415f46e1c237ee`.
+- Confirmed C-2 separation at code level: `GoldApiSource` is used by the dedicated read-only `/api/v1/markets/metals/spot/{symbol}` endpoint; the `MarketEngine` collection/persistence branches do not include `gold_api`. It therefore does not write Gold API display quotes into `external_quotes` or `external_ohlcv`. A dedicated regression test is still desirable.
+- C-1 and C-3 are being addressed on branch `fix/unit06-snapshot-freshness-guard`: scheduled snapshot maximum age is reduced from 900s to 360s, source quote age is bounded to 360s in the snapshot builder, browser fetch has a 10s timeout, and cards expose source-data age. This is a proposed change only until PR CI and review pass.
+- No Unit 06 acceptance status is changed by this follow-up. No live provider availability or continuous freshness is inferred from deterministic checks.
+
+
+## 2026-12-30 — PR #89 exact-head CI and independent review follow-up
+
+- Exact PR #89 head `67e08bc8c8cfe60ba80cfab11a75683132eee1de`: Unit 06 Market Vision run `52679109462` SUCCESS; A0a Governance Gate run `52679109570` SUCCESS.
+- Unit 06 component tests: 139 passed, 1 warning. Integration suite: 27 skipped (optional live checks disabled). Package tests: 139 passed, 27 skipped, 1 warning. Full backend regression: 690 passed, 27 skipped, 1 warning. Optional-live job was skipped. The independent Gold API probe passed for five symbols at one point in time only; it does not prove continuity.
+- Artifacts: component `18211461309`, integration `18211181391`, package `18211056481`, full regression `18210709578`; A0a regression `18210039093`, baseline `18210039090`.
+- Follow-up work is continuing on the same PR branch: a MarketEngine isolation regression test, Gold API `source_ts`/ `received_at` response provenance, and Playwright fallback coverage for HTTP 500/502/503/504/429, timeout and invalid JSON. These changes create a new head and therefore require fresh exact-head CI.
+- H-3 review: the Pages workflow creates/uploads/deploys only after snapshot build and validation succeed. If the build exits before artifact upload, the previous deployment is left in place; the browser freshness gate hides the old quote after six minutes. Restoring an older cache entry would not make it valid under the same freshness gate, so no stale-cache fallback is added.
+- M-1 decision remains fail-closed: keep the five-minute schedule and six-minute freshness ceiling. Delayed Actions runs may reduce availability, but must not extend the age limit or show stale prices.
+- H-4 decision: Gold API is a display-only endpoint, not persisted market ingestion. It therefore does not create `data_quality` rows. The adapter now returns provider `source_ts`, local UTC `received_at`, and `fetch_latency_ms` distinctly; the boundary and test are documented.
+- PR #89 remains unmerged; no Unit 06 or Unit 07 acceptance is declared.
+
+
+## 2026-12-30 — PR #89 frontend smoke-test correction
+
+- Exact-head CI on `d245d467b75065b1c26db13cf426ee9c65e091e8` exposed a real assertion mismatch in the Playwright smoke test: the rendered badge text is `<age> · عمر البيانات`, while the test incorrectly expected `عمر البيانات:`.
+- Updated both browser assertions in `.github/workflows/unit06-market-vision.yml` to match the visible label without changing application behavior.
+- Fix commit: `94a046b9cd01b5c95d66e1d131365bf846a678f1`.
+- All follow-up CI must be evaluated against the new exact head. Unit 06 remains NO-GO until all required workflows complete successfully and the independent review/acceptance record is complete.
+
+
+## 2026-12-30 — PR #89 exact-head verification (head 4b7423e4c0c3c95d7888955fa808611ff1dfe5ef)
+
+- All five required workflows completed SUCCESS on this exact PR head: Unit 06 Market Vision (run 52680117471), A0a Governance Gate (52680117564), A0b HTTP Status Policy (52680117499), A0c Source Provenance Gate (52680117520), and Unit 04 Connector Tests (52680117558).
+- Unit 06 deterministic component tests: 140 passed, 1 warning; browser PWA smoke test and scheduled snapshot failure matrix (HTTP 500/502/503/504/429, timeout, invalid JSON) both passed.
+- Unit 06 package suite: 140 passed, 27 skipped, 1 warning. Skips are explicitly gated live integration checks (RADAR_RUN_LIVE_MARKET_TESTS=1).
+- Full backend regression: 691 passed, 27 skipped, 1 warning. A0a baseline and regression each: 691 passed, 27 skipped, 1 warning. Unit 04 deterministic and public connectivity jobs succeeded.
+- Gold API five-symbol live probe succeeded at this point in time only; it is not evidence of continuous availability. Optional-live Unit 06 job remains skipped.
+- Artifacts: Unit 06 component 18211960522; package 18211837103; full regression 18211417931; A0a baseline 18211421983; A0a regression 18211109001.
+- Review submissions and inline review threads on PR #89: none returned. Therefore external independent review and formal Unit 06 acceptance remain outstanding; PR #89 stays Draft and unmerged. No Unit 07 start or acceptance is authorized by this CI result alone.
+
+
+## 2026-12-30 — PR #89 acceptance docket reconciliation
+
+- Added `docs/units/06-ACCEPTANCE-RECORD.md` as an explicit **NO-GO — NOT ACCEPTED** docket. It records the exact-head CI evidence from `407eb17b81a0f4910282d412daa4a4afc59c5aa2`, test counts, artifact IDs, skipped-live limitations, and outstanding review/owner-acceptance gates.
+- Rechecked PR #89: it is OPEN, READY FOR REVIEW (not Draft), and unmerged. Current PR head at this check remains `407eb17b81a0f4910282d412daa4a4afc59c5aa2`.
+- GitHub review submissions: none. Inline review threads: none. The earlier entry above saying the PR "stays Draft" is stale and is superseded by this clarification; the PR was converted to Ready for review.
+- The five required workflows are SUCCESS on the evidence head listed above. Because this docket adds a new documentation commit, all required workflows must be checked again on the new exact head before any merge decision.
+- Unit 06 remains **NO-GO** pending independent review, explicit owner acceptance, and fresh exact-head CI. Unit 07 remains gated. No live/continuous availability claim is made.
+
+
+## 2026-12-30 — PR #89 freshness-expiry hardening
+
+- During a read-only review of the current browser implementation, identified a stale-display gap: a quote was validated against its maximum age when fetched, but could remain rendered past that age until the next five-minute polling interval.
+- Added a per-render freshness-boundary timer in `frontend/js/metals.js`. It schedules a refresh at the earliest quote expiry, revalidates through the existing API/snapshot guards, and clears the timer on unmount. The existing five-minute regular refresh remains unchanged.
+- `normalizeQuote` now retains the applicable maximum age (90 seconds for API, six minutes for scheduled snapshot) for expiry scheduling; no provider limit was relaxed and no data is synthesized.
+- Added a Playwright workflow gate that uses the browser clock to advance beyond the 90-second API freshness ceiling and asserts that all expired provider cards become unavailable. Documented this fail-closed behavior in `docs/UNIT-06-DATA-SOURCES.md`.
+- Commits in this additive follow-up: `f05a09cba3480447f1c75dbc5001fd542863b052` (browser expiry guard), `e278174b8f49564b381301a66bc11c8b1702de83` (expiry test), `c36ba376d3c04a8c9b2f8c9fd43d45d22f1cfd94` (source documentation).
+- This is an implementation change and is **NOT ACCEPTED** until exact-head CI and independent review pass. The earlier CI evidence for head `407eb17b...` does not cover this change. No merge or Unit 07 start is authorized.
+
+
+## 2026-12-30 — Owner-directed acceptance-policy amendment
+
+- The project owner explicitly instructed that the recorded acceptance conditions be amended so work can proceed without an absolute independent-human-review dependency.
+- Prospective review routes for Unit 06 and later units: independent human review OR documented independent technical review by a separate reviewer/model. If neither is available, the owner may explicitly waive independence and accept a clearly labelled maintainer/AI self-review; this is **NOT INDEPENDENT** and must not be represented as human or GitHub approval.
+- No self-approval on GitHub. Record reviewer identity/method, exact SHA, scope, findings, limitations, unresolved risks, and the owner's explicit decision.
+- All technical evidence gates remain: exact-head CI, tests, additive-only changes, provenance/freshness, fail-closed handling, no fabricated values, no unapproved costs/dependencies. Skips remain UNVERIFIED; point-in-time probes do not prove continuity.
+- This policy amendment is prospective and does not retroactively pass checks, accept Unit 06, merge PR #89, or authorize Unit 07. Current Unit 06 state remains NO-GO pending fresh exact-head verification and the amended review/owner-decision record.
+
+
+
+## 2026-12-30 — Unit 06 maintainer review and exact-head CI evidence
+
+- Owner-authorized route used: **OWNER-WAIVED SELF-REVIEW — NOT INDEPENDENT**. This is not a human/independent review and not a GitHub APPROVE event.
+- Exact reviewed PR #89 head: `13f19bc4962970da0a425437d1a447d18f263380`.
+- Review scope: frontend metal freshness widget, Unit 06 workflow/tests, Gold API source/endpoint tests, MarketEngine persistence exclusion, and Unit 06 source/acceptance records.
+- Findings fixed before this head: (1) expiry timer lost while refresh active; (2) snapshot envelope expiry not independently represented in per-quote scheduling; (3) expired numeric price remained rendered while revalidation was pending. Added retry, minimum absolute expiry, immediate value hiding, and Playwright coverage for API and envelope expiry.
+- Required exact-head CI: Unit 06 run 52685446601 SUCCESS; A0a 52685446607 SUCCESS; A0b 52685446615 SUCCESS; A0c 52685446659 SUCCESS; Unit 04 52685446605 SUCCESS.
+- Unit 06 artifacts: component 18212518773; package 18214315440; integration 18214111045; full regression 18213797101. A0a baseline 18213427086 and regression 18212279593. Unit 04 report 18212453969.
+- Optional integration checks remain gated/skipped and UNVERIFIED. Gold API public probe is point-in-time only, not proof of continuity or streaming.
+- Review outcome: no blocking defect identified in the stated scope. Residual limitation: review is self-review, not independent assurance. Unit 06 remains pending explicit owner acceptance; no merge/Unit 07 authorization is implied by this entry.
+
+
+## 2026-12-30 — Unit 06 explicit owner acceptance and merge authorization
+
+- Owner explicitly accepted Unit 06 within PR #89's limited scope and authorized merge after the owner-waived maintainer review, clearly labelled **NOT INDEPENDENT**.
+- Implementation head reviewed: `93101cb81751c1b5a90adf3a6c32ca0e31e021ed`; required exact-head workflows all SUCCESS: Unit 06 `52685990957`, A0a `52685991128`, A0b `52685990925`, A0c `52685991020`, Unit 04 `52685990939`.
+- This entry supersedes prior pending-owner-acceptance statements for Unit 06. The owner decision is limited to Unit 06's implemented scope and does not imply LIVE/SUPPORTED/CONTINUOUS capability. Optional live checks remain UNVERIFIED.
+- The documentation commit produced by this decision requires fresh exact-head CI before merge. No Unit 07/08 status is changed by this entry.

@@ -5,7 +5,7 @@ on:
   push:
     branches: ["main"]
   schedule:
-    # GitHub may delay scheduled runs; the frontend enforces a 15-minute expiry.
+    # GitHub may delay scheduled runs; the frontend enforces a six-minute expiry.
     - cron: "*/5 * * * *"
   workflow_dispatch:
 
@@ -53,7 +53,7 @@ jobs:
               "source_id": "gold_api",
               "generated_at": now.isoformat().replace("+00:00", "Z"),
               "update_interval_seconds": 300,
-              "max_age_seconds": 900,
+              "max_age_seconds": 360,
               "quotes": {},
           }
 
@@ -84,7 +84,7 @@ jobs:
                   if stamp.tzinfo is None:
                       raise ValueError("timestamp_without_timezone")
                   age = (now - stamp.astimezone(timezone.utc)).total_seconds()
-                  if age < -60 or age > 900:
+                  if age < -60 or age > 360:
                       raise ValueError("source_quote_outside_freshness_window")
 
                   snapshot["quotes"][symbol] = {
@@ -139,7 +139,7 @@ jobs:
           assert data["schema_version"] == 1
           assert data["source_id"] == "gold_api"
           assert data["update_interval_seconds"] == 300
-          assert data["max_age_seconds"] == 900
+          assert data["max_age_seconds"] == 360
           assert set(data["quotes"]) == {"XAU", "XAG", "XPT", "XPD", "HG"}
           generated = datetime.fromisoformat(data["generated_at"].replace("Z", "+00:00"))
           assert generated.tzinfo is not None

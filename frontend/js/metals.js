@@ -2,7 +2,7 @@ const API_BASE = '/api/v1/markets/metals/spot/';
 const SNAPSHOT_URL = new URL('../data/metals.json', import.meta.url);
 const REFRESH_MS = 300_000;
 const API_MAX_AGE_MS = 90_000;
-const SNAPSHOT_MAX_AGE_MS = 900_000;
+const SNAPSHOT_MAX_AGE_MS = 360_000;
 const METALS = [
   { symbol: 'XAU', name: 'الذهب', unit: 'دولار / أونصة تروي' },
   { symbol: 'XAG', name: 'الفضة', unit: 'دولار / أونصة تروي' },
@@ -12,6 +12,7 @@ const METALS = [
 ];
 
 let timer = null;
+let expiryTimer = null;
 let visibilityHandler = null;
 let activeRequest = false;
 
@@ -31,7 +32,7 @@ function normalizeQuote(quote, metal, maxAgeMs) {
   const age = Date.now() - timestamp;
   if (!Number.isFinite(timestamp) || age < -60_000) throw new Error('invalid_timestamp');
   if (age > maxAgeMs) throw new Error('stale_quote');
-  return { ...quote, price: Number(quote.price), updatedAt: timestamp };
+  return { ...quote, price: Number(quote.price), updatedAt: timestamp, maxAgeMs, expiresAt: timestamp + maxAgeMs };
 }
 
 async function fetchApiQuote(metal) {
@@ -47,12 +48,13 @@ async function fetchApiQuote(metal) {
 async function fetchSnapshot() {
   const response = await fetch(SNAPSHOT_URL, {
     headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(10_000),
     cache: 'no-store',
   });
   if (!response.ok) throw new Error('snapshot_unavailable');
   const snapshot = await response.json();
   if (snapshot.schema_version !== 1 || snapshot.source_id !== 'gold_api' ||
-      snapshot.update_interval_seconds !== 300 || snapshot.max_age_seconds !== 900 ||
+      snapshot.update_interval_seconds !== 300 || snapshot.max_age_seconds !== 360 ||
       !snapshot.quotes || typeof snapshot.quotes !== 'object') {
     throw new Error('invalid_snapshot');
   }
@@ -67,12 +69,48 @@ async function fetchSnapshot() {
     const raw = snapshot.quotes[metal.symbol];
     if (raw?.status !== 'available') continue;
     try {
-      quotes.set(metal.symbol, normalizeQuote(raw, metal, SNAPSHOT_MAX_AGE_MS));
+      const normalized = normalizeQuote(raw, metal, SNAPSHOT_MAX_AGE_MS);
+      // The snapshot envelope and each provider quote have independent age limits.
+      normalized.expiresAt = Math.min(normalized.expiresAt, generatedAt + SNAPSHOT_MAX_AGE_MS);
+      quotes.set(metal.symbol, normalized);
     } catch {
       // A bad or stale individual symbol remains unavailable; never synthesize it.
     }
   }
   return { quotes, generatedAt };
+}
+
+function scheduleFreshnessCheck(root, rows) {
+  if (expiryTimer !== null) clearTimeout(expiryTimer);
+  expiryTimer = null;
+  if (!root.isConnected) return;
+  const remaining = rows
+    .filter(row => row.quote)
+    .map(row => row.quote.expiresAt - Date.now());
+  if (!remaining.length) return;
+  const nextExpiry = Math.min(...remaining);
+  const check = () => {
+    expiryTimer = null;
+    if (!root.isConnected || document.hidden) return;
+    // Hide expired values before network revalidation; never display stale prices while waiting.
+    root.querySelectorAll('#metals-grid .metal-tile[data-expires-at]').forEach(tile => {
+      if (Number(tile.dataset.expiresAt) <= Date.now()) {
+        tile.classList.add('unavailable');
+        tile.classList.remove('api-delivery', 'snapshot-delivery');
+        const price = tile.querySelector('.metal-price');
+        const unit = tile.querySelector('.metal-unit');
+        if (price) price.textContent = '—';
+        if (unit) unit.textContent = 'السعر قديم — مخفي';
+      }
+    });
+    // Do not lose the expiry check when another refresh is still in flight.
+    if (activeRequest) {
+      expiryTimer = setTimeout(check, 250);
+      return;
+    }
+    refresh(root);
+  };
+  expiryTimer = setTimeout(check, Math.max(0, nextExpiry) + 1);
 }
 
 function renderCard(metal, quote, error) {
@@ -89,11 +127,14 @@ function renderCard(metal, quote, error) {
     minimumFractionDigits: 2, maximumFractionDigits: 4,
   }).format(quote.price);
   const delivery = quote.delivery === 'snapshot' ? 'لقطة مجدولة' : 'من المصدر';
-  return `<article class="metal-tile">
+  const ageSeconds = Math.max(0, Math.floor((Date.now() - quote.updatedAt) / 1000));
+  const ageLabel = ageSeconds < 60 ? `${ageSeconds} ثانية`
+    : `${Math.floor(ageSeconds / 60)} دقيقة`;
+  return `<article class="metal-tile ${quote.delivery === 'snapshot' ? 'snapshot-delivery' : 'api-delivery'}" data-expires-at="${quote.expiresAt}">
     <div class="metal-name">${metal.name}</div>
     <div class="metal-price" dir="ltr">${price} <small>USD</small></div>
     <div class="metal-unit">${metal.unit} · ${delivery}</div>
-    <div class="metal-time">تحديث المصدر: ${formatTime(quote.updatedAt)}</div>
+    <div class="metal-time"><strong class="metal-age-badge" title="عمر السعر منذ تحديث المصدر">${ageLabel} · عمر البيانات</strong><br>تحديث المصدر: ${formatTime(quote.updatedAt)}</div>
   </article>`;
 }
 
@@ -125,6 +166,7 @@ async function refresh(root) {
     });
     if (!root.isConnected) return;
     grid.innerHTML = rows.map(row => renderCard(row.metal, row.quote, row.error)).join('');
+    scheduleFreshnessCheck(root, rows);
     const count = rows.filter(row => row.quote).length;
     const snapshotCount = rows.filter(row => row.quote?.delivery === 'snapshot').length;
     if (status) {
@@ -156,7 +198,9 @@ async function refresh(root) {
 
 export function unmountMetals() {
   if (timer !== null) clearInterval(timer);
+  if (expiryTimer !== null) clearTimeout(expiryTimer);
   timer = null;
+  expiryTimer = null;
   if (visibilityHandler) document.removeEventListener('visibilitychange', visibilityHandler);
   visibilityHandler = null;
 }
