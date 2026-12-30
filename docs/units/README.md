@@ -199,3 +199,10 @@ Read the separate evidence dockets:
 - [B01 append-only execution ledger](B01-EXECUTION-LEDGER.md)
 - [B01 implementation status](B01-IMPLEMENTATION-STATUS.md)
 - [ADR-0002 decisions and scope boundary](../adr/ADR-0002-b01-liquidity-derivatives-decisions.md)
+
+
+## 2026-12-30 — B05 Unit 09 draft synchronized to current main
+
+- Current draft: [Unit 09 — On-Chain Flows and Whale Intelligence](09-onchain-whales.md).
+- Unit 09 remains DRAFT / PENDING / NOT IMPLEMENTED. Its Definition of Ready is not met: first-wave chain/provider matrix, free-tier/rate-limit evidence, attribution policy, large-flow threshold/valuation, retention/reorg policy and schema inventory remain unresolved.
+- Only provider-neutral contracts and deterministic TEST_FIXTURE preparation are allowed. No live chain adapter, WHALE label, production threshold, paid RPC/indexer, migration, public API or Radar AI exposure is approved.
