@@ -152,3 +152,8 @@ Production implementation may begin against this approved baseline only after Un
 ## 10. Acceptance boundary
 
 Unit 10 remains `PENDING` until implementation acceptance. Acceptance requires the approved catalogue, deterministic golden tests, negative tests, validated Unit 13 input lineage, integration evidence where persistence/API is involved, full regression, exact-SHA reports, updated acceptance matrix, and append-only ledger entry. No forecast probability or trading recommendation is authorized.
+
+
+## 2026-12-30 — Baseline reconciliation
+
+This specification was rebased additively onto the post-Unit-06 main baseline. Unit 06 owner acceptance and its evidence remain preserved in the current main records. This documentation reconciliation does not change Unit 10 implementation or acceptance status.
