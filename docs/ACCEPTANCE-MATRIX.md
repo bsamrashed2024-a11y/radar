@@ -20,9 +20,9 @@ This is a gate template, not a declaration that any unit is complete. Every row 
 | 12 Strategies | Explicit entry/exit/risk rules and versioning | Look-ahead bias, overfit, missing stop/fees | Pending |
 | 13 Timeframes | All approved periods, derived-candle lineage and source timestamps | Missing history, incorrect 24h vs 1d, synthetic history | IMPLEMENTED — PENDING EXACT-HEAD A0a + OWNER ACCEPTANCE (PR #87) |
 | 14 Backtesting | Out-of-sample evaluation, fees/slippage, benchmark and sample-size report | Look-ahead, survivorship bias, leakage, insufficient sample | Pending |
-| 15 News | Source, publication time, ingestion time, deduplication and relevance | Old/repeated/unverified story, timestamp ambiguity | Pending |
-| 16 Macro | Official source, release/vintage timestamps, units and revisions | Look-ahead, revised-vintage leakage, unit mismatch | Pending |
-| 17 Events | Event source, confidence, time window, impact rationale | Rumor presented as fact, unsupported causal claim | Pending |
+| 15 News | Source, publication time, ingestion time, deduplication and relevance | Old/repeated/unverified story, timestamp ambiguity | SPEC DRAFT — PR #102; NOT APPROVED / NOT IMPLEMENTED / NOT ACCEPTED |
+| 16 Macro | Official source, release/vintage timestamps, units and revisions | Look-ahead, revised-vintage leakage, unit mismatch | SPEC DRAFT — PR #102; NOT APPROVED / NOT IMPLEMENTED / NOT ACCEPTED |
+| 17 Events | Event source, confidence, time window, impact rationale | Rumor presented as fact, unsupported causal claim | SPEC DRAFT — PR #102; NOT APPROVED / NOT IMPLEMENTED / NOT ACCEPTED |
 | 18 Opportunity Scanner | Universe coverage, eligibility rules, evidence and risk output | Fixed top-N bias, missing-market data, duplicate evidence | Pending |
 | 19 Scoring | Evidence-family weighting, calibration and model-risk report | Correlated evidence double-counting, uncalibrated confidence | Pending |
 | 20 Memory / Meme | Explainable memory, token/contract risk, liquidity and holder concentration | Rug-risk blind spots, fabricated community metrics, unsafe contract assumptions | Pending |
