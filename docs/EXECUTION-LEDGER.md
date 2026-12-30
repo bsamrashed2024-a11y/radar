@@ -377,3 +377,13 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Added backend/tests/test_unit_09_onchain.py and .github/workflows/b05-onchain.yml. Dedicated B05 run 52781111926 completed SUCCESS; artifact 18251709574.
 - Reorg-safe identity excludes block hash; changed payload under the same event identity is classified CONFLICT, never overwritten. No attribution, USD valuation, WHALE label, database, API, migration, secret, new dependency or network call is included.
 - Updated Unit 09 acceptance docket. The implementation is preparatory only; Unit 09 remains NOT READY / NOT ACCEPTED pending first-chain/provider and owner policy decisions. No production capability is claimed.
+
+
+## 2026-12-30 — Unit 09 preparatory contract exact-head CI reconciliation
+
+- Exact current PR #91 head: 9411ab1e158c6efa7c4f61ece80cc20109cbd0a8; base main: 333b2f38283d0bbccfa892dcca8bd7424a972299.
+- B05 On-Chain Contract Tests run 52781370641: SUCCESS; artifact 18253721877 is present and unexpired.
+- A0a Governance Gate run 52781370719: SUCCESS. A0b HTTP Status Policy run 52781370662: SUCCESS. A0c Source Provenance Gate run 52781370794: SUCCESS. Unit 04 Connector Tests run 52781370653: SUCCESS.
+- The tests cover only provider-neutral deterministic fixtures for identity, chain scoping, native decimal validation, finality-state representation and replay NEW/DUPLICATE/CONFLICT behavior. They do not establish provider or chain capability.
+- No migration, database writer, API, external endpoint, paid RPC, credential, attribution, USD valuation or WHALE label is implemented.
+- Unit 09 remains **NOT READY / NOT ACCEPTED** pending owner chain/provider and policy decisions. The preparatory contract is not production support.
