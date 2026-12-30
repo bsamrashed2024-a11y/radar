@@ -440,3 +440,11 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Exact tested head `c44e9b6f0b258bf3036e21fe304a7dc52560f5ce`: B02 run `52774931086` SUCCESS (Unit 10 93 passed; Unit 13 30 passed). A0a `52774931036`, A0b `52774931026`, A0c `52774931059`, Unit 04 `52774931028` all SUCCESS.
 - A0a: exact-main 691 passed / 27 skipped / 1 warning; PR 814 passed / 27 skipped / 1 warning. Optional live tests remain UNVERIFIED.
 - Maintainer review is explicitly NOT INDEPENDENT. Units 10/13 remain PENDING / NOT ACCEPTED; exact-head revalidation is required after this append-only record update, and owner acceptance remains separate.
+
+
+## 2026-12-30 — B02 final documentation-head CI reconciliation
+
+- Final PR #87 head `be0bb5fb620ebc3c4c77d3bb309fa5dbfa228280` completed all five required workflow families SUCCESS: B02 `52775693116`, A0a `52775693084`, A0b `52775693085`, A0c `52775693137`, Unit 04 `52775693076`.
+- B02 tests: Unit 10 93 passed; Unit 13 30 passed. A0a exact-main regression: 691 passed / 27 skipped / 1 warning; PR regression: 814 passed / 27 skipped / 1 warning.
+- The 27 optional-live tests remain UNVERIFIED. These results do not prove live-market continuity or venue coverage.
+- Unit 10/13 remain PENDING / NOT ACCEPTED pending explicit project-owner acceptance. This record does not authorize merge.
