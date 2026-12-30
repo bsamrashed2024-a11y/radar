@@ -253,3 +253,16 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 **Schema coordination:** PR #87 introduces no migration and does not consume or renumber migration 009 reserved by B03/PR #97.
 
 This is explicit owner acceptance for the stated limited scope only; it does not accept any future integration/live behavior or mark either unit complete beyond this boundary.
+
+
+## 2026-12-30 — B03 limited-scope owner acceptance (PR #97)
+
+The following current statuses supersede earlier pending labels for the explicitly limited implementation increment only:
+
+| Unit | Current status | Exact implementation head | Merge commit | Evidence / exclusions |
+|---|---|---|---|---|
+| 15 News | **ACCEPTED — LIMITED SCOPE** | `e01592e15beb41cc05c817b78047107132a53740` | `816c4eef86f4cf3bda7ce3e75a5c2df7a5f76428` | A0a/A0b/A0c/Unit04/Unit06/B01 evidence workflows SUCCESS; 895 passed / 27 skipped / 1 warning. Provider scheduling, full source terms and entity relevance remain open. |
+| 16 Macro | **ACCEPTED — LIMITED SCOPE** | `e01592e15beb41cc05c817b78047107132a53740` | `816c4eef86f4cf3bda7ce3e75a5c2df7a5f76428` | Deterministic as-of/vintage and release foundation only; complete catalog, provider integration and calendar ingestion remain open. |
+| 17 Events | **ACCEPTED — LIMITED SCOPE** | `e01592e15beb41cc05c817b78047107132a53740` | `816c4eef86f4cf3bda7ce3e75a5c2df7a5f76428` | Evidence-state and revision foundation only; full source ingestion/entity resolution/API/UI remain open. |
+
+Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live tests are **UNVERIFIED**, not passing. No LIVE, continuous, probability, causal-impact or full provider-coverage claim is accepted.
