@@ -351,3 +351,10 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - A0a Governance Gate run 52628335032 completed SUCCESS on exact specification head e2679c1fa66cf86da33de2247c5fd733526ac89e.
 - Exact-main retrospective regression in that run: 690 passed, 27 skipped (optional live-market checks), 1 warning. D6 guard passed; protected migrations 001–004 and dependency manifests were unchanged.
 - This evidence applies only to the specification PR/head, not the B02 runtime implementation. PR #84 remains unmerged and pending independent review; Units 10 and 13 remain PENDING / NOT ACCEPTED.
+
+
+## 2026-12-30 — B03 Units 15–17 current-main synchronization
+
+- Ported draft specs for Units 15/16/17 to `spec/b03-news-macro-events-sync` from current main `333b2f38283d0bbccfa892dcca8bd7424a972299`, replacing the stale pre-B02 base of PR #88.
+- Unit 15 News, Unit 16 Macro and Unit 17 Events remain DRAFT / PENDING. Readiness must prove free/official source terms, distinct publication/release/ingestion timestamps, revision/vintage handling, stable deduplication, rumor/fact separation and source coverage limitations.
+- Documentation synchronization only; no runtime connector, API, schema, paid service, dependency or production capability is added or claimed.
