@@ -359,3 +359,11 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Units 24/25 apply continuously: deterministic/integration/package/full regression with explicit skips and evidence; secret/dependency/cost/privacy/threat-model controls.
 - Unit 26 remains blocked until Units 21–25 are accepted; it requires reproducible PWA/APK builds, supported-device install/upgrade verification and owner-controlled signing keys outside the repository.
 - No runtime packaging, signing key, paid service, store publication or public release is included. Units 24–26 remain PENDING / NOT ACCEPTED.
+
+
+## 2026-12-30 — Units 24–26 exact-head governance verification
+
+- Exact PR #100 head: 21ff43952ee5bda290a45830583e06c5f9df3fbf; base main: 333b2f38283d0bbccfa892dcca8bd7424a972299.
+- A0a Governance Gate run 52786834515 completed SUCCESS on this exact head.
+- This is documentation governance evidence only. Units 24–26 remain PENDING / NOT ACCEPTED. Unit 26 packaging remains blocked on Units 21–25 acceptance.
+- No runtime packaging, SDK, signing key, paid build service, store publication or public release is implemented or approved.
