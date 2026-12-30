@@ -105,3 +105,19 @@ Current PR state at this check:
 - Explicit owner acceptance after independent review: missing.
 
 **Decision remains NO-GO — NOT ACCEPTED.** Do not merge PR #89 and do not start Unit 07. This docket update itself creates a newer PR head; rerun all five required workflows against that resulting exact head before any merge decision. A human independent review must then address that same final head, followed by the owner's explicit acceptance.
+
+
+## 2026-12-30 — Owner-directed acceptance-policy amendment (additive)
+
+**Authority:** Explicit instruction from the project owner in the conversation dated 2026-12-30: amend the previously recorded acceptance conditions and continue the project.
+
+**Policy amendment for Unit 06 and subsequent units (prospective; no evidence is retroactively upgraded):**
+1. The independent-human-GitHub-review requirement is no longer an absolute blocker.
+2. It may be satisfied by either (A) an independent human review, or (B) a documented independent technical review performed by a separate reviewer/model that did not implement the change. The report must identify reviewer, method/model where applicable, exact commit SHA, files/scope examined, findings, limitations, and unresolved issues. A model review must be labelled AI review, not human review or GitHub approval.
+3. If no separate reviewer is available, the project owner may explicitly accept a disclosed maintainer/AI self-review as a risk waiver. It must be labelled **OWNER-WAIVED SELF-REVIEW — NOT INDEPENDENT**; the owner's decision and residual risk must be recorded. It must never be represented as independent approval.
+4. The implementation author may not submit a GitHub APPROVE review of their own PR. GitHub review status is recorded as-is; a review report outside GitHub does not create a GitHub review event.
+5. The remaining technical gates stay mandatory: exact-head required CI, deterministic and applicable integration tests, additive-only diff, provenance/freshness and fail-closed behavior, no fabricated values, no unapproved costs/dependencies, and explicit scope/limitations. Skipped checks remain UNVERIFIED, not PASS.
+6. No LIVE/SUPPORTED/CONTINUOUS claim may be inferred from fixtures, deterministic tests, or point-in-time probes.
+7. This amendment changes the review route only. It does not itself accept Unit 06, merge PR #89, or authorize Unit 07. Those decisions require exact-head evidence and an explicit owner acceptance entry after the technical review/waiver.
+
+**Current status after amendment:** Unit 06 remains **NO-GO / NOT ACCEPTED** pending fresh exact-head CI after this documentation change, a review/waiver recorded under the amended policy, and explicit owner acceptance.
