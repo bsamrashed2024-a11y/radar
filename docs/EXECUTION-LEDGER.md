@@ -471,3 +471,13 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - The CI evidence confirms the deterministic tests execute successfully on this exact head. Optional-live checks remain UNVERIFIED; point-in-time probes do not establish continuous availability. No LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
 - Review route: maintainer technical self-review is explicitly NOT INDEPENDENT under the owner-authorized review-route amendment. No human or external reviewer approval is represented.
 - Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**. PR #87 remains unmerged. CI success does not constitute owner acceptance.
+
+
+## 2026-12-30 — Final exact documentation-head CI confirmation (PR #87)
+
+- Final documentation head: 7f8d0527a52d598a3ac9a865fbe53c601cfe1027. The implementation and expanded lineage tests are unchanged from tested code head 4d8225d14d9b7f0a599c9432fe56013dcede534e.
+- B02 Analytics Tests run 52780023452: SUCCESS; Unit 10 and Unit 13 jobs both SUCCESS. Artifacts are recorded in the workflow run.
+- A0a Governance Gate run 52780023533: SUCCESS; full deterministic regression, retrospective baseline, governance/D6 and integrity steps completed.
+- A0b HTTP Status Policy run 52780023599: SUCCESS. A0c Source Provenance Gate run 52780023597: SUCCESS. Unit 04 Connector Tests run 52780023507: SUCCESS, including backend test and point-in-time connectivity jobs.
+- These five workflow families passed on the exact final documentation head. Optional-live checks remain UNVERIFIED; point-in-time connectivity is not continuous availability evidence.
+- Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**. Maintainer review is NOT INDEPENDENT. PR #87 remains open and unmerged; no LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
