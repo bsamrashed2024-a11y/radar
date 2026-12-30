@@ -157,3 +157,12 @@ Unit 06 jobs completed successfully, including frontend validation/browser check
 - This is a self-review, not independent assurance. Residual risk remains that a second reviewer may identify issues not found here.
 
 **Review outcome:** No blocking defect remains identified by this maintainer review within the stated scope. Technical CI gates passed on the exact reviewed head. Unit 06 remains **PENDING OWNER ACCEPTANCE — NOT YET ACCEPTED** until the project owner records the explicit decision under the amended policy. No merge or Unit 07 start is authorized by this review entry alone.
+
+
+## 2026-12-30 — Explicit project-owner acceptance and merge authorization
+
+- **Owner decision:** The project owner explicitly replied “موافق — انجز واكمل مباشره الذي بعده” after being asked to confirm acceptance of Unit 06 under the amended policy and authorization to merge PR #89.
+- **Acceptance basis:** limited to the Unit 06 scope implemented by PR #89 and the disclosed maintainer review route **OWNER-WAIVED SELF-REVIEW — NOT INDEPENDENT** recorded above. This is not an independent human review, not a separate-model review, and not a GitHub APPROVE event.
+- **Reviewed implementation head:** `93101cb81751c1b5a90adf3a6c32ca0e31e021ed`. All five required workflows passed on that exact head: Unit 06 `52685990957`; A0a `52685991128`; A0b `52685990925`; A0c `52685991020`; Unit 04 `52685990939`.
+- **Residual limitations:** optional live integration remains SKIPPED/UNVERIFIED; the five-symbol provider probe is point-in-time only; no LIVE/SUPPORTED/CONTINUOUS or streaming guarantee is accepted.
+- **Decision:** ACCEPTED — LIMITED UNIT 06 SCOPE, with the above self-review waiver and limitations. The owner also explicitly authorizes merging PR #89. Merge remains conditional on fresh required CI against the final documentation head created by this decision entry. No broader project or future-unit capabilities are implicitly accepted.
