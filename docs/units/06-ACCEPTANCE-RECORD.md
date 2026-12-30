@@ -1,0 +1,66 @@
+# Unit 06 — Acceptance Record
+
+**Status: NO-GO — NOT ACCEPTED**
+
+This record is an append-only acceptance docket. It records the current evidence and the remaining gates; it is not an acceptance attestation.
+
+## Scope under review
+
+PR #89 — `fix/unit06-snapshot-freshness-guard`  
+Base: `main @ c9975b4ff78c383f2c138d6a7b7f8e8761f562ae`  
+Evidence head checked: `407eb17b81a0f4910282d412daa4a4afc59c5aa2`
+
+The change set tightens scheduled metal snapshot freshness to 360 seconds, adds a 10-second snapshot fetch timeout and visible source-data age, preserves the Gold API display-only boundary, exposes provider and receive timestamps separately, and adds browser fallback failure-matrix coverage.
+
+## Exact-head CI evidence recorded for 407eb17
+
+| Required workflow | Run | Result |
+|---|---:|---|
+| Unit 06 Market Vision | 52681406935 | SUCCESS |
+| A0a Governance Gate | 52681406893 | SUCCESS |
+| A0b HTTP Status Policy | 52681406899 | SUCCESS |
+| A0c Source Provenance Gate | 52681406864 | SUCCESS |
+| Unit 04 Connector Tests | 52681406930 | SUCCESS |
+
+Reported test evidence:
+- Unit 06 deterministic component suite: 140 passed; 1 warning.
+- Browser PWA smoke test and fallback matrix (HTTP 500/502/503/504/429, timeout, invalid JSON): passed.
+- Unit 06 package suite: 140 passed, 27 skipped; 1 warning.
+- Full backend regression: 691 passed, 27 skipped; 1 warning.
+- A0a baseline and regression: 691 passed, 27 skipped; 1 warning.
+- 27 optional live-market integration checks were skipped because they are gated; skipped checks are UNVERIFIED, not PASS.
+- Five-symbol Gold API public probe succeeded at one point in time only. It does not prove continuous availability.
+
+Artifacts:
+- Unit 06 component: 18211960522
+- Unit 06 package: 18211837103
+- Full regression: 18211417931
+- A0a baseline: 18211421983
+- A0a regression: 18211109001
+
+## Acceptance gates
+
+| Gate | Current state |
+|---|---|
+| Additive-only implementation and scoped diff review | Pending independent reviewer |
+| Required CI on evidence head 407eb17 | Passed; must rerun on any newer PR head |
+| Deterministic tests and browser failure matrix | Passed as reported above |
+| Optional live provider checks | UNVERIFIED / skipped; no live or continuity claim |
+| Independent read-only review submission | **Missing** — GitHub review list was empty at check time |
+| Inline review threads / resolution | None present at check time |
+| Independent reviewer identity and findings | Missing |
+| Explicit owner acceptance after independent review | Missing |
+| Merge to main | Not authorized |
+
+## Decision
+
+**NO-GO. Do not merge PR #89 and do not mark Unit 06 accepted. Do not start Unit 07 on the basis of this PR's CI alone.**
+
+The next required action is an independent human review of the exact final PR head, followed by recorded findings and explicit owner acceptance. The review must not be self-attested by the implementation author. After any code or documentation commit, rerun all required workflows against the new exact head and update this docket additively.
+
+## Evidence limitations
+
+- CI success proves only the tested software behavior on its recorded commit.
+- Skipped live checks are not passes.
+- A point-in-time provider probe does not establish streaming, continuous availability, or guaranteed freshness.
+- The six-minute browser freshness guard is fail-closed; delayed scheduled jobs may reduce display availability rather than justify showing stale prices.
