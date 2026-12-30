@@ -90,11 +90,21 @@ The implementation must use these definitions consistently; equivalent algebraic
 
 **VWAP session-completeness rule (fail-closed refinement):** A canonical UTC-day VWAP may be emitted only when the supplied contiguous calculation segment begins at 00:00 UTC for that day and the timeframe can represent intraday daily boundaries. A segment beginning mid-session (including after a detected gap) is `UNVERIFIED` until the next UTC reset; `1w` and `1M` inputs are `UNVERIFIED` because they cannot resolve daily session boundaries. Never label a partial-window cumulative value as the canonical daily VWAP.
 | MFI(14) | Typical-price×volume flow; classify positive/negative flow by TP change; money ratio and 100−100/(1+ratio). | 0–100 |
-| CMF(20) | Money-flow multiplier=((C−L)−(H−C))/(H−L); sum(multiplier×volume)/sum(volume) over 20 candles. | −1–1 |
+| CMF(20) | Money-flow multiplier=((C−L)−(H−C))/(H−L); sum(multiplier×volume)/sum(volume) over 20 candles. A candle with H=L contributes zero money-flow volume; it does not invalidate other valid candles in the window. If every candle has H=L, or total volume is zero, return `NO_VARIATION`. | −1–1 |
 | Volume SMA(20) | Arithmetic mean of the latest 20 CLOSED candle volumes. | Source volume units |
 | Ichimoku(9,26,52) | Tenkan=(9-period high+low)/2; Kijun=(26-period high+low)/2; Span A=(Tenkan+Kijun)/2; Span B=(52-period high+low)/2. Spans are tagged to their source candle and plotted 26 periods forward only as a display transform; no future candle is read. | Price |
 
-For any zero denominator or flat range (including RSI with no gains/losses, stochastic with equal high/low, CCI with zero deviation, VWAP with zero volume, or CMF with zero range/volume), return an explicit `NO_VARIATION` or `INSUFFICIENT_INPUT` status according to the case; never emit NaN, infinity, or a fabricated neutral value. Rolling windows may not bridge missing intervals. OBV's zero origin is local to the explicitly recorded calculation window and must not be presented as an exchange-provided absolute value.
+For any zero denominator or flat range (including RSI with no gains/losses, stochastic with equal high/low, CCI with zero deviation, VWAP with zero volume, or a CMF window where every candle has zero range or total volume is zero), return an explicit `NO_VARIATION` or `INSUFFICIENT_INPUT` status according to the case; never emit NaN, infinity, or a fabricated neutral value. In CMF, an individual zero-range candle contributes zero money-flow volume while the remaining valid candles continue to contribute normally. Rolling windows may not bridge missing intervals. OBV's zero origin is local to the explicitly recorded calculation window and must not be presented as an exchange-provided absolute value.
+
+
+### Exact input dependency lineage
+
+For each output candle, `input_candle_ids`, `input_count`, and `input_provenance` must describe the actual transitive candle dependencies of that output, not merely every earlier candle supplied to the calculation:
+- Bounded rolling formulas (SMA, Stochastic, Ichimoku, CCI, Williams %R, ROC, Bollinger, MFI, CMF, and volume SMA) record only the exact rolling window. MFI also includes the immediately preceding candle needed to classify the first positive/negative money-flow observation in its window.
+- Recursive/cumulative formulas (EMA, MACD, ADX, RSI, Stoch RSI, ATR, Keltner, and OBV) retain the contiguous segment history required by their recursive seed/state.
+- VWAP records only candles in the current UTC-day session; a mid-session/incomplete session remains UNVERIFIED as specified above.
+- Derived candle parent IDs remain included in the flattened lineage and per-candle provenance. A gap resets dependencies; no candle before a gap may be included after the reset.
+- Tests must assert exact first/last IDs and counts at multiple output positions, including warm-up, post-gap, and session-reset boundaries.
 
 ### Parameter bounds and numeric policy
 - Period parameters: integer 2–1000; MACD fast period must be less than slow period. MACD signal period is 2–1000.
