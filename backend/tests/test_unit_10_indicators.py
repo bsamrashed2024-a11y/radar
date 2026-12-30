@@ -331,6 +331,10 @@ def test_ichimoku_forward_displacement_is_display_only_metadata():
     assert point.status == "READY"
     assert point.display_shift_periods == 26
     assert point.as_dict()["display_shift_periods"] == 26
+    assert point.value_display_shift_periods == {
+        "tenkan": 0, "kijun": 0, "span_a": 26, "span_b": 26,
+    }
+    assert point.as_dict()["value_display_shift_periods"] == point.value_display_shift_periods
     assert point.candle_id == "c69"
 
 
