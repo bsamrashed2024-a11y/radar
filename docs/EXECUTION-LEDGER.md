@@ -351,3 +351,14 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - A0a Governance Gate run 52628335032 completed SUCCESS on exact specification head e2679c1fa66cf86da33de2247c5fd733526ac89e.
 - Exact-main retrospective regression in that run: 690 passed, 27 skipped (optional live-market checks), 1 warning. D6 guard passed; protected migrations 001–004 and dependency manifests were unchanged.
 - This evidence applies only to the specification PR/head, not the B02 runtime implementation. PR #84 remains unmerged and pending independent review; Units 10 and 13 remain PENDING / NOT ACCEPTED.
+
+
+## 2026-12-30 — B02 runtime implementation reconciliation (PR #87)
+
+- Candidate scope: new provider-neutral analytics domain modules and deterministic tests; no existing application paths, migrations or dependency manifests changed.
+- Unit 13 covers canonical timeframe IDs, UTC fixed/calendar alignment, strict candle validation, open/closed eligibility, 10m derivation from two consecutive CLOSED native 5m parents, gap preservation, lineage and compatible-volume semantics.
+- Unit 10 covers the 19 approved indicators using Decimal arithmetic, closed candles, per-market/timeframe isolation, gap-separated windows, explicit non-value states, formula versioning, output units, display-shift metadata and per-input provenance.
+- Tests include independent static nominal golden vectors for all 19 indicators, flat/zero-volume semantics, gap/provenance serialization, timestamp-string normalization, Ichimoku display-only displacement, and candle close-boundary/derived-parent rules.
+- Prior full deterministic CI evidence (745 passed, 27 skipped, 1 warning) was on older head `bab9953c327b3f4a1f49f82552d8b52a77aed925`. No workflow runs/check-runs were found on pre-rebase head `91b56622b63215b3157fe778d76b8f781a941cf6`; prior evidence does not cover later additions.
+- Rebased candidate requires fresh exact-head CI and review. No migrations, persistence writers, collectors, API, UI, paid services or new dependencies are added in this slice.
+- Units 10/13 remain PENDING / NOT ACCEPTED. No LIVE/SUPPORTED/CONTINUOUS or venue/timeframe support claim is made.

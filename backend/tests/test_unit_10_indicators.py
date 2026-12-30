@@ -1,0 +1,360 @@
+from datetime import datetime, timedelta, timezone
+from dataclasses import replace
+from decimal import Decimal
+
+import pytest
+
+from radar.analytics.indicators import (
+    IndicatorInputError, calculate_indicator, canonical_decimal,
+)
+from radar.analytics.timeframes import Candle
+
+UTC = timezone.utc
+BASE = datetime(2026, 1, 1, 0, 0, tzinfo=UTC)
+
+
+def candles(count=70):
+    result = []
+    for i in range(count):
+        start = BASE + timedelta(minutes=5 * i)
+        close = Decimal("100") + Decimal(i) / Decimal("5") + Decimal(i % 4) * Decimal("0.7")
+        open_price = close - Decimal("0.3")
+        high = max(open_price, close) + Decimal("1.1")
+        low = min(open_price, close) - Decimal("0.9")
+        result.append(Candle(
+            candle_id=f"c{i}", market_id="BTC-USDT", source_id="fixture-source",
+            market_type="SPOT", contract_id=None, quote_currency="USDT",
+            timeframe="5m", start=start, end=start + timedelta(minutes=5),
+            open=open_price, high=high, low=low, close=close,
+            volume=Decimal(i + 1), volume_unit="BTC", volume_semantics="BASE_ASSET",
+            state="CLOSED", kind="NATIVE", origin="TEST_FIXTURE",
+            data_state="TEST_FIXTURE", capability_status="UNTESTED",
+            source_ts=start + timedelta(minutes=4),
+            received_at=start + timedelta(minutes=4),
+            evaluated_at=start + timedelta(minutes=5),
+        ))
+    return result
+
+
+@pytest.mark.parametrize("indicator,first_ready", [
+    ("sma", 19), ("ema", 19), ("macd", 33), ("adx", 27),
+    ("ichimoku", 51), ("rsi", 14), ("stochastic", 17),
+    ("stoch_rsi", 31), ("cci", 19), ("williams_r", 13),
+    ("roc", 12), ("bollinger", 19), ("atr", 13),
+    ("keltner", 19), ("obv", 0), ("vwap", 0),
+    ("mfi", 14), ("cmf", 19), ("volume_sma", 19),
+])
+def test_all_registered_indicators_emit_after_warmup(indicator, first_ready):
+    points = calculate_indicator(indicator, candles())
+    assert len(points) == 70
+    assert points[first_ready].status == "READY"
+    assert points[first_ready].values
+    assert all(point.formula_version == "1" for point in points)
+    assert all(point.formula_id == f"radar.indicator.{indicator}" for point in points)
+
+
+def test_sma_golden_vector_and_decimal_serialization():
+    source = candles(25)
+    points = calculate_indicator("sma", source, {"period": 5})
+    expected = sum((source[i].close for i in range(5)), Decimal(0)) / Decimal(5)
+    assert points[4].values["value"] == expected
+    assert canonical_decimal(Decimal("12.340000")) == "12.34"
+
+
+def test_roc_uses_exact_prior_close():
+    source = candles(20)
+    point = calculate_indicator("roc", source, {"period": 5})[5]
+    expected = Decimal(100) * (source[5].close / source[0].close - Decimal(1))
+    assert point.values["value"] == expected
+
+
+def test_open_candles_are_excluded_from_default_calculation():
+    source = candles(25)
+    source[10] = replace(source[10], state="OPEN")
+    points = calculate_indicator("sma", source, {"period": 5})
+    assert len(points) == 24
+    assert all(point.candle_id != "c10" for point in points)
+
+
+def test_gap_splits_rolling_window_and_is_not_bridged():
+    source = candles(50)
+    gapped = source[:25] + source[26:]
+    points = calculate_indicator("sma", gapped, {"period": 20})
+    assert points[25 + 19].status == "READY"
+    assert points[25 + 18].status == "INSUFFICIENT_HISTORY"
+
+
+def test_mixed_market_identity_is_rejected():
+    source = candles(4)
+    source[3] = replace(source[3], market_id="ETH-USDT")
+    with pytest.raises(IndicatorInputError, match="mixed_market"):
+        calculate_indicator("sma", source)
+
+
+def test_duplicate_or_out_of_order_candles_are_rejected():
+    source = candles(4)
+    with pytest.raises(IndicatorInputError, match="duplicate_or_out_of_order"):
+        calculate_indicator("sma", [source[0], source[2], source[1]])
+
+
+def test_invalid_parameters_fail_closed():
+    with pytest.raises(IndicatorInputError, match="out_of_bounds"):
+        calculate_indicator("rsi", candles(), {"period": 1})
+    with pytest.raises(IndicatorInputError, match="macd_fast"):
+        calculate_indicator("macd", candles(), {"fast": 30, "slow": 20})
+
+
+def test_flat_rsi_reports_no_variation_not_a_fabricated_value():
+    source = candles(20)
+    flat = []
+    for i, candle in enumerate(source):
+        flat.append(Candle(
+            candle_id=f"flat{i}", market_id=candle.market_id, source_id=candle.source_id,
+            market_type=candle.market_type, contract_id=candle.contract_id,
+            quote_currency=candle.quote_currency, timeframe=candle.timeframe,
+            start=candle.start, end=candle.end,
+            open=Decimal("100"), high=Decimal("100"), low=Decimal("100"), close=Decimal("100"),
+            volume=candle.volume, volume_unit=candle.volume_unit,
+            volume_semantics=candle.volume_semantics, state="CLOSED", kind="NATIVE",
+            origin="TEST_FIXTURE", data_state="TEST_FIXTURE",
+            capability_status="UNTESTED", source_ts=candle.source_ts,
+            received_at=candle.received_at, evaluated_at=candle.evaluated_at,
+        ))
+    points = calculate_indicator("rsi", flat)
+    assert points[14].status == "NO_VARIATION"
+    assert points[14].values == {}
+
+
+def test_future_appended_candle_does_not_change_prior_outputs():
+    source = candles(40)
+    before = calculate_indicator("sma", source, {"period": 10})
+    after = calculate_indicator("sma", candles(41), {"period": 10})
+    assert [p.values for p in before] == [p.values for p in after[:40]]
+
+
+@pytest.mark.parametrize("indicator,period", [
+    ("mfi", 14), ("cmf", 20), ("volume_sma", 20),
+])
+def test_volume_semantics_change_invalidates_only_affected_rolling_windows(indicator, period):
+    source = candles(35)
+    source[-1] = replace(source[-1], volume_unit="QUOTE_USDT", volume_semantics="QUOTE_ASSET")
+    points = calculate_indicator(indicator, source)
+    first_ready = period if indicator == "mfi" else period - 1
+    assert points[first_ready].status == "READY"
+    assert points[-1].status == "UNVERIFIED"
+
+
+def test_obv_does_not_retroactively_invalidate_valid_prefix():
+    source = candles(12)
+    source[-1] = replace(source[-1], volume_unit="QUOTE_USDT", volume_semantics="QUOTE_ASSET")
+    points = calculate_indicator("obv", source)
+    assert points[-2].status == "READY"
+    assert points[-1].status == "UNVERIFIED"
+
+
+def test_vwap_remains_unverified_after_missing_session_volume_until_utc_reset():
+    source = candles(8)
+    source[3] = replace(
+        source[3], volume_unit="QUOTE_USDT", volume_semantics="QUOTE_ASSET"
+    )
+    points = calculate_indicator("vwap", source)
+    assert points[2].status == "READY"
+    assert all(point.status == "UNVERIFIED" for point in points[3:])
+
+
+def test_indicator_point_preserves_market_temporal_and_volume_lineage():
+    source = candles(8)
+    points = calculate_indicator("sma", source, {"period": 3})
+    point = points[4]
+    assert point.market_type == "SPOT"
+    assert point.contract_id is None
+    assert point.quote_currency == "USDT"
+    assert point.source_ts == source[4].source_ts
+    assert point.received_at == source[4].received_at
+    assert point.interval_start == source[0].start
+    assert point.interval_end == source[4].end
+    assert point.input_count == 5
+    assert point.input_candle_ids == tuple(f"c{i}" for i in range(5))
+    assert point.volume_unit == "BTC"
+    assert point.volume_semantics == "BASE_ASSET"
+    assert point.missing_interval_state == "CONTIGUOUS"
+    assert point.output_unit == "PRICE"
+    serialized = point.as_dict()
+    assert serialized["input_count"] == 5
+    assert serialized["output_unit"] == "PRICE"
+
+
+
+def test_indicator_point_preserves_each_consumed_input_provenance_record():
+    source = candles(8)
+    source[3] = replace(
+        source[3],
+        source_ts=source[3].start + timedelta(minutes=3),
+        received_at=source[3].start + timedelta(minutes=4),
+        evaluated_at=source[3].end,
+    )
+    point = calculate_indicator("sma", source, {"period": 3})[5]
+    assert len(point.input_provenance) == 6
+    record = point.input_provenance[3]
+    assert record["candle_id"] == "c3"
+    assert record["source_id"] == "fixture-source"
+    assert record["market_type"] == "SPOT"
+    assert record["source_ts"] == source[3].source_ts
+    assert record["received_at"] == source[3].received_at
+    assert record["evaluated_at"] == source[3].evaluated_at
+    assert record["interval_start"] == source[3].start
+    assert record["interval_end"] == source[3].end
+    assert record["state"] == "CLOSED"
+    assert record["data_state"] == "TEST_FIXTURE"
+    assert record["capability_status"] == "UNTESTED"
+    assert record["volume_unit"] == "BTC"
+    assert record["volume_semantics"] == "BASE_ASSET"
+    serialized = point.as_dict()["input_provenance"][3]
+    assert serialized["source_ts"] == source[3].source_ts.isoformat()
+    assert serialized["evaluated_at"] == source[3].evaluated_at.isoformat()
+    assert serialized["parent_ids"] == ()
+
+def test_indicator_point_marks_gap_reset_and_starts_new_lineage_segment():
+    source = candles(8)
+    gapped = source[:4] + source[5:]
+    points = calculate_indicator("sma", gapped, {"period": 2})
+    after_gap = next(point for point in points if point.candle_id == "c5")
+    assert after_gap.missing_interval_state == "GAP_RESET"
+    assert after_gap.interval_start == source[5].start
+    assert after_gap.input_count == 1
+    assert after_gap.input_candle_ids == ("c5",)
+
+
+# Static end-of-series golden vectors independently calculated from the documented
+# v1 equations (not obtained by calling the production indicator implementation).
+# Fixture: 70 deterministic CLOSED 5m candles generated by candles() above.
+INDEPENDENT_GOLDEN_VECTORS = {
+    "sma": {"value": "112.95"},
+    "ema": {"value": "112.8970886196393809804584346"},
+    "macd": {
+        "macd": "1.354058841944290044524257115",
+        "signal": "1.394075072326915098123568794",
+        "histogram": "-0.04001623038262505359931167912",
+    },
+    "adx": {
+        "adx": "17.76948701112288503943518941",
+        "plus_di": "26.63886012247504650942318424",
+        "minus_di": "19.56565636730610994760598023",
+    },
+    "ichimoku": {
+        "tenkan": "114.1", "kijun": "112.1", "span_a": "113.1", "span_b": "109.7",
+    },
+    "rsi": {"value": "57.65423414476513890709104890"},
+    "stochastic": {
+        "percent_k": "68.68686868686868686868686869",
+        "percent_d": "72.67502612330198537095088819",
+    },
+    "stoch_rsi": {
+        "percent_k": "44.33920527542147874724363044",
+        "percent_d": "55.42595728520780203042959611",
+    },
+    "cci": {"value": "94.80122324159021406727828746"},
+    "williams_r": {"value": "-31.81818181818181818181818182"},
+    "roc": {"value": "2.140945584299732381801962533"},
+    "bollinger": {
+        "upper": "115.5824893162176366181219165",
+        "middle": "112.95",
+        "lower": "110.3175106837823633818780835",
+    },
+    "atr": {"value": "2.506280966467570681051292307"},
+    "keltner": {
+        "upper": "117.9096505525745223425610192",
+        "middle": "112.8970886196393809804584346",
+        "lower": "107.8845266867042396183558500",
+    },
+    "obv": {"value": "1226"},
+    "vwap": {"value": "110.2015962441314553990610329"},
+    "mfi": {"value": "71.91346020716653322367105811"},
+    "cmf": {"value": "0.04347826086956521739130434783"},
+    "volume_sma": {"value": "60.5"},
+}
+
+
+@pytest.mark.parametrize("indicator,expected", INDEPENDENT_GOLDEN_VECTORS.items())
+def test_all_19_indicators_match_independent_static_golden_vectors(indicator, expected):
+    point = calculate_indicator(indicator, candles(70))[-1]
+    assert point.status == "READY"
+    assert set(point.values) == set(expected)
+    for field, expected_decimal in expected.items():
+        assert point.values[field] == Decimal(expected_decimal)
+
+
+def test_ichimoku_forward_displacement_is_display_only_metadata():
+    point = calculate_indicator("ichimoku", candles(70))[-1]
+    assert point.status == "READY"
+    assert point.display_shift_periods == 26
+    assert point.as_dict()["display_shift_periods"] == 26
+    assert point.candle_id == "c69"
+
+
+@pytest.mark.parametrize("indicator,expected_status", [
+    ("sma", "READY"),
+    ("ema", "READY"),
+    ("macd", "READY"),
+    ("adx", "NO_VARIATION"),
+    ("ichimoku", "READY"),
+    ("rsi", "NO_VARIATION"),
+    ("stochastic", "NO_VARIATION"),
+    ("stoch_rsi", "NO_VARIATION"),
+    ("cci", "NO_VARIATION"),
+    ("williams_r", "NO_VARIATION"),
+    ("roc", "READY"),
+    ("bollinger", "NO_VARIATION"),
+    ("atr", "NO_VARIATION"),
+    ("keltner", "NO_VARIATION"),
+    ("obv", "READY"),
+    ("vwap", "READY"),
+    ("mfi", "NO_VARIATION"),
+    ("cmf", "NO_VARIATION"),
+    ("volume_sma", "READY"),
+])
+def test_all_indicators_have_explicit_flat_market_semantics(indicator, expected_status):
+    flat = [
+        replace(candle, open=Decimal("100"), high=Decimal("100"),
+                low=Decimal("100"), close=Decimal("100"))
+        for candle in candles(70)
+    ]
+    point = calculate_indicator(indicator, flat)[-1]
+    assert point.status == expected_status
+    if expected_status == "NO_VARIATION":
+        assert point.values == {}
+    else:
+        assert all(value.is_finite() for value in point.values.values())
+
+
+def test_zero_volume_vwap_and_money_flow_are_explicit_not_fabricated():
+    zero_volume = [
+        replace(candle, volume=Decimal("0"))
+        for candle in candles(70)
+    ]
+    for indicator in ("vwap", "mfi", "cmf"):
+        point = calculate_indicator(indicator, zero_volume)[-1]
+        assert point.status == "NO_VARIATION"
+        assert point.values == {}
+    volume_point = calculate_indicator("volume_sma", zero_volume)[-1]
+    assert volume_point.status == "READY"
+    assert volume_point.values == {"value": Decimal("0")}
+
+
+def test_iso_timestamp_inputs_are_normalized_before_indicator_calculation():
+    source = [
+        replace(
+            candle,
+            start=candle.start.isoformat(),
+            end=candle.end.isoformat(),
+            source_ts=candle.source_ts.isoformat(),
+            received_at=candle.received_at.isoformat(),
+            evaluated_at=candle.evaluated_at.isoformat(),
+        )
+        for candle in candles(25)
+    ]
+    points = calculate_indicator("vwap", source)
+    assert points[-1].status == "READY"
+    serialized = points[-1].as_dict()
+    assert serialized["evaluated_at"].endswith("+00:00")
+    assert serialized["interval_start"].endswith("+00:00")

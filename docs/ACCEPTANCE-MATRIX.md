@@ -128,3 +128,12 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 - A0a Governance Gate run 52628335032: SUCCESS on exact specification head e2679c1fa66cf86da33de2247c5fd733526ac89e.
 - Exact-main retrospective regression: 690 passed, 27 skipped (optional live-market checks), 1 warning; D6 guard passed.
 - Evidence covers documentation-only specification changes, not Unit 10/13 runtime code. PR #84 is ready for independent review and remains unmerged. Units 10/13 remain PENDING / NOT ACCEPTED.
+
+
+## 2026-12-30 — B02 runtime PR #87 status reconciliation
+
+- Implementation candidate: `feat/b02-timeframe-engine`; pre-rebase head `91b56622b63215b3157fe778d76b8f781a941cf6`.
+- Scope: provider-neutral candle/timeframe validation, UTC/calendar alignment, strict 10m derivation, and Decimal calculations for the 19 approved indicators. Domain-only; no persistence, collectors, API, UI, or venue capability is claimed.
+- Branch tests include static golden vectors for all 19 indicators, flat/zero-volume semantics, gap lineage, Ichimoku display metadata, timestamp normalization, and closed-interval boundary checks.
+- Earlier successful regression evidence is on older head `bab9953c327b3f4a1f49f82552d8b52a77aed925` (745 passed, 27 skipped, 1 warning) and does not verify subsequent additions. No CI run/check-run was found for the latest pre-rebase head.
+- Units 10 and 13 remain PENDING / NOT ACCEPTED until fresh exact-head CI and required review.

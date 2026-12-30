@@ -199,3 +199,10 @@ Read the separate evidence dockets:
 - [B01 append-only execution ledger](B01-EXECUTION-LEDGER.md)
 - [B01 implementation status](B01-IMPLEMENTATION-STATUS.md)
 - [ADR-0002 decisions and scope boundary](../adr/ADR-0002-b01-liquidity-derivatives-decisions.md)
+
+
+## B02 implementation candidate — PR #87
+
+- Provider-neutral domain modules and deterministic tests for Units 10 and 13 are under review in PR #87.
+- Scope is limited to timeframe/candle contracts, 10m derivation and the 19-indicator Decimal engine. Persistence, collectors, API/UI and venue capability evidence remain outside this slice.
+- Units 10/13 remain PENDING / NOT ACCEPTED until fresh exact-head CI, required edge/integration evidence and acceptance records are complete.
