@@ -78,3 +78,11 @@ This is a scope-selection record, not acceptance. Units 07 and 08 remain NO-GO u
 - A0a 52622767581, A0b 52622767603, A0c 52622767540, Unit 04 52622767558: all SUCCESS on exact evidence head 0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a.
 - Independent read-only review attestation supplied by the project owner is recorded in §§11 of the two acceptance records. This is not human review.
 - Live remains UNVERIFIED — NOT CLAIMED; no LIVE/SUPPORTED/CONTINUOUS, production freshness/resync, public API, Radar AI, or excluded capability is approved.
+
+
+## 2026-12-30 — Unit 06 PR #89 status reconciliation
+
+- Unit 06 remains **PENDING / NO-GO**. PR #89 exact-head CI evidence is recorded in `docs/units/06-ACCEPTANCE-RECORD.md`; that docket is explicitly not an acceptance.
+- Required workflows passed on evidence head `407eb17b81a0f4910282d412daa4a4afc59c5aa2`; a documentation-only commit followed, so the required workflows must be verified again on the new exact PR head.
+- Independent review submission, reviewer findings, and explicit owner acceptance are still missing. No merge and no Unit 07 start is authorized by CI success alone.
+- Optional live checks remain skipped / UNVERIFIED; no LIVE, SUPPORTED, or CONTINUOUS claim is approved.
