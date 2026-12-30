@@ -2,7 +2,7 @@ const API_BASE = '/api/v1/markets/metals/spot/';
 const SNAPSHOT_URL = new URL('../data/metals.json', import.meta.url);
 const REFRESH_MS = 300_000;
 const API_MAX_AGE_MS = 90_000;
-const SNAPSHOT_MAX_AGE_MS = 900_000;
+const SNAPSHOT_MAX_AGE_MS = 360_000;
 const METALS = [
   { symbol: 'XAU', name: 'الذهب', unit: 'دولار / أونصة تروي' },
   { symbol: 'XAG', name: 'الفضة', unit: 'دولار / أونصة تروي' },
@@ -47,6 +47,7 @@ async function fetchApiQuote(metal) {
 async function fetchSnapshot() {
   const response = await fetch(SNAPSHOT_URL, {
     headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(10_000),
     cache: 'no-store',
   });
   if (!response.ok) throw new Error('snapshot_unavailable');
@@ -89,11 +90,14 @@ function renderCard(metal, quote, error) {
     minimumFractionDigits: 2, maximumFractionDigits: 4,
   }).format(quote.price);
   const delivery = quote.delivery === 'snapshot' ? 'لقطة مجدولة' : 'من المصدر';
-  return `<article class="metal-tile">
+  const ageSeconds = Math.max(0, Math.floor((Date.now() - quote.updatedAt) / 1000));
+  const ageLabel = ageSeconds < 60 ? `${ageSeconds} ثانية`
+    : `${Math.floor(ageSeconds / 60)} دقيقة`;
+  return `<article class="metal-tile ${quote.delivery === 'snapshot' ? 'snapshot-delivery' : 'api-delivery'}">
     <div class="metal-name">${metal.name}</div>
     <div class="metal-price" dir="ltr">${price} <small>USD</small></div>
     <div class="metal-unit">${metal.unit} · ${delivery}</div>
-    <div class="metal-time">تحديث المصدر: ${formatTime(quote.updatedAt)}</div>
+    <div class="metal-time">تحديث المصدر: ${formatTime(quote.updatedAt)} · عمر البيانات: ${ageLabel}</div>
   </article>`;
 }
 
