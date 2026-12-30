@@ -87,6 +87,8 @@ The implementation must use these definitions consistently; equivalent algebraic
 | Keltner(20,14,2) | EMA20(close) ± 2·ATR14; middle line is EMA20. | Price |
 | OBV | Start at zero at the beginning of the available contiguous calculation window; add volume when close rises, subtract when it falls, unchanged when equal. | Source volume units |
 | VWAP | Cumulative ((H+L+C)/3 × volume) / cumulative volume, reset at 00:00 UTC; requires verified compatible volume units. | Price |
+
+**VWAP session-completeness rule (fail-closed refinement):** A canonical UTC-day VWAP may be emitted only when the supplied contiguous calculation segment begins at 00:00 UTC for that day and the timeframe can represent intraday daily boundaries. A segment beginning mid-session (including after a detected gap) is `UNVERIFIED` until the next UTC reset; `1w` and `1M` inputs are `UNVERIFIED` because they cannot resolve daily session boundaries. Never label a partial-window cumulative value as the canonical daily VWAP.
 | MFI(14) | Typical-price×volume flow; classify positive/negative flow by TP change; money ratio and 100−100/(1+ratio). | 0–100 |
 | CMF(20) | Money-flow multiplier=((C−L)−(H−C))/(H−L); sum(multiplier×volume)/sum(volume) over 20 candles. | −1–1 |
 | Volume SMA(20) | Arithmetic mean of the latest 20 CLOSED candle volumes. | Source volume units |
