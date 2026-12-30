@@ -216,3 +216,10 @@ Read the separate evidence dockets:
 
 
 - Final B02 acceptance docket creation recorded on branch head `c444bf4ad99231ad7f887c543518a97b2d55a440`. Per-unit records explicitly remain NOT ACCEPTED pending independent review and a fresh CI run on the final head.
+
+
+## 2026-12-30 — B04 draft specification entry
+
+- [Unit 11 — Analysis Schools](11-analysis-schools.md): draft contract for a versioned catalogue of 50+ distinct, reproducible methods.
+- [Unit 12 — Strategy Engine](12-strategy-engine.md): draft contract for 12+ distinct strategies with explicit entry, invalidation, exit and risk-policy boundaries.
+- Both are draft specifications only. Implementation remains blocked until B02 Units 10/13 are owner-accepted; no school/strategy acceptance is implied.
