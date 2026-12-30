@@ -132,7 +132,7 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 
 ## 2026-12-30 — B06 specification baseline
 
-- Units 14, 18 and 19 have draft specifications and separate pending acceptance dockets on PR #94.
+- Units 14, 18 and 19 have draft specifications and separate pending acceptance dockets on PR #98.
 - Unit 14 requires point-in-time datasets, no-look-ahead/survivorship controls, explicit costs and conservative fill assumptions.
 - Unit 18 requires full discoverable-universe coverage with no hidden top-N truncation; ranking is disabled until Unit 19 is accepted.
 - Unit 19 requires evidence-family correlation/deduplication; weights require owner approval; probability requires Unit 14 out-of-sample calibration.

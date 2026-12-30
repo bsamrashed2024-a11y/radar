@@ -355,7 +355,7 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 
 ## 2026-12-30 — B06 draft specifications prepared
 
-- Added draft specifications and separate acceptance dockets for Unit 14 Backtesting, Unit 18 Full-Universe Opportunity Scanner and Unit 19 Evidence Scoring/Consensus on PR #94.
+- Added draft specifications and separate acceptance dockets for Unit 14 Backtesting, Unit 18 Full-Universe Opportunity Scanner and Unit 19 Evidence Scoring/Consensus on PR #98.
 - B06 implementation is dependency-gated on accepted upstream B01–B05 contracts. No runtime code, data source, scoring weights, probabilities, backtest claims or trading capability is added.
 - Unit 14 requires point-in-time datasets, no-look-ahead/survivorship controls, explicit costs and conservative fill semantics. Unit 18 requires full-universe coverage without hidden top-N cutoff and consumes Unit 19. Unit 19 owns evidence-family correlation/deduplication; numeric weights require owner approval and probabilities require Unit 14 calibration.
 - Units 14/18/19 remain NOT STARTED / NOT ACCEPTED.
