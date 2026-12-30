@@ -45,3 +45,8 @@ Timestamp malformed/missing/future/out-of-order cases; exact and syndicated dupl
 
 ## Acceptance boundary
 Unit 15 remains PENDING until source contracts, ingestion, deduplication, correction history, provenance, negative/security tests, integration and exact-head regression are evidenced and independently accepted. No paid source or production coverage is implied.
+
+
+## Source readiness register
+
+See [Units 15–17 Source Readiness and Evidence Register](15-17-source-readiness.md). This register is an evidence template only; it does not approve a source or endpoint.

@@ -38,3 +38,8 @@ Vintage/as-of queries before and after revisions; late/duplicate releases; DST a
 
 ## Acceptance boundary
 Unit 16 remains PENDING until official adapters and vintage semantics are evidenced per series, comparability is enforced, revision/as-of and negative tests pass, integration and exact-head reports exist, and independent acceptance is recorded. No source coverage or continuous update claim is implied.
+
+
+## Source readiness register
+
+See [Units 15–17 Source Readiness and Evidence Register](15-17-source-readiness.md). This register is an evidence template only; it does not approve a source or endpoint.

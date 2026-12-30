@@ -34,3 +34,8 @@ Missing/ambiguous/future times; timezone/DST; scheduled versus actual distinctio
 
 ## Acceptance boundary
 Unit 17 remains PENDING until lifecycle, evidence tiers, provenance, deduplication, time uncertainty and negative/security tests are verified, exact-head reports are recorded and independent acceptance is obtained. No impact probability or causal claim is authorized.
+
+
+## Source readiness register
+
+See [Units 15–17 Source Readiness and Evidence Register](15-17-source-readiness.md). This register is an evidence template only; it does not approve a source or endpoint.

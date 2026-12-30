@@ -358,3 +358,11 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Ported draft specs for Units 15/16/17 to `spec/b03-news-macro-events-sync` from current main `333b2f38283d0bbccfa892dcca8bd7424a972299`, replacing the stale pre-B02 base of PR #88.
 - Unit 15 News, Unit 16 Macro and Unit 17 Events remain DRAFT / PENDING. Readiness must prove free/official source terms, distinct publication/release/ingestion timestamps, revision/vintage handling, stable deduplication, rumor/fact separation and source coverage limitations.
 - Documentation synchronization only; no runtime connector, API, schema, paid service, dependency or production capability is added or claimed.
+
+
+## 2026-12-30 — Units 15–17 source-readiness register
+
+- Added docs/units/15-17-source-readiness.md and linked it from the Unit 15, 16 and 17 specifications.
+- The register defines exact source × endpoint × dataset/series × capability evidence, including official terms, permitted fields, free-tier limits, access/geography, quotas, pagination, history/vintages, timezone semantics and failure behavior.
+- News, macro and event source families remain candidates only. No publisher endpoint, adapter, paid feed, scraping, source coverage or continuous-update capability is approved.
+- Units 15–17 remain NOT READY / NOT ACCEPTED; only deterministic TEST_FIXTURE preparation and source-contract design are permitted.
