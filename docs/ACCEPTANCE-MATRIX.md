@@ -15,10 +15,10 @@ This is a gate template, not a declaration that any unit is complete. Every row 
 | 07 Liquidity | Owner-approved limited scope: Binance/Bybit/OKX SPOT `FIXTURE_VERIFIED`; evidence job on exact head | Spoofed/crossed/locked, malformed levels, gap/reset, stale/unverified, unsupported venue fail-closed; heuristic/freshness/live/API/AI excluded or unproven | **ACCEPTED — LIMITED SCOPE (2026-12-30); 167 selected-suite passed; NO LIVE/SUPPORTED** |
 | 08 Derivatives | Owner-approved limited scope: Binance USD-M only; evidence job on exact head | Spot/futures mismatch, unknown units, stale inputs, duplicate replay, mixed populations/contracts; dated/inverse/leverage/API/AI/live excluded or unproven | **ACCEPTED — LIMITED SCOPE (2026-12-30); 157 selected-suite passed; NO LIVE/SUPPORTED** |
 | 09 Whales | Wallet/entity attribution confidence, flow provenance, chain coverage | False attribution, duplicate flows, incomplete chain data | Pending |
-| 10 Indicators | Deterministic indicator calculations and warm-up/period contracts | Insufficient history, NaN/zero division, timeframe leakage | IMPLEMENTED — PENDING OWNER ACCEPTANCE; EXACT-HEAD CI GREEN (PR #87, 2026-12-30) |
+| 10 Indicators | Deterministic provider-neutral calculations over validated CLOSED candles | Insufficient history, NaN/zero division, timeframe leakage | **ACCEPTED — LIMITED SCOPE (2026-12-30); 127 focused tests passed; NO LIVE/API/UI** |
 | 11 Schools | Reproducible rule definitions and evidence links | Contradictory signals and missing inputs | Pending |
 | 12 Strategies | Explicit entry/exit/risk rules and versioning | Look-ahead bias, overfit, missing stop/fees | Pending |
-| 13 Timeframes | All approved periods, derived-candle lineage and source timestamps | Missing history, incorrect 24h vs 1d, synthetic history | IMPLEMENTED — PENDING EXACT-HEAD A0a + OWNER ACCEPTANCE (PR #87) |
+| 13 Timeframes | Provider-neutral canonical periods, strict CLOSED eligibility and derived 10m lineage | Missing history, incorrect 24h vs 1d, synthetic history | **ACCEPTED — LIMITED SCOPE (2026-12-30); 30 focused tests passed; 10m DERIVED ONLY** |
 | 14 Backtesting | Out-of-sample evaluation, fees/slippage, benchmark and sample-size report | Look-ahead, survivorship bias, leakage, insufficient sample | Pending |
 | 15 News | Source, publication time, ingestion time, deduplication and relevance | Old/repeated/unverified story, timestamp ambiguity | Pending |
 | 16 Macro | Official source, release/vintage timestamps, units and revisions | Look-ahead, revised-vintage leakage, unit mismatch | Pending |
@@ -232,3 +232,24 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 - PR #87 head `82b6c2a4c81ceac4c9e588f5a785f96c0c51bf37`: B02/A0a/A0b/A0c/Unit04 all SUCCESS (runs 52795493622, 52795493579, 52795493728, 52795493615, 52795493717).
 - Focused tests: Unit 10 127 passed; Unit 13 30 passed. Full PR regression 848 passed / 27 skipped / 1 warning; A0a baseline 691 passed / 27 skipped / 1 warning; D6 PASS.
 - Optional-live checks remain UNVERIFIED. Units 10/13 remain pending explicit owner acceptance.
+
+
+## OWNER ACCEPTANCE — LIMITED PROVIDER-NEUTRAL SCOPE (2026-12-30)
+
+**Decision:** ACCEPTED — LIMITED SCOPE by explicit project-owner decision in the project conversation on 2026-12-30. This decision authorizes merge of PR #87 only after exact-head CI is green on the final acceptance-record commit.
+
+- Accepted PR: #87; tested pre-acceptance head: `d73a3102e027ae46bc9c99ca95639be27859e7fd`.
+- Focused B02 run `52798818629`: SUCCESS — Unit 10: **127 passed**; Unit 13: **30 passed**.
+- A0a Governance Gate `52798818642`: SUCCESS — main baseline **691 passed / 27 skipped / 1 warning**; PR regression **848 passed / 27 skipped / 1 warning**; D6 PASS.
+- A0b HTTP Status Policy `52798818689`: SUCCESS — deterministic regression **850 passed / 27 skipped / 1 warning**.
+- A0c Source Provenance Gate `52798818644`: SUCCESS — deterministic regression **850 passed / 27 skipped / 1 warning**.
+- Unit 04 Connector Tests `52798818655`: SUCCESS; connectivity is point-in-time evidence only.
+- The 27 optional-live checks are **SKIPPED / UNVERIFIED**, never counted as passes.
+
+**Accepted boundary:** deterministic, provider-neutral, read-only domain engines only. No UI/API integration, no exchange/provider binding, no live candle feed or collector, no venue capability claim, no LIVE/SUPPORTED/CONTINUOUS status, no forecast/probability or trading recommendation. Unit 10 calculates indicators only from validated CLOSED candles. Unit 13 validates canonical timeframes; 10m is derived only from two eligible consecutive CLOSED 5m parents, not native venue support.
+
+**Review limitation:** available maintainer comments are explicitly NOT INDEPENDENT / NOT APPROVAL; no independent third-party review is represented. The owner accepts this limited deterministic scope despite that limitation. The 27 live skips remain outside acceptance and UNVERIFIED.
+
+**Schema coordination:** PR #87 introduces no migration and does not consume or renumber migration 009 reserved by B03/PR #97.
+
+This is explicit owner acceptance for the stated limited scope only; it does not accept any future integration/live behavior or mark either unit complete beyond this boundary.
