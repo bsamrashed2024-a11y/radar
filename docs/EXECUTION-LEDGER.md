@@ -387,3 +387,13 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - The tests cover only provider-neutral deterministic fixtures for identity, chain scoping, native decimal validation, finality-state representation and replay NEW/DUPLICATE/CONFLICT behavior. They do not establish provider or chain capability.
 - No migration, database writer, API, external endpoint, paid RPC, credential, attribution, USD valuation or WHALE label is implemented.
 - Unit 09 remains **NOT READY / NOT ACCEPTED** pending owner chain/provider and policy decisions. The preparatory contract is not production support.
+
+
+## 2026-12-30 — Unit 09 canonical-validation fix and exact-head CI
+
+- Exact tested PR #91 head: 7ee9d144d610bf22499867aa77e9f969e362c7c6; base main: 333b2f38283d0bbccfa892dcca8bd7424a972299.
+- Added fail-closed rejection of leading/trailing whitespace in identity components and native decimal strings; added negative fixtures for padded chain IDs and amounts.
+- B05 On-Chain Contract Tests run 52783299772: SUCCESS; artifact 18255150134 is present and unexpired.
+- A0a Governance Gate run 52783299941: SUCCESS. A0b HTTP Status Policy run 52783299754: SUCCESS. A0c Source Provenance Gate run 52783299747: SUCCESS. Unit 04 Connector Tests run 52783299733: SUCCESS.
+- The verified scope remains provider-neutral fixture contracts only. No production adapter, migration, API, endpoint, paid RPC, credential, attribution, USD valuation or WHALE label exists.
+- Unit 09 remains **NOT READY / NOT ACCEPTED** pending first-chain/provider selection and owner policy decisions. The review comment on this exact code head is COMMENT ONLY / NOT APPROVAL and is not human review.
