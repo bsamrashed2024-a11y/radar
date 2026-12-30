@@ -531,3 +531,13 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - A0a Governance Gate run 52783681912: SUCCESS. A0b HTTP Status Policy run 52783682089: SUCCESS. A0c Source Provenance Gate run 52783682219: SUCCESS. Unit 04 Connector Tests run 52783681926: SUCCESS.
 - All five required workflow families passed on this exact documentation head. Optional-live tests remain UNVERIFIED; no continuity claim is made.
 - Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**. Maintainer review remains NOT INDEPENDENT. PR #87 remains open and unmerged; no LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
+
+
+## 2026-12-30 — B02 exact-head evidence refresh (PR #87)
+
+- Exact PR documentation head: `215f41e868ebfabb3f4bdfade3a8e8f5ec0df477`; PR #87 OPEN / UNMERGED.
+- Exact-head required workflow runs all SUCCESS: B02 `52784421423`; A0a `52784421431`; A0b `52784421407`; A0c `52784421441`; Unit 04 `52784421435`.
+- Focused code suites on implementation head `42f8cd3f7603eb5df1d5903a3b51008d09dc6723`: Unit 10 127 passed; Unit 13 30 passed. Subsequent commits through `215f41e` changed documentation/evidence only.
+- All available PR reviews are maintainer comments, NOT INDEPENDENT / NOT APPROVAL; no unresolved review threads were returned.
+- Optional-live tests remain 27 SKIPPED / UNVERIFIED. Point-in-time connectivity does not prove continuity.
+- Units 10/13 remain NOT ACCEPTED pending explicit owner decision. No merge performed.
