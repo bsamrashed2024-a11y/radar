@@ -225,3 +225,10 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 - Exact head `42f8cd3f7603eb5df1d5903a3b51008d09dc6723`: Unit 10 127 passed; Unit 13 30 passed.
 - A0a/A0b/A0c/Unit 04 all SUCCESS (runs 52781313579, 52781313751, 52781313595, 52781313692); A0a D6 PASS; full regression 848 passed / 27 skipped / 1 warning.
 - 27 optional-live skips remain UNVERIFIED. Maintainer review is NOT INDEPENDENT. Units 10 and 13 remain pending explicit owner acceptance; PR #87 is unmerged.
+
+
+## 2026-12-30 — B02 exact-head CI evidence refresh
+
+- PR #87 head `82b6c2a4c81ceac4c9e588f5a785f96c0c51bf37`: B02/A0a/A0b/A0c/Unit04 all SUCCESS (runs 52795493622, 52795493579, 52795493728, 52795493615, 52795493717).
+- Focused tests: Unit 10 127 passed; Unit 13 30 passed. Full PR regression 848 passed / 27 skipped / 1 warning; A0a baseline 691 passed / 27 skipped / 1 warning; D6 PASS.
+- Optional-live checks remain UNVERIFIED. Units 10/13 remain pending explicit owner acceptance.
