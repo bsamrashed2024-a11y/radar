@@ -193,3 +193,12 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 - Shared gates on that exact head: A0a, A0b, A0c and Unit 04 all SUCCESS (runs `52770254537`, `52770254439`, `52770254438`, `52770254521`).
 - Dedicated B02 Unit 10/13 test workflow has been added; new exact-head run is pending.
 - Unit 10 and Unit 13 remain **NOT ACCEPTED / NO-GO**. A provenance-lineage issue and CMF zero-range semantics require resolution; optional live-market checks remain UNVERIFIED.
+
+
+## 2026-12-30 — B02 exact-head CI reconciliation
+
+- Exact tested PR #87 head: `ff379095910a175cad1c5a01e1bd9eee539df697`.
+- B02 Analytics Tests run `52773266575`: Unit 10 **80 passed** (artifact `18249233533`); Unit 13 **30 passed** (artifact `18250251561`); both jobs SUCCESS.
+- A0a `52773266657`, A0b `52773266671`, A0c `52773266584`, Unit 04 `52773266606`: all SUCCESS on the same head.
+- A0a regression: exact-main **691 passed / 27 skipped / 1 warning**; PR **801 passed / 27 skipped / 1 warning**. Skips remain UNVERIFIED.
+- Unit 10 and Unit 13 remain **NOT ACCEPTED / NO-GO** because CI does not resolve the outstanding input-lineage defect, CMF semantic clarification, technical review and owner acceptance.
