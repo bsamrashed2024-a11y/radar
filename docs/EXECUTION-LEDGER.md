@@ -459,3 +459,15 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Prior exact-code-head B02 result on `c44e9b6f0b258bf3036e21fe304a7dc52560f5ce` was Unit 10 93 passed / Unit 13 30 passed; current-head dedicated jobs reran successfully on this documentation head. Do not use this to claim optional-live coverage: 27 optional-live tests remain SKIPPED / UNVERIFIED and point-in-time probes do not establish continuity.
 - Technical review findings on bounded-window provenance and CMF zero-range semantics have been addressed in code/spec/tests as recorded above. Maintainer review remains NOT INDEPENDENT; no human/third-party approval is represented.
 - Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**. CI is green on this exact head but is not itself acceptance. PR #87 remains unmerged; no LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
+
+
+## 2026-12-30 — Expanded lineage regression and exact-head CI (PR #87)
+
+- Exact tested PR head: 4d8225d14d9b7f0a599c9432fe56013dcede534e; base main: 333b2f38283d0bbccfa892dcca8bd7424a972299.
+- Added bounded-window lineage assertions at two output positions for SMA, CCI, Williams %R, Bollinger, CMF, Volume SMA, Stochastic, Ichimoku and MFI. Each test checks exact first/last candle IDs, input_count, provenance IDs and interval boundaries.
+- Added recursive/cumulative lineage assertions at two output positions for EMA, MACD, ADX, RSI, Stoch RSI, ATR, Keltner and OBV. Each test checks full contiguous-segment lineage, count and interval boundaries.
+- Dedicated B02 Analytics Tests run 52779358713: SUCCESS; Unit 10 indicator-engine and Unit 13 timeframe-engine jobs both completed SUCCESS. Artifacts: Unit 10 18252158385; Unit 13 18251459562.
+- A0a Governance Gate run 52779358780: SUCCESS. A0b HTTP Status Policy run 52779358708: SUCCESS. A0c Source Provenance Gate run 52779358735: SUCCESS. Unit 04 Connector Tests run 52779358691: SUCCESS, including backend suite and point-in-time connectivity probes.
+- The CI evidence confirms the deterministic tests execute successfully on this exact head. Optional-live checks remain UNVERIFIED; point-in-time probes do not establish continuous availability. No LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
+- Review route: maintainer technical self-review is explicitly NOT INDEPENDENT under the owner-authorized review-route amendment. No human or external reviewer approval is represented.
+- Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**. PR #87 remains unmerged. CI success does not constitute owner acceptance.
