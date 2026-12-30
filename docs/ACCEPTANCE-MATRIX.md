@@ -94,3 +94,13 @@ This is a scope-selection record, not acceptance. Units 07 and 08 remain NO-GO u
 - Latest known implementation evidence head before this docket update: `d1a222e20bc43407c32f80e307b93a80f997156e`. The subsequent docket commit must be checked on the final exact PR head.
 - Exact-head CI for this follow-up is pending; earlier CI results on `407eb17b...` do not verify the new code.
 - Unit 06 remains **NO-GO / NOT ACCEPTED** pending fresh CI, independent review, and owner acceptance. Unit 07 remains gated.
+
+
+## 2026-12-30 — Owner-directed review-route amendment (prospective)
+
+The former blanket requirement for an independent human reviewer is replaced for Units 06–26 by a documented technical-review gate with these acceptable routes:
+- Independent human review; or
+- Independent review by a separate technical reviewer/model, explicitly labelled by reviewer type; or
+- A structured maintainer self-review by the implementation agent, explicitly labelled **NOT INDEPENDENT**, with findings, exact SHA, limitations, and unresolved risks recorded. This route is permitted by the project owner's explicit direction to amend the acceptance conditions. It is not a human review and must not be represented as independent or as a GitHub APPROVE event.
+
+For every route, exact-head CI and all applicable technical gates remain mandatory. Skips are UNVERIFIED, not PASS. No LIVE/SUPPORTED/CONTINUOUS claim follows from fixture tests or point-in-time probes. Unit acceptance still requires a separate explicit owner decision recorded in that unit's acceptance docket. This amendment does not itself accept any unit or authorize a merge.
