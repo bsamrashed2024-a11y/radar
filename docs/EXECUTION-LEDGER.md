@@ -257,3 +257,13 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - GitHub review submissions: none. Inline review threads: none. The earlier entry above saying the PR "stays Draft" is stale and is superseded by this clarification; the PR was converted to Ready for review.
 - The five required workflows are SUCCESS on the evidence head listed above. Because this docket adds a new documentation commit, all required workflows must be checked again on the new exact head before any merge decision.
 - Unit 06 remains **NO-GO** pending independent review, explicit owner acceptance, and fresh exact-head CI. Unit 07 remains gated. No live/continuous availability claim is made.
+
+
+## 2026-12-30 — PR #89 freshness-expiry hardening
+
+- During a read-only review of the current browser implementation, identified a stale-display gap: a quote was validated against its maximum age when fetched, but could remain rendered past that age until the next five-minute polling interval.
+- Added a per-render freshness-boundary timer in `frontend/js/metals.js`. It schedules a refresh at the earliest quote expiry, revalidates through the existing API/snapshot guards, and clears the timer on unmount. The existing five-minute regular refresh remains unchanged.
+- `normalizeQuote` now retains the applicable maximum age (90 seconds for API, six minutes for scheduled snapshot) for expiry scheduling; no provider limit was relaxed and no data is synthesized.
+- Added a Playwright workflow gate that uses the browser clock to advance beyond the 90-second API freshness ceiling and asserts that all expired provider cards become unavailable. Documented this fail-closed behavior in `docs/UNIT-06-DATA-SOURCES.md`.
+- Commits in this additive follow-up: `f05a09cba3480447f1c75dbc5001fd542863b052` (browser expiry guard), `e278174b8f49564b381301a66bc11c8b1702de83` (expiry test), `c36ba376d3c04a8c9b2f8c9fd43d45d22f1cfd94` (source documentation).
+- This is an implementation change and is **NOT ACCEPTED** until exact-head CI and independent review pass. The earlier CI evidence for head `407eb17b...` does not cover this change. No merge or Unit 07 start is authorized.
