@@ -6,12 +6,12 @@ This is a gate template, not a declaration that any unit is complete. Every row 
 
 | Unit | Required acceptance evidence | Required negative / failure tests | Status |
 |---|---|---|---|
-| 01 Foundation | Settings validation, structured logging, health/status API, startup/shutdown evidence | Invalid config, secret redaction, startup failure | REVALIDATED — EXACT MAIN REGRESSION 861 PASSED / 27 UNVERIFIED SKIPS; NOT RE-ACCEPTED |
-| 02 Database | Forward-only migrations, transaction integrity, 49-table compatibility baseline where applicable, audit-chain verification | Migration rollback, duplicate/replay, DB outage, no destructive reset outside isolated tests | REVALIDATED — EXACT MAIN REGRESSION 861 PASSED / 27 UNVERIFIED SKIPS; NOT RE-ACCEPTED |
-| 03 Data Trust | Provenance, source identity, freshness/TTL, quality scoring, status ownership | Spoofed source, stale/future timestamps, expired evidence, malformed payload | REVALIDATED — EXACT MAIN REGRESSION 861 PASSED / 27 UNVERIFIED SKIPS; NOT RE-ACCEPTED |
-| 04 Connectors | Capability matrix, adapter contract, per-exchange provenance | Unsupported capability must not return fabricated data; 403/451 distinction | PARTIAL REVALIDATION — EXACT MAIN REGRESSION 861 PASSED; PR CANDIDATE CONNECTOR JOB; LIVE POINT-IN-TIME ONLY; NOT RE-ACCEPTED |
-| 05 Stream Engine | WS lifecycle, timestamps, latency distribution, sequence/gap handling, reconnect and subscription recovery | Disconnect, duplicate, out-of-order, gap, stale stream, ack/nack failure | PARTIAL REVALIDATION — EXACT MAIN REGRESSION 861 PASSED; TICKER SCOPE ONLY; LIVE UNVERIFIED |
-| 06 Market Vision | Instrument/unit contract, source tier, point-in-time data, external gate, macro vintage | Spot/futures confusion, naive timestamps, clock skew, stale source, provider 403/404 | PARTIAL REVALIDATION — EXACT MAIN REGRESSION 861 PASSED; PR CANDIDATE COMPONENT 140 PASSED / 27 INTEGRATION SKIPPED; NOT RE-ACCEPTED |
+| 01 Foundation | Settings validation, structured logging, health/status API, startup/shutdown evidence | Invalid config, secret redaction, startup failure | HISTORICAL REVALIDATION ONLY (main faf4dc65…); CURRENT main b14783c8… REVALIDATION PENDING; NOT RE-ACCEPTED |
+| 02 Database | Forward-only migrations, transaction integrity, 49-table compatibility baseline where applicable, audit-chain verification | Migration rollback, duplicate/replay, DB outage, no destructive reset outside isolated tests | HISTORICAL REVALIDATION ONLY (main faf4dc65…); CURRENT main b14783c8… REVALIDATION PENDING; NOT RE-ACCEPTED |
+| 03 Data Trust | Provenance, source identity, freshness/TTL, quality scoring, status ownership | Spoofed source, stale/future timestamps, expired evidence, malformed payload | HISTORICAL REVALIDATION ONLY (main faf4dc65…); CURRENT main b14783c8… REVALIDATION PENDING; NOT RE-ACCEPTED |
+| 04 Connectors | Capability matrix, adapter contract, per-exchange provenance | Unsupported capability must not return fabricated data; 403/451 distinction | HISTORICAL PARTIAL EVIDENCE ONLY (main faf4dc65…); CURRENT main b14783c8… Unit 04 exact-main run PENDING; LIVE POINT-IN-TIME ONLY; NOT RE-ACCEPTED |
+| 05 Stream Engine | WS lifecycle, timestamps, latency distribution, sequence/gap handling, reconnect and subscription recovery | Disconnect, duplicate, out-of-order, gap, stale stream, ack/nack failure | HISTORICAL PARTIAL EVIDENCE ONLY (main faf4dc65…); CURRENT main b14783c8… revalidation PENDING; TICKER SCOPE ONLY; LIVE UNVERIFIED |
+| 06 Market Vision | Instrument/unit contract, source tier, point-in-time data, external gate, macro vintage | Spot/futures confusion, naive timestamps, clock skew, stale source, provider 403/404 | HISTORICAL PARTIAL EVIDENCE ONLY (main faf4dc65…); CURRENT main b14783c8… Unit 06 exact-main run PENDING; NOT RE-ACCEPTED |
 | 07 Liquidity | Owner-approved limited scope: Binance/Bybit/OKX SPOT `FIXTURE_VERIFIED`; evidence job on exact head | Spoofed/crossed/locked, malformed levels, gap/reset, stale/unverified, unsupported venue fail-closed; heuristic/freshness/live/API/AI excluded or unproven | **ACCEPTED — LIMITED SCOPE (2026-12-30); 167 selected-suite passed; NO LIVE/SUPPORTED** |
 | 08 Derivatives | Owner-approved limited scope: Binance USD-M only; evidence job on exact head | Spot/futures mismatch, unknown units, stale inputs, duplicate replay, mixed populations/contracts; dated/inverse/leverage/API/AI/live excluded or unproven | **ACCEPTED — LIMITED SCOPE (2026-12-30); 157 selected-suite passed; NO LIVE/SUPPORTED** |
 | 09 Whales | Wallet/entity attribution confidence, flow provenance, chain coverage | False attribution, duplicate flows, incomplete chain data | Pending |
@@ -275,3 +275,10 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 - Required exact-head PR workflow families A0a/A0b/A0c/Unit 04/Unit 06/B01 Acceptance Evidence succeeded; aggregate regression 895 passed / 27 skipped / 1 warning.
 - Optional-live remains SKIPPED / UNVERIFIED. This database migration does not establish live ingestion, continuity or provider coverage.
 - Units 15–17 remain ACCEPTED — LIMITED SCOPE only as recorded above; no scope expansion is implied by migration 010.
+
+
+## 2026-12-30 — Current-main revalidation status after PR #108
+
+- Current main: `b14783c855defdca7523abe235d64a1379529a8f`.
+- The earlier 861-pass exact-main result belongs to `faf4dc654b55fd21ad0287b20086d41e5d65540a` and is historical, not evidence for current main.
+- Unit 04, Unit 06 and B01 workflow_dispatch runs on the current main SHA are pending; no run IDs or counts are claimed. Units 01–06 remain NOT RE-ACCEPTED.
