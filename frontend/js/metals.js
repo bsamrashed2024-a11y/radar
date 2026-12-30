@@ -2,6 +2,7 @@ const API_BASE = '/api/v1/markets/metals/spot/';
 const SNAPSHOT_URL = new URL('../data/metals.json', import.meta.url);
 const REFRESH_MS = 300_000;
 const API_MAX_AGE_MS = 90_000;
+const API_TIMEOUT_MS = 3_000;
 const SNAPSHOT_MAX_AGE_MS = 360_000;
 const METALS = [
   { symbol: 'XAU', name: 'الذهب', unit: 'دولار / أونصة تروي' },
@@ -38,7 +39,7 @@ function normalizeQuote(quote, metal, maxAgeMs) {
 async function fetchApiQuote(metal) {
   const response = await fetch(API_BASE + encodeURIComponent(metal.symbol), {
     headers: { Accept: 'application/json' },
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(API_TIMEOUT_MS),
     cache: 'no-store',
   });
   if (!response.ok) throw new Error(response.status === 503 ? 'unavailable' : 'http_error');
@@ -149,14 +150,16 @@ async function refresh(root) {
     status.textContent = 'جارٍ التحقق من الأسعار';
   }
   try {
-    const apiRows = await Promise.all(METALS.map(async metal => {
-      try { return { metal, quote: await fetchApiQuote(metal) }; }
-      catch (error) { return { metal, error: error?.message || 'unavailable' }; }
-    }));
-    let snapshot = null;
-    if (apiRows.some(row => !row.quote)) {
-      try { snapshot = await fetchSnapshot(); } catch { snapshot = null; }
-    }
+    // Start the local snapshot and API requests together so a slow/unavailable
+    // API cannot delay the static fallback behind its timeout.
+    const [apiRows, snapshotResult] = await Promise.all([
+      Promise.all(METALS.map(async metal => {
+        try { return { metal, quote: await fetchApiQuote(metal) }; }
+        catch (error) { return { metal, error: error?.message || 'unavailable' }; }
+      })),
+      fetchSnapshot().then(value => ({ value })).catch(() => ({ value: null })),
+    ]);
+    const snapshot = snapshotResult.value;
     const rows = apiRows.map(row => {
       if (row.quote) return { ...row, quote: { ...row.quote, delivery: 'api' } };
       const fallback = snapshot?.quotes.get(row.metal.symbol);
