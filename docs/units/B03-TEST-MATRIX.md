@@ -81,6 +81,8 @@ This matrix is an implementation and review checklist. A listed test is a requir
 | E-10 | Impact hypothesis has no counter-evidence/source lineage | Block hypothesis or mark incomplete |
 | E-11 | Event is unresolved/ongoing | Do not force RESOLVED state |
 | E-12 | Geopolitical report contains unverified claims | Separate reported allegations from verified facts; avoid amplifying as established |
+| E-13 | Source contains attack-specific operational detail | Redact from summaries, alerts, AI context, snippets and exports; retain only high-level verified context and redaction reason |
+| E-14 | Several attacks are compared or ranked by harm | Block multi-event harm ranking and casualty-count rollups; do not generate imagined perpetrator perspective |
 
 ## 5. Cross-unit integration tests
 
