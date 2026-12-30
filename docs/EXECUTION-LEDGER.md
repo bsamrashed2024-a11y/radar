@@ -217,3 +217,15 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Confirmed C-2 separation at code level: `GoldApiSource` is used by the dedicated read-only `/api/v1/markets/metals/spot/{symbol}` endpoint; the `MarketEngine` collection/persistence branches do not include `gold_api`. It therefore does not write Gold API display quotes into `external_quotes` or `external_ohlcv`. A dedicated regression test is still desirable.
 - C-1 and C-3 are being addressed on branch `fix/unit06-snapshot-freshness-guard`: scheduled snapshot maximum age is reduced from 900s to 360s, source quote age is bounded to 360s in the snapshot builder, browser fetch has a 10s timeout, and cards expose source-data age. This is a proposed change only until PR CI and review pass.
 - No Unit 06 acceptance status is changed by this follow-up. No live provider availability or continuous freshness is inferred from deterministic checks.
+
+
+## 2026-12-30 — PR #89 exact-head CI and independent review follow-up
+
+- Exact PR #89 head `67e08bc8c8cfe60ba80cfab11a75683132eee1de`: Unit 06 Market Vision run `52679109462` SUCCESS; A0a Governance Gate run `52679109570` SUCCESS.
+- Unit 06 component tests: 139 passed, 1 warning. Integration suite: 27 skipped (optional live checks disabled). Package tests: 139 passed, 27 skipped, 1 warning. Full backend regression: 690 passed, 27 skipped, 1 warning. Optional-live job was skipped. The independent Gold API probe passed for five symbols at one point in time only; it does not prove continuity.
+- Artifacts: component `18211461309`, integration `18211181391`, package `18211056481`, full regression `18210709578`; A0a regression `18210039093`, baseline `18210039090`.
+- Follow-up work is continuing on the same PR branch: a MarketEngine isolation regression test, Gold API `source_ts`/ `received_at` response provenance, and Playwright fallback coverage for HTTP 500/502/503/504/429, timeout and invalid JSON. These changes create a new head and therefore require fresh exact-head CI.
+- H-3 review: the Pages workflow creates/uploads/deploys only after snapshot build and validation succeed. If the build exits before artifact upload, the previous deployment is left in place; the browser freshness gate hides the old quote after six minutes. Restoring an older cache entry would not make it valid under the same freshness gate, so no stale-cache fallback is added.
+- M-1 decision remains fail-closed: keep the five-minute schedule and six-minute freshness ceiling. Delayed Actions runs may reduce availability, but must not extend the age limit or show stale prices.
+- H-4 decision: Gold API is a display-only endpoint, not persisted market ingestion. It therefore does not create `data_quality` rows. The adapter now returns provider `source_ts`, local UTC `received_at`, and `fetch_latency_ms` distinctly; the boundary and test are documented.
+- PR #89 remains unmerged; no Unit 06 or Unit 07 acceptance is declared.
