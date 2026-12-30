@@ -76,6 +76,7 @@ class IndicatorPoint:
     missing_interval_state: str
     output_unit: str
     display_shift_periods: int
+    value_display_shift_periods: dict[str, int]
     input_provenance: tuple[dict[str, Any], ...]
 
     def as_dict(self) -> dict[str, Any]:
@@ -108,6 +109,7 @@ class IndicatorPoint:
             "missing_interval_state": self.missing_interval_state,
             "output_unit": self.output_unit,
             "display_shift_periods": self.display_shift_periods,
+            "value_display_shift_periods": dict(self.value_display_shift_periods),
             "input_provenance": [
                 {
                     **item,
@@ -765,6 +767,10 @@ def calculate_indicator(
                     missing_interval_state="GAP_RESET" if segment_index > 0 else "CONTIGUOUS",
                     output_unit=output_units[indicator_id],
                     display_shift_periods=26 if indicator_id == "ichimoku" else 0,
+                    value_display_shift_periods=(
+                        {"tenkan": 0, "kijun": 0, "span_a": 26, "span_b": 26}
+                        if indicator_id == "ichimoku" else {}
+                    ),
                     input_provenance=tuple({
                         "candle_id": item.candle_id,
                         "parent_ids": tuple(item.parent_ids),
