@@ -586,3 +586,77 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - PR #105 candidate head `c12e6ac5192be89026fb09dd9670b3013751bf65`: A0a `52804671092`, A0b `52804671114`, A0c `52804671166`, Unit 04 `52804671161`, Unit 06 `52804671111`, B01 Acceptance Evidence `52804671091` all SUCCESS. Candidate full regression: 861 passed / 27 skipped / 1 warning. Unit 06 component 140 passed; integration 27 skipped; package 140 passed / 27 skipped; optional-live skipped. B01 selected suites: Unit 07 167 passed, Unit 08 157 passed.
 - The PR-candidate results are supplementary and are not mislabeled as exact-main runs. Only the A0a detached-worktree baseline is exact-main evidence.
 - Units 01–06 are revalidated in regression only / partial scope as detailed in `docs/units/00-REVALIDATION-RECORD.md`; none is newly owner-accepted. The 27 optional-live checks remain SKIPPED / UNVERIFIED; point-in-time probes do not establish continuity.
+
+
+## 2026-12-30 — B03 Units 15–17 initial implementation foundation
+
+- Branch: `feat/b03-news-macro-events`; based on `main` (no direct dependency on unmerged B02 PR #87).
+- Additive SQLite migration `009_b03_intelligence.sql` introduces `news_sources`, `news_intelligence_items`, `news_item_revisions`, `event_intelligence`, and `event_intelligence_revisions`; historical migrations 001–008 are unchanged.
+- Unit 15 domain foundation: deterministic source-scoped IDs, safe HTTP(S) URL canonicalization, aware UTC timestamp normalization, content hashing and duplicate-candidate identity. No provider adapter, scheduler, automatic merge, or truth assertion.
+- Unit 16 domain foundation: point-in-time vintage selector over existing Unit 06 `macro_data`; requires source and receive timestamps at/before `as_of`; vintage-less series remain explicitly `UNVERIFIED_NO_VINTAGE`.
+- Unit 17 domain foundation: independent source-family corroboration, primary-source evidence grade, constrained state transitions, and separation of facts from impact hypotheses. Uncalibrated numeric impact/probability is rejected.
+- Added deterministic tests in `backend/tests/test_unit_15_17.py`; schema registry/count updated additively from 67 to 74 tables; append-only revisions retain news corrections, event changes and macro release reschedules.
+- CI/test execution is pending; no test pass is claimed at this entry. Units 15–17 remain NOT ACCEPTED. No LIVE/CONTINUOUS claims or paid sources.
+
+
+## 2026-12-30 — B03 acceptance dockets created
+
+- Added separate pending acceptance records for Units 15, 16 and 17.
+- All three remain NOT ACCEPTED. Unit 15 provider collection/terms/entity resolution remain outstanding; Unit 16 release-calendar and series-unit integration remain outstanding; Unit 17 source ingestion/entity resolution remain outstanding.
+- No acceptance is inferred from the presence of domain code or schema. Full tests and exact-head CI are still required.
+
+
+## 2026-12-30 — B03 parser and release-calendar increment
+
+- Unit 15 now parses bounded RSS/Atom XML payloads (rejecting DTD/entity declarations and oversized payloads) and normalizes GDELT article payloads. Parsing is deterministic and makes no network requests.
+- Unit 16 now validates explicit series unit/frequency/geography/seasonal-adjustment metadata and normalizes scheduled/actual release timestamps using named time zones. Release changes are recorded in append-only revisions.
+- Unit 17 event persistence retains each evidence-state revision and rejects forbidden state regressions.
+- CI exposed a legacy Unit 06 test hardcoding the pre-B03 table count 67. Updated that inventory assertion to 74 and explicitly assert the seven B03 tables; this is a test expectation update for additive schema growth, not a relaxation.
+- Current exact-head CI must be rerun after these changes; previous failed runs are not considered current evidence.
+
+
+## 2026-12-30 — B03 source governance and idempotency hardening
+
+- Unit 15 RSS/Atom fetcher now reads only enabled, registered source URLs; it rejects redirects pending source review, unknown content types, oversized/empty payloads and classifies 403/429/451/timeout distinctly. Feed summaries are not stored unless explicitly permitted by caller policy.
+- News correction detection now includes canonical URL and metadata changes, not only title/summary hash changes.
+- Publisher source-family and primary-source tier are registered metadata. Unit 17 persistence resolves each evidence source against this registry and recomputes corroboration; unregistered or same-family reports cannot upgrade event state.
+- Event evidence-state mismatch is rejected. DISPUTED/RETRACTED/RESOLVED require a reason, transitions are checked, and revision snapshots retain the resolved source evidence.
+- News, macro-release and event duplicate deliveries are idempotent; corrections/state changes append revisions.
+- Final CI is pending on the latest code head; no passing result is claimed until exact-head workflows complete.
+
+
+## 2026-12-30 — B03 feed destination hardening
+
+- RSS/Atom source URLs reject localhost, local/internal hostnames and non-global IP literals; redirects are not followed. Publisher terms URLs are canonicalized and source display names are mandatory.
+- These controls complement the enabled-source registry. They do not replace controlled DNS/network egress policy for hostname resolution.
+
+
+## 2026-12-30 — B03 migration-sequence regression repair
+
+- Exact-head CI found seven expected failures in legacy tests that asserted migration history ended at version 8. The new migration 009 was correctly applied; the tests had stale version lists.
+- Updated migration-version expectations in `test_unit_02.py`, `test_b01_migration_upgrade.py`, `test_b01_writer.py`, and `test_b01_contracts.py` to include version 9 while preserving all prior migration assertions and table/primary-key checks.
+- No production migration or legacy table was changed to suppress these failures. Exact-head CI must rerun and demonstrate the repaired suite.
+
+
+## 2026-12-30 — B03 exact-head verification (PR #97)
+
+- Exact verified code head: `683e3be0639bd25db9f4be61b4c691ae3e46fe54`.
+- A0a Governance Gate run `52788153173`: SUCCESS; full governance regression **691 passed / 27 skipped / 1 warning**; **D6 PASS**.
+- A0b HTTP Status Policy run `52788153012`: SUCCESS; deterministic regression **725 passed / 27 skipped / 1 warning**.
+- A0c Source Provenance Gate run `52788153144`: SUCCESS; deterministic regression **725 passed / 27 skipped / 1 warning**.
+- Unit 04 Connector Tests run `52788153081`: SUCCESS; unit04 and point-in-time connectivity jobs passed. This is not continuity evidence.
+- Unit 06 Market Vision run `52788153026`: component, frontend, integration, package and full-regression jobs SUCCESS; full regression **725 passed / 27 skipped / 1 warning**. Optional-live checks remained SKIPPED / UNVERIFIED.
+- B01 Acceptance Evidence run `52788153275`: SUCCESS.
+- The seven B03 schema tables are included in the 74-table inventory; the legacy migration-sequence assertions were updated to include migration 009.
+- No skipped live tests are represented as passing; no LIVE/continuous feed claim follows from point-in-time probes.
+- Units 15, 16 and 17 remain **NOT ACCEPTED**. Provider scheduling/GDELT network ingestion, publisher terms review, entity relevance, complete macro catalog/calendar ingestion, and product integration remain outstanding. PR #97 remains draft/open/unmerged.
+
+
+## 2026-12-30 — PR #97 B03 exact-head evidence reconciliation
+
+- PR #97 exact head verified: `7b0089b08d36531792d0b616c2ac09621f612ba9`.
+- A0a `52788970694`, A0b `52788970734`, A0c `52788970692`, Unit 04 `52788970857`, Unit 06 `52788970935`, and B01 Acceptance Evidence `52788970666`: SUCCESS.
+- Unit 06 component 140 passed; integration 140 passed / 27 skipped; package 140 passed / 27 skipped; full regression 725 passed / 27 skipped. Optional live checks remain SKIPPED / UNVERIFIED.
+- The B03 test file has 31 test functions and is covered by full regression, but the workflow did not publish an isolated B03 execution count. Do not attribute the Unit 06 component count to B03.
+- Units 15–17 remain NOT ACCEPTED; provider/source-term/entity-coverage and product integration gates remain open. This is aggregate verification evidence, not acceptance or live-coverage evidence.
+- Append-only correction: this exact-head record supersedes the older PR #97 verification head `683e3be0639bd25db9f4be61b4c691ae3e46fe54` for the listed CI run IDs only.

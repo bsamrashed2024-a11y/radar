@@ -425,7 +425,7 @@ def test_migration_008_does_not_guess_existing_funding_rate_kind():
                   28800,NULL,'SIMPLE_PER_INTERVAL','profile-v1','b01-v1','LIVE','PARTIAL')""",
         ("2026-12-27T00:00:00Z", "2026-12-27T00:00:01Z"),
     )
-    assert apply_migrations(conn) == [8]
+    assert apply_migrations(conn) == [8, 9]
     row = conn.execute(
         "SELECT rate_kind FROM funding_observations WHERE observation_id='legacy-funding'"
     ).fetchone()

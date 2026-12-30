@@ -201,6 +201,33 @@ Read the separate evidence dockets:
 - [ADR-0002 decisions and scope boundary](../adr/ADR-0002-b01-liquidity-derivatives-decisions.md)
 
 
+## B03 implementation status — 2026-12-30
+
+The implementation branch `feat/b03-news-macro-events` adds an additive SQLite migration and deterministic domain foundations for Units 15–17:
+- Unit 15: source-scoped news identity, safe URL canonicalization, explicit publication/receipt timestamps, content hash and duplicate candidate key. Duplicate candidates are not auto-merged and unverified content is not promoted.
+- Unit 16: point-in-time macro vintage selection over existing Unit 06 `macro_data`; ALFRED-style vintages are selected only when available at `as_of`, while non-vintage rows remain `UNVERIFIED_NO_VINTAGE`.
+- Unit 17: evidence-family-based event state derivation, append-only-compatible state transitions, and separate factual descriptions from impact hypotheses; numeric impact/probability fields are rejected.
+
+The implementation remains partial: provider adapters, ingestion scheduling, source-term verification, entity resolution, persistence services for news/events, historical release calendars, and API/UI integration are not claimed. See the three unit specifications and B03 acceptance dockets. No LIVE/continuous coverage is claimed.
+
+
+### B03 additional deterministic coverage — 2026-12-30
+
+- RSS/Atom payload parsing is size-bounded and rejects DTD/entity declarations; GDELT JSON records are normalized without truth or impact claims.
+- Macro series metadata validation requires explicit unit, frequency, geography and seasonal-adjustment classification. Release calendar records normalize named time zones and retain reschedule/release revisions.
+- Seven additive tables now bring the registered schema inventory from 67 to 74. Legacy tables and migrations remain unchanged.
+
+
+### B03 source-governance refinement — 2026-12-30
+
+- RSS/Atom fetching is available through a bounded adapter that fetches only enabled, registered source URLs; redirects, unapproved content types, oversized payloads, 403/429/451 and timeouts are classified fail-closed.
+- Feed descriptions are not stored by default. Source family and primary-source tier are explicit registry metadata; event corroboration is re-derived from the registry rather than trusting article-supplied family labels.
+- Event state mismatches are rejected, explicit dispute/retraction reasons are retained, and duplicate deliveries do not create redundant revisions.
+
+
+- Feed URL validation also rejects local hostnames and non-global IP literals before HTTP access; source registration requires explicit display name, source family and valid terms URL. DNS-based destination restrictions still depend on controlled source registry configuration.
+
+
 ## B02 implementation candidate — PR #87
 
 - Provider-neutral domain modules and deterministic tests for Units 10 and 13 are under review in PR #87.
