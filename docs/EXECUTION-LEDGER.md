@@ -522,3 +522,12 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - A0a/A0b/A0c deterministic regression: 848 passed / 27 skipped / 1 warning. D6 governance checks passed. The 27 optional-live tests remain UNVERIFIED.
 - Ichimoku per-value shifts are explicit and tested: Tenkan/Kijun 0; Span A/Span B +26. Bounded and recursive indicator provenance tests cover multiple output positions.
 - Unit 10 and Unit 13 are IMPLEMENTED within the provider-neutral domain-only scope, but remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**. Maintainer review remains NOT INDEPENDENT. PR #87 remains open and unmerged; no LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
+
+
+## 2026-12-30 — Final documentation-head CI verification after B02 reconciliation
+
+- Exact PR #87 documentation head: 10f76627519986447e2df7356db7cd1ee3c737e7; implementation code unchanged from tested code head 42f8cd3f7603eb5df1d5903a3b51008d09dc6723.
+- B02 Analytics Tests run 52783681942: SUCCESS; Unit 10 and Unit 13 focused jobs completed successfully. The latest recorded focused counts remain Unit 10 127 passed and Unit 13 30 passed from the identical code head.
+- A0a Governance Gate run 52783681912: SUCCESS. A0b HTTP Status Policy run 52783682089: SUCCESS. A0c Source Provenance Gate run 52783682219: SUCCESS. Unit 04 Connector Tests run 52783681926: SUCCESS.
+- All five required workflow families passed on this exact documentation head. Optional-live tests remain UNVERIFIED; no continuity claim is made.
+- Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**. Maintainer review remains NOT INDEPENDENT. PR #87 remains open and unmerged; no LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
