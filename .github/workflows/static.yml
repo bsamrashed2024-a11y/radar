@@ -5,7 +5,7 @@ on:
   push:
     branches: ["main"]
   schedule:
-    # GitHub may delay scheduled runs; the frontend enforces a 15-minute expiry.
+    # GitHub may delay scheduled runs; the frontend enforces a six-minute expiry.
     - cron: "*/5 * * * *"
   workflow_dispatch:
 
