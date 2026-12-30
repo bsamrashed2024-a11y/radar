@@ -70,7 +70,7 @@ jobs:
           grep -q "api/v1/markets/metals/spot/" frontend/js/metals.js
           grep -q "REFRESH_MS = 300_000" frontend/js/metals.js
           grep -q "API_MAX_AGE_MS = 90_000" frontend/js/metals.js
-          grep -q "SNAPSHOT_MAX_AGE_MS = 900_000" frontend/js/metals.js
+          grep -q "SNAPSHOT_MAX_AGE_MS = 360_000" frontend/js/metals.js
           grep -q "data/metals.json" frontend/js/metals.js
           grep -q "https://gold-api.com" frontend/js/views/home.js
           ! grep -q "الفورية" frontend/js/views/home.js
@@ -113,7 +113,7 @@ jobs:
               "source_id": "gold_api",
               "generated_at": now,
               "update_interval_seconds": 300,
-              "max_age_seconds": 900,
+              "max_age_seconds": 360,
               "quotes": {
                   symbol: {
                       "symbol": symbol, "currency": "USD", "price": 1234.56,
@@ -140,6 +140,7 @@ jobs:
               assert page.locator("#metals-grid").get_attribute("aria-live") is None
               assert page.get_by_text("تحديث مجدول عبر GitHub · 5 من 5").count() == 1
               assert "لقطة مجدولة" in page.locator("#metals-grid .metal-tile").first.inner_text()
+              assert "عمر البيانات:" in page.locator("#metals-grid .metal-tile").first.inner_text()
               assert not errors, errors
               browser.close()
           PY
