@@ -282,3 +282,15 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 - Current main: `b14783c855defdca7523abe235d64a1379529a8f`.
 - The earlier 861-pass exact-main result belongs to `faf4dc654b55fd21ad0287b20086d41e5d65540a` and is historical, not evidence for current main.
 - Unit 04, Unit 06 and B01 workflow_dispatch runs on the current main SHA are pending; no run IDs or counts are claimed. Units 01–06 remain NOT RE-ACCEPTED.
+
+
+## 2026-12-30 — Current-main A0a revalidation evidence (post-PR #108)
+
+| Evidence | Result | Scope boundary |
+|---|---|---|
+| A0a run [52819356957](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52819356957) | SUCCESS; D6 PASS | PR candidate `fb999b478da054c37a4c5035c304ab9a8a35dc06`, retrospective baseline checked out exact main `b14783c855defdca7523abe235d64a1379529a8f`. |
+| Exact-main baseline pytest | **897 passed / 27 skipped / 1 warning** | Full deterministic regression only; optional-live skips remain UNVERIFIED. |
+| PR candidate regression pytest | **897 passed / 27 skipped / 1 warning** | Candidate regression, not a replacement for dedicated unit workflows. |
+| Artifacts | Main baseline `18269423005`; candidate regression `18267899963` | Both uploaded by A0a run 52819356957. |
+
+Dedicated current-main Unit 04, Unit 06 and B01 workflow_dispatch evidence remains PENDING / NOT RUN. Units 01–06 are not newly owner-accepted; no acceptance status is upgraded by this regression evidence.
