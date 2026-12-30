@@ -87,11 +87,14 @@ class GoldApiSource:
         if age > self.MAX_AGE_SECONDS:
             raise SourceUnavailable("gold_api_stale_quote")
 
+        received_at = datetime.now(timezone.utc)
         return {
             "symbol": symbol,
             "currency": "USD",
             "price": normalized_price,
             "updatedAt": updated.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+            "source_ts": updated.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+            "received_at": received_at.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
             "source_id": self.SOURCE_ID,
             "source_name": "Gold API",
             "attribution_url": "https://gold-api.com",
