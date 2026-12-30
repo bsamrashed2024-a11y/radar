@@ -92,6 +92,17 @@ function scheduleFreshnessCheck(root, rows) {
   const check = () => {
     expiryTimer = null;
     if (!root.isConnected || document.hidden) return;
+    // Hide expired values before network revalidation; never display stale prices while waiting.
+    root.querySelectorAll('#metals-grid .metal-tile[data-expires-at]').forEach(tile => {
+      if (Number(tile.dataset.expiresAt) <= Date.now()) {
+        tile.classList.add('unavailable');
+        tile.classList.remove('api-delivery', 'snapshot-delivery');
+        const price = tile.querySelector('.metal-price');
+        const unit = tile.querySelector('.metal-unit');
+        if (price) price.textContent = '—';
+        if (unit) unit.textContent = 'السعر قديم — مخفي';
+      }
+    });
     // Do not lose the expiry check when another refresh is still in flight.
     if (activeRequest) {
       expiryTimer = setTimeout(check, 250);
@@ -119,7 +130,7 @@ function renderCard(metal, quote, error) {
   const ageSeconds = Math.max(0, Math.floor((Date.now() - quote.updatedAt) / 1000));
   const ageLabel = ageSeconds < 60 ? `${ageSeconds} ثانية`
     : `${Math.floor(ageSeconds / 60)} دقيقة`;
-  return `<article class="metal-tile ${quote.delivery === 'snapshot' ? 'snapshot-delivery' : 'api-delivery'}">
+  return `<article class="metal-tile ${quote.delivery === 'snapshot' ? 'snapshot-delivery' : 'api-delivery'}" data-expires-at="${quote.expiresAt}">
     <div class="metal-name">${metal.name}</div>
     <div class="metal-price" dir="ltr">${price} <small>USD</small></div>
     <div class="metal-unit">${metal.unit} · ${delivery}</div>
