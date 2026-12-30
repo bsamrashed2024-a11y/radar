@@ -114,3 +114,10 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 - Required exact-head workflows all SUCCESS: Unit 06 52685446601; A0a 52685446607; A0b 52685446615; A0c 52685446659; Unit 04 52685446605.
 - Optional integration remains skipped/UNVERIFIED; the public provider probe is point-in-time only.
 - Unit 06 is **PENDING EXPLICIT OWNER ACCEPTANCE**, not yet accepted. This record does not itself authorize merge or Unit 07.
+
+
+## 2026-12-30 — Unit 06 owner acceptance (superseding status)
+
+- Project owner explicitly accepted Unit 06 limited scope and authorized merge of PR #89 after the documented **OWNER-WAIVED SELF-REVIEW — NOT INDEPENDENT** and successful five-workflow CI on implementation head `93101cb81751c1b5a90adf3a6c32ca0e31e021ed`.
+- Acceptance is limited to the implemented Unit 06 scope. Optional live integration remains UNVERIFIED; point-in-time provider probing does not establish LIVE/SUPPORTED/CONTINUOUS service.
+- This entry supersedes earlier pending-owner-acceptance statements for Unit 06 only. Final merge is gated on rerunning all five required workflows on the final documentation head.
