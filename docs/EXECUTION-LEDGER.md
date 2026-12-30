@@ -705,3 +705,14 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Current-main Unit 04 / Unit 06 / B01 workflow_dispatch runs have not been executed; this integration exposes no workflow-dispatch action. Their run IDs, exact SHAs, conclusions, pytest counts and artifacts are therefore **PENDING / NOT CLAIMED**.
 - A0a current-main retrospective baseline, D6 and artifact evidence are likewise pending on the candidate PR based on this exact main head.
 - The 27 optional-live checks remain UNVERIFIED; skips are not passes. Units 01–06 remain revalidated historically / partial only and are **NOT newly owner-accepted**. Main branch protection remains unverified/disabled as previously recorded; no claim of activation is made.
+
+
+## 2026-12-30 — A0a passed on PR #109; exact-main baseline revalidated after PR #108
+
+- PR #109 candidate head: `fb999b478da054c37a4c5035c304ab9a8a35dc06`; base/current main: `b14783c855defdca7523abe235d64a1379529a8f`.
+- A0a Governance Gate run `52819356957`: SUCCESS; job `163500846358`; D6 PASS against exact base.
+- Retrospective baseline explicitly checked out exact main `b14783c855defdca7523abe235d64a1379529a8f`: **897 passed / 27 skipped / 1 warning**.
+- Candidate deterministic regression: **897 passed / 27 skipped / 1 warning**.
+- Artifacts: `a0a-main-baseline-report` ID `18269423005`; `a0a-regression-report` ID `18267899963`.
+- Dedicated Unit 04, Unit 06 and B01 workflow_dispatch runs on current main remain pending; the available integration does not expose a workflow-dispatch action. No run IDs or results are fabricated.
+- Optional-live 27 skips remain UNVERIFIED. Units 01–06 remain NOT newly owner-accepted. PR #109 remains Draft pending dedicated workflow evidence and review of final documentation state.
