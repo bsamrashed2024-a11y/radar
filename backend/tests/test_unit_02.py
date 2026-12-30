@@ -912,7 +912,7 @@ def test_migration_006_defaults_preexisting_external_quotes_to_adapter_required(
            VALUES('old_quote','gold_spot','metalcharts','2026-01-01T00:00:00Z',
                   '2026-01-01T00:00:02Z',2000.0)"""
     )
-    assert apply_migrations(conn) == [6, 7, 8, 9]
+    assert apply_migrations(conn) == [6, 7, 8, 9, 10]
     row = conn.execute(
         "SELECT origin FROM external_quotes WHERE id='old_quote'"
     ).fetchone()
