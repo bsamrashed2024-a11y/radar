@@ -51,3 +51,14 @@
 - Therefore no current-head pass/skip/warning counts or artifacts are claimed. Units 01–06 remain regression-revalidated / partial only, **NOT newly owner-accepted**.
 - The 27 optional-live checks remain SKIPPED / UNVERIFIED in the last evidenced suites; no continuity or production availability claim is made.
 - Required next evidence: manually dispatch Unit 04 on `main`; Unit 06 on `main` with `run_live=false`; optionally B01 Scheduled Health on `main`; then obtain A0a exact-main retrospective evidence on a PR candidate based on this head. Record each run ID, exact SHA, conclusion, pytest counts, D6 result and artifact IDs before updating this docket.
+
+
+## 2026-12-30 — A0a exact-main retrospective evidence after PR #108
+
+- A0a Governance Gate run: [52819356957](https://github.com/bsamrashed2024-a11y/radar/actions/runs/52819356957) — **SUCCESS**.
+- PR candidate branch/head: `docs/revalidate-01-06-after-pr108` / `fb999b478da054c37a4c5035c304ab9a8a35dc06`; event base and exact retrospective checkout: `b14783c855defdca7523abe235d64a1379529a8f`.
+- D6 change-control guard: **PASS**, compared `b14783c855defdca7523abe235d64a1379529a8f...fb999b478da054c37a4c5035c304ab9a8a35dc06`.
+- Exact-main baseline pytest: **897 passed / 27 skipped / 1 warning** (71.71s).
+- PR candidate deterministic regression pytest: **897 passed / 27 skipped / 1 warning** (71.39s).
+- Artifacts: `a0a-main-baseline-report` ID `18269423005`; `a0a-regression-report` ID `18267899963`.
+- This resolves the A0a exact-main evidence pending item above. It does **not** replace the still-pending dedicated Unit 04, Unit 06 or B01 workflow_dispatch runs. The 27 optional-live checks remain SKIPPED / UNVERIFIED. Units 01–06 remain regression-revalidated / partial only and are **NOT newly owner-accepted**.
