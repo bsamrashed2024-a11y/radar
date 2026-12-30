@@ -351,3 +351,12 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - A0a Governance Gate run 52628335032 completed SUCCESS on exact specification head e2679c1fa66cf86da33de2247c5fd733526ac89e.
 - Exact-main retrospective regression in that run: 690 passed, 27 skipped (optional live-market checks), 1 warning. D6 guard passed; protected migrations 001–004 and dependency manifests were unchanged.
 - This evidence applies only to the specification PR/head, not the B02 runtime implementation. PR #84 remains unmerged and pending independent review; Units 10 and 13 remain PENDING / NOT ACCEPTED.
+
+
+## 2026-12-30 — Unit 09 B05 draft synchronization
+
+- Ported `docs/units/09-onchain-whales.md` onto current main baseline `333b2f38283d0bbccfa892dcca8bd7424a972299` in replacement branch `spec/b05-onchain-whales-sync`; this avoids leaving the active spec PR based on the pre-B02 main SHA.
+- Prior readiness review comment `6561828044` identified that Unit 09 Definition of Ready is not met. The review was COMMENT, not APPROVE and not acceptance.
+- Required unresolved decisions: first-wave chain/provider matrix and free-tier/rate-limit evidence; attribution evidence/revalidation policy; large-flow threshold and valuation lineage; retention/reorg correction policy; inventory of existing chain/token/wallet schema and consumers.
+- Safe prep only: provider-neutral contracts and deterministic TEST_FIXTURE cases for identity, deduplication/idempotent replay, finality/reorg correction and fail-closed unknown attribution/valuation.
+- No production adapter, WHALE label, threshold, paid service, dependency, migration, public API or Radar AI exposure is authorized. Unit 09 remains PENDING / NOT ACCEPTED.
