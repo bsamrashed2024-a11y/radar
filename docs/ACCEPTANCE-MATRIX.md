@@ -78,3 +78,11 @@ This is a scope-selection record, not acceptance. Units 07 and 08 remain NO-GO u
 - A0a 52622767581, A0b 52622767603, A0c 52622767540, Unit 04 52622767558: all SUCCESS on exact evidence head 0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a.
 - Independent read-only review attestation supplied by the project owner is recorded in §§11 of the two acceptance records. This is not human review.
 - Live remains UNVERIFIED — NOT CLAIMED; no LIVE/SUPPORTED/CONTINUOUS, production freshness/resync, public API, Radar AI, or excluded capability is approved.
+
+
+## 2026-12-30 — B03 specification gates
+
+- Unit 15 News: DRAFT specification added at docs/units/15-news.md. Source terms, provenance, deduplication, corrections/retractions and rumor handling are defined; implementation and source capability remain unverified.
+- Unit 16 Macro: DRAFT specification added at docs/units/16-macro.md. Official-source, unit-comparability, vintage/revision and as-of requirements are defined; no source support is claimed.
+- Unit 17 Events: DRAFT specification added at docs/units/17-events.md. Lifecycle, time uncertainty, evidence tiers and causal-claim boundaries are defined; implementation remains not started.
+- All three units remain PENDING. This documentation-only change is not implementation or acceptance evidence. Exact-head governance and independent specification review remain required.
