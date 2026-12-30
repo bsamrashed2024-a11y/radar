@@ -98,6 +98,7 @@ def test_catalog_entries_are_immutable_and_have_no_executable_rules():
         assert entry.id
         assert entry.display_name
         assert entry.category
+        assert entry.enabled is False
         assert not hasattr(entry, "formula")
         assert not hasattr(entry, "entry_rule")
         assert not hasattr(entry, "exit_rule")

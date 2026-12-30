@@ -14,6 +14,7 @@ class CatalogEntry:
     id: str
     display_name: str
     category: str
+    enabled: bool = False
 
 
 ANALYSIS_SCHOOLS: tuple[CatalogEntry, ...] = (
