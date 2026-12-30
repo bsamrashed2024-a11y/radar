@@ -362,3 +362,15 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Prior full deterministic CI evidence (745 passed, 27 skipped, 1 warning) was on older head `bab9953c327b3f4a1f49f82552d8b52a77aed925`. No workflow runs/check-runs were found on pre-rebase head `91b56622b63215b3157fe778d76b8f781a941cf6`; prior evidence does not cover later additions.
 - Rebased candidate requires fresh exact-head CI and review. No migrations, persistence writers, collectors, API, UI, paid services or new dependencies are added in this slice.
 - Units 10/13 remain PENDING / NOT ACCEPTED. No LIVE/SUPPORTED/CONTINUOUS or venue/timeframe support claim is made.
+
+
+## 2026-12-30 — Exact-head B02 CI evidence (PR #87)
+
+- Verified current exact head `27ba3ca086c775b122fc7810d811e665b08560d4` against base `333b2f38283d0bbccfa892dcca8bd7424a972299`.
+- A0a run 52698345978 SUCCESS: exact-head deterministic regression 798 passed, 27 skipped, 1 warning; retrospective main baseline 691 passed, 27 skipped, 1 warning; D6 and governance validation passed.
+- A0b run 52698345923 SUCCESS: 798 passed, 27 skipped, 1 warning.
+- A0c run 52698345934 SUCCESS: 798 passed, 27 skipped, 1 warning.
+- Unit 04 run 52698345931 SUCCESS. Point-in-time connectivity checks succeeded as a probe job, but Binance StreamEngine ticker first-message timed out; this is not continuous availability evidence.
+- Exact-head artifacts: A0a regression 18218644935; A0a baseline 18218164505; A0b 18219461156; A0c 18218484501; Unit04 18219156356; connectivity 18218554670.
+- 27 optional live-market tests remain skipped/UNVERIFIED. The single warning remains visible. CI success does not replace formula review or independent unit acceptance.
+- Unit 10 and Unit 13 remain PENDING / NOT ACCEPTED. PR #87 remains open and unmerged pending independent technical review and per-unit acceptance record completion.
