@@ -45,3 +45,7 @@ Validate provider schema, numeric parsing, unit consistency, frequency, observat
 Cover revised vintages, backdated corrections, duplicate releases, future values, naive timestamps, daylight-saving changes, unit mismatch, frequency mismatch, missing periods, provider outage, rate limits, 403/451 and source schema changes.
 
 Acceptance requires official-source provenance, immutable vintage-aware storage, point-in-time query tests, unit/frequency validation, deterministic transformations, integration/full regression and exact-head evidence. No claim that a macro variable caused a crypto move without a separate causal study.
+
+## Shared B03 contract
+
+This unit MUST implement the shared source envelope, timestamp semantics, typed entity identity, append-only correction lineage and point-in-time/as-of rules defined in [B03 Shared Evidence, Event and Time Contract](B03-SHARED-EVIDENCE-CONTRACT.md). Unit-specific records remain separate; do not collapse news, macro observations and event hypotheses into a single status or confidence field.
