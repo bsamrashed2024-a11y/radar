@@ -104,3 +104,13 @@ The former blanket requirement for an independent human reviewer is replaced for
 - A structured maintainer self-review by the implementation agent, explicitly labelled **NOT INDEPENDENT**, with findings, exact SHA, limitations, and unresolved risks recorded. This route is permitted by the project owner's explicit direction to amend the acceptance conditions. It is not a human review and must not be represented as independent or as a GitHub APPROVE event.
 
 For every route, exact-head CI and all applicable technical gates remain mandatory. Skips are UNVERIFIED, not PASS. No LIVE/SUPPORTED/CONTINUOUS claim follows from fixture tests or point-in-time probes. Unit acceptance still requires a separate explicit owner decision recorded in that unit's acceptance docket. This amendment does not itself accept any unit or authorize a merge.
+
+
+
+## 2026-12-30 — Unit 06 review route and CI reconciliation (PR #89)
+
+- The owner-directed amendment above permits a disclosed owner-waived maintainer self-review when independent review is unavailable. The review is labelled **NOT INDEPENDENT** and is not a GitHub approval.
+- Maintainer review was performed on exact head `13f19bc4962970da0a425437d1a447d18f263380`. It found and corrected three expiry issues: in-flight timer loss, independent snapshot-envelope expiry, and stale numeric value remaining visible during revalidation.
+- Required exact-head workflows all SUCCESS: Unit 06 52685446601; A0a 52685446607; A0b 52685446615; A0c 52685446659; Unit 04 52685446605.
+- Optional integration remains skipped/UNVERIFIED; the public provider probe is point-in-time only.
+- Unit 06 is **PENDING EXPLICIT OWNER ACCEPTANCE**, not yet accepted. This record does not itself authorize merge or Unit 07.
