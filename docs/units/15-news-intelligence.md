@@ -44,3 +44,7 @@ Unverified reports and rumors remain visibly unverified. A single article, socia
 Tests must cover duplicate syndication, same title from unrelated publishers, URL redirects/canonicalization, timestamp ambiguity, time-zone offsets, future dates, edits/retractions, language detection failure, entity collisions, source outage, malformed feed, rate limits, 403/451, and missing source attribution.
 
 Acceptance requires source registry, canonical schema, immutable provenance, deterministic deduplication, explainable entity/relevance matching, negative tests, integration/full regression, source terms review and exact-head reports. No causal market-impact claims or LIVE/continuous coverage claims follow from fixture tests.
+
+## Shared B03 contract
+
+This unit MUST implement the shared source envelope, timestamp semantics, typed entity identity, append-only correction lineage and point-in-time/as-of rules defined in [B03 Shared Evidence, Event and Time Contract](B03-SHARED-EVIDENCE-CONTRACT.md). Unit-specific records remain separate; do not collapse news, macro observations and event hypotheses into a single status or confidence field.
