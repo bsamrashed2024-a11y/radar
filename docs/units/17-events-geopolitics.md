@@ -44,9 +44,15 @@ No numeric impact score, price direction or probability is enabled until indepen
 
 Use public sources within their terms and geographic restrictions; never bypass access controls. Store only permitted content and retain source links/metadata where full text reuse is not licensed. Use UTC-aware times and distinguish event occurrence from publication and ingestion. Preserve corrections and source outages without inventing missing facts.
 
-## 6. Tests and acceptance
+## 6. Safety and public presentation
 
-Cover rumor vs official confirmation, syndicated duplicates, conflicting sources, retraction, delayed reporting, future/naive timestamps, timezone changes, ambiguous entity match, event rescheduling, false causal attribution, incomplete impact evidence and source outage.
+Security and conflict reporting must remain high-level, factual and prevention/context oriented. Do not reproduce attack-specific weapon or ammunition details, attack times, entry points, positioning, movements or action sequences. Do not rank three or more attacks by harm or notoriety, and do not create perpetrator-perspective or imagined reaction content. Avoid casualty-count rollups or comparative harm scoring across multiple attacks. Preserve source links and evidence metadata without exposing restricted operational detail in user-facing summaries.
+
+The event record must separate verified public-interest context from sensitive operational content. If a source contains restricted detail, retain only permitted high-level facts and a redaction reason; never infer or reconstruct omitted details. This safety filter applies to summaries, alerts, AI context and exported reports, not only the main UI.
+
+## 7. Tests and acceptance
+
+Cover rumor vs official confirmation, syndicated duplicates, conflicting sources, retraction, delayed reporting, future/naive timestamps, timezone changes, ambiguous entity match, event rescheduling, false causal attribution, incomplete impact evidence, source outage and safety redaction of operational attack details. Verify that restricted detail cannot leak through alerts, AI context, search snippets or exports.
 
 Acceptance requires source traceability, event-state transitions, independent-source deduplication, factual/hypothesis separation, deterministic tests, integration/full regression, exact-head artifacts and explicit owner decision. No geopolitical narrative or impact claim may be presented as established fact without its supporting evidence.
 
