@@ -359,3 +359,11 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - B06 implementation is dependency-gated on accepted upstream B01–B05 contracts. No runtime code, data source, scoring weights, probabilities, backtest claims or trading capability is added.
 - Unit 14 requires point-in-time datasets, no-look-ahead/survivorship controls, explicit costs and conservative fill semantics. Unit 18 requires full-universe coverage without hidden top-N cutoff and consumes Unit 19. Unit 19 owns evidence-family correlation/deduplication; numeric weights require owner approval and probabilities require Unit 14 calibration.
 - Units 14/18/19 remain NOT STARTED / NOT ACCEPTED.
+
+
+## 2026-12-30 — B06 exact-head governance verification
+
+- Exact PR #98 head: 3f144c862d9bb4ba512cbc7044a480a1b86fa566; base main: 333b2f38283d0bbccfa892dcca8bd7424a972299.
+- A0a Governance Gate run 52785996854 completed SUCCESS on this exact head.
+- This is documentation governance evidence only. Units 14, 18 and 19 remain NOT STARTED / NOT ACCEPTED; implementation remains blocked on upstream B01–B05 acceptance.
+- No backtest performance, score weights, probability, opportunity ranking, data adapter, API, migration or trading capability is implemented or claimed.
