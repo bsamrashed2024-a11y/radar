@@ -267,3 +267,12 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Added a Playwright workflow gate that uses the browser clock to advance beyond the 90-second API freshness ceiling and asserts that all expired provider cards become unavailable. Documented this fail-closed behavior in `docs/UNIT-06-DATA-SOURCES.md`.
 - Commits in this additive follow-up: `f05a09cba3480447f1c75dbc5001fd542863b052` (browser expiry guard), `e278174b8f49564b381301a66bc11c8b1702de83` (expiry test), `c36ba376d3c04a8c9b2f8c9fd43d45d22f1cfd94` (source documentation).
 - This is an implementation change and is **NOT ACCEPTED** until exact-head CI and independent review pass. The earlier CI evidence for head `407eb17b...` does not cover this change. No merge or Unit 07 start is authorized.
+
+
+## 2026-12-30 — Owner-directed acceptance-policy amendment
+
+- The project owner explicitly instructed that the recorded acceptance conditions be amended so work can proceed without an absolute independent-human-review dependency.
+- Prospective review routes for Unit 06 and later units: independent human review OR documented independent technical review by a separate reviewer/model. If neither is available, the owner may explicitly waive independence and accept a clearly labelled maintainer/AI self-review; this is **NOT INDEPENDENT** and must not be represented as human or GitHub approval.
+- No self-approval on GitHub. Record reviewer identity/method, exact SHA, scope, findings, limitations, unresolved risks, and the owner's explicit decision.
+- All technical evidence gates remain: exact-head CI, tests, additive-only changes, provenance/freshness, fail-closed handling, no fabricated values, no unapproved costs/dependencies. Skips remain UNVERIFIED; point-in-time probes do not prove continuity.
+- This policy amendment is prospective and does not retroactively pass checks, accept Unit 06, merge PR #89, or authorize Unit 07. Current Unit 06 state remains NO-GO pending fresh exact-head verification and the amended review/owner-decision record.
