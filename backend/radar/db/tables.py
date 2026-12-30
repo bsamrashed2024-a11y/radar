@@ -1,4 +1,4 @@
-"""قائمة أسماء الجداول — 49 جدولًا أساسيًا + 9 جداول للأسواق الخارجية."""
+"""قائمة أسماء الجداول — 49 جدولًا أساسيًا + 9 جداول للأسواق الخارجية + 7 جداول B03."""
 
 TABLES: tuple[str, ...] = (
     # أ) التأسيس (3) — schema_version تُنشأ في migrations.py
@@ -39,7 +39,11 @@ TABLES: tuple[str, ...] = (
     "orderbook_observations", "orderbook_observation_levels", "orderbook_stream_state",
     "funding_observations", "open_interest_observations", "long_short_observations",
     "liquidation_events", "capability_evidence", "leverage_observations",
+    # B03 — provenance-first news and event intelligence
+    "news_sources", "news_intelligence_items", "news_item_revisions",
+    "event_intelligence", "event_intelligence_revisions",
+    "macro_release_events", "macro_release_revisions",
 )
 
 TABLES_SET: frozenset[str] = frozenset(TABLES)
-EXPECTED_TABLE_COUNT: int = 67
+EXPECTED_TABLE_COUNT: int = 74

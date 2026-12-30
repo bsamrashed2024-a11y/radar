@@ -1096,7 +1096,7 @@ def test_scheduler_stop_sets_stop_signal():
 
 
 # Acceptance — 5 cases
-def test_unit06_migration_keeps_nine_external_tables_after_additive_b01(db):
+def test_unit06_migration_preserves_existing_and_additive_tables_after_b03(db):
     rows = db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall()
     tables = {row["name"] for row in rows}
     expected_new_tables = {
@@ -1109,7 +1109,14 @@ def test_unit06_migration_keeps_nine_external_tables_after_additive_b01(db):
         "funding_observations", "open_interest_observations", "long_short_observations",
         "liquidation_events", "capability_evidence", "leverage_observations",
     }
-    assert len(rows) == 67
+    expected_b03_tables = {
+        "news_sources", "news_intelligence_items", "news_item_revisions",
+        "event_intelligence", "event_intelligence_revisions",
+        "macro_release_events", "macro_release_revisions",
+    }
+    assert len(rows) == 74
+    assert len(expected_b03_tables) == 7
+    assert expected_b03_tables <= tables
     assert len(expected_new_tables) == 9
     assert len(expected_b01_tables) == 9
     assert expected_new_tables <= tables

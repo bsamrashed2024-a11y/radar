@@ -1,0 +1,39 @@
+# Unit 16 — Acceptance Record
+
+**Status:** NOT ACCEPTED — PARTIAL DOMAIN FOUNDATION  
+**Implementation branch:** `feat/b03-news-macro-events`  
+**Existing foundation:** Unit 06 already collects selected FRED/ALFRED and EIA series into `macro_data`; this increment adds a point-in-time as-of selector over those persisted vintages.
+
+## Evidence required before acceptance
+- Per-series registry validation for unit, scale, frequency, geography, seasonal adjustment and responsible institution.
+- Provider release timestamps and actual first-publication semantics verified per series.
+- Integration tests against FRED/ALFRED and EIA adapter payloads, including revision/vintage boundaries and rescheduling.
+- No look-ahead tests tied to exact data snapshots; full regression and exact-head CI.
+- Independent or explicitly disclosed maintainer review and owner decision.
+
+## Limitations
+The selector excludes future source/receipt timestamps and future observation periods. ALFRED-style vintages may be selected as-of; non-vintage records are labelled `UNVERIFIED_NO_VINTAGE`. This increment does not add a release calendar, series registry completeness, unit conversion engine or new macro provider. It does not claim broad macro coverage.
+
+
+## Exact-head verification — 2026-12-30
+
+- PR #97 exact code head: `683e3be0639bd25db9f4be61b4c691ae3e46fe54`.
+- A0a governance regression: 691 passed / 27 skipped / 1 warning; D6 PASS.
+- A0b and A0c deterministic regressions: 725 passed / 27 skipped / 1 warning.
+- Unit 04, Unit 06 (component/frontend/integration/package/full regression) and B01 evidence gates completed successfully; optional-live checks remain unverified.
+- This evidence confirms the current implemented scope only. Outstanding unit-specific gates listed above remain; status is **NOT ACCEPTED** pending independent review and owner decision.
+
+
+## Exact-head limited-scope evidence reconciliation — PR #97 (2026-12-30)
+
+- Verified PR head: `7b0089b08d36531792d0b616c2ac09621f612ba9` (this evidence is aggregate CI evidence for the B03 foundation, not unit acceptance).
+- A0a Governance Gate run `52788970694`: SUCCESS; governance/regression job completed successfully.
+- A0b HTTP Status Policy run `52788970734`: SUCCESS; deterministic regression completed successfully.
+- A0c Source Provenance Gate run `52788970692`: SUCCESS; deterministic regression completed successfully.
+- Unit 04 Connector Tests run `52788970857`: SUCCESS; its connectivity probe is point-in-time only and is not continuity evidence.
+- Unit 06 Market Vision run `52788970935`: component suite 140 passed; integration suite 140 passed / 27 skipped; package suite 140 passed / 27 skipped; full repository regression 725 passed / 27 skipped. The 27 optional Unit 06 live checks are SKIPPED / UNVERIFIED, not passes.
+- B01 Acceptance Evidence run `52788970666`: SUCCESS.
+- B03 deterministic tests are included in the full repository regression; the file `backend/tests/test_unit_15_17.py` contains 31 test functions, but this run did not publish a separate per-unit executed-test count. No separate B03 live/provider-ingestion suite exists in this increment.
+- Scope remains limited to the code already described in this docket. Outstanding source terms/scheduling, complete entity relevance and coverage, full macro series/calendar integration, event/news ingestion integrations and product API/UI integration remain open. Status remains **NOT ACCEPTED**. No live/continuous coverage, truth verification, causal impact, probability or complete source coverage is claimed.
+
+This entry supersedes the earlier exact-head reference to `683e3be0639bd25db9f4be61b4c691ae3e46fe54` for this CI reconciliation only. It does not change any unit's acceptance state.
