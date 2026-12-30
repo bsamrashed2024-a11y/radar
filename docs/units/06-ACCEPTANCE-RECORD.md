@@ -64,3 +64,16 @@ The next required action is an independent human review of the exact final PR he
 - Skipped live checks are not passes.
 - A point-in-time provider probe does not establish streaming, continuous availability, or guaranteed freshness.
 - The six-minute browser freshness guard is fail-closed; delayed scheduled jobs may reduce display availability rather than justify showing stale prices.
+
+
+## 2026-12-30 — Additional freshness-expiry finding (current review head d1a222e)
+
+A browser review found that previously fetched quotes could remain visible beyond their configured age limit until the next five-minute poll. This is now addressed additively:
+- A per-quote expiry timer schedules revalidation at the earliest API/snapshot freshness boundary.
+- The timer is cleared on widget unmount; the normal five-minute polling cadence remains unchanged.
+- A Playwright clock-advance test asserts that API quotes are hidden after the 90-second ceiling.
+- Source documentation and the execution ledger record the finding and fix.
+
+**Verification state:** this implementation changes the frontend and its CI workflow. No GitHub Actions run has yet been returned for current head `d1a222e20bc43407c32f80e307b93a80f997156e`; the prior 140-pass / five-workflow evidence belongs to `407eb17b...` only and cannot be carried forward. The new freshness-expiry behavior is therefore **PENDING VERIFICATION**.
+
+**Decision remains NO-GO.** Independent review, exact-head CI evidence, and explicit owner acceptance are still outstanding. Do not merge and do not start Unit 07.
