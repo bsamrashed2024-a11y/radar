@@ -457,3 +457,12 @@ These entries were present in the superseded open PR #55 but absent from the cur
 - The merged main acceptance records and matrix retain ACCEPTED — LIMITED SCOPE. Unit 07 scope remains Binance/Bybit/OKX SPOT fixture profiles only; Unit 08 remains Binance USD-M raw/partial metrics only with leverage disabled.
 - Live capability remains UNVERIFIED — NOT CLAIMED. The 27 optional live tests remain skipped/unverified; point-in-time connectivity is not continuous-service evidence. No LIVE/SUPPORTED/CONTINUOUS, production freshness/resync, public API, Radar AI, excluded venue, or paid capability is authorized.
 - This post-merge entry supersedes any earlier pending-merge statements in this ledger for PR #83. Historical entries are retained unchanged for auditability.
+
+
+## 2026-12-30 — Unit 09 readiness review (PR #86)
+
+- Reviewed draft specification at head `9d58dc0bd33677a9cb5c214177c6dcf9acbce0c2`; review ID `6561828044` submitted as COMMENT, not APPROVE.
+- Unit 09 Definition of Ready is NOT MET: first-wave chain/provider matrix, free-tier/rate-limit evidence, attribution policy, large-flow threshold/valuation policy, retention/reorg policy, and existing schema/repository inventory are not yet evidenced.
+- Safe preparatory scope only: provider-neutral contracts and deterministic TEST_FIXTURE coverage for stable event identity, deduplication/idempotent replay, finality/reorg correction, and fail-closed unknown attribution/valuation. No live adapter, WHALE label, production threshold, paid RPC/indexer, dependency, migration, public API, or Radar AI exposure is authorized by the current draft.
+- Unit 09 remains PENDING / NOT ACCEPTED. No chain coverage or production capability is claimed.
+- The review is technical maintainer feedback; it is not an independent human review, GitHub APPROVE, or unit acceptance.
