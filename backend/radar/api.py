@@ -1,17 +1,22 @@
 """FastAPI application entry point for Radar's read-only public API."""
 from __future__ import annotations
 
+import logging
 import os
+import re
 import sqlite3
 import threading
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from radar.b01.read_service import B01ReadRejected, B01ReadService
 from radar.db.connection import DEFAULT_DB_PATH, open_connection
 from radar.markets.market_data_repo import MarketDataRepo
 from radar.markets.source_gold_api import GoldApiSource, SourceUnavailable
@@ -20,6 +25,48 @@ from radar.markets.source_metalcharts import MetalChartsSource
 from radar.quality.external_origin import ExternalDataGate, ExternalDataViolation
 
 app = FastAPI(title="Radar API", version="0.1.0")
+logger = logging.getLogger("radar.api")
+
+# Cross-origin access is disabled unless an explicit origin allowlist is configured.
+# Credentials are never enabled; the public read API exposes GET only.
+_CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("RADAR_CORS_ORIGINS", "").split(",")
+    if origin.strip()
+]
+if _CORS_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=_CORS_ORIGINS,
+        allow_credentials=False,
+        allow_methods=["GET", "HEAD", "OPTIONS"],
+        allow_headers=["Accept", "X-Request-ID"],
+        expose_headers=["X-Request-ID"],
+    )
+
+_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+
+
+@app.middleware("http")
+async def request_audit_middleware(request: Request, call_next):
+    supplied_id = request.headers.get("x-request-id", "")
+    request_id = supplied_id if _REQUEST_ID_RE.fullmatch(supplied_id) else uuid.uuid4().hex
+    started = time.monotonic()
+    try:
+        response = await call_next(request)
+    except Exception as exc:
+        logger.error(
+            "request_failed request_id=%s method=%s path=%s error_type=%s",
+            request_id, request.method, request.url.path, type(exc).__name__,
+        )
+        raise
+    duration_ms = round((time.monotonic() - started) * 1000, 2)
+    response.headers["X-Request-ID"] = request_id
+    logger.info(
+        "request_completed request_id=%s method=%s path=%s status=%s duration_ms=%s",
+        request_id, request.method, request.url.path, response.status_code, duration_ms,
+    )
+    return response
 
 # The provider feed refreshes about every 30 seconds. Cache only until the
 # earlier of that refresh cadence or the adapter's validated freshness limit.
@@ -175,9 +222,165 @@ def get_external_quote(instrument_id: str):
         if conn is not None:
             conn.close()
 
+# --- B01 read-only API boundary (additive) ---
+def _open_b01_connection() -> sqlite3.Connection:
+    return open_connection(os.getenv("RADAR_DB_PATH") or DEFAULT_DB_PATH)
+
+
+def _b01_envelope(result: dict[str, Any], *, kind: str) -> dict[str, Any]:
+    return {
+        "kind": kind,
+        "contract_version": result.get("read_contract_version", B01ReadService.CONTRACT_VERSION),
+        "source": result.get("source_id"),
+        "market_id": result.get("market_id"),
+        "observed_at": result.get("source_ts") or result.get("as_of"),
+        "received_at": result.get("received_at"),
+        "data_state": result.get("data_state"),
+        "integrity": result.get("integrity_status", result.get("historical_integrity_status")),
+        "freshness": result.get("freshness", "UNASSESSED"),
+        "capability": {
+            "origin_eligible": result.get("origin_eligible", False),
+            "production_eligible": False,
+            "continuity_verified": result.get("continuity_verified", False),
+        },
+        "observation": result,
+    }
+
+
+def _b01_read_error(exc: B01ReadRejected, **identity: str) -> HTTPException:
+    return HTTPException(status_code=400, detail={"code": str(exc), **identity})
+
+
+@app.get("/api/v1/b01/liquidity/latest")
+def b01_liquidity_latest(market_id: str, source_id: str):
+    conn = None
+    try:
+        conn = _open_b01_connection()
+        row = B01ReadService(conn).latest_orderbook(market_id=market_id, source_id=source_id)
+        if row is None:
+            raise HTTPException(status_code=404, detail={
+                "code": "b01_orderbook_not_found", "market_id": market_id, "source_id": source_id})
+        return _b01_envelope(row, kind="orderbook_latest")
+    except B01ReadRejected as exc:
+        raise _b01_read_error(exc, market_id=market_id, source_id=source_id) from None
+    except sqlite3.Error:
+        raise HTTPException(status_code=503, detail={"code": "b01_storage_unavailable"}) from None
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+@app.get("/api/v1/b01/liquidity/history")
+def b01_liquidity_history(observation_id: str, market_id: str, source_id: str):
+    conn = None
+    try:
+        conn = _open_b01_connection()
+        row = B01ReadService(conn).historical_orderbook(
+            observation_id=observation_id, market_id=market_id, source_id=source_id)
+        if row is None:
+            raise HTTPException(status_code=404, detail={
+                "code": "b01_orderbook_not_found", "market_id": market_id, "source_id": source_id})
+        return _b01_envelope(row, kind="orderbook_history")
+    except B01ReadRejected as exc:
+        raise _b01_read_error(exc, market_id=market_id, source_id=source_id) from None
+    except sqlite3.Error:
+        raise HTTPException(status_code=503, detail={"code": "b01_storage_unavailable"}) from None
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+@app.get("/api/v1/b01/derivatives/latest")
+def b01_derivatives_latest(metric: str, market_id: str, source_id: str):
+    conn = None
+    try:
+        conn = _open_b01_connection()
+        row = B01ReadService(conn).latest_derivative(
+            metric=metric, market_id=market_id, source_id=source_id)
+        if row is None:
+            raise HTTPException(status_code=404, detail={
+                "code": "b01_derivative_not_found", "metric": metric,
+                "market_id": market_id, "source_id": source_id})
+        return _b01_envelope(row, kind=f"derivative_latest:{metric}")
+    except B01ReadRejected as exc:
+        raise _b01_read_error(exc, metric=metric, market_id=market_id, source_id=source_id) from None
+    except sqlite3.Error:
+        raise HTTPException(status_code=503, detail={"code": "b01_storage_unavailable"}) from None
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+@app.get("/api/v1/b01/derivatives/history")
+def b01_derivatives_history(metric: str, observation_id: str, market_id: str, source_id: str):
+    conn = None
+    try:
+        conn = _open_b01_connection()
+        row = B01ReadService(conn).historical_derivative(
+            metric=metric, observation_id=observation_id, market_id=market_id, source_id=source_id)
+        if row is None:
+            raise HTTPException(status_code=404, detail={
+                "code": "b01_derivative_not_found", "metric": metric,
+                "market_id": market_id, "source_id": source_id})
+        return _b01_envelope(row, kind=f"derivative_history:{metric}")
+    except B01ReadRejected as exc:
+        raise _b01_read_error(exc, metric=metric, market_id=market_id, source_id=source_id) from None
+    except sqlite3.Error:
+        raise HTTPException(status_code=503, detail={"code": "b01_storage_unavailable"}) from None
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+@app.get("/api/v1/b01/liquidations/history")
+def b01_liquidation_history(event_id: str, market_id: str, source_id: str):
+    conn = None
+    try:
+        conn = _open_b01_connection()
+        row = B01ReadService(conn).historical_liquidation(
+            event_id=event_id, market_id=market_id, source_id=source_id)
+        if row is None:
+            raise HTTPException(status_code=404, detail={
+                "code": "b01_liquidation_not_found", "market_id": market_id, "source_id": source_id})
+        return _b01_envelope(row, kind="liquidation_history")
+    except B01ReadRejected as exc:
+        raise _b01_read_error(exc, event_id=event_id, market_id=market_id, source_id=source_id) from None
+    except sqlite3.Error:
+        raise HTTPException(status_code=503, detail={"code": "b01_storage_unavailable"}) from None
+    finally:
+        if conn is not None:
+            conn.close()
+
+
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "radar-api"}
+
+@app.get("/health/ready")
+def health_ready():
+    """Readiness probe: require an existing migrated SQLite database."""
+    db_path = Path(os.getenv("RADAR_DB_PATH") or DEFAULT_DB_PATH)
+    if not db_path.is_file():
+        raise HTTPException(status_code=503, detail={"code": "database_not_ready"})
+    conn = None
+    try:
+        conn = open_connection(db_path)
+        version_row = conn.execute("SELECT MAX(version) FROM schema_version").fetchone()
+        if version_row is None or version_row[0] is None:
+            raise HTTPException(status_code=503, detail={"code": "schema_not_ready"})
+        conn.execute("SELECT 1").fetchone()
+        return {
+            "status": "ready",
+            "service": "radar-api",
+            "database": "ok",
+            "schema_version": int(version_row[0]),
+        }
+    except sqlite3.Error:
+        raise HTTPException(status_code=503, detail={"code": "database_not_ready"}) from None
+    finally:
+        if conn is not None:
+            conn.close()
+
 
 
 # Serve the PWA and API from one origin; this avoids browser CORS/proxy setup.
