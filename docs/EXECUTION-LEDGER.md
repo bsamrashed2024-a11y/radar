@@ -351,3 +351,19 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - A0a Governance Gate run 52628335032 completed SUCCESS on exact specification head e2679c1fa66cf86da33de2247c5fd733526ac89e.
 - Exact-main retrospective regression in that run: 690 passed, 27 skipped (optional live-market checks), 1 warning. D6 guard passed; protected migrations 001–004 and dependency manifests were unchanged.
 - This evidence applies only to the specification PR/head, not the B02 runtime implementation. PR #84 remains unmerged and pending independent review; Units 10 and 13 remain PENDING / NOT ACCEPTED.
+
+
+## 2026-12-30 — B06 draft specifications prepared
+
+- Added draft specifications and separate acceptance dockets for Unit 14 Backtesting, Unit 18 Full-Universe Opportunity Scanner and Unit 19 Evidence Scoring/Consensus on PR #98.
+- B06 implementation is dependency-gated on accepted upstream B01–B05 contracts. No runtime code, data source, scoring weights, probabilities, backtest claims or trading capability is added.
+- Unit 14 requires point-in-time datasets, no-look-ahead/survivorship controls, explicit costs and conservative fill semantics. Unit 18 requires full-universe coverage without hidden top-N cutoff and consumes Unit 19. Unit 19 owns evidence-family correlation/deduplication; numeric weights require owner approval and probabilities require Unit 14 calibration.
+- Units 14/18/19 remain NOT STARTED / NOT ACCEPTED.
+
+
+## 2026-12-30 — B06 exact-head governance verification
+
+- Exact PR #98 head: 3f144c862d9bb4ba512cbc7044a480a1b86fa566; base main: 333b2f38283d0bbccfa892dcca8bd7424a972299.
+- A0a Governance Gate run 52785996854 completed SUCCESS on this exact head.
+- This is documentation governance evidence only. Units 14, 18 and 19 remain NOT STARTED / NOT ACCEPTED; implementation remains blocked on upstream B01–B05 acceptance.
+- No backtest performance, score weights, probability, opportunity ranking, data adapter, API, migration or trading capability is implemented or claimed.
