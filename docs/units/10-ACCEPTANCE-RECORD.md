@@ -73,3 +73,12 @@ Provider-neutral, deterministic, read-only Decimal indicator calculations over v
 - Maintainer technical review on head `df7745478d5acafaf36402e7d5d6d8f4030b9bd1` identified an input-lineage defect: current output provenance uses the entire segment prefix for all indicators. Bounded-window formulas may therefore overstate their actual dependency set. Exact per-formula dependency lineage and tests are required before acceptance. Review comment ID `6561834944` is a COMMENT, not APPROVE.
 - CMF zero-range behavior remains a specification clarification item: explicitly decide whether a zero-range candle contributes zero money-flow volume or invalidates the full rolling window, then lock the choice with golden tests.
 - Unit 10 remains **NOT ACCEPTED / NO-GO**. No merge or LIVE/SUPPORTED claim is authorized. Owner acceptance remains separate from CI.
+
+
+## 2026-12-30 — Dedicated B02 exact-head CI result
+
+- Exact PR head tested: `ff379095910a175cad1c5a01e1bd9eee539df697`.
+- B02 Analytics Tests run `52773266575`: SUCCESS. Unit 10 job: **80 passed**, artifact `18249233533`. Unit 13 job: **30 passed**, artifact `18250251561`.
+- Shared required gates on the same head: A0a `52773266657` SUCCESS; A0b `52773266671` SUCCESS; A0c `52773266584` SUCCESS; Unit 04 `52773266606` SUCCESS.
+- A0a exact-main retrospective regression: **691 passed / 27 skipped / 1 warning**. PR regression: **801 passed / 27 skipped / 1 warning**. The 27 skipped optional-live tests remain UNVERIFIED, not passes.
+- This CI closes the missing Unit 10 test-workflow evidence for this exact head, but does not resolve the formula dependency-lineage defect or CMF zero-range contract ambiguity recorded above. Unit 10 remains **NOT ACCEPTED / NO-GO** pending code correction, new tests, exact-head CI, review and owner decision.
