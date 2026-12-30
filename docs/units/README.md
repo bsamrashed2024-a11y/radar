@@ -216,3 +216,14 @@ Read the separate evidence dockets:
 
 
 - Final B02 acceptance docket creation recorded on branch head `c444bf4ad99231ad7f887c543518a97b2d55a440`. Per-unit records explicitly remain NOT ACCEPTED pending independent review and a fresh CI run on the final head.
+
+
+## B03 draft specifications — Units 15, 16 and 17
+
+- [Unit 15 — News Intelligence](15-news-intelligence.md)
+- [Unit 16 — Macroeconomics](16-macroeconomics.md)
+- [Unit 17 — Events and Geopolitics](17-events-geopolitics.md)
+- [B03 Shared Evidence, Event and Time Contract](B03-SHARED-EVIDENCE-CONTRACT.md)
+- [B03 Unit 15/16/17 Verification Matrix](B03-TEST-MATRIX.md)
+
+These documents are draft specifications and a planned test matrix only. They do not claim implementation, connected adapters or acceptance. B03 follows the master batch map after B02 and before B04. All B03 unit implementation remains subject to approved baselines, dependency gates and explicit acceptance.
