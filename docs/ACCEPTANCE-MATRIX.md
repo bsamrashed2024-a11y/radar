@@ -211,3 +211,10 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 - Exact tested head `c44e9b6f0b258bf3036e21fe304a7dc52560f5ce`: Unit 10 93 passed; Unit 13 30 passed; A0a/A0b/A0c/Unit04 all SUCCESS (runs `52774931036`, `52774931026`, `52774931059`, `52774931028`).
 - A0a exact-main regression 691 passed / 27 skipped / 1 warning; PR regression 814 passed / 27 skipped / 1 warning. Skips remain UNVERIFIED.
 - Maintainer review is NOT INDEPENDENT. Units 10/13 remain NOT ACCEPTED pending final-head CI after docs sync and explicit owner decision.
+
+
+## 2026-12-30 — B02 final documentation-head CI
+
+- Final PR #87 head `be0bb5fb620ebc3c4c77d3bb309fa5dbfa228280`: all five required workflow families SUCCESS — B02 `52775693116`, A0a `52775693084`, A0b `52775693085`, A0c `52775693137`, Unit 04 `52775693076`.
+- B02 per-unit tests: Unit 10 93 passed; Unit 13 30 passed. A0a exact-main 691 passed / 27 skipped / 1 warning; PR regression 814 passed / 27 skipped / 1 warning.
+- 27 optional-live skips remain UNVERIFIED. Units 10/13 remain NOT ACCEPTED pending explicit owner decision; no LIVE/SUPPORTED/CONTINUOUS claim.
