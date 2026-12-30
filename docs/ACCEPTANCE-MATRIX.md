@@ -128,3 +128,9 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 - A0a Governance Gate run 52628335032: SUCCESS on exact specification head e2679c1fa66cf86da33de2247c5fd733526ac89e.
 - Exact-main retrospective regression: 690 passed, 27 skipped (optional live-market checks), 1 warning; D6 guard passed.
 - Evidence covers documentation-only specification changes, not Unit 10/13 runtime code. PR #84 is ready for independent review and remains unmerged. Units 10/13 remain PENDING / NOT ACCEPTED.
+
+
+## 2026-12-30 — B03 current-main synchronization
+
+- Units 15/16/17 draft specifications are ported to `spec/b03-news-macro-events-sync` from current main `333b2f38283d0bbccfa892dcca8bd7424a972299`.
+- All remain DRAFT / PENDING. Required readiness evidence includes official/free source terms, publication/release/ingestion timestamp semantics, revisions/vintages, deduplication and rumor/fact classification. No live/complete source coverage is claimed.
