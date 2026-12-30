@@ -20,3 +20,12 @@ Dedicated B04 catalog workflow validates exact IDs/counts, uniqueness, immutable
 Execution remains blocked until Units 10, 11 and 13 are accepted. Every template then requires exact entry/exit/invalidation rules, explicit costs, no-look-ahead tests, deterministic negative vectors and full exact-SHA regression. Numeric risk policies remain OWNER_DECISION_REQUIRED or disabled.
 
 **Decision: NOT ACCEPTED. Template catalog presence is not an enabled strategy.**
+
+
+## 2026-12-30 — Units 11/12 exact-head disabled-catalog CI
+
+- Exact current PR #92 head: dc998928b5fcc50a2a434ee2f55083be06eb1792; base main: 333b2f38283d0bbccfa892dcca8bd7424a972299.
+- B04 Catalog Tests run 52782711690: SUCCESS; report artifact 18252794904 is present and unexpired.
+- A0a Governance Gate run 52782711523: SUCCESS. A0b HTTP Status Policy run 52782711467: SUCCESS. A0c Source Provenance Gate run 52782711505: SUCCESS. Unit 04 Connector Tests run 52782711418: SUCCESS.
+- The verified scope is catalog-only: 50 unique analysis-school IDs and 12 unique strategy-template IDs; every entry is immutable and enabled=false. No formulas, strategy rules, risk defaults, signals, API, persistence, data adapters, backtesting or execution are included.
+- Unit 11 remains NOT ACCEPTED; execution is blocked pending accepted Units 10 and 13. Unit 12 remains NOT ACCEPTED; strategy execution is blocked pending accepted Units 10, 11 and 13 and owner-approved risk/cost policy.
