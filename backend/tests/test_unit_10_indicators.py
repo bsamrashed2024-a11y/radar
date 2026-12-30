@@ -457,3 +457,33 @@ def test_vwap_lineage_resets_at_utc_day_boundary():
     assert point.status == "READY"
     assert point.input_candle_ids == ("c288", "c289", "c290")
     assert point.input_count == 3
+
+
+@pytest.mark.parametrize(
+    "indicator,parameters,lookback",
+    [
+        ("sma", {"period": 3}, 3),
+        ("cci", {"period": 3}, 3),
+        ("williams_r", {"period": 3}, 3),
+        ("bollinger", {"period": 3}, 3),
+        ("cmf", {"period": 3}, 3),
+        ("volume_sma", {"period": 3}, 3),
+        ("stochastic", {"period": 3, "smooth_k": 2, "smooth_d": 2}, 5),
+        ("ichimoku", {"conversion": 2, "base": 3, "span_b": 4}, 4),
+        ("mfi", {"period": 3}, 4),
+    ],
+)
+@pytest.mark.parametrize("point_index", [5, 8])
+def test_bounded_indicator_lineage_is_exact_at_multiple_output_positions(
+    indicator, parameters, lookback, point_index
+):
+    source = candles(12)
+    point = calculate_indicator(indicator, source, parameters)[point_index]
+    expected_ids = tuple(
+        f"c{i}" for i in range(point_index - lookback + 1, point_index + 1)
+    )
+    assert point.input_candle_ids == expected_ids
+    assert point.input_count == lookback
+    assert tuple(item["candle_id"] for item in point.input_provenance) == expected_ids
+    assert point.interval_start == source[point_index - lookback + 1].start
+    assert point.interval_end == source[point_index].end
