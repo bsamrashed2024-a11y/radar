@@ -145,6 +145,54 @@ jobs:
               browser.close()
           PY
 
+
+      - name: Verify provider quotes disappear at the 90-second freshness boundary
+        run: |
+          uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8000/health >/dev/null; then break; fi
+            sleep 1
+          done
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from datetime import datetime, timezone
+          import json
+
+          now = datetime.now(timezone.utc)
+          stamp = now.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+          errors = []
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page(service_workers="block")
+              page.clock.install(time=now)
+              page.on("pageerror", lambda error: errors.append(str(error)))
+              def provider(route):
+                  symbol = route.request.url.rsplit("/", 1)[-1]
+                  route.fulfill(status=200, content_type="application/json", body=json.dumps({
+                      "symbol": symbol, "currency": "USD", "price": 1234.56,
+                      "updatedAt": stamp, "source_id": "gold_api",
+                  }))
+              page.route("**/api/v1/markets/metals/spot/**", provider)
+              page.route("**/data/metals.json", lambda route: route.fulfill(status=404, body="not found"))
+              page.goto("http://127.0.0.1:8000/#/home", wait_until="networkidle")
+              page.wait_for_function(
+                  "() => document.querySelector('#metals-status')?.textContent === 'الأسعار محدثة من المصدر'"
+              )
+              assert page.locator("#metals-grid .metal-tile.api-delivery").count() == 5
+              page.clock.fast_forward(91_000)
+              page.wait_for_function(
+                  "() => [...document.querySelectorAll('#metals-grid .metal-tile')].length === 5 && "
+                  "[...document.querySelectorAll('#metals-grid .metal-tile')].every(x => "
+                  "x.innerText.includes('السعر قديم — مخفي'))"
+              )
+              assert page.locator("#metals-grid .metal-tile.api-delivery").count() == 0
+              assert not errors, errors
+              browser.close()
+          print("Freshness expiry passed: provider quotes are hidden after 90 seconds.")
+          PY
+
       - name: Exercise scheduled snapshot fallback failure matrix
         run: |
           uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 &
