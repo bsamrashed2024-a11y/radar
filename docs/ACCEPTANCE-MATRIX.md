@@ -128,3 +128,9 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 - A0a Governance Gate run 52628335032: SUCCESS on exact specification head e2679c1fa66cf86da33de2247c5fd733526ac89e.
 - Exact-main retrospective regression: 690 passed, 27 skipped (optional live-market checks), 1 warning; D6 guard passed.
 - Evidence covers documentation-only specification changes, not Unit 10/13 runtime code. PR #84 is ready for independent review and remains unmerged. Units 10/13 remain PENDING / NOT ACCEPTED.
+
+
+## 2026-12-30 — B04 synchronization
+
+- Units 11 and 12 draft specifications are ported onto current main `333b2f38283d0bbccfa892dcca8bd7424a972299` in `spec/b04-schools-strategies-sync`.
+- Both remain DRAFT / PENDING; implementation is gated on B02 acceptance and exact, reproducible rule/risk tests. No profit, performance or calibration claim is made.
