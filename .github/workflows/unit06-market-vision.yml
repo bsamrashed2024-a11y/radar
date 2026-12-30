@@ -188,6 +188,7 @@ jobs:
                   "x.innerText.includes('السعر قديم — مخفي'))"
               )
               assert page.locator("#metals-grid .metal-tile.api-delivery").count() == 0
+              assert page.locator("#metals-grid .metal-price").all_text_contents() == ["—"] * 5
               assert not errors, errors
               browser.close()
           print("Freshness expiry passed: provider quotes are hidden after 90 seconds.")
