@@ -227,3 +227,12 @@ Read the separate evidence dockets:
 - [B03 Unit 15/16/17 Verification Matrix](B03-TEST-MATRIX.md)
 
 These documents are draft specifications and a planned test matrix only. They do not claim implementation, connected adapters or acceptance. B03 follows the master batch map after B02 and before B04. All B03 unit implementation remains subject to approved baselines, dependency gates and explicit acceptance.
+
+
+## B03 pending acceptance dockets
+
+- [Unit 15 — News Intelligence Acceptance Record](15-ACCEPTANCE-RECORD.md)
+- [Unit 16 — Macroeconomics Acceptance Record](16-ACCEPTANCE-RECORD.md)
+- [Unit 17 — Events and Geopolitics Acceptance Record](17-ACCEPTANCE-RECORD.md)
+
+All three records explicitly remain NOT STARTED / NOT ACCEPTED. They define evidence gates only; they are not proof of implementation or owner approval.
