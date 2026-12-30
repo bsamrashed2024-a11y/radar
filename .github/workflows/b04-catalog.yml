@@ -1,0 +1,55 @@
+name: B04 Catalog Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/radar/b04/**"
+      - "backend/tests/test_unit_11_12_catalog.py"
+      - "backend/requirements.txt"
+      - ".github/workflows/b04-catalog.yml"
+      - "docs/units/11-*.md"
+      - "docs/units/12-*.md"
+      - "docs/units/11-ACCEPTANCE-RECORD.md"
+      - "docs/units/12-ACCEPTANCE-RECORD.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: b04-catalog-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  catalog:
+    name: Unit 11/12 disabled catalog validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+      - name: Run catalog-only deterministic tests
+        working-directory: backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
+          PYTEST_ASYNCIO_DEFAULT_FIXTURE_LOOP_SCOPE: function
+        run: >
+          pytest
+          -o asyncio_default_fixture_loop_scope=function
+          tests/test_unit_11_12_catalog.py
+          -ra --tb=short --html=b04-catalog-report.html --self-contained-html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b04-catalog-report
+          path: backend/b04-catalog-report.html
+          if-no-files-found: warn
+          retention-days: 14

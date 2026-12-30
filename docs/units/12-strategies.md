@@ -2,7 +2,7 @@
 
 **Batch:** B04 (paired with Unit 11)  
 **Specification:** DRAFT BASELINE — DEPENDENCY GATED  
-**Implementation:** NOT STARTED  
+**Implementation:** DISABLED TEMPLATE CATALOG ONLY — STRATEGY EXECUTION DEPENDENCY-GATED  
 **Governance:** BASELINE-MASTER-LOCKED + ADDITIVE ONLY / FREE-FIRST STUDENT MODE
 
 ## 1. Purpose
@@ -68,3 +68,8 @@ Catalog/schema/version validation; positive and negative golden vectors for all 
 
 ## 10. Definition of Ready and acceptance
 Implementation is blocked until Units 10, 11 and 13 contracts are accepted. Unit 12 remains PENDING until all 12 templates have exact rules, inputs, exits/stops, cost semantics, negative tests and golden vectors; risk decisions are resolved or safely disabled; integration/full regression pass on exact SHA; and acceptance matrix plus append-only ledger are updated.
+
+
+## Catalog-only preparation
+
+The 12 stable strategy template IDs are registered in backend/radar/b04/catalog.py with immutable metadata only. Every template remains DEPENDENCY_GATED_DISABLED; no entry/exit rules, risk defaults or candidate signals exist. See docs/units/12-ACCEPTANCE-RECORD.md.

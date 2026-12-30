@@ -2,7 +2,7 @@
 
 **Batch:** B04 (paired with Unit 12)  
 **Specification:** DRAFT BASELINE — DEPENDENCY GATED  
-**Implementation:** NOT STARTED  
+**Implementation:** DISABLED CATALOG REGISTRY ONLY — METHOD EXECUTION DEPENDENCY-GATED  
 **Governance:** BASELINE-MASTER-LOCKED + ADDITIVE ONLY / FREE-FIRST STUDENT MODE
 
 ## 1. Purpose
@@ -115,3 +115,8 @@ Runtime implementation is blocked until Units 10 and 13 contracts are accepted a
 
 ## 10. Acceptance
 Unit 11 remains PENDING until all 50 IDs and schemas exist; every enabled method has reproducible rules and golden vectors; disabled methods expose missing-input reasons; conflict, correlation, provenance, freshness and no-look-ahead tests pass; integration/full regression pass on exact SHA; and the acceptance matrix and append-only ledger are updated.
+
+
+## Catalog-only preparation
+
+The 50 stable IDs are registered in backend/radar/b04/catalog.py with immutable metadata only. Every method remains CATALOG_ONLY_DISABLED; no formulas, signals or execution logic exist. See docs/units/11-ACCEPTANCE-RECORD.md.

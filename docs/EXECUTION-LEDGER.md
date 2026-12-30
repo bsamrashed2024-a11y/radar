@@ -358,3 +358,11 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Ported the two draft contracts to branch `spec/b04-schools-strategies-sync` from current main `333b2f38283d0bbccfa892dcca8bd7424a972299` to eliminate the stale pre-B02 base of PR #85.
 - Unit 11 analysis schools and Unit 12 strategies remain DRAFT / PENDING. B02 indicator/timeframe acceptance is an implementation prerequisite. Strategy rules must be reproducible, closed-candle-only, and include explicit risk/cost assumptions. No profitability, calibration or live capability claim.
 - This is specification synchronization only; no runtime code, schema, dependency or production behavior changed.
+
+
+## 2026-12-30 — Units 11/12 disabled catalog preparation
+
+- Added a provider-neutral immutable metadata catalog for exactly 50 analysis-school IDs and 12 strategy-template IDs.
+- Added deterministic tests and dedicated B04 catalog workflow. All schools are CATALOG_ONLY_DISABLED; all strategy templates are DEPENDENCY_GATED_DISABLED.
+- No formulas, entry/exit rules, risk defaults, signals, persistence, API, UI, data adapters, paid services or order execution are included.
+- Unit 11 method execution remains blocked on accepted Units 10 and 13. Unit 12 strategy execution remains blocked on accepted Units 10, 11 and 13. Both remain NOT ACCEPTED.
