@@ -563,3 +563,16 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - 27 optional-live tests remain SKIPPED / UNVERIFIED. Unit 04 connectivity is point-in-time only.
 - Maintainer review is NOT INDEPENDENT / NOT APPROVAL. Units 10/13 remain NOT ACCEPTED pending explicit owner decision. No live/continuous/native-10m capability claim.
 - This append-only entry supersedes the older #87 exact-head evidence entries for the listed current run IDs only; prior entries are retained.
+
+
+## 2026-12-30 — Explicit owner acceptance: Units 10 and 13 (limited scope)
+
+- Owner decision: ACCEPTED — LIMITED PROVIDER-NEUTRAL DETERMINISTIC SCOPE for Units 10 and 13, explicitly given in the project conversation on 2026-12-30.
+- PR #87 pre-acceptance tested head: `d73a3102e027ae46bc9c99ca95639be27859e7fd`; B02 run `52798818629`: Unit 10 127 passed; Unit 13 30 passed.
+- A0a `52798818642`: SUCCESS; baseline 691 passed / 27 skipped / 1 warning; PR regression 848 passed / 27 skipped / 1 warning; D6 PASS.
+- A0b `52798818689` and A0c `52798818644`: SUCCESS; deterministic regression 850 passed / 27 skipped / 1 warning. Unit 04 `52798818655`: SUCCESS; connectivity is point-in-time only.
+- 27 optional-live tests remain SKIPPED / UNVERIFIED and are outside accepted scope.
+- Scope: deterministic, provider-neutral, read-only engines only. No UI/API integration, provider binding, live candle feed, venue support, LIVE/SUPPORTED/CONTINUOUS status, forecast, probability, or trading recommendation. 10m remains derived from eligible 5m parents.
+- No schema migration is introduced; migration 009 reserved by B03 is untouched.
+- Maintainer reviews remain NOT INDEPENDENT / NOT APPROVAL. Owner accepts this limited scope despite absence of independent third-party review.
+- Merge remains gated on fresh exact-head required workflows after these record changes. Owner acceptance does not waive CI.
