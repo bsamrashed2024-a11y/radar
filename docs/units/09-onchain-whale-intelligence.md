@@ -145,3 +145,16 @@ These are intentionally unresolved. Safe default is to keep capability unenabled
 **NOT READY FOR IMPLEMENTATION — OWNER_DECISION_REQUIRED.** This is a specification draft created because the master delivery map identifies B05 (Units 09 + 20), but the repository currently has no dedicated Unit 09 specification or approved initial network/source scope. No production code, schema, migration, provider, dependency, API or capability status is changed by this document.
 
 Next gate: complete repository-specific source/schema audit and present a minimal, evidence-based scope proposal for the owner.
+
+## 12. Repository-specific audit snapshot (main @ 9feae0a)
+
+Read-only reconnaissance performed against the post-PR-89 main baseline:
+- SQLite migrations present: 001–008. The next unused numeric slot is 009 at this snapshot; recheck before implementation.
+- Migration 007 contains B01 order-book and derivatives observation structures; migration 008 adds derivative semantics and leverage observations. Neither is an on-chain transfer/wallet schema.
+- The current migration runner discovers numbered SQL files and rejects duplicate migration numbers. It applies forward migrations transactionally; historical migration files must remain immutable.
+- Existing crypto `DataGate` validates LIVE origin, known exchange source and source_status=ok, but it does not establish chain-event finality, timestamp freshness, wallet attribution or reorg safety. It must not be treated as sufficient for Unit 09.
+- Existing `DataState` distinguishes LIVE/DELAYED/PARTIAL from MOCK/TEST_FIXTURE/ADAPTER_REQUIRED/UNAVAILABLE. Unit 09 must preserve these separate dimensions and add chain-specific integrity/finality state without weakening existing gates.
+- The repository tree contains no dedicated wallet, chain, blockchain, on-chain, whale or token-transfer implementation module at this baseline. The data provenance map assigns on-chain/entity flows to Units 03, 09 and 20.
+- No approved chain, provider, event family, historical lookback, retention policy or attribution source allowlist was found in the reviewed master map/ADR set. These remain owner decisions.
+
+This audit is a bounded repository search, not proof that no relevant code exists outside the searched tree/terms. Re-run targeted code and schema search at the implementation branch SHA before writing code.
