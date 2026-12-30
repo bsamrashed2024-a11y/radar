@@ -71,3 +71,12 @@ Provider-neutral canonical UTC timeframe registry and strict candle validation. 
 - Added dedicated workflow `.github/workflows/b02-analytics.yml` to run Unit 13 timeframe tests independently and publish an HTML report. It has not yet produced a run on its new commit/head; exact-head evidence is pending.
 - Unit 13 tests must verify UTC fixed/calendar boundaries, CLOSED-only eligibility, parent lineage, and 10m derivation from exactly two consecutive valid CLOSED 5m parents. No venue-native 10m capability is claimed.
 - Unit 13 remains **NOT ACCEPTED / NO-GO** pending the dedicated exact-head test run, technical review closure, and explicit owner acceptance. No merge or LIVE/SUPPORTED claim is authorized.
+
+
+## 2026-12-30 — Dedicated B02 exact-head CI result
+
+- Exact PR head tested: `ff379095910a175cad1c5a01e1bd9eee539df697`.
+- B02 Analytics Tests run `52773266575`: SUCCESS. Unit 13 timeframe job: **30 passed**, artifact `18250251561`.
+- Shared required gates on the same head: A0a `52773266657` SUCCESS; A0b `52773266671` SUCCESS; A0c `52773266584` SUCCESS; Unit 04 `52773266606` SUCCESS.
+- A0a exact-main retrospective regression: **691 passed / 27 skipped / 1 warning**. PR regression: **801 passed / 27 skipped / 1 warning**. The 27 skipped optional-live tests remain UNVERIFIED, not passes.
+- This proves the deterministic Unit 13 test suite passes on this exact head; it does not prove native venue 10m support or live data availability. Unit 13 remains **NOT ACCEPTED / NO-GO** pending remaining review/owner gates and exact-head revalidation after any further code changes.
