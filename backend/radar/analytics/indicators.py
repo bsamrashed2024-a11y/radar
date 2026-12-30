@@ -656,6 +656,46 @@ def _prepare_segments(candles: list[Candle]) -> list[list[Candle]]:
     return segments
 
 
+def _lineage_start_index(
+    indicator_id: str,
+    candles: list[Candle],
+    index: int,
+    params: dict[str, Any],
+) -> int:
+    """Return the first candle that can contribute to this output.
+
+    Recursive indicators retain their complete segment history because their
+    current smoothed/cumulative value depends on prior state. Rolling indicators
+    retain only the exact bounded dependency window. VWAP is scoped to the
+    current UTC-day session.
+    """
+    if indicator_id == "vwap":
+        current_day = candles[index].start.astimezone(timezone.utc).date()
+        for candidate in range(index, -1, -1):
+            if candles[candidate].start.astimezone(timezone.utc).date() != current_day:
+                return candidate + 1
+        return 0
+
+    lookbacks = {
+        "sma": params["period"],
+        "stochastic": params["period"] + params["smooth_k"] + params["smooth_d"] - 2,
+        "ichimoku": params["span_b"],
+        "cci": params["period"],
+        "williams_r": params["period"],
+        "roc": params["period"] + 1,
+        "bollinger": params["period"],
+        "mfi": params["period"] + 1,
+        "cmf": params["period"],
+        "volume_sma": params["period"],
+    }
+    lookback = lookbacks.get(indicator_id)
+    if lookback is None:
+        # EMA, MACD, ADX, RSI, Stoch RSI, ATR, Keltner and OBV
+        # carry recursive state from the start of the contiguous segment.
+        return 0
+    return max(0, index - lookback + 1)
+
+
 def calculate_indicator(
     indicator_id: str,
     candles: list[Candle],
@@ -688,7 +728,8 @@ def calculate_indicator(
                 values = {
                     key: _round_output(value) for key, value in (row or {}).items()
                 }
-                consumed = segment[:point_index + 1]
+                lineage_start = _lineage_start_index(indicator_id, segment, point_index, params)
+                consumed = segment[lineage_start:point_index + 1]
                 lineage = tuple(
                     item_id
                     for item in consumed
