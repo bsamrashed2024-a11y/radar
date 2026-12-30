@@ -62,3 +62,12 @@ Provider-neutral canonical UTC timeframe registry and strict candle validation. 
 - This cancellation does not indicate a test failure, but it is an unresolved governance gate. Obtain a fresh A0a run on a suitable subsequent code/PR event or authorized workflow dispatch before merge/acceptance. No no-op code change was introduced just to force a run.
 - Latest PR branch head remains documentation-only descendant `df7745478d5acafaf36402e7d5d6d8f4030b9bd1`; the tested code and VWAP fix remain unchanged.
 - Units 10 and 13 remain **NOT ACCEPTED / NO-GO** pending A0a, independent third-party review, any required fixes, and owner acceptance.
+
+
+## 2026-12-30 — Current-head CI and B02 workflow reconciliation
+
+- Current implementation PR head before this documentation reconciliation: `680c3e67788fa4728d62b28d0a41aee7036f046c`; current main baseline: `333b2f38283d0bbccfa892dcca8bd7424a972299`.
+- A0a Governance Gate run `52770254537`, A0b HTTP Status Policy `52770254439`, A0c Source Provenance `52770254438`, and Unit 04 Connector Tests `52770254521` all completed SUCCESS on that head.
+- Added dedicated workflow `.github/workflows/b02-analytics.yml` to run Unit 13 timeframe tests independently and publish an HTML report. It has not yet produced a run on its new commit/head; exact-head evidence is pending.
+- Unit 13 tests must verify UTC fixed/calendar boundaries, CLOSED-only eligibility, parent lineage, and 10m derivation from exactly two consecutive valid CLOSED 5m parents. No venue-native 10m capability is claimed.
+- Unit 13 remains **NOT ACCEPTED / NO-GO** pending the dedicated exact-head test run, technical review closure, and explicit owner acceptance. No merge or LIVE/SUPPORTED claim is authorized.
