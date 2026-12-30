@@ -15,10 +15,10 @@ This is a gate template, not a declaration that any unit is complete. Every row 
 | 07 Liquidity | Owner-approved limited scope: Binance/Bybit/OKX SPOT `FIXTURE_VERIFIED`; evidence job on exact head | Spoofed/crossed/locked, malformed levels, gap/reset, stale/unverified, unsupported venue fail-closed; heuristic/freshness/live/API/AI excluded or unproven | **ACCEPTED — LIMITED SCOPE (2026-12-30); 167 selected-suite passed; NO LIVE/SUPPORTED** |
 | 08 Derivatives | Owner-approved limited scope: Binance USD-M only; evidence job on exact head | Spot/futures mismatch, unknown units, stale inputs, duplicate replay, mixed populations/contracts; dated/inverse/leverage/API/AI/live excluded or unproven | **ACCEPTED — LIMITED SCOPE (2026-12-30); 157 selected-suite passed; NO LIVE/SUPPORTED** |
 | 09 Whales | Wallet/entity attribution confidence, flow provenance, chain coverage | False attribution, duplicate flows, incomplete chain data | Pending |
-| 10 Indicators | Deterministic indicator calculations and warm-up/period contracts | Insufficient history, NaN/zero division, timeframe leakage | Pending |
+| 10 Indicators | Deterministic indicator calculations and warm-up/period contracts | Insufficient history, NaN/zero division, timeframe leakage | Pending — final-head CI green; review/owner decision open |
 | 11 Schools | Reproducible rule definitions and evidence links | Contradictory signals and missing inputs | Pending |
 | 12 Strategies | Explicit entry/exit/risk rules and versioning | Look-ahead bias, overfit, missing stop/fees | Pending |
-| 13 Timeframes | All approved periods, derived-candle lineage and source timestamps | Missing history, incorrect 24h vs 1d, synthetic history | Pending |
+| 13 Timeframes | All approved periods, derived-candle lineage and source timestamps | Missing history, incorrect 24h vs 1d, synthetic history | Pending — final-head CI green; review/owner decision open |
 | 14 Backtesting | Out-of-sample evaluation, fees/slippage, benchmark and sample-size report | Look-ahead, survivorship bias, leakage, insufficient sample | Pending |
 | 15 News | Source, publication time, ingestion time, deduplication and relevance | Old/repeated/unverified story, timestamp ambiguity | Pending |
 | 16 Macro | Official source, release/vintage timestamps, units and revisions | Look-ahead, revised-vintage leakage, unit mismatch | Pending |
@@ -149,3 +149,16 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 - Artifacts: A0a regression `18218644935`, A0a main baseline `18218164505`, A0b `18219461156`, A0c `18218484501`, Unit 04 `18219156356`, connectivity evidence `18218554670`.
 - The 27 optional live-market skips remain UNVERIFIED. The one Python warning and Node.js 20 deprecation warning remain recorded; no waiver is implied.
 - CI is green on this exact head, but **Units 10 and 13 remain PENDING / NOT ACCEPTED** until independent technical review and completion of their per-unit acceptance records. No production persistence/API or venue/timeframe support claim is made.
+
+
+## 2026-12-30 — Final-head CI reconciliation (5fc853e40c946925f922ef79c900e827f560216f)
+
+- All four required B02/global workflows completed SUCCESS on this exact final PR head (verified from workflow-run metadata and completed job steps):
+  - A0a Governance Gate: run 52768618597 — SUCCESS. Exact-head full regression: 798 passed, 27 skipped, 1 warning; retrospective exact-main baseline: 691 passed, 27 skipped, 1 warning. D6 and governance validation steps passed.
+  - A0b HTTP Status Policy: run 52768618600 — SUCCESS; exact-head full regression 798 passed, 27 skipped, 1 warning.
+  - A0c Source Provenance Gate: run 52768618620 — SUCCESS; exact-head full regression 798 passed, 27 skipped, 1 warning.
+  - Unit 04 Connector Tests: run 52768618598 — SUCCESS; complete backend test suite and point-in-time public connectivity probes completed.
+- A0a artifacts: regression report 18248112893; retrospective main baseline report 18249120556. Both artifacts were present and unexpired at verification.
+- The 27 optional live-market tests remain SKIPPED / UNVERIFIED. The point-in-time connectivity job does not prove continuous availability; prior probe evidence recorded a Binance StreamEngine first-ticker timeout. No LIVE/SUPPORTED/CONTINUOUS claim is made.
+- Warnings remain visible (Python deprecation warning and GitHub Actions Node.js 20 deprecation notices); no test failure was reported.
+- This final-head CI evidence supersedes the earlier statement that no workflow runs existed on the documentation head. It does not supersede the outstanding review and owner-acceptance gates. Unit 10 and Unit 13 remain **NOT ACCEPTED / NO-GO**.
