@@ -82,3 +82,13 @@ Provider-neutral, deterministic, read-only Decimal indicator calculations over v
 - Shared required gates on the same head: A0a `52773266657` SUCCESS; A0b `52773266671` SUCCESS; A0c `52773266584` SUCCESS; Unit 04 `52773266606` SUCCESS.
 - A0a exact-main retrospective regression: **691 passed / 27 skipped / 1 warning**. PR regression: **801 passed / 27 skipped / 1 warning**. The 27 skipped optional-live tests remain UNVERIFIED, not passes.
 - This CI closes the missing Unit 10 test-workflow evidence for this exact head, but does not resolve the formula dependency-lineage defect or CMF zero-range contract ambiguity recorded above. Unit 10 remains **NOT ACCEPTED / NO-GO** pending code correction, new tests, exact-head CI, review and owner decision.
+
+
+## 2026-12-30 — Indicator lineage and CMF correction verified
+
+- Corrected formula-specific input provenance in `backend/radar/analytics/indicators.py`: bounded rolling formulas now retain their actual dependency windows; ROC retains only prior/current comparison candles; MFI includes the prior candle needed for its first money-flow comparison; VWAP is scoped to the current UTC-day session; recursive/cumulative formulas retain required contiguous segment history. `interval_start` now matches the first actual dependency candle.
+- CMF zero-range policy is explicit in the spec and implementation: an individual H=L candle contributes zero money-flow volume; other valid candles remain usable. A wholly zero-range window or zero total volume remains `NO_VARIATION`.
+- Added exact-lineage tests for rolling, stochastic, ROC, MFI, Ichimoku, recursive formulas, VWAP UTC reset, plus mixed zero-range CMF.
+- Exact tested code head: `c44e9b6f0b258bf3036e21fe304a7dc52560f5ce`. B02 run `52774931086`: Unit 10 **93 passed**, Unit 13 **30 passed**, both SUCCESS.
+- Same exact head: A0a `52774931036`, A0b `52774931026`, A0c `52774931059`, Unit 04 `52774931028` all SUCCESS. A0a exact-main regression **691 passed / 27 skipped / 1 warning**; PR regression **814 passed / 27 skipped / 1 warning**. The 27 optional-live skips remain UNVERIFIED.
+- Maintainer correction review remains explicitly NOT INDEPENDENT; this is not a human or external review. Unit 10 remains **NOT ACCEPTED / NO-GO** pending final-head CI after documentation synchronization and explicit owner acceptance.
