@@ -681,19 +681,17 @@ def _lineage_indices(
         prior_index = index - params["period"]
         return [prior_index, index] if prior_index >= 0 else list(range(index + 1))
 
-    lookbacks = {
-        "sma": params["period"],
-        "stochastic": params["period"] + params["smooth_k"] + params["smooth_d"] - 2,
-        "ichimoku": params["span_b"],
-        "cci": params["period"],
-        "williams_r": params["period"],
-        "roc": params["period"] + 1,
-        "bollinger": params["period"],
-        "mfi": params["period"] + 1,
-        "cmf": params["period"],
-        "volume_sma": params["period"],
-    }
-    lookback = lookbacks.get(indicator_id)
+    lookback = None
+    if indicator_id in {"sma", "cci", "williams_r", "bollinger", "cmf", "volume_sma"}:
+        lookback = params["period"]
+    elif indicator_id == "stochastic":
+        lookback = params["period"] + params["smooth_k"] + params["smooth_d"] - 2
+    elif indicator_id == "ichimoku":
+        lookback = params["span_b"]
+    elif indicator_id == "mfi":
+        # Money-flow direction for the first candle in the rolling window
+        # compares against the immediately preceding candle.
+        lookback = params["period"] + 1
     if lookback is None:
         # EMA, MACD, ADX, RSI, Stoch RSI, ATR, Keltner and OBV
         # carry recursive state from the start of the contiguous segment.
