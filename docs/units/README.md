@@ -206,3 +206,10 @@ Read the separate evidence dockets:
 - Provider-neutral domain modules and deterministic tests for Units 10 and 13 are under review in PR #87.
 - Scope is limited to timeframe/candle contracts, 10m derivation and the 19-indicator Decimal engine. Persistence, collectors, API/UI and venue capability evidence remain outside this slice.
 - Units 10/13 remain PENDING / NOT ACCEPTED until fresh exact-head CI, required edge/integration evidence and acceptance records are complete.
+
+
+## B02 implementation candidate — exact-head CI status
+
+- PR #87 head `27ba3ca086c775b122fc7810d811e665b08560d4`: A0a/A0b/A0c and Unit 04 all SUCCESS; deterministic regression 798 passed, 27 skipped, 1 warning.
+- 27 optional live-market checks remain UNVERIFIED; point-in-time connectivity does not establish continuous LIVE support.
+- Units 10/13 remain PENDING / NOT ACCEPTED pending independent technical review and per-unit acceptance records.
