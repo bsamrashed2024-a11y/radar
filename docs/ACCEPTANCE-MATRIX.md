@@ -128,3 +128,11 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 - A0a Governance Gate run 52628335032: SUCCESS on exact specification head e2679c1fa66cf86da33de2247c5fd733526ac89e.
 - Exact-main retrospective regression: 690 passed, 27 skipped (optional live-market checks), 1 warning; D6 guard passed.
 - Evidence covers documentation-only specification changes, not Unit 10/13 runtime code. PR #84 is ready for independent review and remains unmerged. Units 10/13 remain PENDING / NOT ACCEPTED.
+
+
+## 2026-12-30 — B08 and cross-cutting specification baseline
+
+- Draft specifications and separate acceptance dockets for Units 24, 25 and 26 are prepared on PR #100.
+- Units 24/25 are continuous gates: reproducible deterministic/integration/regression evidence, explicit skips, threat models, secret/dependency/cost/privacy controls.
+- Unit 26 requires reproducible PWA/APK builds, supported-device install/upgrade verification and owner-controlled signing keys; it is blocked on Units 21–25 acceptance.
+- All remain PENDING / NOT ACCEPTED. No signing key, paid service, store publication or release is authorized.

@@ -351,3 +351,11 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - A0a Governance Gate run 52628335032 completed SUCCESS on exact specification head e2679c1fa66cf86da33de2247c5fd733526ac89e.
 - Exact-main retrospective regression in that run: 690 passed, 27 skipped (optional live-market checks), 1 warning. D6 guard passed; protected migrations 001–004 and dependency manifests were unchanged.
 - This evidence applies only to the specification PR/head, not the B02 runtime implementation. PR #84 remains unmerged and pending independent review; Units 10 and 13 remain PENDING / NOT ACCEPTED.
+
+
+## 2026-12-30 — B08 and cross-cutting quality specifications prepared
+
+- Added draft specifications and separate acceptance dockets for Unit 24 Testing, Unit 25 Security and Unit 26 Delivery on PR #100.
+- Units 24/25 apply continuously: deterministic/integration/package/full regression with explicit skips and evidence; secret/dependency/cost/privacy/threat-model controls.
+- Unit 26 remains blocked until Units 21–25 are accepted; it requires reproducible PWA/APK builds, supported-device install/upgrade verification and owner-controlled signing keys outside the repository.
+- No runtime packaging, signing key, paid service, store publication or public release is included. Units 24–26 remain PENDING / NOT ACCEPTED.
