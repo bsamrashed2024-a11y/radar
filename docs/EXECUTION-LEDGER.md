@@ -512,3 +512,13 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - A0a Governance `52782167652` is still IN PROGRESS; therefore exact-head five-gate verification is not yet complete.
 - Previous code-head test evidence remains: Unit 10 127 passed and Unit 13 30 passed on `42f8cd3f7603eb5df1d5903a3b51008d09dc6723`. Later commits in this branch are documentation-only.
 - Units 10/13 remain implemented within domain scope, but NOT ACCEPTED pending exact-head A0a completion and explicit owner acceptance. PR #87 remains unmerged.
+
+
+## 2026-12-30 — Final B02 exact-head reconciliation after Ichimoku metadata fix
+
+- Exact current PR #87 head: 450011f6f2d61942d1747de35189a75ebdd91f9c; base main: 333b2f38283d0bbccfa892dcca8bd7424a972299. Commits after the tested code head are documentation-only.
+- Dedicated B02 run 52782705931: SUCCESS; Unit 10 127 passed and Unit 13 30 passed on code head 42f8cd3f7603eb5df1d5903a3b51008d09dc6723.
+- Exact current documentation-head shared workflows: A0a 52782705927 SUCCESS; A0b 52782705989 SUCCESS; A0c 52782705958 SUCCESS; Unit 04 52782705831 SUCCESS.
+- A0a/A0b/A0c deterministic regression: 848 passed / 27 skipped / 1 warning. D6 governance checks passed. The 27 optional-live tests remain UNVERIFIED.
+- Ichimoku per-value shifts are explicit and tested: Tenkan/Kijun 0; Span A/Span B +26. Bounded and recursive indicator provenance tests cover multiple output positions.
+- Unit 10 and Unit 13 are IMPLEMENTED within the provider-neutral domain-only scope, but remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**. Maintainer review remains NOT INDEPENDENT. PR #87 remains open and unmerged; no LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.

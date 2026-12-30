@@ -150,3 +150,13 @@ Provider-neutral canonical UTC timeframe registry and strict candle validation. 
 - A0b `52781313751`, A0c `52781313595`, and Unit 04 `52781313692`: SUCCESS on this exact head.
 - Optional-live tests remain SKIPPED / UNVERIFIED; point-in-time connectivity is not continuity evidence. 10m remains derived from eligible closed 5m parents only; no native 10m venue capability is claimed.
 - Maintainer technical review remains **NOT INDEPENDENT**. Unit 13 remains **PENDING EXPLICIT OWNER ACCEPTANCE / NOT ACCEPTED**. PR #87 remains open and unmerged.
+
+
+## 2026-12-30 — Final B02 exact-head reconciliation after Ichimoku metadata fix
+
+- Exact current PR #87 head: 450011f6f2d61942d1747de35189a75ebdd91f9c; base main: 333b2f38283d0bbccfa892dcca8bd7424a972299. Commits after the tested code head are documentation-only.
+- Dedicated B02 run 52782705931: SUCCESS; Unit 10 127 passed and Unit 13 30 passed on code head 42f8cd3f7603eb5df1d5903a3b51008d09dc6723.
+- Exact current documentation-head shared workflows: A0a 52782705927 SUCCESS; A0b 52782705989 SUCCESS; A0c 52782705958 SUCCESS; Unit 04 52782705831 SUCCESS.
+- A0a/A0b/A0c deterministic regression: 848 passed / 27 skipped / 1 warning. D6 governance checks passed. The 27 optional-live tests remain UNVERIFIED.
+- Ichimoku per-value shifts are explicit and tested: Tenkan/Kijun 0; Span A/Span B +26. Bounded and recursive indicator provenance tests cover multiple output positions.
+- Unit 10 and Unit 13 are IMPLEMENTED within the provider-neutral domain-only scope, but remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**. Maintainer review remains NOT INDEPENDENT. PR #87 remains open and unmerged; no LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
