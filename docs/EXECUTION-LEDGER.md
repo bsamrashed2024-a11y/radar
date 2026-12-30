@@ -229,3 +229,11 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - M-1 decision remains fail-closed: keep the five-minute schedule and six-minute freshness ceiling. Delayed Actions runs may reduce availability, but must not extend the age limit or show stale prices.
 - H-4 decision: Gold API is a display-only endpoint, not persisted market ingestion. It therefore does not create `data_quality` rows. The adapter now returns provider `source_ts`, local UTC `received_at`, and `fetch_latency_ms` distinctly; the boundary and test are documented.
 - PR #89 remains unmerged; no Unit 06 or Unit 07 acceptance is declared.
+
+
+## 2026-12-30 — PR #89 frontend smoke-test correction
+
+- Exact-head CI on `d245d467b75065b1c26db13cf426ee9c65e091e8` exposed a real assertion mismatch in the Playwright smoke test: the rendered badge text is `<age> · عمر البيانات`, while the test incorrectly expected `عمر البيانات:`.
+- Updated both browser assertions in `.github/workflows/unit06-market-vision.yml` to match the visible label without changing application behavior.
+- Fix commit: `94a046b9cd01b5c95d66e1d131365bf846a678f1`.
+- All follow-up CI must be evaluated against the new exact head. Unit 06 remains NO-GO until all required workflows complete successfully and the independent review/acceptance record is complete.
