@@ -185,3 +185,11 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 - This cancellation does not indicate a test failure, but it is an unresolved governance gate. Obtain a fresh A0a run on a suitable subsequent code/PR event or authorized workflow dispatch before merge/acceptance. No no-op code change was introduced just to force a run.
 - Latest PR branch head remains documentation-only descendant `df7745478d5acafaf36402e7d5d6d8f4030b9bd1`; the tested code and VWAP fix remain unchanged.
 - Units 10 and 13 remain **NOT ACCEPTED / NO-GO** pending A0a, independent third-party review, any required fixes, and owner acceptance.
+
+
+## 2026-12-30 — B02 implementation synchronization (PR #87)
+
+- Main baseline: `333b2f38283d0bbccfa892dcca8bd7424a972299`; PR #87 code/docs head before this reconciliation: `680c3e67788fa4728d62b28d0a41aee7036f046c`.
+- Shared gates on that exact head: A0a, A0b, A0c and Unit 04 all SUCCESS (runs `52770254537`, `52770254439`, `52770254438`, `52770254521`).
+- Dedicated B02 Unit 10/13 test workflow has been added; new exact-head run is pending.
+- Unit 10 and Unit 13 remain **NOT ACCEPTED / NO-GO**. A provenance-lineage issue and CMF zero-range semantics require resolution; optional live-market checks remain UNVERIFIED.
