@@ -145,6 +145,68 @@ jobs:
               browser.close()
           PY
 
+      - name: Exercise scheduled snapshot fallback failure matrix
+        run: |
+          uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8000/health >/dev/null; then break; fi
+            sleep 1
+          done
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from datetime import datetime, timezone
+          import json
+
+          now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+          symbols = ("XAU", "XAG", "XPT", "XPD", "HG")
+          snapshot = {
+              "schema_version": 1, "source_id": "gold_api", "generated_at": now,
+              "update_interval_seconds": 300, "max_age_seconds": 360,
+              "quotes": {
+                  symbol: {"symbol": symbol, "currency": "USD", "price": 1234.56,
+                           "updatedAt": now, "source_id": "gold_api", "status": "available"}
+                  for symbol in symbols
+              },
+          }
+          scenarios = (
+              ("http_500", "status", 500),
+              ("http_502", "status", 502),
+              ("http_503", "status", 503),
+              ("http_504", "status", 504),
+              ("http_429", "status", 429),
+              ("timeout", "abort", None),
+              ("invalid_json", "invalid_json", None),
+          )
+          errors = []
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              for name, mode, status in scenarios:
+                  page = browser.new_page(service_workers="block")
+                  page.on("pageerror", lambda error: errors.append(str(error)))
+                  def api_failure(route, mode=mode, status=status):
+                      if mode == "status":
+                          route.fulfill(status=status, body="provider unavailable")
+                      elif mode == "abort":
+                          route.abort("timedout")
+                      else:
+                          route.fulfill(status=200, content_type="application/json", body="{invalid")
+                  page.route("**/api/v1/markets/metals/spot/**", api_failure)
+                  page.route("**/data/metals.json", lambda route: route.fulfill(
+                      status=200, content_type="application/json", body=json.dumps(snapshot)))
+                  page.goto("http://127.0.0.1:8000/#/home", wait_until="networkidle")
+                  page.wait_for_function(
+                      "() => document.querySelector('#metals-status')?.textContent.includes('تحديث مجدول')"
+                  )
+                  assert page.locator("#metals-grid .metal-tile").count() == 5, name
+                  assert page.locator("#metals-grid .metal-tile").first.inner_text().find("عمر البيانات") >= 0, name
+                  page.close()
+              browser.close()
+          assert not errors, errors
+          print("Fallback matrix passed: HTTP 500/502/503/504/429, timeout, invalid JSON.")
+          PY
+
   gold-api-live-proof:
     runs-on: ubuntu-latest
     timeout-minutes: 3
