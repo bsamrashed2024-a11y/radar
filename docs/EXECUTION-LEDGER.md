@@ -209,3 +209,11 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Shared B01 tests overlap between selected commands; do not add the counts.
 - A0a 52622767581, A0b 52622767603, A0c 52622767540 and Unit 04 52622767558 all SUCCESS on exact evidence head 0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a.
 - Independent read-only review attestation is owner-supplied and recorded in both acceptance records. Live remains UNVERIFIED — NOT CLAIMED. No LIVE/SUPPORTED/CONTINUOUS claim or excluded capability is approved.
+
+
+## 2026-12-30 — Unit 06 independent review follow-up (PR #13)
+
+- Read-only review findings were checked against current `main` and the merged PR #13 implementation. PR #9 and PR #12 are both merged into `main`; PR #13 is merged as `cec9d30cea2819a94770e13ebf415f46e1c237ee`.
+- Confirmed C-2 separation at code level: `GoldApiSource` is used by the dedicated read-only `/api/v1/markets/metals/spot/{symbol}` endpoint; the `MarketEngine` collection/persistence branches do not include `gold_api`. It therefore does not write Gold API display quotes into `external_quotes` or `external_ohlcv`. A dedicated regression test is still desirable.
+- C-1 and C-3 are being addressed on branch `fix/unit06-snapshot-freshness-guard`: scheduled snapshot maximum age is reduced from 900s to 360s, source quote age is bounded to 360s in the snapshot builder, browser fetch has a 10s timeout, and cards expose source-data age. This is a proposed change only until PR CI and review pass.
+- No Unit 06 acceptance status is changed by this follow-up. No live provider availability or continuous freshness is inferred from deterministic checks.
