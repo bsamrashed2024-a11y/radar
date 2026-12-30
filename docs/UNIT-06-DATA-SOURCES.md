@@ -148,3 +148,12 @@ Provider references:
 - **Yahoo is currently fail-closed at this read boundary:** although the Yahoo adapter may preserve provider-origin `LIVE` provenance, `yahoo_finance` has no configured `_EXTERNAL_QUOTE_MAX_AGE_SECONDS` entry. The endpoint therefore rejects it with `external_freshness_limit_missing` (HTTP 503). Do not describe Yahoo quotes as served until an explicit, reviewed freshness contract and tests are added.
 - `LIVE` describes provider-origin provenance only. It does not mean real-time/tick streaming, guaranteed availability, or continuous freshness beyond the checked timestamp.
 - The change does not modify `backend/radar/quality/origin.py` or the crypto `DataGate`. Integration tests cover accepted LIVE data and rejection of MOCK, TEST_FIXTURE, ADAPTER_REQUIRED, stale and unmapped rows.
+
+
+## Gold API display-only feed — provenance and persistence boundary
+
+- The Gold API adapter backs only the dedicated read-only `/api/v1/markets/metals/spot/{symbol}` presentation endpoint.
+- It is intentionally not a `MarketEngine` ingestion adapter and does not write to `external_quotes`, `external_ohlcv`, or `data_quality`. This is a deliberate presentation-versus-ingestion boundary, not missing provenance.
+- The response exposes `updatedAt` and `source_ts` as the provider timestamp, `received_at` as the local UTC receive timestamp, and `fetch_latency_ms` separately. These fields describe the API response only; they are not persisted observations.
+- A regression test verifies that a `gold_api` registry item cannot be collected by `MarketEngine` and creates no external quote or OHLCV row.
+- The scheduled static snapshot is a separate presentation fallback. Its generated envelope and each source quote must both remain within the six-minute freshness ceiling. A failed snapshot build stops before Pages artifact upload/deployment, leaving the previously deployed site unchanged; the browser then hides a previously deployed quote once it exceeds the six-minute limit. A cached old snapshot would not bypass this freshness gate and is not used to extend quote availability.
