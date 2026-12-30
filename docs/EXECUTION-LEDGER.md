@@ -586,3 +586,13 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - PR #105 candidate head `c12e6ac5192be89026fb09dd9670b3013751bf65`: A0a `52804671092`, A0b `52804671114`, A0c `52804671166`, Unit 04 `52804671161`, Unit 06 `52804671111`, B01 Acceptance Evidence `52804671091` all SUCCESS. Candidate full regression: 861 passed / 27 skipped / 1 warning. Unit 06 component 140 passed; integration 27 skipped; package 140 passed / 27 skipped; optional-live skipped. B01 selected suites: Unit 07 167 passed, Unit 08 157 passed.
 - The PR-candidate results are supplementary and are not mislabeled as exact-main runs. Only the A0a detached-worktree baseline is exact-main evidence.
 - Units 01–06 are revalidated in regression only / partial scope as detailed in `docs/units/00-REVALIDATION-RECORD.md`; none is newly owner-accepted. The 27 optional-live checks remain SKIPPED / UNVERIFIED; point-in-time probes do not establish continuity.
+
+
+## 2026-12-30 — Latest-main Units 01–06 revalidation after PR #105 merge
+
+- Exact main head: `faf4dc654b55fd21ad0287b20086d41e5d65540a`.
+- A0a Governance Gate run `52807529655` on PR #97 explicitly checked out exact main `faf4dc654b55fd21ad0287b20086d41e5d65540a` into a detached worktree. Exact-main baseline: **861 passed / 27 skipped / 1 warning**; D6 PASS. Artifacts: baseline `18265091680`, PR regression `18264023109`.
+- PR #97 candidate head `e01592e15beb41cc05c817b78047107132a53740`: A0a `52807529655`, A0b `52807529741`, A0c `52807529791`, Unit 04 `52807529763`, Unit 06 `52807529745`, B01 Acceptance Evidence `52807529883` all SUCCESS. Candidate full regression: **895 passed / 27 skipped / 1 warning**. Unit 06 component 140 passed; integration 27 skipped; package 140 passed / 27 skipped; optional-live skipped. Unit 07 selected suite 167 passed; Unit 08 selected suite 157 passed.
+- Candidate runs are supplementary; only the A0a detached-worktree baseline is exact-main evidence. The 27 optional-live checks remain SKIPPED / UNVERIFIED; point-in-time connectivity does not prove continuity.
+- Units 01–06 are revalidated in regression only / partial scope as detailed in `docs/units/00-REVALIDATION-RECORD.md`; none is newly owner-accepted.
+- This entry supersedes the earlier exact-main baseline record at `8003d75e0ab38edfe6c624e0f8ab082d6ca2f177` for the current-main revalidation only; historical entries remain preserved.
