@@ -694,3 +694,14 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Units 15–17 retain their previously owner-approved ACCEPTED — LIMITED SCOPE boundary for deterministic domain/storage foundations and migration 009; PR #107 does not expand that acceptance to full provider ingestion, API/UI integration or continuity.
 - Main-branch governance workflows were not automatically dispatched by this squash merge in the observed push event; a Pages deployment run was waiting. Do not treat PR-head checks as a separately executed exact-main revalidation.
 - Main branch protection remains a manual owner action; do not claim it is enabled.
+
+
+## 2026-12-30 — Current-main Units 01–06 revalidation reset after PR #108
+
+- Current `main` head: `b14783c855defdca7523abe235d64a1379529a8f` (PR #108 squash merge).
+- PR #106's previous base `faf4dc654b55fd21ad0287b20086d41e5d65540a` is stale and its branch has conflicts; it is not used as the basis for this refreshed docket.
+- A clean documentation branch `docs/revalidate-01-06-after-pr108` was created from the exact current-main SHA above. This is a documentation-only reset; no runtime, code or schema change.
+- The prior A0a run `52817301284` is evidence for retrospective baseline `366e4e27cea41dfe4f9b903a8c8a30a8deaad1fc`, not current main `b14783c855defdca7523abe235d64a1379529a8f`.
+- Current-main Unit 04 / Unit 06 / B01 workflow_dispatch runs have not been executed; this integration exposes no workflow-dispatch action. Their run IDs, exact SHAs, conclusions, pytest counts and artifacts are therefore **PENDING / NOT CLAIMED**.
+- A0a current-main retrospective baseline, D6 and artifact evidence are likewise pending on the candidate PR based on this exact main head.
+- The 27 optional-live checks remain UNVERIFIED; skips are not passes. Units 01–06 remain revalidated historically / partial only and are **NOT newly owner-accepted**. Main branch protection remains unverified/disabled as previously recorded; no claim of activation is made.
