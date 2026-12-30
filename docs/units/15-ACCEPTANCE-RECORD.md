@@ -38,3 +38,13 @@ No RSS/GDELT collector, automatic truth verification, sentiment scoring, asset-i
 - Scope remains limited to the code already described in this docket. Outstanding source terms/scheduling, complete entity relevance and coverage, full macro series/calendar integration, event/news ingestion integrations and product API/UI integration remain open. Status remains **NOT ACCEPTED**. No live/continuous coverage, truth verification, causal impact, probability or complete source coverage is claimed.
 
 This entry supersedes the earlier exact-head reference to `683e3be0639bd25db9f4be61b4c691ae3e46fe54` for this CI reconciliation only. It does not change any unit's acceptance state.
+
+
+## 2026-12-30 — Owner-approved limited-scope acceptance after PR #97 merge
+
+- Decision: **ACCEPTED — LIMITED SCOPE** for Unit 15; owner approval was posted in PR #97 comment `8230496354` before merge.
+- Accepted implementation head: `e01592e15beb41cc05c817b78047107132a53740`; merged into `main` by squash commit `816c4eef86f4cf3bda7ce3e75a5c2df7a5f76428`.
+- Exact-head PR workflows: A0a `52807529655`, A0b `52807529741`, A0c `52807529791`, Unit 04 `52807529763`, Unit 06 `52807529745`, B01 Acceptance Evidence `52807529883` — all completed SUCCESS.
+- Aggregate PR regression reported for the exact head: **895 passed / 27 skipped / 1 warning**. The 27 optional-live tests remain **UNVERIFIED**, not passes.
+- Accepted scope is limited to deterministic domain foundations, SQLite persistence/revision structures, migration 009, and associated deterministic tests. No provider scheduling, full live news/macro/event ingestion, complete source terms review, complete entity relevance, API/UI integration, continuity, LIVE status, forecast, probability, or causal-impact claim is accepted.
+- This acceptance does not close outstanding integration and source-governance requirements. Earlier pending entries are retained as history and superseded only for the limited scope above.

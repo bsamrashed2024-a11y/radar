@@ -137,12 +137,12 @@ def test_audit_chain_valid_after_5_inserts(db):
 def test_migrations_apply_in_order(tmp_path):
     p = tmp_path / "m.db"
     applied = reset_and_apply(str(p))
-    assert applied == [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    assert applied == list(range(1, 11))
     conn = open_connection(str(p))
     rows = conn.execute(
         "SELECT version FROM schema_version ORDER BY version"
     ).fetchall()
-    assert [r[0] for r in rows] == [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    assert [r[0] for r in rows] == list(range(1, 11))
     assert apply_migrations(conn) == []
     conn.close()
 
@@ -172,7 +172,7 @@ def test_migration_005_preserves_existing_source_status_rows():
         ("existing_source", "degraded", "2026-01-01T00:00:00Z",
          "2026-01-02T00:00:00Z", "previous provider issue", "2026-01-02T00:00:00Z"),
     )
-    assert apply_migrations(conn) == [5, 6, 7, 8, 9]
+    assert apply_migrations(conn) == [5, 6, 7, 8, 9, 10]
     preserved = conn.execute(
         """SELECT status,last_success_at,last_error_at,last_error,checked_at
            FROM market_source_status WHERE source_id='existing_source'"""
@@ -912,9 +912,51 @@ def test_migration_006_defaults_preexisting_external_quotes_to_adapter_required(
            VALUES('old_quote','gold_spot','metalcharts','2026-01-01T00:00:00Z',
                   '2026-01-01T00:00:02Z',2000.0)"""
     )
-    assert apply_migrations(conn) == [6, 7, 8, 9]
+    assert apply_migrations(conn) == [6, 7, 8, 9, 10]
     row = conn.execute(
         "SELECT origin FROM external_quotes WHERE id='old_quote'"
     ).fetchone()
     assert row[0] == "ADAPTER_REQUIRED"
+    conn.close()
+
+
+def test_migration_010_adds_composite_observation_indexes_and_query_plans(db):
+    expected = {
+        "idx_orderbook_obs_market_source_time": ("orderbook_observations", ("market_id", "source_id", "as_of")),
+        "idx_funding_obs_market_source_time": ("funding_observations", ("market_id", "source_id", "as_of")),
+        "idx_oi_obs_market_source_time": ("open_interest_observations", ("market_id", "source_id", "as_of")),
+        "idx_ls_obs_market_source_time": ("long_short_observations", ("market_id", "source_id", "as_of")),
+        "idx_leverage_obs_market_source_time": ("leverage_observations", ("market_id", "source_id", "as_of")),
+        "idx_liquidation_events_source_identity": ("liquidation_events", ("market_id", "source_id", "provider_event_id")),
+    }
+    for index_name, (table, columns) in expected.items():
+        rows = db.execute(f"PRAGMA index_info({index_name})").fetchall()
+        assert tuple(row["name"] for row in rows) == columns
+        assert db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='index' AND name=?",
+            (index_name,),
+        ).fetchone() is not None
+
+    query = (
+        "SELECT observation_id FROM funding_observations "
+        "WHERE market_id=? AND source_id=? AND as_of>=? ORDER BY as_of"
+    )
+    details = " ".join(
+        str(row["detail"]) for row in db.execute(
+            "EXPLAIN QUERY PLAN " + query,
+            ("market", "source", "2026-01-01T00:00:00Z"),
+        ).fetchall()
+    )
+    assert "idx_funding_obs_market_source_time" in details
+
+
+def test_migration_010_is_idempotent_and_forward_only(tmp_path):
+    p = tmp_path / "migration-010.db"
+    reset_and_apply(str(p))
+    conn = open_connection(str(p))
+    assert apply_migrations(conn) == []
+    versions = [row[0] for row in conn.execute(
+        "SELECT version FROM schema_version ORDER BY version"
+    ).fetchall()]
+    assert versions == list(range(1, 11))
     conn.close()

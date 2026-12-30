@@ -670,3 +670,14 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - The 27 optional-live checks remain SKIPPED / UNVERIFIED. Point-in-time connectivity is not continuity evidence.
 - Units 01–06 are revalidated in regression only / partial scope as detailed in `docs/units/00-REVALIDATION-RECORD.md`; none is newly owner-accepted.
 - This entry supersedes the earlier exact-main baseline record at `8003d75e0ab38edfe6c624e0f8ab082d6ca2f177` for the current-main revalidation only; prior evidence is retained.
+
+
+## 2026-12-30 — B03 owner-approved limited acceptance and merge
+
+- PR #97 was merged after explicit owner approval comment `8230496354`.
+- Tested PR head: `e01592e15beb41cc05c817b78047107132a53740`; merge commit and current `main` at time of entry: `816c4eef86f4cf3bda7ce3e75a5c2df7a5f76428`.
+- Exact-head workflow runs: A0a `52807529655`, A0b `52807529741`, A0c `52807529791`, Unit 04 `52807529763`, Unit 06 `52807529745`, B01 Acceptance Evidence `52807529883` — SUCCESS.
+- Aggregate PR regression: 895 passed / 27 skipped / 1 warning. Optional-live remains UNVERIFIED.
+- Units 15–17 accepted only for deterministic domain/storage foundations and migration 009. Provider scheduling, complete ingestion, source-term review, entity relevance, API/UI integration and continuity remain unaccepted.
+- Migration 010 composite indexes are proposed separately on branch `feat/b03-acceptance-migration-010`; not yet merged or accepted.
+- Main branch protection is still disabled according to the branch endpoint (`protected=false`, protection disabled); owner action remains required.
