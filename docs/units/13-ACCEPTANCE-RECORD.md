@@ -80,3 +80,11 @@ Provider-neutral canonical UTC timeframe registry and strict candle validation. 
 - Shared required gates on the same head: A0a `52773266657` SUCCESS; A0b `52773266671` SUCCESS; A0c `52773266584` SUCCESS; Unit 04 `52773266606` SUCCESS.
 - A0a exact-main retrospective regression: **691 passed / 27 skipped / 1 warning**. PR regression: **801 passed / 27 skipped / 1 warning**. The 27 skipped optional-live tests remain UNVERIFIED, not passes.
 - This proves the deterministic Unit 13 test suite passes on this exact head; it does not prove native venue 10m support or live data availability. Unit 13 remains **NOT ACCEPTED / NO-GO** pending remaining review/owner gates and exact-head revalidation after any further code changes.
+
+
+## 2026-12-30 — Current B02 implementation revalidation
+
+- Exact tested head: `c44e9b6f0b258bf3036e21fe304a7dc52560f5ce`. B02 run `52774931086`: Unit 13 **30 passed**, SUCCESS; Unit 10 **93 passed**, SUCCESS.
+- A0a `52774931036`, A0b `52774931026`, A0c `52774931059`, Unit 04 `52774931028` all SUCCESS on the same exact head. A0a regression: exact-main **691 passed / 27 skipped / 1 warning**; PR **814 passed / 27 skipped / 1 warning**.
+- The lineage correction also changed the output `interval_start` to the first actual dependency candle; the Unit 10 exact-lineage tests cover the dependency-window and UTC VWAP reset behavior. No venue-native 10m support is claimed.
+- 27 optional-live tests remain UNVERIFIED. Unit 13 remains **NOT ACCEPTED / NO-GO** pending final-head revalidation after documentation sync and explicit owner acceptance.
