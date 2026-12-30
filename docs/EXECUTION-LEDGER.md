@@ -660,3 +660,13 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - The B03 test file has 31 test functions and is covered by full regression, but the workflow did not publish an isolated B03 execution count. Do not attribute the Unit 06 component count to B03.
 - Units 15–17 remain NOT ACCEPTED; provider/source-term/entity-coverage and product integration gates remain open. This is aggregate verification evidence, not acceptance or live-coverage evidence.
 - Append-only correction: this exact-head record supersedes the older PR #97 verification head `683e3be0639bd25db9f4be61b4c691ae3e46fe54` for the listed CI run IDs only.
+
+
+## 2026-12-30 — Latest-main revalidation refresh after PR #105 merge
+
+- Exact main head: `faf4dc654b55fd21ad0287b20086d41e5d65540a` (includes merged B02 #87 and B01 #105).
+- A0a Governance Gate run `52806643285` on PR #97 explicitly checked out exact main `faf4dc654b55fd21ad0287b20086d41e5d65540a` into a detached worktree. Exact-main baseline: **861 passed / 27 skipped / 1 warning**; D6 PASS. Artifacts: main baseline `18264143400`, PR regression `18263163818`.
+- PR #97 candidate head `6023dc6404a44f613a989ade033201fb33670784`: A0a `52806643285`, A0b `52806643233`, A0c `52806643314`, Unit 04 `52806643303`, Unit 06 `52806643331`, B01 Acceptance Evidence `52806643242` all SUCCESS. Candidate full regression: **895 passed / 27 skipped / 1 warning**. Unit 06 component 140 passed; integration 27 skipped; package 140 passed / 27 skipped; optional-live skipped. Unit 07 selected suite 167 passed; Unit 08 selected suite 157 passed.
+- The 27 optional-live checks remain SKIPPED / UNVERIFIED. Point-in-time connectivity is not continuity evidence.
+- Units 01–06 are revalidated in regression only / partial scope as detailed in `docs/units/00-REVALIDATION-RECORD.md`; none is newly owner-accepted.
+- This entry supersedes the earlier exact-main baseline record at `8003d75e0ab38edfe6c624e0f8ab082d6ca2f177` for the current-main revalidation only; prior evidence is retained.
