@@ -121,3 +121,39 @@ Current PR state at this check:
 7. This amendment changes the review route only. It does not itself accept Unit 06, merge PR #89, or authorize Unit 07. Those decisions require exact-head evidence and an explicit owner acceptance entry after the technical review/waiver.
 
 **Current status after amendment:** Unit 06 remains **NO-GO / NOT ACCEPTED** pending fresh exact-head CI after this documentation change, a review/waiver recorded under the amended policy, and explicit owner acceptance.
+
+
+
+## 2026-12-30 — Owner-waived maintainer review and exact-head CI (13f19bc)
+
+**Review route:** OWNER-WAIVED SELF-REVIEW — NOT INDEPENDENT, under the owner-directed policy amendment above. Reviewer is the implementation maintainer/agent; this is not a human review, independent review, or GitHub APPROVE event.
+
+**Exact review target:** `13f19bc4962970da0a425437d1a447d18f263380`.
+
+**Scope examined:** `frontend/js/metals.js`, `.github/workflows/unit06-market-vision.yml`, `backend/radar/markets/source_gold_api.py`, `backend/tests/test_gold_api_endpoint.py`, `backend/tests/test_unit_06.py`, and the Unit 06 source/acceptance documentation.
+
+**Review findings and fixes applied before this verified head:**
+- Expiry callback could lose its timer when another refresh was active. It now retries while the request remains active.
+- Snapshot-envelope age and quote age are independent. Each displayed snapshot quote now expires at the earlier of the envelope expiry and quote expiry.
+- Expired numeric values could remain visible while revalidation was pending. The UI now removes the numeric value at the expiry boundary before issuing/awaiting refresh.
+- Added Playwright coverage for snapshot-envelope expiry where quote timestamp is newer, and strengthened the 90-second API expiry test to assert numeric values are hidden.
+- Gold API remains display-only and is excluded from MarketEngine persistence; existing regression coverage checks this boundary.
+
+**Exact-head required CI — all SUCCESS on 13f19bc:**
+
+| Workflow | Run ID | Result |
+|---|---:|---|
+| Unit 06 Market Vision | 52685446601 | SUCCESS |
+| A0a Governance Gate | 52685446607 | SUCCESS |
+| A0b HTTP Status Policy | 52685446615 | SUCCESS |
+| A0c Source Provenance Gate | 52685446659 | SUCCESS |
+| Unit 04 Connector Tests | 52685446605 | SUCCESS |
+
+Unit 06 jobs completed successfully, including frontend validation/browser checks, component tests, package tests, and full backend regression. Artifacts: component `18212518773`, package `18214315440`, integration `18214111045`, full regression `18213797101`. A0a artifacts: baseline `18213427086`, regression `18212279593`. Unit 04 report: `18212453969`.
+
+**Limitations / residual risk:**
+- Optional integration suite is gated/skipped unless explicitly enabled; it is UNVERIFIED, not PASS.
+- The Gold API five-symbol probe passed at one point in time only; it does not prove continuous availability, tick streaming, or market accuracy.
+- This is a self-review, not independent assurance. Residual risk remains that a second reviewer may identify issues not found here.
+
+**Review outcome:** No blocking defect remains identified by this maintainer review within the stated scope. Technical CI gates passed on the exact reviewed head. Unit 06 remains **PENDING OWNER ACCEPTANCE — NOT YET ACCEPTED** until the project owner records the explicit decision under the amended policy. No merge or Unit 07 start is authorized by this review entry alone.
