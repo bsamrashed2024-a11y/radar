@@ -531,3 +531,13 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - A0a Governance Gate run 52783681912: SUCCESS. A0b HTTP Status Policy run 52783682089: SUCCESS. A0c Source Provenance Gate run 52783682219: SUCCESS. Unit 04 Connector Tests run 52783681926: SUCCESS.
 - All five required workflow families passed on this exact documentation head. Optional-live tests remain UNVERIFIED; no continuity claim is made.
 - Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**. Maintainer review remains NOT INDEPENDENT. PR #87 remains open and unmerged; no LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
+
+
+## 2026-12-30 — B03 Units 15–17 specification preparation (PR #102)
+
+- Added draft unit specifications for Unit 15 News, Unit 16 Macroeconomics and Unit 17 Events/Geopolitical Intelligence.
+- Added shared B03 contract for provenance envelope, distinct timestamp semantics, typed entity resolution, independent-source deduplication, append-only corrections and point-in-time/as-of reconstruction.
+- Added separate pending acceptance dockets for Units 15, 16 and 17 and marked their matrix rows SPEC DRAFT only.
+- PR #102 is documentation-only and based directly on PR #87 candidate head `215f41e868ebfabb3f4bdfade3a8e8f5ec0df477`. No runtime code, schema, migration, dependency, API, source adapter or paid service was added.
+- B03 is next after B02 per the approved delivery map; B04 Units 11–12 follow B03. B03 implementation is not authorized until its specifications are reviewed/approved and source/dependency gates are satisfied.
+- Units 15–17 remain NOT IMPLEMENTED / NOT ACCEPTED. No source integration, live coverage, causal impact or numeric confidence claim is made.
