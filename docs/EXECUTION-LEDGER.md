@@ -248,3 +248,12 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Gold API five-symbol live probe succeeded at this point in time only; it is not evidence of continuous availability. Optional-live Unit 06 job remains skipped.
 - Artifacts: Unit 06 component 18211960522; package 18211837103; full regression 18211417931; A0a baseline 18211421983; A0a regression 18211109001.
 - Review submissions and inline review threads on PR #89: none returned. Therefore external independent review and formal Unit 06 acceptance remain outstanding; PR #89 stays Draft and unmerged. No Unit 07 start or acceptance is authorized by this CI result alone.
+
+
+## 2026-12-30 — PR #89 acceptance docket reconciliation
+
+- Added `docs/units/06-ACCEPTANCE-RECORD.md` as an explicit **NO-GO — NOT ACCEPTED** docket. It records the exact-head CI evidence from `407eb17b81a0f4910282d412daa4a4afc59c5aa2`, test counts, artifact IDs, skipped-live limitations, and outstanding review/owner-acceptance gates.
+- Rechecked PR #89: it is OPEN, READY FOR REVIEW (not Draft), and unmerged. Current PR head at this check remains `407eb17b81a0f4910282d412daa4a4afc59c5aa2`.
+- GitHub review submissions: none. Inline review threads: none. The earlier entry above saying the PR "stays Draft" is stale and is superseded by this clarification; the PR was converted to Ready for review.
+- The five required workflows are SUCCESS on the evidence head listed above. Because this docket adds a new documentation commit, all required workflows must be checked again on the new exact head before any merge decision.
+- Unit 06 remains **NO-GO** pending independent review, explicit owner acceptance, and fresh exact-head CI. Unit 07 remains gated. No live/continuous availability claim is made.
