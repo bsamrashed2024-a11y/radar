@@ -430,3 +430,13 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - A0b run `52773266671`: SUCCESS. A0c run `52773266584`: SUCCESS. Unit 04 run `52773266606`: SUCCESS (unit04 and point-in-time live-connectivity jobs passed; connectivity is not continuous availability evidence).
 - All five required workflow families, including the new B02 unit suites, passed on this exact head. The 27 optional-live tests remain SKIPPED / UNVERIFIED.
 - CI success does not resolve the code-review finding: bounded-window indicator outputs currently retain full-prefix lineage. CMF zero-range semantics also need an explicit contract decision and golden test. Units 10/13 remain PENDING / NOT ACCEPTED; PR #87 remains unmerged.
+
+
+## 2026-12-30 — Unit 10 dependency-lineage and CMF correction
+
+- Fixed `calculate_indicator()` provenance: bounded windows now record exact contributing candles; ROC records only the prior comparison and current candle; MFI includes the prior candle needed for first-window flow direction; VWAP records the current UTC-day session; recursive/cumulative indicators retain segment history. Output `interval_start` now corresponds to the first dependency.
+- CMF policy: a single zero-range candle contributes zero money-flow volume without invalidating the rest of the window; wholly zero-range or zero-total-volume windows return NO_VARIATION. Spec and tests updated.
+- Added tests for rolling/recursive lineage, ROC pair, stochastic smoothing window, MFI, Ichimoku, VWAP day reset, and mixed zero-range CMF.
+- Exact tested head `c44e9b6f0b258bf3036e21fe304a7dc52560f5ce`: B02 run `52774931086` SUCCESS (Unit 10 93 passed; Unit 13 30 passed). A0a `52774931036`, A0b `52774931026`, A0c `52774931059`, Unit 04 `52774931028` all SUCCESS.
+- A0a: exact-main 691 passed / 27 skipped / 1 warning; PR 814 passed / 27 skipped / 1 warning. Optional live tests remain UNVERIFIED.
+- Maintainer review is explicitly NOT INDEPENDENT. Units 10/13 remain PENDING / NOT ACCEPTED; exact-head revalidation is required after this append-only record update, and owner acceptance remains separate.
