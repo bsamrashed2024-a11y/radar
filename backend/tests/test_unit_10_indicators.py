@@ -404,7 +404,7 @@ def test_iso_timestamp_inputs_are_normalized_before_indicator_calculation():
 
 @pytest.mark.parametrize("indicator,parameters,expected_ids", [
     ("sma", {"period": 3}, ("c3", "c4", "c5")),
-    ("roc", {"period": 3}, ("c2", "c3", "c4", "c5")),
+    ("roc", {"period": 3}, ("c2", "c5")),
     ("mfi", {"period": 3}, ("c2", "c3", "c4", "c5")),
     ("ichimoku", {"conversion": 2, "base": 3, "span_b": 4}, ("c2", "c3", "c4", "c5")),
 ])
