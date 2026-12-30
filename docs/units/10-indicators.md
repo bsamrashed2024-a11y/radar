@@ -100,7 +100,7 @@ For any zero denominator or flat range (including RSI with no gains/losses, stoc
 ### Exact input dependency lineage
 
 For each output candle, `input_candle_ids`, `input_count`, and `input_provenance` must describe the actual transitive candle dependencies of that output, not merely every earlier candle supplied to the calculation:
-- Bounded rolling formulas (SMA, Stochastic, Ichimoku, CCI, Williams %R, ROC, Bollinger, MFI, CMF, and volume SMA) record only the exact rolling window. MFI also includes the immediately preceding candle needed to classify the first positive/negative money-flow observation in its window.
+- Bounded rolling formulas (SMA, Stochastic, Ichimoku, CCI, Williams %R, Bollinger, MFI, CMF, and volume SMA) record only the exact rolling window. ROC records only the prior comparison candle and the current candle. MFI also includes the immediately preceding candle needed to classify the first positive/negative money-flow observation in its window.
 - Recursive/cumulative formulas (EMA, MACD, ADX, RSI, Stoch RSI, ATR, Keltner, and OBV) retain the contiguous segment history required by their recursive seed/state.
 - VWAP records only candles in the current UTC-day session; a mid-session/incomplete session remains UNVERIFIED as specified above.
 - Derived candle parent IDs remain included in the flattened lineage and per-candle provenance. A gap resets dependencies; no candle before a gap may be included after the reset.
