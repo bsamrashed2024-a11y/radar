@@ -162,6 +162,41 @@ def test_vwap_remains_unverified_after_missing_session_volume_until_utc_reset():
     assert all(point.status == "UNVERIFIED" for point in points[3:])
 
 
+def test_vwap_fails_closed_when_input_begins_mid_utc_session():
+    source = [
+        replace(
+            candle,
+            start=candle.start + timedelta(minutes=5),
+            end=candle.end + timedelta(minutes=5),
+            source_ts=candle.source_ts + timedelta(minutes=5),
+            received_at=candle.received_at + timedelta(minutes=5),
+            evaluated_at=candle.evaluated_at + timedelta(minutes=5),
+        )
+        for candle in candles(8)
+    ]
+    points = calculate_indicator("vwap", source)
+    assert all(point.status == "UNVERIFIED" for point in points)
+    assert all(point.values == {} for point in points)
+
+
+@pytest.mark.parametrize("timeframe", ["1w", "1M"])
+def test_vwap_fails_closed_for_timeframes_without_intraday_day_boundaries(timeframe):
+    source = [
+        replace(
+            candle,
+            timeframe=timeframe,
+            start=(datetime(2026, 1, 5, tzinfo=UTC) if timeframe == "1w"
+                   else datetime(2026, 1, 1, tzinfo=UTC)),
+            end=(datetime(2026, 1, 12, tzinfo=UTC) if timeframe == "1w"
+                 else datetime(2026, 2, 1, tzinfo=UTC)),
+        )
+        for candle in candles(1)
+    ]
+    points = calculate_indicator("vwap", source)
+    assert points[0].status == "UNVERIFIED"
+    assert points[0].values == {}
+
+
 def test_indicator_point_preserves_market_temporal_and_volume_lineage():
     source = candles(8)
     points = calculate_indicator("sma", source, {"period": 3})
