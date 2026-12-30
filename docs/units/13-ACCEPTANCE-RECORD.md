@@ -1,6 +1,6 @@
 # Unit 13 — Timeframes and Candle Normalization Acceptance Record
 
-**Status: PENDING OWNER ACCEPTANCE — NOT ACCEPTED**
+**Status: ACCEPTED — LIMITED PROVIDER-NEUTRAL DETERMINISTIC SCOPE (2026-12-30)**
 
 ## Scope
 Provider-neutral canonical UTC timeframe registry and strict candle validation. Canonical periods: 1m, 5m, 15m, 30m, 1h, 4h, 6h, 12h, 1d, 1w and 1M. The 10m period is derived only.
@@ -203,3 +203,24 @@ Provider-neutral canonical UTC timeframe registry and strict candle validation. 
 - All five workflow families above were returned as completed SUCCESS for this exact PR head. The 27 optional-live tests remain SKIPPED / UNVERIFIED, not passes.
 - Review route remains maintainer technical review **NOT INDEPENDENT / NOT APPROVAL**. No independent human approval is recorded.
 - This is exact-head technical evidence, not unit acceptance. Unit 10 and Unit 13 remain **PENDING EXPLICIT OWNER ACCEPTANCE — NOT ACCEPTED**. No LIVE/SUPPORTED/CONTINUOUS, native 10m venue support, or uninterrupted service claim is made.
+
+
+## OWNER ACCEPTANCE — LIMITED PROVIDER-NEUTRAL SCOPE (2026-12-30)
+
+**Decision:** ACCEPTED — LIMITED SCOPE by explicit project-owner decision in the project conversation on 2026-12-30. This decision authorizes merge of PR #87 only after exact-head CI is green on the final acceptance-record commit.
+
+- Accepted PR: #87; tested pre-acceptance head: `d73a3102e027ae46bc9c99ca95639be27859e7fd`.
+- Focused B02 run `52798818629`: SUCCESS — Unit 10: **127 passed**; Unit 13: **30 passed**.
+- A0a Governance Gate `52798818642`: SUCCESS — main baseline **691 passed / 27 skipped / 1 warning**; PR regression **848 passed / 27 skipped / 1 warning**; D6 PASS.
+- A0b HTTP Status Policy `52798818689`: SUCCESS — deterministic regression **850 passed / 27 skipped / 1 warning**.
+- A0c Source Provenance Gate `52798818644`: SUCCESS — deterministic regression **850 passed / 27 skipped / 1 warning**.
+- Unit 04 Connector Tests `52798818655`: SUCCESS; connectivity is point-in-time evidence only.
+- The 27 optional-live checks are **SKIPPED / UNVERIFIED**, never counted as passes.
+
+**Accepted boundary:** deterministic, provider-neutral, read-only domain engines only. No UI/API integration, no exchange/provider binding, no live candle feed or collector, no venue capability claim, no LIVE/SUPPORTED/CONTINUOUS status, no forecast/probability or trading recommendation. Unit 10 calculates indicators only from validated CLOSED candles. Unit 13 validates canonical timeframes; 10m is derived only from two eligible consecutive CLOSED 5m parents, not native venue support.
+
+**Review limitation:** available maintainer comments are explicitly NOT INDEPENDENT / NOT APPROVAL; no independent third-party review is represented. The owner accepts this limited deterministic scope despite that limitation. The 27 live skips remain outside acceptance and UNVERIFIED.
+
+**Schema coordination:** PR #87 introduces no migration and does not consume or renumber migration 009 reserved by B03/PR #97.
+
+This is explicit owner acceptance for the stated limited scope only; it does not accept any future integration/live behavior or mark either unit complete beyond this boundary.
