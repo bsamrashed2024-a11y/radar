@@ -218,3 +218,10 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 - Final PR #87 head `be0bb5fb620ebc3c4c77d3bb309fa5dbfa228280`: all five required workflow families SUCCESS — B02 `52775693116`, A0a `52775693084`, A0b `52775693085`, A0c `52775693137`, Unit 04 `52775693076`.
 - B02 per-unit tests: Unit 10 93 passed; Unit 13 30 passed. A0a exact-main 691 passed / 27 skipped / 1 warning; PR regression 814 passed / 27 skipped / 1 warning.
 - 27 optional-live skips remain UNVERIFIED. Units 10/13 remain NOT ACCEPTED pending explicit owner decision; no LIVE/SUPPORTED/CONTINUOUS claim.
+
+
+## 2026-12-30 — B02 exact-head implementation evidence (PR #87)
+
+- Exact head `42f8cd3f7603eb5df1d5903a3b51008d09dc6723`: Unit 10 127 passed; Unit 13 30 passed.
+- A0a/A0b/A0c/Unit 04 all SUCCESS (runs 52781313579, 52781313751, 52781313595, 52781313692); A0a D6 PASS; full regression 848 passed / 27 skipped / 1 warning.
+- 27 optional-live skips remain UNVERIFIED. Maintainer review is NOT INDEPENDENT. Units 10 and 13 remain pending explicit owner acceptance; PR #87 is unmerged.
