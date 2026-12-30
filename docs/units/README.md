@@ -196,3 +196,10 @@ Read the separate evidence dockets:
 - [B01 append-only execution ledger](B01-EXECUTION-LEDGER.md)
 - [B01 implementation status](B01-IMPLEMENTATION-STATUS.md)
 - [ADR-0002 decisions and scope boundary](../adr/ADR-0002-b01-liquidity-derivatives-decisions.md)
+
+
+## 2026-12-30 — Unit 09 specification entry
+
+- Added [Unit 09 — On-chain Flows and Whale Intelligence](09-onchain-whale-intelligence.md) as a draft specification on branch `spec/unit09-onchain-whale-intelligence`.
+- This is a B05 design artifact only. It does not authorize implementation, choose networks/providers, add dependencies/migrations, or claim LIVE/SUPPORTED/CONTINUOUS capability.
+- Unit 09 remains coupled at the shared-contract level with Unit 20, while retaining separate implementation and acceptance records.
