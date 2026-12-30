@@ -128,3 +128,12 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 - A0a Governance Gate run 52628335032: SUCCESS on exact specification head e2679c1fa66cf86da33de2247c5fd733526ac89e.
 - Exact-main retrospective regression: 690 passed, 27 skipped (optional live-market checks), 1 warning; D6 guard passed.
 - Evidence covers documentation-only specification changes, not Unit 10/13 runtime code. PR #84 is ready for independent review and remains unmerged. Units 10/13 remain PENDING / NOT ACCEPTED.
+
+
+## 2026-12-30 — B07 specification baseline
+
+- Units 21–23 have draft specifications and separate pending acceptance dockets on PR #99.
+- Unit 21 requires full Arabic RTL/English LTR localization, truthful offline/cache states and accessible navigation.
+- Unit 22 requires allowlisted read-only evidence tools, prompt-injection resistance and separate application/backend/market-data/Radar-AI statuses.
+- Unit 23 requires deterministic idempotency, explicit opt-in, truthful delivery lifecycle and tested supported-device behavior.
+- All remain NOT STARTED / NOT ACCEPTED; no runtime implementation, paid AI provider, push-delivery claim or API integration is approved by this draft.
