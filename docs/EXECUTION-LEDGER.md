@@ -481,3 +481,14 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - A0b HTTP Status Policy run 52780023599: SUCCESS. A0c Source Provenance Gate run 52780023597: SUCCESS. Unit 04 Connector Tests run 52780023507: SUCCESS, including backend test and point-in-time connectivity jobs.
 - These five workflow families passed on the exact final documentation head. Optional-live checks remain UNVERIFIED; point-in-time connectivity is not continuous availability evidence.
 - Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**. Maintainer review is NOT INDEPENDENT. PR #87 remains open and unmerged; no LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
+
+
+## 2026-12-30 — Ichimoku per-value display shifts and exact-head CI (PR #87)
+
+- Exact current PR head: 42f8cd3f7603eb5df1d5903a3b51008d09dc6723; base main: 333b2f38283d0bbccfa892dcca8bd7424a972299.
+- Ichimoku metadata now distinguishes Tenkan/Kijun at display shift 0 from Span A/Span B at +26. The output serializes per-value display shifts; the legacy indicator-level shift remains informational. The Unit 10 specification and regression assertion match this contract.
+- B02 Analytics Tests run 52781313471: SUCCESS; Unit 10 and Unit 13 jobs completed successfully. Artifacts: Unit 10 18253169333; Unit 13 18253407280.
+- A0a Governance Gate run 52781313579: SUCCESS. A0b HTTP Status Policy run 52781313751: SUCCESS. A0c Source Provenance Gate run 52781313595: SUCCESS. Unit 04 Connector Tests run 52781313692: SUCCESS.
+- All five required workflow families completed SUCCESS on this exact head. Optional-live checks remain UNVERIFIED; point-in-time probes do not establish continuity.
+- The provenance-lineage correction, CMF zero-range policy, multi-position bounded/recursive lineage tests and Ichimoku per-value display-shift contract are now covered by the implementation/specification/test set.
+- Review route remains maintainer self-review, explicitly NOT INDEPENDENT. Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**; PR #87 remains unmerged. No LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
