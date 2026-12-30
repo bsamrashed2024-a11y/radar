@@ -351,3 +351,10 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - A0a Governance Gate run 52628335032 completed SUCCESS on exact specification head e2679c1fa66cf86da33de2247c5fd733526ac89e.
 - Exact-main retrospective regression in that run: 690 passed, 27 skipped (optional live-market checks), 1 warning. D6 guard passed; protected migrations 001–004 and dependency manifests were unchanged.
 - This evidence applies only to the specification PR/head, not the B02 runtime implementation. PR #84 remains unmerged and pending independent review; Units 10 and 13 remain PENDING / NOT ACCEPTED.
+
+
+## 2026-12-30 — B04 Units 11/12 current-main synchronization
+
+- Ported the two draft contracts to branch `spec/b04-schools-strategies-sync` from current main `333b2f38283d0bbccfa892dcca8bd7424a972299` to eliminate the stale pre-B02 base of PR #85.
+- Unit 11 analysis schools and Unit 12 strategies remain DRAFT / PENDING. B02 indicator/timeframe acceptance is an implementation prerequisite. Strategy rules must be reproducible, closed-candle-only, and include explicit risk/cost assumptions. No profitability, calibration or live capability claim.
+- This is specification synchronization only; no runtime code, schema, dependency or production behavior changed.
