@@ -663,7 +663,7 @@ def _lineage_indices(
     index: int,
     params: dict[str, Any],
 ) -> list[int]:
-    """Return the first candle that can contribute to this output.
+    """Return indices of the candles that can contribute to this output.
 
     Recursive indicators retain their complete segment history because their
     current smoothed/cumulative value depends on prior state. Rolling indicators
@@ -757,7 +757,7 @@ def calculate_indicator(
                     quote_currency=candle.quote_currency,
                     source_ts=candle.source_ts,
                     received_at=candle.received_at,
-                    interval_start=segment[0].start,
+                    interval_start=consumed[0].start,
                     interval_end=candle.end,
                     input_count=len(consumed),
                     volume_unit=candle.volume_unit,
