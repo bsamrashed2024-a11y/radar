@@ -231,3 +231,9 @@ Read the separate evidence dockets:
 - [B03 Shared Evidence, Event and Time Contract](B03-SHARED-EVIDENCE-CONTRACT.md) defines the common source envelope, typed entity links, UTC time semantics, independent-source deduplication, append-only corrections and point-in-time reconstruction.
 - B03 execution order follows the approved delivery map: B03 (15–17) precedes B04 (11–12). B04 remains downstream and must not be treated as the next implementation package until B03 has passed its own gates.
 - All three B03 unit specifications remain drafts; source candidates are not connected adapters and no unit is accepted.
+
+
+## B03 verification plan
+
+- [B03 Unit 15/16/17 Verification Matrix](B03-TEST-MATRIX.md) maps shared provenance, timestamp, deduplication, correction, entity identity and point-in-time cases to deterministic and cross-unit tests.
+- The matrix is a future test plan only. It is not execution evidence or acceptance.
