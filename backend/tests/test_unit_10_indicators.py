@@ -234,8 +234,10 @@ def test_indicator_point_preserves_each_consumed_input_provenance_record():
         evaluated_at=source[3].end,
     )
     point = calculate_indicator("sma", source, {"period": 3})[5]
-    assert len(point.input_provenance) == 6
-    record = point.input_provenance[3]
+    assert point.input_count == 3
+    assert point.input_candle_ids == ("c3", "c4", "c5")
+    assert len(point.input_provenance) == 3
+    record = point.input_provenance[0]
     assert record["candle_id"] == "c3"
     assert record["source_id"] == "fixture-source"
     assert record["market_type"] == "SPOT"
@@ -249,7 +251,7 @@ def test_indicator_point_preserves_each_consumed_input_provenance_record():
     assert record["capability_status"] == "UNTESTED"
     assert record["volume_unit"] == "BTC"
     assert record["volume_semantics"] == "BASE_ASSET"
-    serialized = point.as_dict()["input_provenance"][3]
+    serialized = point.as_dict()["input_provenance"][0]
     assert serialized["source_ts"] == source[3].source_ts.isoformat()
     assert serialized["evaluated_at"] == source[3].evaluated_at.isoformat()
     assert serialized["parent_ids"] == ()
@@ -398,3 +400,51 @@ def test_iso_timestamp_inputs_are_normalized_before_indicator_calculation():
     serialized = points[-1].as_dict()
     assert serialized["evaluated_at"].endswith("+00:00")
     assert serialized["interval_start"].endswith("+00:00")
+
+
+@pytest.mark.parametrize("indicator,parameters,expected_ids", [
+    ("sma", {"period": 3}, ("c3", "c4", "c5")),
+    ("roc", {"period": 3}, ("c2", "c3", "c4", "c5")),
+    ("mfi", {"period": 3}, ("c2", "c3", "c4", "c5")),
+    ("ichimoku", {"conversion": 2, "base": 3, "span_b": 4}, ("c2", "c3", "c4", "c5")),
+])
+def test_bounded_indicators_record_only_their_actual_dependency_window(
+    indicator, parameters, expected_ids
+):
+    point = calculate_indicator(indicator, candles(10), parameters)[5]
+    assert point.input_candle_ids == expected_ids
+    assert point.input_count == len(expected_ids)
+    assert tuple(item["candle_id"] for item in point.input_provenance) == expected_ids
+
+
+@pytest.mark.parametrize("indicator,parameters", [
+    ("ema", {"period": 3}),
+    ("rsi", {"period": 3}),
+    ("macd", {"fast": 2, "slow": 3, "signal": 2}),
+    ("adx", {"period": 3}),
+    ("atr", {"period": 3}),
+    ("obv", {}),
+])
+def test_recursive_indicators_retain_required_segment_history(indicator, parameters):
+    point = calculate_indicator(indicator, candles(12), parameters)[8]
+    assert point.input_candle_ids == tuple(f"c{i}" for i in range(9))
+    assert point.input_count == 9
+
+
+def test_cmf_zero_range_candle_contributes_zero_without_invalidating_window():
+    source = candles(25)
+    source[10] = replace(
+        source[10],
+        open=source[10].close,
+        high=source[10].close,
+        low=source[10].close,
+    )
+    point = calculate_indicator("cmf", source)[-1]
+    window = source[-20:]
+    total_volume = sum((c.volume for c in window), Decimal(0))
+    flow_volume = sum((
+        (((c.close - c.low) - (c.high - c.close)) / (c.high - c.low)) * c.volume
+        for c in window if c.high != c.low
+    ), Decimal(0))
+    assert point.status == "READY"
+    assert point.values["value"] == flow_volume / total_volume
