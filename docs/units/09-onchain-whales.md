@@ -82,3 +82,8 @@ Chain/network/asset identity and decimals; transaction/log deduplication and rep
 Implementation requires an approved first-wave chain/provider matrix, free-tier/rate-limit evidence, attribution policy, large-flow threshold policy and retention decision. Until then, only provider-neutral contracts and deterministic fixtures may be prepared; no production chain coverage or WHALE labels may be claimed.
 
 Unit 09 remains PENDING until each enabled chain/provider pair has independent evidence, transaction/finality/reorg and attribution tests pass, coverage limitations are exposed, integration/full regression pass on exact SHA, and the acceptance matrix plus append-only ledger are updated.
+
+
+## Provider readiness register
+
+See [Unit 09 Provider and Chain Readiness Register](09-provider-readiness.md). The register is a decision/evidence template only; no chain or provider is selected or approved.
