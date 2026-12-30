@@ -492,3 +492,14 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - All five required workflow families completed SUCCESS on this exact head. Optional-live checks remain UNVERIFIED; point-in-time probes do not establish continuity.
 - The provenance-lineage correction, CMF zero-range policy, multi-position bounded/recursive lineage tests and Ichimoku per-value display-shift contract are now covered by the implementation/specification/test set.
 - Review route remains maintainer self-review, explicitly NOT INDEPENDENT. Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**; PR #87 remains unmerged. No LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
+
+
+## 2026-12-30 — B02 exact-head implementation verification (PR #87)
+
+- Exact branch head: `42f8cd3f7603eb5df1d5903a3b51008d09dc6723`; PR #87 remains OPEN / UNMERGED.
+- Unit 10 focused suite: 127 passed. Unit 13 focused suite: 30 passed. B02 run: `52781313471`.
+- A0a `52781313579`, A0b `52781313751`, A0c `52781313595`, Unit 04 `52781313692`: all SUCCESS on exact head.
+- A0a full regression: 848 passed / 27 skipped / 1 warning; D6 PASS. A0b/A0c full regression: 848 passed / 27 skipped / 1 warning.
+- 27 optional-live checks remain SKIPPED / UNVERIFIED; point-in-time connectivity does not prove continuity. No LIVE/SUPPORTED/CONTINUOUS or native 10m claim.
+- Ichimoku per-value display offsets were clarified and regression-tested (Tenkan/Kijun 0; Span A/B +26).
+- Maintainer review is NOT INDEPENDENT. Units 10/13 are implemented within domain scope but remain PENDING OWNER ACCEPTANCE. No merge was performed.
