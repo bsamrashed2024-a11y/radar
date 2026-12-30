@@ -202,3 +202,12 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 - A0a `52773266657`, A0b `52773266671`, A0c `52773266584`, Unit 04 `52773266606`: all SUCCESS on the same head.
 - A0a regression: exact-main **691 passed / 27 skipped / 1 warning**; PR **801 passed / 27 skipped / 1 warning**. Skips remain UNVERIFIED.
 - Unit 10 and Unit 13 remain **NOT ACCEPTED / NO-GO** because CI does not resolve the outstanding input-lineage defect, CMF semantic clarification, technical review and owner acceptance.
+
+
+## 2026-12-30 — B02 lineage correction and exact-head revalidation
+
+- Corrected Unit 10 provenance to exact per-formula dependency sets (bounded windows, recursive state, ROC prior/current pair, MFI prior-candle dependency, UTC-session VWAP) and aligned `interval_start` to the first dependency.
+- CMF zero-range semantics now state and test that an individual zero-range candle contributes zero flow; all-zero-range or zero-volume window remains NO_VARIATION.
+- Exact tested head `c44e9b6f0b258bf3036e21fe304a7dc52560f5ce`: Unit 10 93 passed; Unit 13 30 passed; A0a/A0b/A0c/Unit04 all SUCCESS (runs `52774931036`, `52774931026`, `52774931059`, `52774931028`).
+- A0a exact-main regression 691 passed / 27 skipped / 1 warning; PR regression 814 passed / 27 skipped / 1 warning. Skips remain UNVERIFIED.
+- Maintainer review is NOT INDEPENDENT. Units 10/13 remain NOT ACCEPTED pending final-head CI after docs sync and explicit owner decision.
