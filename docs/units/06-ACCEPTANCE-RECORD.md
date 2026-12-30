@@ -77,3 +77,31 @@ A browser review found that previously fetched quotes could remain visible beyon
 **Verification state:** this implementation changes the frontend and its CI workflow. No GitHub Actions run has yet been returned for current head `d1a222e20bc43407c32f80e307b93a80f997156e`; the prior 140-pass / five-workflow evidence belongs to `407eb17b...` only and cannot be carried forward. The new freshness-expiry behavior is therefore **PENDING VERIFICATION**.
 
 **Decision remains NO-GO.** Independent review, exact-head CI evidence, and explicit owner acceptance are still outstanding. Do not merge and do not start Unit 07.
+
+
+## 2026-12-30 — PR #89 exact-head verification (3e24ba0)
+
+A fresh GitHub Actions check was performed against the exact current PR head:
+`3e24ba0ce7c6a40fcb55ea14c0e10af7d9de58a1`.
+
+| Required workflow | Run | Result |
+|---|---:|---|
+| Unit 06 Market Vision | 52682732308 | SUCCESS |
+| A0a Governance Gate | 52682732330 | SUCCESS |
+| A0b HTTP Status Policy | 52682732303 | SUCCESS |
+| A0c Source Provenance Gate | 52682732289 | SUCCESS |
+| Unit 04 Connector Tests | 52682732302 | SUCCESS |
+
+These five workflow conclusions are confirmed for this exact head only. The optional-live Unit 06 workflow remains SKIPPED; it is UNVERIFIED, not PASS. The five-symbol public provider probe is point-in-time evidence only and does not prove continuous availability.
+
+The expiry-boundary code and Playwright clock-advance test are included in this head. The successful workflow conclusions establish CI completion, not independent review or unit acceptance.
+
+Current PR state at this check:
+- PR #89 is OPEN, READY FOR REVIEW, and unmerged.
+- GitHub review submissions: none.
+- Inline review threads: none.
+- Requested reviewers: none.
+- Independent human reviewer identity/findings: missing.
+- Explicit owner acceptance after independent review: missing.
+
+**Decision remains NO-GO — NOT ACCEPTED.** Do not merge PR #89 and do not start Unit 07. This docket update itself creates a newer PR head; rerun all five required workflows against that resulting exact head before any merge decision. A human independent review must then address that same final head, followed by the owner's explicit acceptance.
