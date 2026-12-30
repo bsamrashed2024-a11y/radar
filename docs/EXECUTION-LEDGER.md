@@ -448,3 +448,14 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - B02 tests: Unit 10 93 passed; Unit 13 30 passed. A0a exact-main regression: 691 passed / 27 skipped / 1 warning; PR regression: 814 passed / 27 skipped / 1 warning.
 - The 27 optional-live tests remain UNVERIFIED. These results do not prove live-market continuity or venue coverage.
 - Unit 10/13 remain PENDING / NOT ACCEPTED pending explicit project-owner acceptance. This record does not authorize merge.
+
+
+## 2026-12-30 — Exact current-head B02 verification (64c22a834523821fa9dbee3babfb6f88843836a3)
+
+- Rechecked PR #87 current head against main: `64c22a834523821fa9dbee3babfb6f88843836a3`; base `333b2f38283d0bbccfa892dcca8bd7424a972299`. This is a documentation/evidence descendant of the corrected implementation; no runtime code change is introduced by this entry.
+- Dedicated B02 Analytics Tests run `52776478692`: SUCCESS. Both Unit 10 indicator-engine and Unit 13 timeframe-engine jobs completed successfully; HTML artifacts `18251037917` and `18251598246` are present and unexpired.
+- A0a Governance Gate run `52776478734`: SUCCESS; governance validation, D6 checks, exact-main retrospective regression, full deterministic PR regression and integrity steps completed successfully. Artifacts: `18251803071` (main baseline), `18251643631` (PR regression).
+- A0b HTTP Status Policy run `52776478706`: SUCCESS. A0c Source Provenance Gate run `52776478741`: SUCCESS. Unit 04 Connector Tests run `52776478698`: SUCCESS, including backend suite and point-in-time public connectivity probes.
+- Prior exact-code-head B02 result on `c44e9b6f0b258bf3036e21fe304a7dc52560f5ce` was Unit 10 93 passed / Unit 13 30 passed; current-head dedicated jobs reran successfully on this documentation head. Do not use this to claim optional-live coverage: 27 optional-live tests remain SKIPPED / UNVERIFIED and point-in-time probes do not establish continuity.
+- Technical review findings on bounded-window provenance and CMF zero-range semantics have been addressed in code/spec/tests as recorded above. Maintainer review remains NOT INDEPENDENT; no human/third-party approval is represented.
+- Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**. CI is green on this exact head but is not itself acceptance. PR #87 remains unmerged; no LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
