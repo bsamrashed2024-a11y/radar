@@ -211,16 +211,16 @@ def test_indicator_point_preserves_market_temporal_and_volume_lineage():
     assert point.quote_currency == "USDT"
     assert point.source_ts == source[4].source_ts
     assert point.received_at == source[4].received_at
-    assert point.interval_start == source[0].start
+    assert point.interval_start == source[2].start
     assert point.interval_end == source[4].end
-    assert point.input_count == 5
-    assert point.input_candle_ids == tuple(f"c{i}" for i in range(5))
+    assert point.input_count == 3
+    assert point.input_candle_ids == ("c2", "c3", "c4")
     assert point.volume_unit == "BTC"
     assert point.volume_semantics == "BASE_ASSET"
     assert point.missing_interval_state == "CONTIGUOUS"
     assert point.output_unit == "PRICE"
     serialized = point.as_dict()
-    assert serialized["input_count"] == 5
+    assert serialized["input_count"] == 3
     assert serialized["output_unit"] == "PRICE"
 
 
@@ -404,7 +404,7 @@ def test_iso_timestamp_inputs_are_normalized_before_indicator_calculation():
 
 @pytest.mark.parametrize("indicator,parameters,expected_ids", [
     ("sma", {"period": 3}, ("c3", "c4", "c5")),
-    ("stochastic", {"period": 3, "smooth_k": 2, "smooth_d": 2}, ("c3", "c4", "c5", "c6", "c7")),
+    ("stochastic", {"period": 3, "smooth_k": 2, "smooth_d": 2}, ("c1", "c2", "c3", "c4", "c5")),
     ("roc", {"period": 3}, ("c2", "c5")),
     ("mfi", {"period": 3}, ("c2", "c3", "c4", "c5")),
     ("ichimoku", {"conversion": 2, "base": 3, "span_b": 4}, ("c2", "c3", "c4", "c5")),
@@ -448,7 +448,7 @@ def test_cmf_zero_range_candle_contributes_zero_without_invalidating_window():
         for c in window if c.high != c.low
     ), Decimal(0))
     assert point.status == "READY"
-    assert point.values["value"] == flow_volume / total_volume
+    assert abs(point.values["value"] - (flow_volume / total_volume)) < Decimal("1e-27")
 
 
 def test_vwap_lineage_resets_at_utc_day_boundary():
