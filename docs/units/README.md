@@ -199,3 +199,12 @@ Read the separate evidence dockets:
 - [B01 append-only execution ledger](B01-EXECUTION-LEDGER.md)
 - [B01 implementation status](B01-IMPLEMENTATION-STATUS.md)
 - [ADR-0002 decisions and scope boundary](../adr/ADR-0002-b01-liquidity-derivatives-decisions.md)
+
+
+## B08 and cross-cutting quality specifications — draft
+
+- [Unit 24 — Testing and Verification System](24-testing.md)
+- [Unit 25 — Security, Privacy and Supply-Chain Controls](25-security.md)
+- [Unit 26 — PWA Packaging, Android Build and Delivery](26-delivery.md)
+
+Units 24/25 apply continuously to every batch. Unit 26 is blocked until Units 21–25 are accepted. No APK signing key, paid build service or public release is authorized by these drafts.
