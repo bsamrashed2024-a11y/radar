@@ -276,3 +276,16 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - No self-approval on GitHub. Record reviewer identity/method, exact SHA, scope, findings, limitations, unresolved risks, and the owner's explicit decision.
 - All technical evidence gates remain: exact-head CI, tests, additive-only changes, provenance/freshness, fail-closed handling, no fabricated values, no unapproved costs/dependencies. Skips remain UNVERIFIED; point-in-time probes do not prove continuity.
 - This policy amendment is prospective and does not retroactively pass checks, accept Unit 06, merge PR #89, or authorize Unit 07. Current Unit 06 state remains NO-GO pending fresh exact-head verification and the amended review/owner-decision record.
+
+
+
+## 2026-12-30 — Unit 06 maintainer review and exact-head CI evidence
+
+- Owner-authorized route used: **OWNER-WAIVED SELF-REVIEW — NOT INDEPENDENT**. This is not a human/independent review and not a GitHub APPROVE event.
+- Exact reviewed PR #89 head: `13f19bc4962970da0a425437d1a447d18f263380`.
+- Review scope: frontend metal freshness widget, Unit 06 workflow/tests, Gold API source/endpoint tests, MarketEngine persistence exclusion, and Unit 06 source/acceptance records.
+- Findings fixed before this head: (1) expiry timer lost while refresh active; (2) snapshot envelope expiry not independently represented in per-quote scheduling; (3) expired numeric price remained rendered while revalidation was pending. Added retry, minimum absolute expiry, immediate value hiding, and Playwright coverage for API and envelope expiry.
+- Required exact-head CI: Unit 06 run 52685446601 SUCCESS; A0a 52685446607 SUCCESS; A0b 52685446615 SUCCESS; A0c 52685446659 SUCCESS; Unit 04 52685446605 SUCCESS.
+- Unit 06 artifacts: component 18212518773; package 18214315440; integration 18214111045; full regression 18213797101. A0a baseline 18213427086 and regression 18212279593. Unit 04 report 18212453969.
+- Optional integration checks remain gated/skipped and UNVERIFIED. Gold API public probe is point-in-time only, not proof of continuity or streaming.
+- Review outcome: no blocking defect identified in the stated scope. Residual limitation: review is self-review, not independent assurance. Unit 06 remains pending explicit owner acceptance; no merge/Unit 07 authorization is implied by this entry.
