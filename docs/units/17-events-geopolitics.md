@@ -49,3 +49,7 @@ Use public sources within their terms and geographic restrictions; never bypass 
 Cover rumor vs official confirmation, syndicated duplicates, conflicting sources, retraction, delayed reporting, future/naive timestamps, timezone changes, ambiguous entity match, event rescheduling, false causal attribution, incomplete impact evidence and source outage.
 
 Acceptance requires source traceability, event-state transitions, independent-source deduplication, factual/hypothesis separation, deterministic tests, integration/full regression, exact-head artifacts and explicit owner decision. No geopolitical narrative or impact claim may be presented as established fact without its supporting evidence.
+
+## Shared B03 contract
+
+This unit MUST implement the shared source envelope, timestamp semantics, typed entity identity, append-only correction lineage and point-in-time/as-of rules defined in [B03 Shared Evidence, Event and Time Contract](B03-SHARED-EVIDENCE-CONTRACT.md). Unit-specific records remain separate; do not collapse news, macro observations and event hypotheses into a single status or confidence field.
