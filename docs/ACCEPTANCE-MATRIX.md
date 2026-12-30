@@ -137,3 +137,15 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 - Branch tests include static golden vectors for all 19 indicators, flat/zero-volume semantics, gap lineage, Ichimoku display metadata, timestamp normalization, and closed-interval boundary checks.
 - Earlier successful regression evidence is on older head `bab9953c327b3f4a1f49f82552d8b52a77aed925` (745 passed, 27 skipped, 1 warning) and does not verify subsequent additions. No CI run/check-run was found for the latest pre-rebase head.
 - Units 10 and 13 remain PENDING / NOT ACCEPTED until fresh exact-head CI and required review.
+
+
+## 2026-12-30 — Exact-head CI evidence for B02 PR #87
+
+- Exact PR head: `27ba3ca086c775b122fc7810d811e665b08560d4`; base: `main @ 333b2f38283d0bbccfa892dcca8bd7424a972299`.
+- A0a Governance Gate run `52698345978`: SUCCESS. Exact-head complete deterministic backend regression: **798 passed, 27 skipped, 1 warning**. Retrospective main baseline: 691 passed, 27 skipped, 1 warning. D6 guard and governance checks passed.
+- A0b HTTP Status Policy run `52698345923`: SUCCESS; full deterministic regression **798 passed, 27 skipped, 1 warning**.
+- A0c Source Provenance Gate run `52698345934`: SUCCESS; full deterministic regression **798 passed, 27 skipped, 1 warning**.
+- Unit 04 Connector Tests run `52698345931`: SUCCESS, including backend connector suite and point-in-time connectivity probe. Probe job is not continuity evidence; Binance StreamEngine first ticker timed out in this run. Do not infer universal or continuous venue availability.
+- Artifacts: A0a regression `18218644935`, A0a main baseline `18218164505`, A0b `18219461156`, A0c `18218484501`, Unit 04 `18219156356`, connectivity evidence `18218554670`.
+- The 27 optional live-market skips remain UNVERIFIED. The one Python warning and Node.js 20 deprecation warning remain recorded; no waiver is implied.
+- CI is green on this exact head, but **Units 10 and 13 remain PENDING / NOT ACCEPTED** until independent technical review and completion of their per-unit acceptance records. No production persistence/API or venue/timeframe support claim is made.
