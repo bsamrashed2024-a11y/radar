@@ -487,3 +487,30 @@ def test_bounded_indicator_lineage_is_exact_at_multiple_output_positions(
     assert tuple(item["candle_id"] for item in point.input_provenance) == expected_ids
     assert point.interval_start == source[point_index - lookback + 1].start
     assert point.interval_end == source[point_index].end
+
+
+@pytest.mark.parametrize(
+    "indicator,parameters",
+    [
+        ("ema", {"period": 3}),
+        ("macd", {"fast": 2, "slow": 3, "signal": 2}),
+        ("adx", {"period": 3}),
+        ("rsi", {"period": 3}),
+        ("stoch_rsi", {"rsi_period": 3, "period": 3, "smooth_k": 2, "smooth_d": 2}),
+        ("atr", {"period": 3}),
+        ("keltner", {"ema_period": 3, "atr_period": 3, "multiplier": Decimal("2")}),
+        ("obv", {}),
+    ],
+)
+@pytest.mark.parametrize("point_index", [5, 8])
+def test_recursive_and_cumulative_lineage_keeps_full_contiguous_history(
+    indicator, parameters, point_index
+):
+    source = candles(12)
+    point = calculate_indicator(indicator, source, parameters)[point_index]
+    expected_ids = tuple(f"c{i}" for i in range(point_index + 1))
+    assert point.input_candle_ids == expected_ids
+    assert point.input_count == point_index + 1
+    assert tuple(item["candle_id"] for item in point.input_provenance) == expected_ids
+    assert point.interval_start == source[0].start
+    assert point.interval_end == source[point_index].end
