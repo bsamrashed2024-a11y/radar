@@ -420,3 +420,13 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Review finding: `calculate_indicator()` currently records the full segment prefix as provenance for every formula. Bounded-window formulas need exact dependency lineage; recursive formulas must retain only the true recursive dependency history. Tests must verify input IDs/counts. CMF zero-range policy also needs an explicit spec decision and golden test.
 - Unit 10 and Unit 13 remain PENDING / NOT ACCEPTED. PR #87 remains unmerged. No live capability is inferred from these tests or point-in-time probes.
 - This entry is append-only; prior historical CI statements remain preserved and are superseded only where this dated reconciliation explicitly says so.
+
+
+## 2026-12-30 — B02 exact-head test and regression evidence
+
+- Tested PR #87 head: `ff379095910a175cad1c5a01e1bd9eee539df697`.
+- Dedicated B02 workflow run `52773266575`: SUCCESS — Unit 10 80 passed (artifact `18249233533`); Unit 13 30 passed (artifact `18250251561`).
+- A0a run `52773266657`: SUCCESS; exact-main retrospective regression 691 passed / 27 skipped / 1 warning; PR full regression 801 passed / 27 skipped / 1 warning.
+- A0b run `52773266671`: SUCCESS. A0c run `52773266584`: SUCCESS. Unit 04 run `52773266606`: SUCCESS (unit04 and point-in-time live-connectivity jobs passed; connectivity is not continuous availability evidence).
+- All five required workflow families, including the new B02 unit suites, passed on this exact head. The 27 optional-live tests remain SKIPPED / UNVERIFIED.
+- CI success does not resolve the code-review finding: bounded-window indicator outputs currently retain full-prefix lineage. CMF zero-range semantics also need an explicit contract decision and golden test. Units 10/13 remain PENDING / NOT ACCEPTED; PR #87 remains unmerged.
