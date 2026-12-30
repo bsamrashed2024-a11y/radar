@@ -198,3 +198,16 @@ Provider-neutral, deterministic, read-only Decimal indicator calculations over v
 - Optional-live checks remain 27 SKIPPED / UNVERIFIED. Unit 04 connectivity job is a point-in-time probe only.
 - Maintainer comments remain NOT INDEPENDENT / NOT APPROVAL; no unresolved review threads were returned.
 - This evidence is technical CI evidence only. Units 10 and 13 remain **PENDING EXPLICIT OWNER ACCEPTANCE — NOT ACCEPTED**; PR #87 remains OPEN / UNMERGED.
+
+
+## Exact-head limited-scope evidence reconciliation — PR #87 (2026-12-30)
+
+- Verified PR head: `4949ae1e3485cf1e25915d6f5701830e1784cb04`.
+- Focused B02 Analytics run `52796162069`: SUCCESS — Unit 10: **127 passed**; Unit 13: **30 passed**.
+- A0a Governance Gate run `52796162084`: SUCCESS — baseline regression 691 passed / 27 skipped / 1 warning; PR regression 848 passed / 27 skipped / 1 warning; D6 PASS.
+- A0b HTTP Status Policy run `52796162092`: SUCCESS.
+- A0c Source Provenance Gate run `52796162240`: SUCCESS.
+- Unit 04 Connector Tests run `52796162033`: SUCCESS. Its connectivity probe is point-in-time evidence only.
+- All five workflow families above were returned as completed SUCCESS for this exact PR head. The 27 optional-live tests remain SKIPPED / UNVERIFIED, not passes.
+- Review route remains maintainer technical review **NOT INDEPENDENT / NOT APPROVAL**. No independent human approval is recorded.
+- This is exact-head technical evidence, not unit acceptance. Unit 10 and Unit 13 remain **PENDING EXPLICIT OWNER ACCEPTANCE — NOT ACCEPTED**. No LIVE/SUPPORTED/CONTINUOUS, native 10m venue support, or uninterrupted service claim is made.
