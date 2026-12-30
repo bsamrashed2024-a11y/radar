@@ -2,6 +2,7 @@ import { renderHome } from './views/home.js';
 import { renderCoin } from './views/coin.js';
 import { renderAlerts } from './views/alerts.js';
 import { renderRadarAI } from './views/radar-ai.js';
+import { renderLegal } from './views/legal.js';
 import { mountMetals, unmountMetals } from './metals.js';
 import { setState } from './state.js';
 
@@ -10,6 +11,7 @@ const ROUTES = {
   '/coin': { render: renderCoin, label: 'عملة', icon: '📈' },
   '/alerts': { render: renderAlerts, label: 'التنبيهات', icon: '🔔' },
   '/radar-ai': { render: renderRadarAI, label: 'AI', icon: '🤖' },
+  '/legal': { render: renderLegal, label: 'معلومات', icon: 'ℹ️' },
 };
 
 function currentPath() {

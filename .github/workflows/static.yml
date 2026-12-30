@@ -153,6 +153,10 @@ jobs:
                   datetime.fromisoformat(quote["updatedAt"].replace("Z", "+00:00"))
           PY
 
+      - name: Stamp unique deployment cache version
+        run: |
+          sed -i "s/__RADAR_BUILD_ID__/${GITHUB_SHA}-${GITHUB_RUN_ID}/g" frontend/service-worker.js
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

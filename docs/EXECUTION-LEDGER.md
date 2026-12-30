@@ -576,3 +576,13 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - No schema migration is introduced; migration 009 reserved by B03 is untouched.
 - Maintainer reviews remain NOT INDEPENDENT / NOT APPROVAL. Owner accepts this limited scope despite absence of independent third-party review.
 - Merge remains gated on fresh exact-head required workflows after these record changes. Owner acceptance does not waive CI.
+
+
+## 2026-12-30 — PR #87 merge and exact-main Units 01–06 revalidation
+
+- PR #87 owner limited-scope acceptance was recorded before merge. All five exact-head workflow families on final acceptance-record head `7b40a977b3d766495095ccb99682f734538ee61c` succeeded: B02 `52802836873`, A0a `52802838026`, A0b `52802836890`, A0c `52802836889`, Unit 04 `52802836920`.
+- PR #87 squash merge commit: `8003d75e0ab38edfe6c624e0f8ab082d6ca2f177`; this is the new exact main head used for the revalidation below.
+- A0a run `52804671092` on PR #105 explicitly checked out exact main `8003d75e0ab38edfe6c624e0f8ab082d6ca2f177` into a detached worktree. Exact-main baseline: **850 passed / 27 skipped / 1 warning**, D6 PASS; artifact `18264415298`.
+- PR #105 candidate head `c12e6ac5192be89026fb09dd9670b3013751bf65`: A0a `52804671092`, A0b `52804671114`, A0c `52804671166`, Unit 04 `52804671161`, Unit 06 `52804671111`, B01 Acceptance Evidence `52804671091` all SUCCESS. Candidate full regression: 861 passed / 27 skipped / 1 warning. Unit 06 component 140 passed; integration 27 skipped; package 140 passed / 27 skipped; optional-live skipped. B01 selected suites: Unit 07 167 passed, Unit 08 157 passed.
+- The PR-candidate results are supplementary and are not mislabeled as exact-main runs. Only the A0a detached-worktree baseline is exact-main evidence.
+- Units 01–06 are revalidated in regression only / partial scope as detailed in `docs/units/00-REVALIDATION-RECORD.md`; none is newly owner-accepted. The 27 optional-live checks remain SKIPPED / UNVERIFIED; point-in-time probes do not establish continuity.
