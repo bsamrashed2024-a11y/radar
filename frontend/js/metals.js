@@ -32,7 +32,7 @@ function normalizeQuote(quote, metal, maxAgeMs) {
   const age = Date.now() - timestamp;
   if (!Number.isFinite(timestamp) || age < -60_000) throw new Error('invalid_timestamp');
   if (age > maxAgeMs) throw new Error('stale_quote');
-  return { ...quote, price: Number(quote.price), updatedAt: timestamp, maxAgeMs };
+  return { ...quote, price: Number(quote.price), updatedAt: timestamp, maxAgeMs, expiresAt: timestamp + maxAgeMs };
 }
 
 async function fetchApiQuote(metal) {
@@ -69,7 +69,10 @@ async function fetchSnapshot() {
     const raw = snapshot.quotes[metal.symbol];
     if (raw?.status !== 'available') continue;
     try {
-      quotes.set(metal.symbol, normalizeQuote(raw, metal, SNAPSHOT_MAX_AGE_MS));
+      const normalized = normalizeQuote(raw, metal, SNAPSHOT_MAX_AGE_MS);
+      // The snapshot envelope and each provider quote have independent age limits.
+      normalized.expiresAt = Math.min(normalized.expiresAt, generatedAt + SNAPSHOT_MAX_AGE_MS);
+      quotes.set(metal.symbol, normalized);
     } catch {
       // A bad or stale individual symbol remains unavailable; never synthesize it.
     }
@@ -83,13 +86,20 @@ function scheduleFreshnessCheck(root, rows) {
   if (!root.isConnected) return;
   const remaining = rows
     .filter(row => row.quote)
-    .map(row => row.quote.maxAgeMs - (Date.now() - row.quote.updatedAt));
+    .map(row => row.quote.expiresAt - Date.now());
   if (!remaining.length) return;
   const nextExpiry = Math.min(...remaining);
-  expiryTimer = setTimeout(() => {
+  const check = () => {
     expiryTimer = null;
+    if (!root.isConnected || document.hidden) return;
+    // Do not lose the expiry check when another refresh is still in flight.
+    if (activeRequest) {
+      expiryTimer = setTimeout(check, 250);
+      return;
+    }
     refresh(root);
-  }, Math.max(0, nextExpiry) + 1);
+  };
+  expiryTimer = setTimeout(check, Math.max(0, nextExpiry) + 1);
 }
 
 function renderCard(metal, quote, error) {
