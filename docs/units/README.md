@@ -199,3 +199,10 @@ Read the separate evidence dockets:
 - [B01 append-only execution ledger](B01-EXECUTION-LEDGER.md)
 - [B01 implementation status](B01-IMPLEMENTATION-STATUS.md)
 - [ADR-0002 decisions and scope boundary](../adr/ADR-0002-b01-liquidity-derivatives-decisions.md)
+
+
+## 2026-12-30 — B03 Units 15–17 draft synchronized to current main
+
+- Draft contracts: [Unit 15 — News](15-news.md), [Unit 16 — Macro](16-macro.md), and [Unit 17 — Events](17-events.md).
+- All remain DRAFT / PENDING. Implementation must preserve source provenance, original publication/release time versus ingestion time, deduplication, revisions/vintages, rumor/fact separation and explicit coverage gaps.
+- No source is considered live, complete or production-supported by this specification-only PR.
