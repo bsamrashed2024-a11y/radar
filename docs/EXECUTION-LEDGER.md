@@ -289,3 +289,11 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Unit 06 artifacts: component 18212518773; package 18214315440; integration 18214111045; full regression 18213797101. A0a baseline 18213427086 and regression 18212279593. Unit 04 report 18212453969.
 - Optional integration checks remain gated/skipped and UNVERIFIED. Gold API public probe is point-in-time only, not proof of continuity or streaming.
 - Review outcome: no blocking defect identified in the stated scope. Residual limitation: review is self-review, not independent assurance. Unit 06 remains pending explicit owner acceptance; no merge/Unit 07 authorization is implied by this entry.
+
+
+## 2026-12-30 — Unit 06 explicit owner acceptance and merge authorization
+
+- Owner explicitly accepted Unit 06 within PR #89's limited scope and authorized merge after the owner-waived maintainer review, clearly labelled **NOT INDEPENDENT**.
+- Implementation head reviewed: `93101cb81751c1b5a90adf3a6c32ca0e31e021ed`; required exact-head workflows all SUCCESS: Unit 06 `52685990957`, A0a `52685991128`, A0b `52685990925`, A0c `52685991020`, Unit 04 `52685990939`.
+- This entry supersedes prior pending-owner-acceptance statements for Unit 06. The owner decision is limited to Unit 06's implemented scope and does not imply LIVE/SUPPORTED/CONTINUOUS capability. Optional live checks remain UNVERIFIED.
+- The documentation commit produced by this decision requires fresh exact-head CI before merge. No Unit 07/08 status is changed by this entry.
