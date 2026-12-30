@@ -541,3 +541,14 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - All available PR reviews are maintainer comments, NOT INDEPENDENT / NOT APPROVAL; no unresolved review threads were returned.
 - Optional-live tests remain 27 SKIPPED / UNVERIFIED. Point-in-time connectivity does not prove continuity.
 - Units 10/13 remain NOT ACCEPTED pending explicit owner decision. No merge performed.
+
+## 2026-12-30 — Exact-head CI result (PR #87)
+
+- Tested documentation head: `82b6c2a4c81ceac4c9e588f5a785f96c0c51bf37`.
+- All five required workflow families completed SUCCESS: B02 `52795493622`, A0a `52795493579`, A0b `52795493728`, A0c `52795493615`, Unit 04 `52795493717`.
+- Unit 10 focused: 127 passed (artifact `18257879137`); Unit 13 focused: 30 passed (artifact `18259606519`).
+- Full PR regression: 848 passed / 27 skipped / 1 warning. A0a baseline: 691 passed / 27 skipped / 1 warning; D6 PASS.
+- Reports: A0a baseline `18260100526`; A0a PR regression `18258683126`; A0b regression `18257974172`; A0c regression `18259277556`; Unit 04 backend `18258449407`.
+- Optional-live checks remain 27 SKIPPED / UNVERIFIED. Unit 04 connectivity job is a point-in-time probe only.
+- Maintainer comments remain NOT INDEPENDENT / NOT APPROVAL; no unresolved review threads were returned.
+- This evidence is technical CI evidence only. Units 10 and 13 remain **PENDING EXPLICIT OWNER ACCEPTANCE — NOT ACCEPTED**; PR #87 remains OPEN / UNMERGED.
