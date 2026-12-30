@@ -410,3 +410,13 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - This cancellation does not indicate a test failure, but it is an unresolved governance gate. Obtain a fresh A0a run on a suitable subsequent code/PR event or authorized workflow dispatch before merge/acceptance. No no-op code change was introduced just to force a run.
 - Latest PR branch head remains documentation-only descendant `df7745478d5acafaf36402e7d5d6d8f4030b9bd1`; the tested code and VWAP fix remain unchanged.
 - Units 10 and 13 remain **NOT ACCEPTED / NO-GO** pending A0a, independent third-party review, any required fixes, and owner acceptance.
+
+
+## 2026-12-30 — B02 synchronization and review follow-up (PR #87)
+
+- Reconciled against main `333b2f38283d0bbccfa892dcca8bd7424a972299` and PR #87 head `680c3e67788fa4728d62b28d0a41aee7036f046c`.
+- Exact-head shared gate results: A0a `52770254537` SUCCESS; A0b `52770254439` SUCCESS; A0c `52770254438` SUCCESS; Unit 04 `52770254521` SUCCESS. These do not replace per-unit B02 tests.
+- Added `.github/workflows/b02-analytics.yml` with separate Unit 10 and Unit 13 pytest jobs and HTML artifacts. Exact-head results remain pending until the new workflow runs.
+- Review finding: `calculate_indicator()` currently records the full segment prefix as provenance for every formula. Bounded-window formulas need exact dependency lineage; recursive formulas must retain only the true recursive dependency history. Tests must verify input IDs/counts. CMF zero-range policy also needs an explicit spec decision and golden test.
+- Unit 10 and Unit 13 remain PENDING / NOT ACCEPTED. PR #87 remains unmerged. No live capability is inferred from these tests or point-in-time probes.
+- This entry is append-only; prior historical CI statements remain preserved and are superseded only where this dated reconciliation explicitly says so.
