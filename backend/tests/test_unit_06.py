@@ -896,6 +896,31 @@ def test_engine_persists_access_denied_and_blocks_retries_for_source(db):
         ("skipped", "access_denied"),
     ]
 
+def test_gold_api_display_source_is_excluded_from_market_engine_persistence(db):
+    # GoldApiSource is intentionally not a MarketEngine adapter. Its dedicated
+    # API route serves display quotes; the collection engine must not persist them.
+    gold = instrument(
+        id="gold_api_display_only", symbol="XAUUSD", name="Gold API display quote",
+        source_id="gold_api", source_symbol="XAU", coverage_status="PARTIAL",
+    )
+    engine = MarketEngine(
+        db, registry=InstrumentRegistry([gold]), yahoo=EmptySource(),
+        fred=EmptySource(), eia=EmptySource(), goldprice=EmptySource(),
+    )
+    result = engine.run_once()
+
+    assert result["quotes_written"] == 0
+    assert result["ohlcv_written"] == 0
+    assert result["failures"] == 1
+    assert db.execute("SELECT COUNT(*) FROM external_quotes").fetchone()[0] == 0
+    assert db.execute("SELECT COUNT(*) FROM external_ohlcv").fetchone()[0] == 0
+    log = db.execute(
+        "SELECT status,error_message FROM market_ingestion_log WHERE source_id='gold_api'"
+    ).fetchone()
+    assert log["status"] == "failed"
+    assert "adapter_required:gold_api" in log["error_message"]
+
+
 def test_engine_batch_collection_writes_quote(db):
     engine = MarketEngine(db, registry=InstrumentRegistry([instrument()]),
                           yahoo=FakeYahoo(), fred=EmptySource(), eia=EmptySource())
