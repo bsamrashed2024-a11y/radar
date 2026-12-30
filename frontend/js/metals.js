@@ -53,7 +53,7 @@ async function fetchSnapshot() {
   if (!response.ok) throw new Error('snapshot_unavailable');
   const snapshot = await response.json();
   if (snapshot.schema_version !== 1 || snapshot.source_id !== 'gold_api' ||
-      snapshot.update_interval_seconds !== 300 || snapshot.max_age_seconds !== 900 ||
+      snapshot.update_interval_seconds !== 300 || snapshot.max_age_seconds !== 360 ||
       !snapshot.quotes || typeof snapshot.quotes !== 'object') {
     throw new Error('invalid_snapshot');
   }
