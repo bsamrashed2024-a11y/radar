@@ -88,3 +88,11 @@ Provider-neutral canonical UTC timeframe registry and strict candle validation. 
 - A0a `52774931036`, A0b `52774931026`, A0c `52774931059`, Unit 04 `52774931028` all SUCCESS on the same exact head. A0a regression: exact-main **691 passed / 27 skipped / 1 warning**; PR **814 passed / 27 skipped / 1 warning**.
 - The lineage correction also changed the output `interval_start` to the first actual dependency candle; the Unit 10 exact-lineage tests cover the dependency-window and UTC VWAP reset behavior. No venue-native 10m support is claimed.
 - 27 optional-live tests remain UNVERIFIED. Unit 13 remains **NOT ACCEPTED / NO-GO** pending final-head revalidation after documentation sync and explicit owner acceptance.
+
+
+## 2026-12-30 — Final documentation-head CI reconciliation
+
+- Final PR documentation head: `be0bb5fb620ebc3c4c77d3bb309fa5dbfa228280`; application/test code unchanged from tested code head `c44e9b6f0b258bf3036e21fe304a7dc52560f5ce`.
+- All five required workflow families SUCCESS on the final documentation head: B02 `52775693116` (Unit 13 **30 passed**, Unit 10 93 passed); A0a `52775693084`; A0b `52775693085`; A0c `52775693137`; Unit 04 `52775693076`.
+- A0a exact-main regression 691 passed / 27 skipped / 1 warning; PR regression 814 passed / 27 skipped / 1 warning. Optional-live skips remain UNVERIFIED.
+- Unit 13 remains **NOT ACCEPTED** until explicit project-owner acceptance. The 10m implementation is derived from 5m parents and does not imply native 10m venue support.
