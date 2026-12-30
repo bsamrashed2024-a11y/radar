@@ -360,3 +360,12 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Required unresolved decisions: first-wave chain/provider matrix and free-tier/rate-limit evidence; attribution evidence/revalidation policy; large-flow threshold and valuation lineage; retention/reorg correction policy; inventory of existing chain/token/wallet schema and consumers.
 - Safe prep only: provider-neutral contracts and deterministic TEST_FIXTURE cases for identity, deduplication/idempotent replay, finality/reorg correction and fail-closed unknown attribution/valuation.
 - No production adapter, WHALE label, threshold, paid service, dependency, migration, public API or Radar AI exposure is authorized. Unit 09 remains PENDING / NOT ACCEPTED.
+
+
+## 2026-12-30 — Unit 09 provider readiness register
+
+- Added docs/units/09-provider-readiness.md and linked it from docs/units/09-onchain-whales.md.
+- The register separates owner decisions from source facts and requires evidence per chain × network × provider × endpoint × capability: free-tier terms, geography/access, quotas, pagination, historical coverage, finality/reorg, timestamp semantics, failure behavior and exact-SHA fixture evidence.
+- First chain/network, asset standards, provider, finality, attribution, thresholds and retention remain OWNER_DECISION_REQUIRED or UNTESTED. No chain/provider has been selected or represented as supported.
+- Unit 09 remains NOT READY / NOT ACCEPTED. Only provider-neutral contracts and deterministic TEST_FIXTURE preparation are permitted. No adapter, migration, paid endpoint, key, WHALE label or production coverage claim is authorized.
+- Follow-up technical review comment on exact head 4d495d50d2e9df6b8fff42191cf88608453684a5: review ID 6562417704, COMMENT ONLY / NOT APPROVAL.
