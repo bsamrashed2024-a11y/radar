@@ -97,7 +97,7 @@ function renderCard(metal, quote, error) {
     <div class="metal-name">${metal.name}</div>
     <div class="metal-price" dir="ltr">${price} <small>USD</small></div>
     <div class="metal-unit">${metal.unit} · ${delivery}</div>
-    <div class="metal-time">تحديث المصدر: ${formatTime(quote.updatedAt)} · عمر البيانات: ${ageLabel}</div>
+    <div class="metal-time"><strong class="metal-age-badge" title="عمر السعر منذ تحديث المصدر">${ageLabel} · عمر البيانات</strong><br>تحديث المصدر: ${formatTime(quote.updatedAt)}</div>
   </article>`;
 }
 
