@@ -86,3 +86,11 @@ This is a scope-selection record, not acceptance. Units 07 and 08 remain NO-GO u
 - Required workflows passed on evidence head `407eb17b81a0f4910282d412daa4a4afc59c5aa2`; a documentation-only commit followed, so the required workflows must be verified again on the new exact PR head.
 - Independent review submission, reviewer findings, and explicit owner acceptance are still missing. No merge and no Unit 07 start is authorized by CI success alone.
 - Optional live checks remain skipped / UNVERIFIED; no LIVE, SUPPORTED, or CONTINUOUS claim is approved.
+
+
+## 2026-12-30 — Unit 06 freshness-expiry follow-up
+
+- Additional fail-closed browser expiry logic and a Playwright clock-advance test were added on PR #89 after identifying that fetched quotes could otherwise remain rendered past their maximum age until the next regular poll.
+- Latest known implementation evidence head before this docket update: `d1a222e20bc43407c32f80e307b93a80f997156e`. The subsequent docket commit must be checked on the final exact PR head.
+- Exact-head CI for this follow-up is pending; earlier CI results on `407eb17b...` do not verify the new code.
+- Unit 06 remains **NO-GO / NOT ACCEPTED** pending fresh CI, independent review, and owner acceptance. Unit 07 remains gated.
