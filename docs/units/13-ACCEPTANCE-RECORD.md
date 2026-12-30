@@ -169,3 +169,13 @@ Provider-neutral canonical UTC timeframe registry and strict candle validation. 
 - A0a Governance Gate run 52783681912: SUCCESS. A0b HTTP Status Policy run 52783682089: SUCCESS. A0c Source Provenance Gate run 52783682219: SUCCESS. Unit 04 Connector Tests run 52783681926: SUCCESS.
 - All five required workflow families passed on this exact documentation head. Optional-live tests remain UNVERIFIED; no continuity claim is made.
 - Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**. Maintainer review remains NOT INDEPENDENT. PR #87 remains open and unmerged; no LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
+
+
+## 2026-12-30 — Exact-head verification refresh
+
+- PR #87 documentation head: `215f41e868ebfabb3f4bdfade3a8e8f5ec0df477`.
+- Required workflows on this exact head: B02 Analytics `52784421423`, A0a Governance `52784421431`, A0b HTTP Status `52784421407`, A0c Provenance `52784421441`, Unit 04 Connector `52784421435` — all completed SUCCESS.
+- Unit 13 focused tests: 30 passed on code head `42f8cd3f7603eb5df1d5903a3b51008d09dc6723`; later commits through `215f41e` are documentation/evidence-only.
+- No unresolved review threads were returned. Maintainer comments are NOT INDEPENDENT and NOT APPROVAL.
+- 27 optional-live tests remain SKIPPED / UNVERIFIED. 10m remains a derived timeframe, not a native venue capability.
+- Status remains **PENDING EXPLICIT OWNER ACCEPTANCE — NOT ACCEPTED**. PR #87 remains open and unmerged.
