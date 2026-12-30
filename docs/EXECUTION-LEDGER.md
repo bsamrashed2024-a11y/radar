@@ -375,3 +375,12 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - A0a Governance Gate run 52782711523: SUCCESS. A0b HTTP Status Policy run 52782711467: SUCCESS. A0c Source Provenance Gate run 52782711505: SUCCESS. Unit 04 Connector Tests run 52782711418: SUCCESS.
 - The verified scope is catalog-only: 50 unique analysis-school IDs and 12 unique strategy-template IDs; every entry is immutable and enabled=false. No formulas, strategy rules, risk defaults, signals, API, persistence, data adapters, backtesting or execution are included.
 - Unit 11 remains NOT ACCEPTED; execution is blocked pending accepted Units 10 and 13. Unit 12 remains NOT ACCEPTED; strategy execution is blocked pending accepted Units 10, 11 and 13 and owner-approved risk/cost policy.
+
+
+## 2026-12-30 — Final exact-head B04 catalog verification
+
+- Exact current PR #92 head: 4a71f551b63b9db08a990c085acd28b812eccd27; base main: 333b2f38283d0bbccfa892dcca8bd7424a972299.
+- B04 Catalog Tests run 52783475776: SUCCESS; artifact 18252794904 is present and unexpired.
+- A0a Governance Gate run 52783475825: SUCCESS. A0b HTTP Status Policy run 52783475685: SUCCESS. A0c Source Provenance Gate run 52783475901: SUCCESS. Unit 04 Connector Tests run 52783475763: SUCCESS.
+- Exact catalog scope: 50 unique analysis-school IDs and 12 unique strategy-template IDs; every entry immutable and enabled=false. No formulas, strategy rules, risk defaults, signals, adapters, persistence, API/UI, backtesting or order execution.
+- Unit 11 and Unit 12 remain NOT ACCEPTED. Execution remains dependency-gated; this catalog-only verification does not claim method or strategy support.
