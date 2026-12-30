@@ -213,3 +213,6 @@ Read the separate evidence dockets:
 - PR #87 head `27ba3ca086c775b122fc7810d811e665b08560d4`: A0a/A0b/A0c and Unit 04 all SUCCESS; deterministic regression 798 passed, 27 skipped, 1 warning.
 - 27 optional live-market checks remain UNVERIFIED; point-in-time connectivity does not establish continuous LIVE support.
 - Units 10/13 remain PENDING / NOT ACCEPTED pending independent technical review and per-unit acceptance records.
+
+
+- Final B02 acceptance docket creation recorded on branch head `c444bf4ad99231ad7f887c543518a97b2d55a440`. Per-unit records explicitly remain NOT ACCEPTED pending independent review and a fresh CI run on the final head.
