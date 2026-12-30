@@ -181,14 +181,19 @@ def test_vwap_fails_closed_when_input_begins_mid_utc_session():
 
 @pytest.mark.parametrize("timeframe", ["1w", "1M"])
 def test_vwap_fails_closed_for_timeframes_without_intraday_day_boundaries(timeframe):
+    start = (
+        datetime(2026, 1, 5, tzinfo=UTC) if timeframe == "1w"
+        else datetime(2026, 1, 1, tzinfo=UTC)
+    )
+    end = (
+        datetime(2026, 1, 12, tzinfo=UTC) if timeframe == "1w"
+        else datetime(2026, 2, 1, tzinfo=UTC)
+    )
     source = [
         replace(
-            candle,
-            timeframe=timeframe,
-            start=(datetime(2026, 1, 5, tzinfo=UTC) if timeframe == "1w"
-                   else datetime(2026, 1, 1, tzinfo=UTC)),
-            end=(datetime(2026, 1, 12, tzinfo=UTC) if timeframe == "1w"
-                 else datetime(2026, 2, 1, tzinfo=UTC)),
+            candle, timeframe=timeframe, start=start, end=end,
+            source_ts=start + timedelta(minutes=4),
+            received_at=start + timedelta(minutes=4), evaluated_at=end,
         )
         for candle in candles(1)
     ]
