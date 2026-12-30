@@ -552,3 +552,14 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Optional-live checks remain 27 SKIPPED / UNVERIFIED. Unit 04 connectivity job is a point-in-time probe only.
 - Maintainer comments remain NOT INDEPENDENT / NOT APPROVAL; no unresolved review threads were returned.
 - This evidence is technical CI evidence only. Units 10 and 13 remain **PENDING EXPLICIT OWNER ACCEPTANCE — NOT ACCEPTED**; PR #87 remains OPEN / UNMERGED.
+
+
+## 2026-12-30 — B02 exact-head evidence reconciliation (PR #87)
+
+- PR #87 exact head: `4949ae1e3485cf1e25915d6f5701830e1784cb04`.
+- B02 Analytics `52796162069`: SUCCESS — Unit 10 127 passed; Unit 13 30 passed.
+- A0a `52796162084`: SUCCESS — baseline 691 passed / 27 skipped / 1 warning; PR regression 848 passed / 27 skipped / 1 warning; D6 PASS.
+- A0b `52796162092`, A0c `52796162240`, Unit 04 `52796162033`: SUCCESS.
+- 27 optional-live tests remain SKIPPED / UNVERIFIED. Unit 04 connectivity is point-in-time only.
+- Maintainer review is NOT INDEPENDENT / NOT APPROVAL. Units 10/13 remain NOT ACCEPTED pending explicit owner decision. No live/continuous/native-10m capability claim.
+- This append-only entry supersedes the older #87 exact-head evidence entries for the listed current run IDs only; prior entries are retained.
