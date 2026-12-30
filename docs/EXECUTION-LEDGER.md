@@ -366,3 +366,11 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - The register defines exact source × endpoint × dataset/series × capability evidence, including official terms, permitted fields, free-tier limits, access/geography, quotas, pagination, history/vintages, timezone semantics and failure behavior.
 - News, macro and event source families remain candidates only. No publisher endpoint, adapter, paid feed, scraping, source coverage or continuous-update capability is approved.
 - Units 15–17 remain NOT READY / NOT ACCEPTED; only deterministic TEST_FIXTURE preparation and source-contract design are permitted.
+
+
+## 2026-12-30 — Units 15–17 source-readiness exact-head governance verification
+
+- Exact current PR #93 head: 8233639c8ccb41e969b4fcd0e861e1fa2f5f38d6; base main: 333b2f38283d0bbccfa892dcca8bd7424a972299.
+- A0a Governance Gate run 52780265278 completed SUCCESS on this exact head.
+- The new source-readiness register is documentation-only and requires evidence per exact source × endpoint × dataset/series × capability. It does not approve candidate publishers, adapters, scraping, paid feeds or production coverage.
+- Units 15–17 remain NOT READY / NOT ACCEPTED; no endpoint, continuous-update, macro vintage, event coverage or Radar AI integration claim is made.
