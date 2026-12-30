@@ -404,6 +404,7 @@ def test_iso_timestamp_inputs_are_normalized_before_indicator_calculation():
 
 @pytest.mark.parametrize("indicator,parameters,expected_ids", [
     ("sma", {"period": 3}, ("c3", "c4", "c5")),
+    ("stochastic", {"period": 3, "smooth_k": 2, "smooth_d": 2}, ("c3", "c4", "c5", "c6", "c7")),
     ("roc", {"period": 3}, ("c2", "c5")),
     ("mfi", {"period": 3}, ("c2", "c3", "c4", "c5")),
     ("ichimoku", {"conversion": 2, "base": 3, "span_b": 4}, ("c2", "c3", "c4", "c5")),
@@ -448,3 +449,11 @@ def test_cmf_zero_range_candle_contributes_zero_without_invalidating_window():
     ), Decimal(0))
     assert point.status == "READY"
     assert point.values["value"] == flow_volume / total_volume
+
+
+def test_vwap_lineage_resets_at_utc_day_boundary():
+    source = candles(300)
+    point = calculate_indicator("vwap", source)[290]
+    assert point.status == "READY"
+    assert point.input_candle_ids == ("c288", "c289", "c290")
+    assert point.input_count == 3
