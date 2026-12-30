@@ -128,3 +128,10 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 - A0a Governance Gate run 52628335032: SUCCESS on exact specification head e2679c1fa66cf86da33de2247c5fd733526ac89e.
 - Exact-main retrospective regression: 690 passed, 27 skipped (optional live-market checks), 1 warning; D6 guard passed.
 - Evidence covers documentation-only specification changes, not Unit 10/13 runtime code. PR #84 is ready for independent review and remains unmerged. Units 10/13 remain PENDING / NOT ACCEPTED.
+
+
+## 2026-12-30 — B05 Unit 09 draft synchronization
+
+- Unit 09 specification ported onto current main baseline `333b2f38283d0bbccfa892dcca8bd7424a972299` in PR replacement branch `spec/b05-onchain-whales-sync`.
+- Definition of Ready remains NOT MET: chain/provider matrix, free-tier limits, attribution, large-flow thresholds/valuation, retention/reorg and existing schema inventory require documented decisions/evidence.
+- Unit 09 remains PENDING / NOT ACCEPTED / NOT IMPLEMENTED. No production chain coverage or WHALE classification is claimed.
