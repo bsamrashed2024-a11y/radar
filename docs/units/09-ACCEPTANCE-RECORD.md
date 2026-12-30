@@ -56,3 +56,12 @@ Provider-neutral, no-I/O raw observation identity and replay contracts only. Pro
 - A0a Governance Gate run 52783299941: SUCCESS. A0b HTTP Status Policy run 52783299754: SUCCESS. A0c Source Provenance Gate run 52783299747: SUCCESS. Unit 04 Connector Tests run 52783299733: SUCCESS.
 - The verified scope remains provider-neutral fixture contracts only. No production adapter, migration, API, endpoint, paid RPC, credential, attribution, USD valuation or WHALE label exists.
 - Unit 09 remains **NOT READY / NOT ACCEPTED** pending first-chain/provider selection and owner policy decisions. The review comment on this exact code head is COMMENT ONLY / NOT APPROVAL and is not human review.
+
+
+## 2026-12-30 — Unit 09 final exact documentation-head CI confirmation
+
+- Exact current PR #91 head: 7d1dc62c0b049ee5f4ad58e95893d8ae47e82097; base main: 333b2f38283d0bbccfa892dcca8bd7424a972299.
+- B05 On-Chain Contract Tests run 52783932243: SUCCESS; artifact 18255022237 is present and unexpired.
+- A0a Governance Gate run 52783932072: SUCCESS. A0b HTTP Status Policy run 52783932097: SUCCESS. A0c Source Provenance Gate run 52783932099: SUCCESS. Unit 04 Connector Tests run 52783932348: SUCCESS.
+- Exact-head verification covers only provider-neutral TEST_FIXTURE identity/replay contracts. No production adapter, schema migration, API, paid endpoint, credentials, attribution, USD valuation, WHALE label or live chain coverage is present.
+- Unit 09 remains **NOT READY / NOT ACCEPTED** pending owner selection of first chain/network and provider, plus attribution, threshold, finality/reorg and retention decisions.
