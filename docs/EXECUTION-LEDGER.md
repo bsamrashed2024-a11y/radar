@@ -209,3 +209,12 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Shared B01 tests overlap between selected commands; do not add the counts.
 - A0a 52622767581, A0b 52622767603, A0c 52622767540 and Unit 04 52622767558 all SUCCESS on exact evidence head 0571f6e0d34d9f5fecf9dbfd908129a115ee6e8a.
 - Independent read-only review attestation is owner-supplied and recorded in both acceptance records. Live remains UNVERIFIED — NOT CLAIMED. No LIVE/SUPPORTED/CONTINUOUS claim or excluded capability is approved.
+
+
+## 2026-12-30 — B03 specification preparation (Units 15, 16 and 17)
+
+- Created a dedicated specification branch from main; no runtime code, schema, migration, dependency, API or production behavior was changed.
+- Added Unit 15 News Intelligence contract: source governance, provenance timestamps, deduplication, correction/retraction history, rumor classification, terms-aware content handling and prompt-injection boundaries.
+- Added Unit 16 Macro contract: official-source registry, units/comparability, append-only vintages/revisions and historical as-of semantics to prevent revised-vintage look-ahead.
+- Added Unit 17 Events contract: event lifecycle, schedule/actual time separation, uncertainty, evidence tiers, deduplication and explicit no-causality/no-impact-probability boundary.
+- Linked the three specifications and updated their acceptance evidence docket. All remain DRAFT / PENDING / NOT ACCEPTED; source capabilities remain UNTESTED/ADAPTER_REQUIRED. Exact-head governance and independent specification review are pending.
