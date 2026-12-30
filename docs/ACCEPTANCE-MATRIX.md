@@ -121,3 +121,10 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 - Project owner explicitly accepted Unit 06 limited scope and authorized merge of PR #89 after the documented **OWNER-WAIVED SELF-REVIEW — NOT INDEPENDENT** and successful five-workflow CI on implementation head `93101cb81751c1b5a90adf3a6c32ca0e31e021ed`.
 - Acceptance is limited to the implemented Unit 06 scope. Optional live integration remains UNVERIFIED; point-in-time provider probing does not establish LIVE/SUPPORTED/CONTINUOUS service.
 - This entry supersedes earlier pending-owner-acceptance statements for Unit 06 only. Final merge is gated on rerunning all five required workflows on the final documentation head.
+
+
+## B02 specification PR #84 — governance evidence (2026-12-30)
+
+- A0a Governance Gate run 52628335032: SUCCESS on exact specification head e2679c1fa66cf86da33de2247c5fd733526ac89e.
+- Exact-main retrospective regression: 690 passed, 27 skipped (optional live-market checks), 1 warning; D6 guard passed.
+- Evidence covers documentation-only specification changes, not Unit 10/13 runtime code. PR #84 is ready for independent review and remains unmerged. Units 10/13 remain PENDING / NOT ACCEPTED.

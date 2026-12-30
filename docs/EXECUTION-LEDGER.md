@@ -297,3 +297,57 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Implementation head reviewed: `93101cb81751c1b5a90adf3a6c32ca0e31e021ed`; required exact-head workflows all SUCCESS: Unit 06 `52685990957`, A0a `52685991128`, A0b `52685990925`, A0c `52685991020`, Unit 04 `52685990939`.
 - This entry supersedes prior pending-owner-acceptance statements for Unit 06. The owner decision is limited to Unit 06's implemented scope and does not imply LIVE/SUPPORTED/CONTINUOUS capability. Optional live checks remain UNVERIFIED.
 - The documentation commit produced by this decision requires fresh exact-head CI before merge. No Unit 07/08 status is changed by this entry.
+
+## 2026-12-30 — B02 specification preparation (Units 10 + 13)
+
+- Starting main baseline: `c9975b4ff78c383f2c138d6a7b7f8e8761f562ae` (post-PR #83 merge and post-merge ledger reconciliation).
+- Created dedicated branch `spec/b02-indicators-timeframes`; no changes were made directly to main.
+- Added draft contracts: `docs/units/10-indicators.md` and `docs/units/13-timeframes.md`; linked them from `docs/units/README.md`.
+- Scope is documentation/specification only. No runtime code, schema, migration, dependency, API, connector, capability, or production behavior changed.
+- Verified current candle baseline: legacy `ohlcv` stores REAL OHLCV, free-form timeframe and optional source; `OhlcvRepo` has basic insert/latest only. Existing rows do not establish full provenance, receive-time, candle closure or native/derived lineage.
+- No new migration is proposed. Historical migrations remain untouched. Unit 06 external-market OHLCV remains separate from crypto OHLCV.
+- Both specifications are explicitly DRAFT; Units 10 and 13 remain PENDING in the acceptance matrix. Definition of Ready is NOT MET.
+- OWNER_DECISION_REQUIRED: approved indicator catalogue and parameters; exact canonical eleven timeframe IDs; whether 10-minute is derived/native; calendar alignment; open-candle exposure; volume units; retention/backfill. No guesses were encoded as approved requirements.
+- No implementation or merge is authorized by this preparation entry. Next gate: owner review/approval of the exact B02 contracts, then additive implementation and exact-head tests on a dedicated implementation branch.
+
+ 
+## 2026-12-30 — B02 timeframe decision reconciliation
+
+- Retrieved the owner's prior explicit Unit 13 timeframe decision from project conversation context and corrected the initial draft (the earlier statement that the exact list was unavailable is superseded, not erased).
+- Approved eleven periods: `1m, 5m, 15m, 30m, 1h, 4h, 6h, 12h, 1d, 1w, 1M`.
+- `10m` is explicitly a derived timeframe, not an additional native period. Its parent interval(s), UTC alignment, aggregation boundaries, expected parent count and missing-parent behavior remain to be specified and tested; no implementation assumption is made.
+- Unit 10's exact indicator catalogue and defaults remain unapproved/not found in prior user decisions; this remains OWNER_DECISION_REQUIRED.
+
+ 
+## 2026-12-30 — B02 technical proposals (not approved)
+ 
+- Added a nonbinding candidate indicator catalogue and conventional parameter suggestions to Unit 10 for owner review; none are treated as approved defaults or implemented.
+- Added a deterministic 10m proposal to Unit 13: aggregate exactly two consecutive closed 5m parents on UTC 10m boundaries; derive OHLC from first/max/min/second parent values; sum volume only when units/semantics match; missing/invalid parent means no output and an explicit gap.
+- These proposals do not resolve owner decisions, do not change the PENDING acceptance status, and do not authorize runtime code or migrations.
+
+
+## 2026-12-30 — B02 owner delegation and approved design baseline
+
+- The owner explicitly delegated the technical selection and execution decisions for B02 ("اعمل الاصح انا مةكلك انت"). This delegation is recorded as authority to choose conservative, reversible, evidence-driven defaults within the locked project governance; it does not waive tests, change-control, free-first constraints, or acceptance gates.
+- Unit 10 initial catalogue approved for implementation: SMA, EMA, MACD, ADX, Ichimoku; RSI, Stochastic, Stoch RSI, CCI, Williams %R, ROC; Bollinger Bands, ATR, Keltner Channels; OBV, VWAP, MFI, CMF, and volume SMA. Conventional starting parameters are fixed in the Unit 10 specification, with explicit bounds and versioning.
+- Unit 10 numeric policy: decimal arithmetic, 28 significant digits, ROUND_HALF_EVEN at final serialization only; CLOSED candles only; VWAP UTC-day reset; no provisional indicator outputs; no destructive history pruning or guessed backfill.
+- Unit 13 confirms the eleven previously approved periods: 1m, 5m, 15m, 30m, 1h, 4h, 6h, 12h, 1d, 1w, 1M. 10m is derived from exactly two consecutive CLOSED 5m parents on UTC-aligned ten-minute boundaries. Missing/invalid parents create no derived candle and retain a gap marker.
+- Calendar alignment: 1d at 00:00 UTC, 1w Monday 00:00 UTC (ISO week), and 1M on the first calendar day at 00:00 UTC. A one-year view is a history/display range, not a candle interval.
+- Per-venue native availability, exact source volume semantics, and historical retention limits remain evidence/capability constraints; unknowns remain UNTESTED/ADAPTER_REQUIRED. No unsupported LIVE/SUPPORTED/CONTINUOUS claim.
+- No runtime code, schema, migration, connector, paid service, or dependency is authorized by this specification-only change. Implementation remains gated by Unit 13 candle validation, golden vectors, negative tests, migration review if needed, and exact-SHA CI.
+
+
+## 2026-12-30 — B02 indicator formula contract refinement
+
+- Added deterministic version-1 formula semantics and output units for all 19 approved initial indicators in `docs/units/10-indicators.md`.
+- Defined seeding/smoothing conventions, stochastic smoothing, population standard deviation for Bollinger Bands, UTC-day VWAP reset, Ichimoku display-only forward shift, OBV calculation-window origin, and explicit zero-denominator/flat-range statuses.
+- These definitions are specification-only. No implementation, runtime behavior, schema, or production capability has changed.
+- Formula golden vectors and edge-case tests remain mandatory before Unit 10 acceptance.
+
+
+## 2026-12-30 — B02 specification PR governance check
+
+- PR #84 was moved from draft to ready-for-review after review of its four documentation changes and confirmation that the scope remains specification-only.
+- A0a Governance Gate run 52628335032 completed SUCCESS on exact specification head e2679c1fa66cf86da33de2247c5fd733526ac89e.
+- Exact-main retrospective regression in that run: 690 passed, 27 skipped (optional live-market checks), 1 warning. D6 guard passed; protected migrations 001–004 and dependency manifests were unchanged.
+- This evidence applies only to the specification PR/head, not the B02 runtime implementation. PR #84 remains unmerged and pending independent review; Units 10 and 13 remain PENDING / NOT ACCEPTED.
