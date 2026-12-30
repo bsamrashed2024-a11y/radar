@@ -237,3 +237,14 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Updated both browser assertions in `.github/workflows/unit06-market-vision.yml` to match the visible label without changing application behavior.
 - Fix commit: `94a046b9cd01b5c95d66e1d131365bf846a678f1`.
 - All follow-up CI must be evaluated against the new exact head. Unit 06 remains NO-GO until all required workflows complete successfully and the independent review/acceptance record is complete.
+
+
+## 2026-12-30 — PR #89 exact-head verification (head 4b7423e4c0c3c95d7888955fa808611ff1dfe5ef)
+
+- All five required workflows completed SUCCESS on this exact PR head: Unit 06 Market Vision (run 52680117471), A0a Governance Gate (52680117564), A0b HTTP Status Policy (52680117499), A0c Source Provenance Gate (52680117520), and Unit 04 Connector Tests (52680117558).
+- Unit 06 deterministic component tests: 140 passed, 1 warning; browser PWA smoke test and scheduled snapshot failure matrix (HTTP 500/502/503/504/429, timeout, invalid JSON) both passed.
+- Unit 06 package suite: 140 passed, 27 skipped, 1 warning. Skips are explicitly gated live integration checks (RADAR_RUN_LIVE_MARKET_TESTS=1).
+- Full backend regression: 691 passed, 27 skipped, 1 warning. A0a baseline and regression each: 691 passed, 27 skipped, 1 warning. Unit 04 deterministic and public connectivity jobs succeeded.
+- Gold API five-symbol live probe succeeded at this point in time only; it is not evidence of continuous availability. Optional-live Unit 06 job remains skipped.
+- Artifacts: Unit 06 component 18211960522; package 18211837103; full regression 18211417931; A0a baseline 18211421983; A0a regression 18211109001.
+- Review submissions and inline review threads on PR #89: none returned. Therefore external independent review and formal Unit 06 acceptance remain outstanding; PR #89 stays Draft and unmerged. No Unit 07 start or acceptance is authorized by this CI result alone.
