@@ -351,3 +351,228 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - A0a Governance Gate run 52628335032 completed SUCCESS on exact specification head e2679c1fa66cf86da33de2247c5fd733526ac89e.
 - Exact-main retrospective regression in that run: 690 passed, 27 skipped (optional live-market checks), 1 warning. D6 guard passed; protected migrations 001–004 and dependency manifests were unchanged.
 - This evidence applies only to the specification PR/head, not the B02 runtime implementation. PR #84 remains unmerged and pending independent review; Units 10 and 13 remain PENDING / NOT ACCEPTED.
+
+
+## 2026-12-30 — B02 runtime implementation reconciliation (PR #87)
+
+- Candidate scope: new provider-neutral analytics domain modules and deterministic tests; no existing application paths, migrations or dependency manifests changed.
+- Unit 13 covers canonical timeframe IDs, UTC fixed/calendar alignment, strict candle validation, open/closed eligibility, 10m derivation from two consecutive CLOSED native 5m parents, gap preservation, lineage and compatible-volume semantics.
+- Unit 10 covers the 19 approved indicators using Decimal arithmetic, closed candles, per-market/timeframe isolation, gap-separated windows, explicit non-value states, formula versioning, output units, display-shift metadata and per-input provenance.
+- Tests include independent static nominal golden vectors for all 19 indicators, flat/zero-volume semantics, gap/provenance serialization, timestamp-string normalization, Ichimoku display-only displacement, and candle close-boundary/derived-parent rules.
+- Prior full deterministic CI evidence (745 passed, 27 skipped, 1 warning) was on older head `bab9953c327b3f4a1f49f82552d8b52a77aed925`. No workflow runs/check-runs were found on pre-rebase head `91b56622b63215b3157fe778d76b8f781a941cf6`; prior evidence does not cover later additions.
+- Rebased candidate requires fresh exact-head CI and review. No migrations, persistence writers, collectors, API, UI, paid services or new dependencies are added in this slice.
+- Units 10/13 remain PENDING / NOT ACCEPTED. No LIVE/SUPPORTED/CONTINUOUS or venue/timeframe support claim is made.
+
+
+## 2026-12-30 — Exact-head B02 CI evidence (PR #87)
+
+- Verified current exact head `27ba3ca086c775b122fc7810d811e665b08560d4` against base `333b2f38283d0bbccfa892dcca8bd7424a972299`.
+- A0a run 52698345978 SUCCESS: exact-head deterministic regression 798 passed, 27 skipped, 1 warning; retrospective main baseline 691 passed, 27 skipped, 1 warning; D6 and governance validation passed.
+- A0b run 52698345923 SUCCESS: 798 passed, 27 skipped, 1 warning.
+- A0c run 52698345934 SUCCESS: 798 passed, 27 skipped, 1 warning.
+- Unit 04 run 52698345931 SUCCESS. Point-in-time connectivity checks succeeded as a probe job, but Binance StreamEngine ticker first-message timed out; this is not continuous availability evidence.
+- Exact-head artifacts: A0a regression 18218644935; A0a baseline 18218164505; A0b 18219461156; A0c 18218484501; Unit04 18219156356; connectivity 18218554670.
+- 27 optional live-market tests remain skipped/UNVERIFIED. The single warning remains visible. CI success does not replace formula review or independent unit acceptance.
+- Unit 10 and Unit 13 remain PENDING / NOT ACCEPTED. PR #87 remains open and unmerged pending independent technical review and per-unit acceptance record completion.
+
+
+## 2026-12-30 — Final-head CI reconciliation (5fc853e40c946925f922ef79c900e827f560216f)
+
+- All four required B02/global workflows completed SUCCESS on this exact final PR head (verified from workflow-run metadata and completed job steps):
+  - A0a Governance Gate: run 52768618597 — SUCCESS. Exact-head full regression: 798 passed, 27 skipped, 1 warning; retrospective exact-main baseline: 691 passed, 27 skipped, 1 warning. D6 and governance validation steps passed.
+  - A0b HTTP Status Policy: run 52768618600 — SUCCESS; exact-head full regression 798 passed, 27 skipped, 1 warning.
+  - A0c Source Provenance Gate: run 52768618620 — SUCCESS; exact-head full regression 798 passed, 27 skipped, 1 warning.
+  - Unit 04 Connector Tests: run 52768618598 — SUCCESS; complete backend test suite and point-in-time public connectivity probes completed.
+- A0a artifacts: regression report 18248112893; retrospective main baseline report 18249120556. Both artifacts were present and unexpired at verification.
+- The 27 optional live-market tests remain SKIPPED / UNVERIFIED. The point-in-time connectivity job does not prove continuous availability; prior probe evidence recorded a Binance StreamEngine first-ticker timeout. No LIVE/SUPPORTED/CONTINUOUS claim is made.
+- Warnings remain visible (Python deprecation warning and GitHub Actions Node.js 20 deprecation notices); no test failure was reported.
+- This final-head CI evidence supersedes the earlier statement that no workflow runs existed on the documentation head. It does not supersede the outstanding review and owner-acceptance gates. Unit 10 and Unit 13 remain **NOT ACCEPTED / NO-GO**.
+
+
+## 2026-12-30 — VWAP fail-closed refinement and latest-head CI (b0234e6b92a667b140eec0f6e08875189f96035a)
+
+- Added a fail-closed Unit 10 VWAP session rule: a segment must begin at 00:00 UTC to produce canonical daily VWAP; a mid-session start or post-gap restart remains UNVERIFIED until the next UTC-day reset; 1w and 1M inputs are UNVERIFIED because they cannot resolve daily intraday boundaries.
+- Added regression tests for mid-session input and 1w/1M timeframe inputs, and updated the Unit 10 specification. This addresses the previously recorded session-completeness review finding; it does not claim independent formula validation.
+- Latest-head workflows observed on this exact code head:
+  - A0b HTTP Status Policy run 52769682391 — SUCCESS; full deterministic backend regression **801 passed, 27 skipped, 1 warning**. Artifact 18248763166.
+  - A0c Source Provenance Gate run 52769682447 — SUCCESS; full deterministic backend regression **801 passed, 27 skipped, 1 warning**. Artifact 18248447704.
+  - Unit 04 Connector Tests run 52769682528 — SUCCESS; backend test and live-connectivity jobs completed. Backend test artifact 18249360766; point-in-time connectivity evidence artifact 18247334698. Probe success is not continuity evidence.
+  - A0a Governance Gate run 52769682459 remained PENDING with no jobs reported at the time of this record. It is not counted as passed; recheck before merge/acceptance.
+- The 27 optional live-market tests remain SKIPPED / UNVERIFIED. Warnings remain visible, including pytest/Starlette deprecations and GitHub Actions Node.js 20 deprecation notices.
+- The owner plans to arrange a third-party review after receiving this status report. No third-party review has yet been received or recorded. The earlier maintainer self-review is explicitly NOT INDEPENDENT.
+- Unit 10 and Unit 13 remain **NOT ACCEPTED / NO-GO**. PR #87 remains open and unmerged. Do not merge until A0a is green, latest-head checks are reconciled, the third-party reviewer findings are recorded (or the explicitly documented owner-waiver path is invoked), and per-unit acceptance is completed.
+
+
+## 2026-12-30 — A0a final status correction
+
+- A0a Governance Gate run 52769682459 ultimately completed with conclusion **CANCELLED**, not SUCCESS. It has no job results available. A retry request through the available GitHub action was rejected with HTTP 403 ("This workflow run cannot be retried").
+- Therefore the latest code head `b0234e6b92a667b140eec0f6e08875189f96035a` has A0b, A0c and Unit 04 SUCCESS, but A0a is CANCELLED / UNVERIFIED. Do not report all four gates green.
+- This cancellation does not indicate a test failure, but it is an unresolved governance gate. Obtain a fresh A0a run on a suitable subsequent code/PR event or authorized workflow dispatch before merge/acceptance. No no-op code change was introduced just to force a run.
+- Latest PR branch head remains documentation-only descendant `df7745478d5acafaf36402e7d5d6d8f4030b9bd1`; the tested code and VWAP fix remain unchanged.
+- Units 10 and 13 remain **NOT ACCEPTED / NO-GO** pending A0a, independent third-party review, any required fixes, and owner acceptance.
+
+
+## 2026-12-30 — B02 synchronization and review follow-up (PR #87)
+
+- Reconciled against main `333b2f38283d0bbccfa892dcca8bd7424a972299` and PR #87 head `680c3e67788fa4728d62b28d0a41aee7036f046c`.
+- Exact-head shared gate results: A0a `52770254537` SUCCESS; A0b `52770254439` SUCCESS; A0c `52770254438` SUCCESS; Unit 04 `52770254521` SUCCESS. These do not replace per-unit B02 tests.
+- Added `.github/workflows/b02-analytics.yml` with separate Unit 10 and Unit 13 pytest jobs and HTML artifacts. Exact-head results remain pending until the new workflow runs.
+- Review finding: `calculate_indicator()` currently records the full segment prefix as provenance for every formula. Bounded-window formulas need exact dependency lineage; recursive formulas must retain only the true recursive dependency history. Tests must verify input IDs/counts. CMF zero-range policy also needs an explicit spec decision and golden test.
+- Unit 10 and Unit 13 remain PENDING / NOT ACCEPTED. PR #87 remains unmerged. No live capability is inferred from these tests or point-in-time probes.
+- This entry is append-only; prior historical CI statements remain preserved and are superseded only where this dated reconciliation explicitly says so.
+
+
+## 2026-12-30 — B02 exact-head test and regression evidence
+
+- Tested PR #87 head: `ff379095910a175cad1c5a01e1bd9eee539df697`.
+- Dedicated B02 workflow run `52773266575`: SUCCESS — Unit 10 80 passed (artifact `18249233533`); Unit 13 30 passed (artifact `18250251561`).
+- A0a run `52773266657`: SUCCESS; exact-main retrospective regression 691 passed / 27 skipped / 1 warning; PR full regression 801 passed / 27 skipped / 1 warning.
+- A0b run `52773266671`: SUCCESS. A0c run `52773266584`: SUCCESS. Unit 04 run `52773266606`: SUCCESS (unit04 and point-in-time live-connectivity jobs passed; connectivity is not continuous availability evidence).
+- All five required workflow families, including the new B02 unit suites, passed on this exact head. The 27 optional-live tests remain SKIPPED / UNVERIFIED.
+- CI success does not resolve the code-review finding: bounded-window indicator outputs currently retain full-prefix lineage. CMF zero-range semantics also need an explicit contract decision and golden test. Units 10/13 remain PENDING / NOT ACCEPTED; PR #87 remains unmerged.
+
+
+## 2026-12-30 — Unit 10 dependency-lineage and CMF correction
+
+- Fixed `calculate_indicator()` provenance: bounded windows now record exact contributing candles; ROC records only the prior comparison and current candle; MFI includes the prior candle needed for first-window flow direction; VWAP records the current UTC-day session; recursive/cumulative indicators retain segment history. Output `interval_start` now corresponds to the first dependency.
+- CMF policy: a single zero-range candle contributes zero money-flow volume without invalidating the rest of the window; wholly zero-range or zero-total-volume windows return NO_VARIATION. Spec and tests updated.
+- Added tests for rolling/recursive lineage, ROC pair, stochastic smoothing window, MFI, Ichimoku, VWAP day reset, and mixed zero-range CMF.
+- Exact tested head `c44e9b6f0b258bf3036e21fe304a7dc52560f5ce`: B02 run `52774931086` SUCCESS (Unit 10 93 passed; Unit 13 30 passed). A0a `52774931036`, A0b `52774931026`, A0c `52774931059`, Unit 04 `52774931028` all SUCCESS.
+- A0a: exact-main 691 passed / 27 skipped / 1 warning; PR 814 passed / 27 skipped / 1 warning. Optional live tests remain UNVERIFIED.
+- Maintainer review is explicitly NOT INDEPENDENT. Units 10/13 remain PENDING / NOT ACCEPTED; exact-head revalidation is required after this append-only record update, and owner acceptance remains separate.
+
+
+## 2026-12-30 — B02 final documentation-head CI reconciliation
+
+- Final PR #87 head `be0bb5fb620ebc3c4c77d3bb309fa5dbfa228280` completed all five required workflow families SUCCESS: B02 `52775693116`, A0a `52775693084`, A0b `52775693085`, A0c `52775693137`, Unit 04 `52775693076`.
+- B02 tests: Unit 10 93 passed; Unit 13 30 passed. A0a exact-main regression: 691 passed / 27 skipped / 1 warning; PR regression: 814 passed / 27 skipped / 1 warning.
+- The 27 optional-live tests remain UNVERIFIED. These results do not prove live-market continuity or venue coverage.
+- Unit 10/13 remain PENDING / NOT ACCEPTED pending explicit project-owner acceptance. This record does not authorize merge.
+
+
+## 2026-12-30 — Exact current-head B02 verification (64c22a834523821fa9dbee3babfb6f88843836a3)
+
+- Rechecked PR #87 current head against main: `64c22a834523821fa9dbee3babfb6f88843836a3`; base `333b2f38283d0bbccfa892dcca8bd7424a972299`. This is a documentation/evidence descendant of the corrected implementation; no runtime code change is introduced by this entry.
+- Dedicated B02 Analytics Tests run `52776478692`: SUCCESS. Both Unit 10 indicator-engine and Unit 13 timeframe-engine jobs completed successfully; HTML artifacts `18251037917` and `18251598246` are present and unexpired.
+- A0a Governance Gate run `52776478734`: SUCCESS; governance validation, D6 checks, exact-main retrospective regression, full deterministic PR regression and integrity steps completed successfully. Artifacts: `18251803071` (main baseline), `18251643631` (PR regression).
+- A0b HTTP Status Policy run `52776478706`: SUCCESS. A0c Source Provenance Gate run `52776478741`: SUCCESS. Unit 04 Connector Tests run `52776478698`: SUCCESS, including backend suite and point-in-time public connectivity probes.
+- Prior exact-code-head B02 result on `c44e9b6f0b258bf3036e21fe304a7dc52560f5ce` was Unit 10 93 passed / Unit 13 30 passed; current-head dedicated jobs reran successfully on this documentation head. Do not use this to claim optional-live coverage: 27 optional-live tests remain SKIPPED / UNVERIFIED and point-in-time probes do not establish continuity.
+- Technical review findings on bounded-window provenance and CMF zero-range semantics have been addressed in code/spec/tests as recorded above. Maintainer review remains NOT INDEPENDENT; no human/third-party approval is represented.
+- Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**. CI is green on this exact head but is not itself acceptance. PR #87 remains unmerged; no LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
+
+
+## 2026-12-30 — Expanded lineage regression and exact-head CI (PR #87)
+
+- Exact tested PR head: 4d8225d14d9b7f0a599c9432fe56013dcede534e; base main: 333b2f38283d0bbccfa892dcca8bd7424a972299.
+- Added bounded-window lineage assertions at two output positions for SMA, CCI, Williams %R, Bollinger, CMF, Volume SMA, Stochastic, Ichimoku and MFI. Each test checks exact first/last candle IDs, input_count, provenance IDs and interval boundaries.
+- Added recursive/cumulative lineage assertions at two output positions for EMA, MACD, ADX, RSI, Stoch RSI, ATR, Keltner and OBV. Each test checks full contiguous-segment lineage, count and interval boundaries.
+- Dedicated B02 Analytics Tests run 52779358713: SUCCESS; Unit 10 indicator-engine and Unit 13 timeframe-engine jobs both completed SUCCESS. Artifacts: Unit 10 18252158385; Unit 13 18251459562.
+- A0a Governance Gate run 52779358780: SUCCESS. A0b HTTP Status Policy run 52779358708: SUCCESS. A0c Source Provenance Gate run 52779358735: SUCCESS. Unit 04 Connector Tests run 52779358691: SUCCESS, including backend suite and point-in-time connectivity probes.
+- The CI evidence confirms the deterministic tests execute successfully on this exact head. Optional-live checks remain UNVERIFIED; point-in-time probes do not establish continuous availability. No LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
+- Review route: maintainer technical self-review is explicitly NOT INDEPENDENT under the owner-authorized review-route amendment. No human or external reviewer approval is represented.
+- Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**. PR #87 remains unmerged. CI success does not constitute owner acceptance.
+
+
+## 2026-12-30 — Final exact documentation-head CI confirmation (PR #87)
+
+- Final documentation head: 7f8d0527a52d598a3ac9a865fbe53c601cfe1027. The implementation and expanded lineage tests are unchanged from tested code head 4d8225d14d9b7f0a599c9432fe56013dcede534e.
+- B02 Analytics Tests run 52780023452: SUCCESS; Unit 10 and Unit 13 jobs both SUCCESS. Artifacts are recorded in the workflow run.
+- A0a Governance Gate run 52780023533: SUCCESS; full deterministic regression, retrospective baseline, governance/D6 and integrity steps completed.
+- A0b HTTP Status Policy run 52780023599: SUCCESS. A0c Source Provenance Gate run 52780023597: SUCCESS. Unit 04 Connector Tests run 52780023507: SUCCESS, including backend test and point-in-time connectivity jobs.
+- These five workflow families passed on the exact final documentation head. Optional-live checks remain UNVERIFIED; point-in-time connectivity is not continuous availability evidence.
+- Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**. Maintainer review is NOT INDEPENDENT. PR #87 remains open and unmerged; no LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
+
+
+## 2026-12-30 — Ichimoku per-value display shifts and exact-head CI (PR #87)
+
+- Exact current PR head: 42f8cd3f7603eb5df1d5903a3b51008d09dc6723; base main: 333b2f38283d0bbccfa892dcca8bd7424a972299.
+- Ichimoku metadata now distinguishes Tenkan/Kijun at display shift 0 from Span A/Span B at +26. The output serializes per-value display shifts; the legacy indicator-level shift remains informational. The Unit 10 specification and regression assertion match this contract.
+- B02 Analytics Tests run 52781313471: SUCCESS; Unit 10 and Unit 13 jobs completed successfully. Artifacts: Unit 10 18253169333; Unit 13 18253407280.
+- A0a Governance Gate run 52781313579: SUCCESS. A0b HTTP Status Policy run 52781313751: SUCCESS. A0c Source Provenance Gate run 52781313595: SUCCESS. Unit 04 Connector Tests run 52781313692: SUCCESS.
+- All five required workflow families completed SUCCESS on this exact head. Optional-live checks remain UNVERIFIED; point-in-time probes do not establish continuity.
+- The provenance-lineage correction, CMF zero-range policy, multi-position bounded/recursive lineage tests and Ichimoku per-value display-shift contract are now covered by the implementation/specification/test set.
+- Review route remains maintainer self-review, explicitly NOT INDEPENDENT. Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**; PR #87 remains unmerged. No LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
+
+
+## 2026-12-30 — B02 exact-head implementation verification (PR #87)
+
+- Exact branch head: `42f8cd3f7603eb5df1d5903a3b51008d09dc6723`; PR #87 remains OPEN / UNMERGED.
+- Unit 10 focused suite: 127 passed. Unit 13 focused suite: 30 passed. B02 run: `52781313471`.
+- A0a `52781313579`, A0b `52781313751`, A0c `52781313595`, Unit 04 `52781313692`: all SUCCESS on exact head.
+- A0a full regression: 848 passed / 27 skipped / 1 warning; D6 PASS. A0b/A0c full regression: 848 passed / 27 skipped / 1 warning.
+- 27 optional-live checks remain SKIPPED / UNVERIFIED; point-in-time connectivity does not prove continuity. No LIVE/SUPPORTED/CONTINUOUS or native 10m claim.
+- Ichimoku per-value display offsets were clarified and regression-tested (Tenkan/Kijun 0; Span A/B +26).
+- Maintainer review is NOT INDEPENDENT. Units 10/13 are implemented within domain scope but remain PENDING OWNER ACCEPTANCE. No merge was performed.
+
+
+## 2026-12-30 — B02 documentation-head gate in progress
+
+- Latest documentation head at this entry: `044612be866fecd19fb50f57d804ec2d0e330145`.
+- On this exact head B02 Analytics `52782167585`, A0b `52782167773`, A0c `52782167659`, and Unit 04 `52782167667` completed SUCCESS.
+- A0a Governance `52782167652` is still IN PROGRESS; therefore exact-head five-gate verification is not yet complete.
+- Previous code-head test evidence remains: Unit 10 127 passed and Unit 13 30 passed on `42f8cd3f7603eb5df1d5903a3b51008d09dc6723`. Later commits in this branch are documentation-only.
+- Units 10/13 remain implemented within domain scope, but NOT ACCEPTED pending exact-head A0a completion and explicit owner acceptance. PR #87 remains unmerged.
+
+
+## 2026-12-30 — Final B02 exact-head reconciliation after Ichimoku metadata fix
+
+- Exact current PR #87 head: 450011f6f2d61942d1747de35189a75ebdd91f9c; base main: 333b2f38283d0bbccfa892dcca8bd7424a972299. Commits after the tested code head are documentation-only.
+- Dedicated B02 run 52782705931: SUCCESS; Unit 10 127 passed and Unit 13 30 passed on code head 42f8cd3f7603eb5df1d5903a3b51008d09dc6723.
+- Exact current documentation-head shared workflows: A0a 52782705927 SUCCESS; A0b 52782705989 SUCCESS; A0c 52782705958 SUCCESS; Unit 04 52782705831 SUCCESS.
+- A0a/A0b/A0c deterministic regression: 848 passed / 27 skipped / 1 warning. D6 governance checks passed. The 27 optional-live tests remain UNVERIFIED.
+- Ichimoku per-value shifts are explicit and tested: Tenkan/Kijun 0; Span A/Span B +26. Bounded and recursive indicator provenance tests cover multiple output positions.
+- Unit 10 and Unit 13 are IMPLEMENTED within the provider-neutral domain-only scope, but remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**. Maintainer review remains NOT INDEPENDENT. PR #87 remains open and unmerged; no LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
+
+
+## 2026-12-30 — Final documentation-head CI verification after B02 reconciliation
+
+- Exact PR #87 documentation head: 10f76627519986447e2df7356db7cd1ee3c737e7; implementation code unchanged from tested code head 42f8cd3f7603eb5df1d5903a3b51008d09dc6723.
+- B02 Analytics Tests run 52783681942: SUCCESS; Unit 10 and Unit 13 focused jobs completed successfully. The latest recorded focused counts remain Unit 10 127 passed and Unit 13 30 passed from the identical code head.
+- A0a Governance Gate run 52783681912: SUCCESS. A0b HTTP Status Policy run 52783682089: SUCCESS. A0c Source Provenance Gate run 52783682219: SUCCESS. Unit 04 Connector Tests run 52783681926: SUCCESS.
+- All five required workflow families passed on this exact documentation head. Optional-live tests remain UNVERIFIED; no continuity claim is made.
+- Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**. Maintainer review remains NOT INDEPENDENT. PR #87 remains open and unmerged; no LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
+
+
+## 2026-12-30 — B02 exact-head evidence refresh (PR #87)
+
+- Exact PR documentation head: `215f41e868ebfabb3f4bdfade3a8e8f5ec0df477`; PR #87 OPEN / UNMERGED.
+- Exact-head required workflow runs all SUCCESS: B02 `52784421423`; A0a `52784421431`; A0b `52784421407`; A0c `52784421441`; Unit 04 `52784421435`.
+- Focused code suites on implementation head `42f8cd3f7603eb5df1d5903a3b51008d09dc6723`: Unit 10 127 passed; Unit 13 30 passed. Subsequent commits through `215f41e` changed documentation/evidence only.
+- All available PR reviews are maintainer comments, NOT INDEPENDENT / NOT APPROVAL; no unresolved review threads were returned.
+- Optional-live tests remain 27 SKIPPED / UNVERIFIED. Point-in-time connectivity does not prove continuity.
+- Units 10/13 remain NOT ACCEPTED pending explicit owner decision. No merge performed.
+
+## 2026-12-30 — Exact-head CI result (PR #87)
+
+- Tested documentation head: `82b6c2a4c81ceac4c9e588f5a785f96c0c51bf37`.
+- All five required workflow families completed SUCCESS: B02 `52795493622`, A0a `52795493579`, A0b `52795493728`, A0c `52795493615`, Unit 04 `52795493717`.
+- Unit 10 focused: 127 passed (artifact `18257879137`); Unit 13 focused: 30 passed (artifact `18259606519`).
+- Full PR regression: 848 passed / 27 skipped / 1 warning. A0a baseline: 691 passed / 27 skipped / 1 warning; D6 PASS.
+- Reports: A0a baseline `18260100526`; A0a PR regression `18258683126`; A0b regression `18257974172`; A0c regression `18259277556`; Unit 04 backend `18258449407`.
+- Optional-live checks remain 27 SKIPPED / UNVERIFIED. Unit 04 connectivity job is a point-in-time probe only.
+- Maintainer comments remain NOT INDEPENDENT / NOT APPROVAL; no unresolved review threads were returned.
+- This evidence is technical CI evidence only. Units 10 and 13 remain **PENDING EXPLICIT OWNER ACCEPTANCE — NOT ACCEPTED**; PR #87 remains OPEN / UNMERGED.
+
+
+## 2026-12-30 — B02 exact-head evidence reconciliation (PR #87)
+
+- PR #87 exact head: `4949ae1e3485cf1e25915d6f5701830e1784cb04`.
+- B02 Analytics `52796162069`: SUCCESS — Unit 10 127 passed; Unit 13 30 passed.
+- A0a `52796162084`: SUCCESS — baseline 691 passed / 27 skipped / 1 warning; PR regression 848 passed / 27 skipped / 1 warning; D6 PASS.
+- A0b `52796162092`, A0c `52796162240`, Unit 04 `52796162033`: SUCCESS.
+- 27 optional-live tests remain SKIPPED / UNVERIFIED. Unit 04 connectivity is point-in-time only.
+- Maintainer review is NOT INDEPENDENT / NOT APPROVAL. Units 10/13 remain NOT ACCEPTED pending explicit owner decision. No live/continuous/native-10m capability claim.
+- This append-only entry supersedes the older #87 exact-head evidence entries for the listed current run IDs only; prior entries are retained.
+
+
+## 2026-12-30 — Explicit owner acceptance: Units 10 and 13 (limited scope)
+
+- Owner decision: ACCEPTED — LIMITED PROVIDER-NEUTRAL DETERMINISTIC SCOPE for Units 10 and 13, explicitly given in the project conversation on 2026-12-30.
+- PR #87 pre-acceptance tested head: `d73a3102e027ae46bc9c99ca95639be27859e7fd`; B02 run `52798818629`: Unit 10 127 passed; Unit 13 30 passed.
+- A0a `52798818642`: SUCCESS; baseline 691 passed / 27 skipped / 1 warning; PR regression 848 passed / 27 skipped / 1 warning; D6 PASS.
+- A0b `52798818689` and A0c `52798818644`: SUCCESS; deterministic regression 850 passed / 27 skipped / 1 warning. Unit 04 `52798818655`: SUCCESS; connectivity is point-in-time only.
+- 27 optional-live tests remain SKIPPED / UNVERIFIED and are outside accepted scope.
+- Scope: deterministic, provider-neutral, read-only engines only. No UI/API integration, provider binding, live candle feed, venue support, LIVE/SUPPORTED/CONTINUOUS status, forecast, probability, or trading recommendation. 10m remains derived from eligible 5m parents.
+- No schema migration is introduced; migration 009 reserved by B03 is untouched.
+- Maintainer reviews remain NOT INDEPENDENT / NOT APPROVAL. Owner accepts this limited scope despite absence of independent third-party review.
+- Merge remains gated on fresh exact-head required workflows after these record changes. Owner acceptance does not waive CI.

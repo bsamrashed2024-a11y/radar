@@ -1,0 +1,86 @@
+name: B02 Analytics Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/radar/analytics/**"
+      - "backend/tests/test_unit_10_indicators.py"
+      - "backend/tests/test_unit_13_timeframes.py"
+      - "backend/requirements.txt"
+      - ".github/workflows/b02-analytics.yml"
+      - "docs/units/10-ACCEPTANCE-RECORD.md"
+      - "docs/units/13-ACCEPTANCE-RECORD.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: b02-analytics-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit10-indicators:
+    name: Unit 10 indicator engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+      - name: Run Unit 10 deterministic tests
+        working-directory: backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
+          PYTEST_ASYNCIO_DEFAULT_FIXTURE_LOOP_SCOPE: function
+        run: >
+          pytest
+          -o asyncio_default_fixture_loop_scope=function
+          tests/test_unit_10_indicators.py
+          -ra --tb=short --html=u10-report.html --self-contained-html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit10-indicators-report
+          path: backend/u10-report.html
+          if-no-files-found: warn
+          retention-days: 14
+
+  unit13-timeframes:
+    name: Unit 13 timeframe engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+      - name: Run Unit 13 deterministic tests
+        working-directory: backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
+          PYTEST_ASYNCIO_DEFAULT_FIXTURE_LOOP_SCOPE: function
+        run: >
+          pytest
+          -o asyncio_default_fixture_loop_scope=function
+          tests/test_unit_13_timeframes.py
+          -ra --tb=short --html=u13-report.html --self-contained-html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit13-timeframes-report
+          path: backend/u13-report.html
+          if-no-files-found: warn
+          retention-days: 14

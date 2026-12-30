@@ -2,7 +2,7 @@
 
 **Batch:** B02 (paired with Unit 13 — Timeframes)  
 **Specification status:** APPROVED BASELINE — IMPLEMENTATION GATES REMAIN  
-**Implementation status:** NOT STARTED  
+**Implementation status:** IMPLEMENTED — DOMAIN-ONLY; PENDING ACCEPTANCE (NO PERSISTENCE/API/UI INTEGRATION)  
 **Baseline:** `main @ c9975b4ff78c383f2c138d6a7b7f8e8761f562ae`  
 **Governance:** `BASELINE-MASTER-LOCKED + ADDITIVE ONLY` / `FREE-FIRST STUDENT MODE`
 
@@ -87,12 +87,24 @@ The implementation must use these definitions consistently; equivalent algebraic
 | Keltner(20,14,2) | EMA20(close) ± 2·ATR14; middle line is EMA20. | Price |
 | OBV | Start at zero at the beginning of the available contiguous calculation window; add volume when close rises, subtract when it falls, unchanged when equal. | Source volume units |
 | VWAP | Cumulative ((H+L+C)/3 × volume) / cumulative volume, reset at 00:00 UTC; requires verified compatible volume units. | Price |
-| MFI(14) | Typical-price×volume flow; classify positive/negative flow by TP change; money ratio and 100−100/(1+ratio). | 0–100 |
-| CMF(20) | Money-flow multiplier=((C−L)−(H−C))/(H−L); sum(multiplier×volume)/sum(volume) over 20 candles. | −1–1 |
-| Volume SMA(20) | Arithmetic mean of the latest 20 CLOSED candle volumes. | Source volume units |
-| Ichimoku(9,26,52) | Tenkan=(9-period high+low)/2; Kijun=(26-period high+low)/2; Span A=(Tenkan+Kijun)/2; Span B=(52-period high+low)/2. Spans are tagged to their source candle and plotted 26 periods forward only as a display transform; no future candle is read. | Price |
 
-For any zero denominator or flat range (including RSI with no gains/losses, stochastic with equal high/low, CCI with zero deviation, VWAP with zero volume, or CMF with zero range/volume), return an explicit `NO_VARIATION` or `INSUFFICIENT_INPUT` status according to the case; never emit NaN, infinity, or a fabricated neutral value. Rolling windows may not bridge missing intervals. OBV's zero origin is local to the explicitly recorded calculation window and must not be presented as an exchange-provided absolute value.
+**VWAP session-completeness rule (fail-closed refinement):** A canonical UTC-day VWAP may be emitted only when the supplied contiguous calculation segment begins at 00:00 UTC for that day and the timeframe can represent intraday daily boundaries. A segment beginning mid-session (including after a detected gap) is `UNVERIFIED` until the next UTC reset; `1w` and `1M` inputs are `UNVERIFIED` because they cannot resolve daily session boundaries. Never label a partial-window cumulative value as the canonical daily VWAP.
+| MFI(14) | Typical-price×volume flow; classify positive/negative flow by TP change; money ratio and 100−100/(1+ratio). | 0–100 |
+| CMF(20) | Money-flow multiplier=((C−L)−(H−C))/(H−L); sum(multiplier×volume)/sum(volume) over 20 candles. A candle with H=L contributes zero money-flow volume; it does not invalidate other valid candles in the window. If every candle has H=L, or total volume is zero, return `NO_VARIATION`. | −1–1 |
+| Volume SMA(20) | Arithmetic mean of the latest 20 CLOSED candle volumes. | Source volume units |
+| Ichimoku(9,26,52) | Tenkan=(9-period high+low)/2; Kijun=(26-period high+low)/2; Span A=(Tenkan+Kijun)/2; Span B=(52-period high+low)/2. Spans are tagged to their source candle and plotted 26 periods forward only as a display transform; Tenkan and Kijun remain at shift 0. The output must expose per-value display shifts (`tenkan: 0`, `kijun: 0`, `span_a: 26`, `span_b: 26`); the legacy indicator-level shift is informational only. No future candle is read. | Price |
+
+For any zero denominator or flat range (including RSI with no gains/losses, stochastic with equal high/low, CCI with zero deviation, VWAP with zero volume, or a CMF window where every candle has zero range or total volume is zero), return an explicit `NO_VARIATION` or `INSUFFICIENT_INPUT` status according to the case; never emit NaN, infinity, or a fabricated neutral value. In CMF, an individual zero-range candle contributes zero money-flow volume while the remaining valid candles continue to contribute normally. Rolling windows may not bridge missing intervals. OBV's zero origin is local to the explicitly recorded calculation window and must not be presented as an exchange-provided absolute value.
+
+
+### Exact input dependency lineage
+
+For each output candle, `input_candle_ids`, `input_count`, and `input_provenance` must describe the actual transitive candle dependencies of that output, not merely every earlier candle supplied to the calculation:
+- Bounded rolling formulas (SMA, Stochastic, Ichimoku, CCI, Williams %R, Bollinger, MFI, CMF, and volume SMA) record only the exact rolling window. ROC records only the prior comparison candle and the current candle. MFI also includes the immediately preceding candle needed to classify the first positive/negative money-flow observation in its window.
+- Recursive/cumulative formulas (EMA, MACD, ADX, RSI, Stoch RSI, ATR, Keltner, and OBV) retain the contiguous segment history required by their recursive seed/state.
+- VWAP records only candles in the current UTC-day session; a mid-session/incomplete session remains UNVERIFIED as specified above.
+- Derived candle parent IDs remain included in the flattened lineage and per-candle provenance. A gap resets dependencies; no candle before a gap may be included after the reset.
+- Tests must assert exact first/last IDs and counts at multiple output positions, including warm-up, post-gap, and session-reset boundaries.
 
 ### Parameter bounds and numeric policy
 - Period parameters: integer 2–1000; MACD fast period must be less than slow period. MACD signal period is 2–1000.
