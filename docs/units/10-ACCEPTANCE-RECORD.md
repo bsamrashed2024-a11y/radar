@@ -92,3 +92,11 @@ Provider-neutral, deterministic, read-only Decimal indicator calculations over v
 - Exact tested code head: `c44e9b6f0b258bf3036e21fe304a7dc52560f5ce`. B02 run `52774931086`: Unit 10 **93 passed**, Unit 13 **30 passed**, both SUCCESS.
 - Same exact head: A0a `52774931036`, A0b `52774931026`, A0c `52774931059`, Unit 04 `52774931028` all SUCCESS. A0a exact-main regression **691 passed / 27 skipped / 1 warning**; PR regression **814 passed / 27 skipped / 1 warning**. The 27 optional-live skips remain UNVERIFIED.
 - Maintainer correction review remains explicitly NOT INDEPENDENT; this is not a human or external review. Unit 10 remains **NOT ACCEPTED / NO-GO** pending final-head CI after documentation synchronization and explicit owner acceptance.
+
+
+## 2026-12-30 — Final documentation-head CI reconciliation
+
+- Final PR documentation head at this reconciliation: `be0bb5fb620ebc3c4c77d3bb309fa5dbfa228280` (application/test code was unchanged from tested code head `c44e9b6f0b258bf3036e21fe304a7dc52560f5ce`).
+- All five required workflow families completed SUCCESS on the final documentation head: B02 `52775693116` (Unit 10 **93 passed**, Unit 13 30 passed); A0a `52775693084`; A0b `52775693085`; A0c `52775693137`; Unit 04 `52775693076`.
+- A0a exact-main regression: 691 passed / 27 skipped / 1 warning; PR regression: 814 passed / 27 skipped / 1 warning. Optional-live skips remain UNVERIFIED.
+- This closes the final-head technical CI gate for this documentation/code snapshot. Unit 10 remains **NOT ACCEPTED** until the project owner records explicit acceptance; maintainer review is NOT INDEPENDENT and is not a substitute for that decision.
