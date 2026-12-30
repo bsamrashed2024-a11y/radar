@@ -27,7 +27,7 @@ class ReplayDisposition(str, Enum):
 
 
 def _required_text(value: object, field: str) -> str:
-    if not isinstance(value, str) or not value.strip() or "\x00" in value:
+    if not isinstance(value, str) or not value.strip() or value != value.strip() or "\x00" in value:
         raise ValueError(f"invalid_{field}")
     return value
 
@@ -84,7 +84,8 @@ class RawTransferObservation:
         _required_text(self.source_id, "source_id")
         if not isinstance(self.finality, FinalityState):
             raise ValueError("invalid_finality_state")
-        if not isinstance(self.amount_native, str) or not self.amount_native.strip():
+        if (not isinstance(self.amount_native, str) or not self.amount_native.strip()
+                or self.amount_native != self.amount_native.strip()):
             raise ValueError("native_amount_must_be_decimal_string")
         try:
             amount = Decimal(self.amount_native)

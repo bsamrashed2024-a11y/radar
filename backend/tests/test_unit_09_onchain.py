@@ -41,6 +41,7 @@ def test_identity_is_deterministic_and_chain_scoped():
     [
         ("", "tx", "event"),
         ("chain", " ", "event"),
+        (" chain ", "tx", "event"),
         ("chain", "tx", ""),
         ("chain\x00bad", "tx", "event"),
     ],
@@ -57,7 +58,7 @@ def test_block_hash_is_not_identity_so_reorg_revision_keeps_event_key():
     assert original.fingerprint != corrected.fingerprint
 
 
-@pytest.mark.parametrize("amount", ["-1", "NaN", "Infinity", "not-a-number", ""])
+@pytest.mark.parametrize("amount", ["-1", "NaN", "Infinity", "not-a-number", "", " 1.25 "])
 def test_native_amount_rejects_invalid_values(amount):
     with pytest.raises(ValueError):
         observation(amount_native=amount)
