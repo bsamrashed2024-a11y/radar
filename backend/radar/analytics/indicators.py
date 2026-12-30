@@ -570,15 +570,16 @@ def _calculate_segment(
             if not _volume_window_ok(window):
                 reasons[i] = "UNVERIFIED"
                 continue
-            if any(c.high == c.low for c in window):
-                reasons[i] = "NO_VARIATION"
-                continue
             total_volume = sum((c.volume for c in window), D(0))
-            if total_volume == 0:
+            if total_volume == 0 or all(c.high == c.low for c in window):
                 reasons[i] = "NO_VARIATION"
                 continue
             flow_volume = D(0)
             for c in window:
+                # A zero-range candle contributes zero money-flow volume;
+                # it does not invalidate otherwise usable candles in the window.
+                if c.high == c.low:
+                    continue
                 multiplier = ((c.close - c.low) - (c.high - c.close)) / (c.high - c.low)
                 flow_volume += multiplier * c.volume
             rows[i] = {"value": flow_volume / total_volume}
