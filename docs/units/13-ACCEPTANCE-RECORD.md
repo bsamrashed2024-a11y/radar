@@ -140,3 +140,13 @@ Provider-neutral canonical UTC timeframe registry and strict candle validation. 
 - All five required workflow families completed SUCCESS on this exact head. Optional-live checks remain UNVERIFIED; point-in-time probes do not establish continuity.
 - The provenance-lineage correction, CMF zero-range policy, multi-position bounded/recursive lineage tests and Ichimoku per-value display-shift contract are now covered by the implementation/specification/test set.
 - Review route remains maintainer self-review, explicitly NOT INDEPENDENT. Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**; PR #87 remains unmerged. No LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
+
+
+## 2026-12-30 — Final post-Ichimoku exact-head verification
+
+- Exact PR #87 head: `42f8cd3f7603eb5df1d5903a3b51008d09dc6723`; base `333b2f38283d0bbccfa892dcca8bd7424a972299`.
+- Unit 13 timeframe engine: **30 passed** in B02 Analytics Tests run `52781313471`.
+- A0a Governance Gate `52781313579`: SUCCESS; D6 PASS; full PR regression **848 passed / 27 skipped / 1 warning**.
+- A0b `52781313751`, A0c `52781313595`, and Unit 04 `52781313692`: SUCCESS on this exact head.
+- Optional-live tests remain SKIPPED / UNVERIFIED; point-in-time connectivity is not continuity evidence. 10m remains derived from eligible closed 5m parents only; no native 10m venue capability is claimed.
+- Maintainer technical review remains **NOT INDEPENDENT**. Unit 13 remains **PENDING EXPLICIT OWNER ACCEPTANCE / NOT ACCEPTED**. PR #87 remains open and unmerged.
