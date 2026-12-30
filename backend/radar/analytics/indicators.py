@@ -495,12 +495,25 @@ def _calculate_segment(
         session_unit = session_semantics = None
         session_valid = True
         for i, candle in enumerate(candles):
+            # Weekly/monthly bars cannot represent the intraday UTC-day session
+            # required by this VWAP contract.
+            if candle.timeframe in {"1w", "1M"}:
+                reasons[i] = "UNVERIFIED"
+                continue
             day = candle.start.astimezone(timezone.utc).date()
             if day != current_day:
                 current_day = day
                 running_pv, running_volume = D(0), D(0)
                 session_unit, session_semantics = candle.volume_unit, candle.volume_semantics
-                session_valid = True
+                # A daily cumulative VWAP is only canonical when the supplied
+                # session begins at 00:00 UTC. A mid-session first bar (including
+                # a post-gap segment) is a partial window, not a complete session.
+                session_valid = (
+                    candle.start.hour == 0
+                    and candle.start.minute == 0
+                    and candle.start.second == 0
+                    and candle.start.microsecond == 0
+                )
             if not _volume_window_ok([candle]) or (
                 session_unit != candle.volume_unit or session_semantics != candle.volume_semantics
             ):
