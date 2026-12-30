@@ -199,3 +199,10 @@ Read the separate evidence dockets:
 - [B01 append-only execution ledger](B01-EXECUTION-LEDGER.md)
 - [B01 implementation status](B01-IMPLEMENTATION-STATUS.md)
 - [ADR-0002 decisions and scope boundary](../adr/ADR-0002-b01-liquidity-derivatives-decisions.md)
+
+
+## 2026-12-30 — B04 Units 11/12 draft synchronized to current main
+
+- Draft contracts: [Unit 11 — Analysis Schools](11-analysis-schools.md) and [Unit 12 — Strategies](12-strategies.md).
+- These contracts remain DRAFT / PENDING. Entry to implementation requires accepted B02 indicator/timeframe contracts, with no look-ahead, explicit risk and transaction-cost treatment, and reproducible tests.
+- No strategy is represented as profitable, calibrated or production-ready by this specification-only PR.
