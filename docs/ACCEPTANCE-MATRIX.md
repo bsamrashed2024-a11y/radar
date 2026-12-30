@@ -266,3 +266,12 @@ The following current statuses supersede earlier pending labels for the explicit
 | 17 Events | **ACCEPTED — LIMITED SCOPE** | `e01592e15beb41cc05c817b78047107132a53740` | `816c4eef86f4cf3bda7ce3e75a5c2df7a5f76428` | Evidence-state and revision foundation only; full source ingestion/entity resolution/API/UI remain open. |
 
 Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live tests are **UNVERIFIED**, not passing. No LIVE, continuous, probability, causal-impact or full provider-coverage claim is accepted.
+
+
+## 2026-12-30 — PR #107 migration 010 merge record
+
+- PR #107 merged into main at 366e4e27cea41dfe4f9b903a8c8a30a8deaad1fc; tested PR head: 870e218b66da45a20bc26416eda635da6360a51d.
+- B01 migration 010 adds six composite indexes for market/source/time observation queries and liquidation-event provider identity. It is additive; migration 009 and prior migrations remain intact.
+- Required exact-head PR workflow families A0a/A0b/A0c/Unit 04/Unit 06/B01 Acceptance Evidence succeeded; aggregate regression 895 passed / 27 skipped / 1 warning.
+- Optional-live remains SKIPPED / UNVERIFIED. This database migration does not establish live ingestion, continuity or provider coverage.
+- Units 15–17 remain ACCEPTED — LIMITED SCOPE only as recorded above; no scope expansion is implied by migration 010.

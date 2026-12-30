@@ -681,3 +681,16 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Units 15–17 accepted only for deterministic domain/storage foundations and migration 009. Provider scheduling, complete ingestion, source-term review, entity relevance, API/UI integration and continuity remain unaccepted.
 - Migration 010 composite indexes are proposed separately on branch `feat/b03-acceptance-migration-010`; not yet merged or accepted.
 - Main branch protection is still disabled according to the branch endpoint (`protected=false`, protection disabled); owner action remains required.
+
+
+## 2026-12-30 — PR #107 merged: B01 migration 010 composite indexes
+
+- PR #107 (feat/db: migration 010 composite observation indexes) was squash-merged into main after all required exact-head workflows succeeded on PR head 870e218b66da45a20bc26416eda635da6360a51d.
+- Squash merge commit / new main head: 366e4e27cea41dfe4f9b903a8c8a30a8deaad1fc.
+- Migration 010_b01_composite_observation_indexes.sql adds six additive composite indexes for orderbook, funding, open-interest, long/short, leverage and liquidation-event provider identity lookups. Migration 009 and earlier migrations remain unchanged.
+- The Unit 02 migration sequence assertion was updated to include version 10; the corrected test and migration file are present on main.
+- Exact PR-head workflow families A0a Governance, A0b HTTP Status Policy, A0c Source Provenance, Unit 04, Unit 06 and B01 Acceptance Evidence all completed SUCCESS. B01 Acceptance Evidence includes Unit 07 and Unit 08 evidence jobs. The A0a governance-and-regression job ran pytest on the exact PR #107 head and reported 897 passed / 27 skipped / 1 warning (run 52814054748; job 163482853427).
+- optional-live was SKIPPED and remains UNVERIFIED, not a pass. No LIVE, continuous-feed, source-coverage or paid-provider claim is introduced by this merge.
+- Units 15–17 retain their previously owner-approved ACCEPTED — LIMITED SCOPE boundary for deterministic domain/storage foundations and migration 009; PR #107 does not expand that acceptance to full provider ingestion, API/UI integration or continuity.
+- Main-branch governance workflows were not automatically dispatched by this squash merge in the observed push event; a Pages deployment run was waiting. Do not treat PR-head checks as a separately executed exact-main revalidation.
+- Main branch protection remains a manual owner action; do not claim it is enabled.

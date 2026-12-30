@@ -47,3 +47,11 @@ This entry supersedes the earlier exact-head reference to `683e3be0639bd25db9f4b
 - Aggregate PR regression reported for the exact head: **895 passed / 27 skipped / 1 warning**. The 27 optional-live tests remain **UNVERIFIED**, not passes.
 - Accepted scope is limited to deterministic domain foundations, SQLite persistence/revision structures, migration 009, and associated deterministic tests. No provider scheduling, full live news/macro/event ingestion, complete source terms review, complete entity relevance, API/UI integration, continuity, LIVE status, forecast, probability, or causal-impact claim is accepted.
 - This acceptance does not close outstanding integration and source-governance requirements. Earlier pending entries are retained as history and superseded only for the limited scope above.
+
+
+## 2026-12-30 — PR #107 database migration record (scope unchanged)
+
+- PR #107 merged as squash commit 366e4e27cea41dfe4f9b903a8c8a30a8deaad1fc (tested head 870e218b66da45a20bc26416eda635da6360a51d).
+- Migration 010 adds B01 composite observation indexes and a liquidation-event provider identity index. It does not alter migration 009 or expand Unit 16 acceptance.
+- Exact-head required PR workflows succeeded; aggregate regression 895 passed / 27 skipped / 1 warning. Optional-live remains SKIPPED / UNVERIFIED.
+- Unit 16 remains ACCEPTED — LIMITED SCOPE for its previously documented deterministic as-of/vintage and release foundation only. Complete macro catalog, provider integration, calendar ingestion and continuity remain outside acceptance.
