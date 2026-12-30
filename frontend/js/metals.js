@@ -12,6 +12,7 @@ const METALS = [
 ];
 
 let timer = null;
+let expiryTimer = null;
 let visibilityHandler = null;
 let activeRequest = false;
 
@@ -31,7 +32,7 @@ function normalizeQuote(quote, metal, maxAgeMs) {
   const age = Date.now() - timestamp;
   if (!Number.isFinite(timestamp) || age < -60_000) throw new Error('invalid_timestamp');
   if (age > maxAgeMs) throw new Error('stale_quote');
-  return { ...quote, price: Number(quote.price), updatedAt: timestamp };
+  return { ...quote, price: Number(quote.price), updatedAt: timestamp, maxAgeMs };
 }
 
 async function fetchApiQuote(metal) {
@@ -74,6 +75,21 @@ async function fetchSnapshot() {
     }
   }
   return { quotes, generatedAt };
+}
+
+function scheduleFreshnessCheck(root, rows) {
+  if (expiryTimer !== null) clearTimeout(expiryTimer);
+  expiryTimer = null;
+  if (!root.isConnected) return;
+  const remaining = rows
+    .filter(row => row.quote)
+    .map(row => row.quote.maxAgeMs - (Date.now() - row.quote.updatedAt));
+  if (!remaining.length) return;
+  const nextExpiry = Math.min(...remaining);
+  expiryTimer = setTimeout(() => {
+    expiryTimer = null;
+    refresh(root);
+  }, Math.max(0, nextExpiry) + 1);
 }
 
 function renderCard(metal, quote, error) {
@@ -129,6 +145,7 @@ async function refresh(root) {
     });
     if (!root.isConnected) return;
     grid.innerHTML = rows.map(row => renderCard(row.metal, row.quote, row.error)).join('');
+    scheduleFreshnessCheck(root, rows);
     const count = rows.filter(row => row.quote).length;
     const snapshotCount = rows.filter(row => row.quote?.delivery === 'snapshot').length;
     if (status) {
@@ -160,7 +177,9 @@ async function refresh(root) {
 
 export function unmountMetals() {
   if (timer !== null) clearInterval(timer);
+  if (expiryTimer !== null) clearTimeout(expiryTimer);
   timer = null;
+  expiryTimer = null;
   if (visibilityHandler) document.removeEventListener('visibilitychange', visibilityHandler);
   visibilityHandler = null;
 }
