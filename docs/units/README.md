@@ -196,3 +196,11 @@ Read the separate evidence dockets:
 - [B01 append-only execution ledger](B01-EXECUTION-LEDGER.md)
 - [B01 implementation status](B01-IMPLEMENTATION-STATUS.md)
 - [ADR-0002 decisions and scope boundary](../adr/ADR-0002-b01-liquidity-derivatives-decisions.md)
+
+
+## B03 specification baseline — Units 15, 16 and 17
+
+- Unit 15: News Intelligence — source provenance, publication/update/receipt times, deduplication, corrections/retractions, rumor classification and terms-aware free-source policy.
+- Unit 16: Macro-Economic Data — official-source registry, unit comparability, append-only vintages/revisions and historical as-of queries.
+- Unit 17: Event Intelligence — source-backed event lifecycle, time uncertainty, corroboration tiers, schedule changes and no unsupported causal/impact probability claims.
+- All three specifications are DRAFT and implementation is NOT STARTED. Exact source coverage and capabilities remain UNTESTED/ADAPTER_REQUIRED until verified. B03 is independent of B02 implementation but still subject to the global Unit 24/25 gates.
