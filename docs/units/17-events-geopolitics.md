@@ -1,0 +1,51 @@
+# Unit 17 — Events, Geopolitics and Impact Context
+
+**Batch:** B03 (paired with Units 15 and 16)  
+**Specification status:** DRAFT — OWNER / TECHNICAL REVIEW REQUIRED  
+**Implementation status:** NOT STARTED — NO ACCEPTANCE  
+**Dependencies:** B03 news and macro provenance contracts; Units 03–06 source quality.  
+**Governance:** FREE-FIRST; BASELINE-MASTER-LOCKED + ADDITIVE ONLY.
+
+## 1. Scope
+
+Represent material events relevant to crypto and broader markets: regulation, elections, policy decisions, conflicts, sanctions, court decisions, ETF decisions, exchange/protocol incidents, network upgrades, listings/delistings and major economic announcements.
+
+The event engine organizes sourced facts and uncertainty. It must not infer a definitive cause of price movement, amplify rumors, provide operational details that could facilitate violence, or turn a speculative narrative into a confirmed event.
+
+## 2. Canonical event record
+
+Each event includes:
+- stable event ID, event family/type and version;
+- concise factual description and affected entities/markets/geographies;
+- occurrence time, announcement/publication time, first-seen time and ingestion/evaluation time, separately represented;
+- source references, primary/official source flag and corroborating independent sources;
+- evidence state: `UNVERIFIED`, `REPORTED`, `CORROBORATED`, `OFFICIAL_CONFIRMED`, `DISPUTED`, `RETRACTED`, `RESOLVED`;
+- confidence rationale as qualitative evidence grade, never an invented percentage;
+- expected/observed time window, status and revision history;
+- related news items and macro releases;
+- impact hypotheses separated from verified facts, with rationale and counter-evidence;
+- data provenance, completeness, freshness and source limitations.
+
+## 3. Rumor and corroboration policy
+
+- A rumor remains `UNVERIFIED` until supported by independent evidence.
+- Multiple syndicated copies of one report count as one source family, not multiple confirmations.
+- Official confirmation must link to the primary institution or responsible entity.
+- Disputed, corrected or withdrawn information remains visible with an append-only status transition.
+- Anonymous social content alone never becomes confirmed fact.
+
+## 4. Impact context
+
+Impact categories may include regulatory, liquidity, operational, macro, security, geopolitical and protocol-specific context. Each hypothesis must identify evidence, affected entities, possible channels and counter-evidence. It must use language such as “potential relevance” rather than asserting causal effect.
+
+No numeric impact score, price direction or probability is enabled until independently validated, calibrated and approved. No alert may imply certainty from a single event.
+
+## 5. Safety, access and integrity
+
+Use public sources within their terms and geographic restrictions; never bypass access controls. Store only permitted content and retain source links/metadata where full text reuse is not licensed. Use UTC-aware times and distinguish event occurrence from publication and ingestion. Preserve corrections and source outages without inventing missing facts.
+
+## 6. Tests and acceptance
+
+Cover rumor vs official confirmation, syndicated duplicates, conflicting sources, retraction, delayed reporting, future/naive timestamps, timezone changes, ambiguous entity match, event rescheduling, false causal attribution, incomplete impact evidence and source outage.
+
+Acceptance requires source traceability, event-state transitions, independent-source deduplication, factual/hypothesis separation, deterministic tests, integration/full regression, exact-head artifacts and explicit owner decision. No geopolitical narrative or impact claim may be presented as established fact without its supporting evidence.
