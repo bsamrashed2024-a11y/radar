@@ -351,3 +351,11 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - A0a Governance Gate run 52628335032 completed SUCCESS on exact specification head e2679c1fa66cf86da33de2247c5fd733526ac89e.
 - Exact-main retrospective regression in that run: 690 passed, 27 skipped (optional live-market checks), 1 warning. D6 guard passed; protected migrations 001–004 and dependency manifests were unchanged.
 - This evidence applies only to the specification PR/head, not the B02 runtime implementation. PR #84 remains unmerged and pending independent review; Units 10 and 13 remain PENDING / NOT ACCEPTED.
+
+
+## 2026-12-30 — B07 draft specifications prepared
+
+- Added draft specifications and separate acceptance dockets for Unit 21 PWA/Localization, Unit 22 Radar AI and Unit 23 Alerts on PR #99.
+- Unit 21 preserves Arabic RTL/English LTR, registered visual identity, truthful offline/cache states and accessibility. Unit 22 is read-only/evidence-linked and prompt-injection resistant with distinct system statuses. Unit 23 requires idempotent alert lifecycle, explicit opt-in and truthful delivery state.
+- B07 implementation remains gated on accepted upstream read contracts. No runtime code, paid AI provider, notification provider, push/background claim or API integration is added.
+- Units 21–23 remain NOT STARTED / NOT ACCEPTED.

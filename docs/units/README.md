@@ -199,3 +199,12 @@ Read the separate evidence dockets:
 - [B01 append-only execution ledger](B01-EXECUTION-LEDGER.md)
 - [B01 implementation status](B01-IMPLEMENTATION-STATUS.md)
 - [ADR-0002 decisions and scope boundary](../adr/ADR-0002-b01-liquidity-derivatives-decisions.md)
+
+
+## B07 specifications — draft, read-contract gated
+
+- [Unit 21 — PWA Interface and Full Localization](21-pwa-localization.md)
+- [Unit 22 — Context-Aware Radar AI](22-radar-ai.md)
+- [Unit 23 — Alerts and Notification Delivery](23-alerts.md)
+
+B07 implementation is gated on accepted module read contracts. Unit 21 shell/localization may be prepared independently, but module integration is gated; Unit 22 tools remain read-only; Unit 23 alerts require accepted signals and verified delivery channels.
