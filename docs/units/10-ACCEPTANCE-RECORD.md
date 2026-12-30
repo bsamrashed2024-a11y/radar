@@ -144,3 +144,17 @@ Provider-neutral, deterministic, read-only Decimal indicator calculations over v
 - All five required workflow families completed SUCCESS on this exact head. Optional-live checks remain UNVERIFIED; point-in-time probes do not establish continuity.
 - The provenance-lineage correction, CMF zero-range policy, multi-position bounded/recursive lineage tests and Ichimoku per-value display-shift contract are now covered by the implementation/specification/test set.
 - Review route remains maintainer self-review, explicitly NOT INDEPENDENT. Unit 10 and Unit 13 remain **PENDING OWNER ACCEPTANCE / NOT ACCEPTED**; PR #87 remains unmerged. No LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
+
+
+## 2026-12-30 — Final post-Ichimoku exact-head verification
+
+- Exact PR #87 head: `42f8cd3f7603eb5df1d5903a3b51008d09dc6723`; base `333b2f38283d0bbccfa892dcca8bd7424a972299`.
+- Follow-up review clarified Ichimoku display alignment: Tenkan/Kijun remain shift 0; Span A/Span B use +26 display periods. Output now exposes per-value shifts while retaining the legacy aggregate shift as informational metadata.
+- Regression assertion covers typed and serialized per-value shifts.
+- B02 Analytics Tests run `52781313471`: Unit 10 **127 passed**; Unit 13 **30 passed**.
+- A0a Governance Gate `52781313579`: SUCCESS; D6 PASS; full PR regression **848 passed / 27 skipped / 1 warning**.
+- A0b HTTP Status Policy `52781313751`: SUCCESS; full regression **848 passed / 27 skipped / 1 warning**.
+- A0c Source Provenance Gate `52781313595`: SUCCESS; full regression **848 passed / 27 skipped / 1 warning**.
+- Unit 04 Connector Tests `52781313692`: SUCCESS, including unit04 and point-in-time connectivity jobs.
+- The 27 optional-live tests remain SKIPPED / UNVERIFIED. Point-in-time connectivity does not prove continuity. No LIVE/SUPPORTED/CONTINUOUS or native 10m venue capability is claimed.
+- Maintainer technical review remains **NOT INDEPENDENT**. Unit 10 remains **PENDING EXPLICIT OWNER ACCEPTANCE / NOT ACCEPTED**. PR #87 remains open and unmerged.
