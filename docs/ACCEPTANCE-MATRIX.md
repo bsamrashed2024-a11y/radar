@@ -128,3 +128,12 @@ For every route, exact-head CI and all applicable technical gates remain mandato
 - A0a Governance Gate run 52628335032: SUCCESS on exact specification head e2679c1fa66cf86da33de2247c5fd733526ac89e.
 - Exact-main retrospective regression: 690 passed, 27 skipped (optional live-market checks), 1 warning; D6 guard passed.
 - Evidence covers documentation-only specification changes, not Unit 10/13 runtime code. PR #84 is ready for independent review and remains unmerged. Units 10/13 remain PENDING / NOT ACCEPTED.
+
+
+## 2026-12-30 — B06 specification baseline
+
+- Units 14, 18 and 19 have draft specifications and separate pending acceptance dockets on PR #94.
+- Unit 14 requires point-in-time datasets, no-look-ahead/survivorship controls, explicit costs and conservative fill assumptions.
+- Unit 18 requires full discoverable-universe coverage with no hidden top-N truncation; ranking is disabled until Unit 19 is accepted.
+- Unit 19 requires evidence-family correlation/deduplication; weights require owner approval; probability requires Unit 14 out-of-sample calibration.
+- All three units remain NOT STARTED / NOT ACCEPTED. Specification work only; no runtime implementation is authorized before dependencies are accepted.

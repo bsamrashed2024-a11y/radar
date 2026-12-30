@@ -199,3 +199,12 @@ Read the separate evidence dockets:
 - [B01 append-only execution ledger](B01-EXECUTION-LEDGER.md)
 - [B01 implementation status](B01-IMPLEMENTATION-STATUS.md)
 - [ADR-0002 decisions and scope boundary](../adr/ADR-0002-b01-liquidity-derivatives-decisions.md)
+
+
+## B06 specifications — draft, implementation blocked
+
+- [Unit 14 — Backtesting and Model Validation](14-backtesting.md)
+- [Unit 18 — Full-Universe Opportunity Scanner](18-opportunity-scanner.md)
+- [Unit 19 — Evidence Scoring, Consensus and Calibration](19-scoring-consensus.md)
+
+These are draft contracts only. B06 implementation remains blocked until the relevant B01–B05 upstream units are accepted. Unit 19 owns evidence-family scoring; Unit 18 consumes it; Unit 14 owns historical simulation and out-of-sample validation.
