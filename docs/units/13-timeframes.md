@@ -2,7 +2,7 @@
 
 **Batch:** B02 (paired with Unit 10 — Technical Indicators)  
 **Specification status:** APPROVED BASELINE — SOURCE CAPABILITIES UNVERIFIED  
-**Implementation status:** NOT STARTED  
+**Implementation status:** IMPLEMENTED — DOMAIN-ONLY; PENDING ACCEPTANCE (NO NATIVE 10m VENUE CLAIM)  
 **Baseline:** `main @ c9975b4ff78c383f2c138d6a7b7f8e8761f562ae`  
 **Governance:** `BASELINE-MASTER-LOCKED + ADDITIVE ONLY` / `FREE-FIRST STUDENT MODE`
 
