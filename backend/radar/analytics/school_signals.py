@@ -459,7 +459,7 @@ def evaluate_indicator_school(
     indicator_points: tuple[object, ...] | list[object],
     candle: object,
     *,
-    input_status: str = "READY",
+    input_status: str = "UNVERIFIED",
 ) -> SchoolSignal:
     """Bind school rules to actual Unit 10 outputs and a canonical Unit 13 candle.
 
