@@ -256,3 +256,11 @@ The implementation remains partial: provider adapters, ingestion scheduling, sou
 - Additional fail-closed refinement: changing a registered feed endpoint, terms URL or source type invalidates its prior access approval and clears reviewer metadata; a fresh review is required. A regression test covers terms-URL change.
 
 - First exact-head CI exposed **8 migration-sequence expectation failures** in Unit 02/B01 tests because those assertions still stopped at migration 010. Migration 011 itself applied in order; updated only expected forward migration lists/ranges in `test_unit_02.py`, `test_b01_contracts.py`, `test_b01_migration_upgrade.py`, and `test_b01_writer.py`. No production B01 behavior or historical migration was changed. A fresh exact-head CI run is required before acceptance.
+
+
+## 2026-12-31 — Unit 16 macro series registry increment
+
+- PR #113 adds additive migration 012: immutable versioned macro series definitions plus append-only access review history.
+- No macro series is implicitly approved or enabled. Only definitions whose latest review is APPROVED are returned by the approved-series reader.
+- Deterministic tests cover definition immutability, latest-review semantics, approval withdrawal, URL validation and scale validation.
+- This does not claim complete provider ingestion, a complete macro catalog, release calendar scheduling, or API/UI integration. Unit 16 remains partial.
