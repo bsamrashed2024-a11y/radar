@@ -310,3 +310,18 @@ The 27 optional-live market checks remain SKIPPED / UNVERIFIED. These runs valid
 - Unit 11 remains specification-only: 50+ genuinely distinct, versioned schools are a target, not an implemented catalogue.
 - Unit 12 remains specification-only: 12+ genuinely distinct, versioned strategies are a target, not implemented strategies.
 - Implementation and acceptance remain blocked until the B04 specification is reviewed and owner-approved. No trade execution or probability claim is authorized.
+
+
+## B06/B07/B08 specification port — draft, dependency gated
+
+- [Unit 14 — Backtesting and Model Validation](14-backtesting.md)
+- [Unit 19 — Evidence Scoring, Consensus and Calibration](19-scoring-consensus.md)
+- [Unit 20 — Meme and New-Listing Intelligence](20-meme-intelligence.md)
+- [Unit 21 — PWA Interface and Full Localization](21-pwa-localization.md)
+- [Unit 22 — Context-Aware Radar AI](22-radar-ai.md)
+- [Unit 23 — Alerts and Notification Delivery](23-alerts.md)
+- [Unit 24 — Testing and Verification System](24-testing.md)
+- [Unit 25 — Security, Privacy and Supply-Chain Controls](25-security.md)
+- [Unit 26 — PWA Packaging, Android Build and Delivery](26-delivery.md)
+
+These are specification baselines only. Runtime work remains gated by upstream accepted contracts, exact-head evidence and owner acceptance. Units 24/25 are continuous quality/security requirements; Unit 26 remains gated on Units 21–25.
