@@ -774,3 +774,18 @@ The 27 optional-live market checks remain SKIPPED / UNVERIFIED. All listed requi
 - Measured regression result: 905 passed, 27 skipped, 1 warning, 1 failed. The live connectivity probe passed point-in-time only. B01 Unit 07/08 evidence passed.
 - Corrected validation to report URL errors separately from scale errors; fix commit: `d1f9a58f518bdb4de07add16eaf80b90960fb3a7`.
 - Fresh exact-head reruns are required. No Unit 16 acceptance expansion or closure is claimed.
+
+## 2026-12-31 — PR #115 exact-head CI after validation correction
+
+Tested exact head: `1b23ce1df3829774d6971e10dc2f590fe4348915`.
+
+| Gate | Run | Result | Evidence |
+|---|---:|---|---|
+| A0a Governance | 52901194364 | SUCCESS | D6 PASS; exact-main baseline 901 passed / 27 skipped / 1 warning; candidate 906 passed / 27 skipped / 1 warning. |
+| A0b HTTP Status | 52901194332 | SUCCESS | 906 passed / 27 skipped / 1 warning. |
+| A0c Source Provenance | 52901194317 | SUCCESS | 906 passed / 27 skipped / 1 warning. |
+| Unit 04 | 52901194398 | SUCCESS | Full backend regression passed; point-in-time connectivity probe passed, not continuity. |
+| Unit 06 | 52901194333 | SUCCESS | Component, frontend, integration, package and full-regression jobs passed; optional-live job SKIPPED. |
+| B01 Unit 07/08 evidence | 52901194409 | SUCCESS | Unit 07 and Unit 08 evidence jobs both passed. |
+
+The earlier failing candidate and correction remain recorded above. The 27 optional-live market checks remain SKIPPED / UNVERIFIED. This evidence validates the PR #115 candidate only; it does not close Unit 16 or establish complete macro-provider ingestion, scheduling, API/UI integration, or owner acceptance.

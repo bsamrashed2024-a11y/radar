@@ -71,3 +71,12 @@ This entry supersedes the earlier exact-head reference to `683e3be0639bd25db9f4b
 - Additional verification coverage: schema version expectations now include migrations 011 and 012; Unit 02 and Unit 06 table-count assertions were updated from 74 to 76, and the B03 table inventory includes both macro registry tables. Added an explicit migration-012 idempotence test.
 
 - Fail-closed version selection refinement: the approved-series reader now returns only the latest registered definition version when that version's latest review is APPROVED; it never falls back to an older approved version if a newer version is unreviewed/rejected. Added regression coverage.
+
+## 2026-12-31 — Exact-head verification for the registry increment
+
+- Tested candidate: `1b23ce1df3829774d6971e10dc2f590fe4348915`.
+- Required workflows A0a, A0b, A0c, Unit 04, Unit 06 and B01 all completed SUCCESS.
+- A0a D6 guard passed; exact-main baseline 901 passed / 27 skipped / 1 warning; candidate 906 passed / 27 skipped / 1 warning. A0b and A0c each reported 906 passed / 27 skipped / 1 warning.
+- Unit 04 full backend regression and point-in-time connectivity passed. Unit 06 component, frontend, integration, package and full-regression jobs passed. B01 Unit 07/08 evidence jobs passed.
+- 27 optional-live market checks remain SKIPPED / UNVERIFIED. Connectivity is not continuity.
+- This is verification of the implementation increment only. Unit 16 remains partial and is not accepted/closed by this evidence; provider ingestion, full catalog, scheduling, API/UI integration and owner acceptance remain open.
