@@ -337,3 +337,9 @@ The following original baseline line is retained verbatim for additive-only audi
 ### Current Unit 11 implementation clarification — 2026-12-31
 
 PR #118 has since added a 51-ID deterministic rule registry. Three of the 33 additional rules are now connected to existing Unit 10 outputs (SMA alignment, Bollinger bandwidth and relative volume); thirty remain adapter-required. The full unit remains NOT ACCEPTED, and the historical baseline wording above is preserved verbatim.
+
+### Unit 11 — DEMA/TEMA bridge increment (2026-12-31)
+
+- Unit 10 adds Decimal DEMA/TEMA with explicit recursive warm-up, full-segment lineage and gap/open-candle reset semantics.
+- Unit 11 connects `trend.dema_alignment` and `trend.tema_alignment` to real Unit 10 period-9/period-21 outputs.
+- Current documented bridge coverage: 23/51 rule IDs; 28 expansion rules remain adapter-required. This is a limited increment, not Unit 11 acceptance.
