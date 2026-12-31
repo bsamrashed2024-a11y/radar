@@ -216,3 +216,9 @@ Read the separate evidence dockets:
 
 
 - Final B02 acceptance docket creation recorded on branch head `c444bf4ad99231ad7f887c543518a97b2d55a440`. Per-unit records explicitly remain NOT ACCEPTED pending independent review and a fresh CI run on the final head.
+
+
+## 2026-12-30 — B06 Unit 14 draft specification entry
+
+- [Unit 14 — Backtesting and Model Validation](14-backtesting.md): point-in-time datasets, conservative fills/costs, chronological/walk-forward validation, leakage and survivorship controls.
+- Draft only. Implementation remains blocked until all upstream B06 dependencies are accepted; no performance or probability claim is authorized.
