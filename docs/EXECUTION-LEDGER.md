@@ -766,3 +766,11 @@ The 27 optional-live market checks remain SKIPPED / UNVERIFIED. All listed requi
 - Additional verification coverage: schema version expectations now include migrations 011 and 012; Unit 02 and Unit 06 table-count assertions were updated from 74 to 76, and the B03 table inventory includes both macro registry tables. Added an explicit migration-012 idempotence test.
 
 - Fail-closed version selection refinement: the approved-series reader now returns only the latest registered definition version when that version's latest review is APPROVED; it never falls back to an older approved version if a newer version is unreviewed/rejected. Added regression coverage.
+
+## 2026-12-31 — PR #115 first exact-head CI failure and correction
+
+- Initial mainline-port candidate: `23c1a1b7bab7759a5a5e2efed11802cb4a9c6c4f`.
+- A0b and Unit 04 failed on the same single regression assertion in `test_macro_series_definition_versions_are_immutable_and_validate_scale`: invalid URL input was correctly rejected, but URL and decimal-scale validation shared an exception wrapper, producing the wrong error identifier.
+- Measured regression result: 905 passed, 27 skipped, 1 warning, 1 failed. The live connectivity probe passed point-in-time only. B01 Unit 07/08 evidence passed.
+- Corrected validation to report URL errors separately from scale errors; fix commit: `d1f9a58f518bdb4de07add16eaf80b90960fb3a7`.
+- Fresh exact-head reruns are required. No Unit 16 acceptance expansion or closure is claimed.
