@@ -806,3 +806,8 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - First Unit 07/08 evidence run `52902709464` exposed two stale migration-sequence expectations: `test_b01_contracts.py::test_migration_008_preserves_legacy_funding_kind_as_unclassified` and `test_b01_migration_upgrade.py::test_migration_007_preserves_legacy_rows_and_primary_keys` still stopped at migration 012.
 - Unit 07: 2 failed / 165 passed; Unit 08: 2 failed / 155 passed. Both failures were test expectations only; migration 013 applied in order and the expected result includes version 13.
 - Corrected the remaining sequence assertions to include migration 013. No production migration or legacy schema was modified. Fresh exact-head CI is required.
+
+## 2026-12-31 — PR #116 pre-rerun migration expectation audit
+
+- A follow-up scan of Unit 02 found two additional migration-version assertions still ending at 12 (`test_unit_02.py`, legacy schema migration sequence and final schema version list). Updated both to include migration 013 before the next CI attempt.
+- This is a test-expectation-only correction; no migration implementation or prior migration was changed. Fresh exact-head CI remains required.
