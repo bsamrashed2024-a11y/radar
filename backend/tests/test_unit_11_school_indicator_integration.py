@@ -133,3 +133,19 @@ def test_donchian_school_uses_prior_channel_and_current_closed_candle():
     assert result.status == "READY"
     assert result.school_id == "trend.donchian_position"
     assert result.observed_values
+
+@pytest.mark.parametrize(("school_id", "indicator_id"), [
+    ("trend.dema_alignment", "dema"),
+    ("trend.tema_alignment", "tema"),
+])
+def test_dema_tema_schools_consume_real_unit10_fast_and_slow_outputs(school_id, indicator_id):
+    candles = candle_series(90)
+    points = [
+        calculate_indicator(indicator_id, candles, {"period": 9})[-1],
+        calculate_indicator(indicator_id, candles, {"period": 21})[-1],
+    ]
+    result = evaluate_indicator_school(school_id, points, candles[-1])
+    assert result.status == "READY"
+    assert result.school_id == school_id
+    assert result.observed_values
+
