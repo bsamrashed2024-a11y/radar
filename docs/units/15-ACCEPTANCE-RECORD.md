@@ -56,3 +56,48 @@ This entry supersedes the earlier exact-head reference to `683e3be0639bd25db9f4b
 - Migration 010 adds B01 composite observation indexes and a liquidation-event provider identity index. It does not alter migration 009 or expand Unit 15 acceptance.
 - Exact-head required PR workflows succeeded; aggregate regression 895 passed / 27 skipped / 1 warning. Optional-live remains SKIPPED / UNVERIFIED.
 - Unit 15 remains ACCEPTED — LIMITED SCOPE for its previously documented deterministic domain/storage foundation only. Provider scheduling, full live ingestion, source terms, complete entity relevance, API/UI integration and continuity remain outside acceptance.
+
+
+## 2026-12-31 — Additive source-access governance and batch-ingestion increment
+
+- Added migration `011_b03_source_access_governance.sql` with explicit `UNREVIEWED/PENDING/APPROVED/REJECTED` source access state and review metadata. Existing source rows default to UNREVIEWED; no existing source is silently approved.
+- Registered RSS/Atom fetching now requires a terms URL and explicit APPROVED access review. Successful individual fetches are labelled LIVE at the observation level only; no continuous coverage is inferred.
+- Added a source-isolated, bounded RSS/Atom batch ingestion service that persists normalized items idempotently and reports per-source failures without stopping unrelated sources.
+- Added deterministic tests for review gating, missing terms/reviewer, point-in-time LIVE labelling, idempotent batch ingestion and explicit NOT_PROVEN continuity.
+- This is an implementation increment, not unit closure. Exact-head CI, API/scheduler integration, broader GDELT/official-source adapters, source-family/entity resolution, publisher-specific retention/attribution verification and independent review remain open. No source has been approved by this code change; approval requires an explicit recorded review per source.
+
+- Additional fail-closed refinement: changing a registered feed endpoint, terms URL or source type invalidates its prior access approval and clears reviewer metadata; a fresh review is required. A regression test covers terms-URL change.
+
+- First exact-head CI exposed **8 migration-sequence expectation failures** in Unit 02/B01 tests because those assertions still stopped at migration 010. Migration 011 itself applied in order; updated only expected forward migration lists/ranges in `test_unit_02.py`, `test_b01_contracts.py`, `test_b01_migration_upgrade.py`, and `test_b01_writer.py`. No production B01 behavior or historical migration was changed. A fresh exact-head CI run is required before acceptance.
+
+
+## 2026-12-31 — Exact-head CI evidence for PR #112
+
+Tested candidate SHA: `b1ee9088efcfe0415400803eb24a6e82d4c5d8bd`.
+
+| Gate | Run | Result | Evidence |
+|---|---:|---|---|
+| A0a Governance | 52897695979 | SUCCESS | D6 PASS; exact-main baseline 897 passed / 27 skipped / 1 warning; candidate 901 passed / 27 skipped / 1 warning. Artifacts: main 18302630742; candidate 18302461149. |
+| A0b HTTP Status | 52897695963 | SUCCESS | 901 passed / 27 skipped / 1 warning. Artifact 18302596786. |
+| A0c Source Provenance | 52897695991 | SUCCESS | SUCCESS on exact candidate SHA. |
+| Unit 04 | 52897695926 | SUCCESS | Backend suite and point-in-time connectivity job passed; artifact 18301804448. Connectivity is not continuity. |
+| Unit 06 | 52897695945 | SUCCESS | Component, frontend, integration, package and full regression passed; full regression 901 passed / 27 skipped / 1 warning. Artifact 18302536067. |
+| B01 Unit 07/08 evidence | 52897695960 | SUCCESS | Unit 07: 167 passed (artifact 18301658546); Unit 08: 157 passed (artifact 18302591017). |
+
+The 27 optional-live market checks remain SKIPPED / UNVERIFIED. These runs validate the current PR #112 candidate and its additive migration 011 integration; they do not establish continuous LIVE data, complete Unit 15 coverage, independent review, or full Unit 15 acceptance. Unit 15 remains partial.
+
+
+## 2026-12-31 — Final exact-head CI rerun after evidence-log synchronization
+
+Tested documentation/runtime candidate SHA: `7d07847437496bfaf7e1bfd6d4f82ad9ed4f9cf0`.
+
+| Gate | Run | Conclusion | Measured result / artifact |
+|---|---:|---|---|
+| A0a Governance | 52898191581 | SUCCESS | D6 PASS; baseline 897 passed / 27 skipped / 1 warning; candidate 901 passed / 27 skipped / 1 warning. Artifacts 18301869380 and 18302825545. |
+| A0b HTTP Status | 52898191571 | SUCCESS | 901 passed / 27 skipped / 1 warning; artifact 18302442425. |
+| A0c Source Provenance | 52898191591 | SUCCESS | 901 passed / 27 skipped / 1 warning; artifact 18301864065. |
+| Unit 04 | 52898191579 | SUCCESS | Full backend suite passed; point-in-time live connectivity probe passed (artifact 18302965431). No continuity claim. |
+| Unit 06 | 52898191583 | SUCCESS | Component 140 passed; integration 27 skipped; package 140 passed / 27 skipped / 1 warning; full regression 901 passed / 27 skipped / 1 warning (artifact 18302552452). Optional-live job SKIPPED. |
+| B01 | 52898191587 | SUCCESS | Unit 07 167 passed (artifact 18302244120); Unit 08 157 passed (artifact 18301329232). |
+
+The 27 optional-live market checks remain SKIPPED / UNVERIFIED. All listed required workflows completed SUCCESS on this exact SHA. This is evidence for PR #112's current incremental implementation and regression compatibility only; Unit 15 remains partial and not fully accepted/closed.

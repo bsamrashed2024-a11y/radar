@@ -275,3 +275,6 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 - Required exact-head PR workflow families A0a/A0b/A0c/Unit 04/Unit 06/B01 Acceptance Evidence succeeded; aggregate regression 895 passed / 27 skipped / 1 warning.
 - Optional-live remains SKIPPED / UNVERIFIED. This database migration does not establish live ingestion, continuity or provider coverage.
 - Units 15–17 remain ACCEPTED — LIMITED SCOPE only as recorded above; no scope expansion is implied by migration 010.
+
+
+> 2026-12-31 implementation note: Unit 15 has an additional source-access governance and bounded RSS batch-ingestion increment in PR #112. Its earlier limited-scope acceptance remains limited; this increment is pending exact-head CI and does not constitute full Unit 15 closure.

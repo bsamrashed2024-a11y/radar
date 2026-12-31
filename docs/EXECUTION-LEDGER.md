@@ -694,3 +694,60 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Units 15–17 retain their previously owner-approved ACCEPTED — LIMITED SCOPE boundary for deterministic domain/storage foundations and migration 009; PR #107 does not expand that acceptance to full provider ingestion, API/UI integration or continuity.
 - Main-branch governance workflows were not automatically dispatched by this squash merge in the observed push event; a Pages deployment run was waiting. Do not treat PR-head checks as a separately executed exact-main revalidation.
 - Main branch protection remains a manual owner action; do not claim it is enabled.
+
+
+## 2026-12-31 — PR #112: B03 source access governance and RSS batch ingestion
+
+- Branch: `feat/b03-source-access-governance`; base: verified `main @ b14783c855defdca7523abe235d64a1379529a8f`.
+- Added migration 011 with explicit source access review fields; default state is UNREVIEWED and existing rows are not auto-approved.
+- Updated registered RSS/Atom fetch path to require terms URL + APPROVED review; a successful response is marked LIVE only for that point-in-time observation.
+- Added bounded per-source RSS/Atom batch ingestion and idempotent persistence, with continuity explicitly NOT_PROVEN and source-level failures isolated.
+- Added tests for access gating, approval prerequisites and repeated ingestion idempotence.
+- CI and independent review are pending at this ledger entry; no acceptance expansion or unit closure is claimed.
+
+- Additional fail-closed refinement: changing a registered feed endpoint, terms URL or source type invalidates its prior access approval and clears reviewer metadata; a fresh review is required. A regression test covers terms-URL change.
+
+- First exact-head CI exposed **8 migration-sequence expectation failures** in Unit 02/B01 tests because those assertions still stopped at migration 010. Migration 011 itself applied in order; updated only expected forward migration lists/ranges in `test_unit_02.py`, `test_b01_contracts.py`, `test_b01_migration_upgrade.py`, and `test_b01_writer.py`. No production B01 behavior or historical migration was changed. A fresh exact-head CI run is required before acceptance.
+
+
+## 2026-12-31 — PR #112 CI failure analysis and exact-head rerun
+
+- First candidate head: `4b4b3409e8d37153083536b0622f62e980941a9d`.
+- Unit 04 run `52897363838` failed because eight migration-order assertions in existing Unit 02/B01 tests still expected the sequence to end at 010. The run uploaded artifact `18302307664`.
+- A0b run `52897363831` failed with **893 passed / 27 skipped / 8 failed**; all eight failures were the same stale migration-sequence expectations. Artifact `18301904727`.
+- The test assertions were updated to include additive migration 011; no production B01 implementation or historical migration was modified.
+- Corrected candidate head: `756d9a6c8bd8ac22de39bfb3f37d999613106d38`.
+- Exact-head reruns started: A0a `52897650240`, Unit 04 `52897650224`, A0c `52897650221`, B01 Acceptance Evidence `52897650239`, A0b `52897650346`, Unit 06 `52897650219`.
+- At ledger update time these reruns were queued/in progress; no pass is claimed. Wait for all required conclusions and inspect reports before advancing.
+
+
+## 2026-12-31 — Exact-head CI evidence for PR #112
+
+Tested candidate SHA: `b1ee9088efcfe0415400803eb24a6e82d4c5d8bd`.
+
+| Gate | Run | Result | Evidence |
+|---|---:|---|---|
+| A0a Governance | 52897695979 | SUCCESS | D6 PASS; exact-main baseline 897 passed / 27 skipped / 1 warning; candidate 901 passed / 27 skipped / 1 warning. Artifacts: main 18302630742; candidate 18302461149. |
+| A0b HTTP Status | 52897695963 | SUCCESS | 901 passed / 27 skipped / 1 warning. Artifact 18302596786. |
+| A0c Source Provenance | 52897695991 | SUCCESS | SUCCESS on exact candidate SHA. |
+| Unit 04 | 52897695926 | SUCCESS | Backend suite and point-in-time connectivity job passed; artifact 18301804448. Connectivity is not continuity. |
+| Unit 06 | 52897695945 | SUCCESS | Component, frontend, integration, package and full regression passed; full regression 901 passed / 27 skipped / 1 warning. Artifact 18302536067. |
+| B01 Unit 07/08 evidence | 52897695960 | SUCCESS | Unit 07: 167 passed (artifact 18301658546); Unit 08: 157 passed (artifact 18302591017). |
+
+The 27 optional-live market checks remain SKIPPED / UNVERIFIED. These runs validate the current PR #112 candidate and its additive migration 011 integration; they do not establish continuous LIVE data, complete Unit 15 coverage, independent review, or full Unit 15 acceptance. Unit 15 remains partial.
+
+
+## 2026-12-31 — Final exact-head CI rerun after evidence-log synchronization
+
+Tested documentation/runtime candidate SHA: `7d07847437496bfaf7e1bfd6d4f82ad9ed4f9cf0`.
+
+| Gate | Run | Conclusion | Measured result / artifact |
+|---|---:|---|---|
+| A0a Governance | 52898191581 | SUCCESS | D6 PASS; baseline 897 passed / 27 skipped / 1 warning; candidate 901 passed / 27 skipped / 1 warning. Artifacts 18301869380 and 18302825545. |
+| A0b HTTP Status | 52898191571 | SUCCESS | 901 passed / 27 skipped / 1 warning; artifact 18302442425. |
+| A0c Source Provenance | 52898191591 | SUCCESS | 901 passed / 27 skipped / 1 warning; artifact 18301864065. |
+| Unit 04 | 52898191579 | SUCCESS | Full backend suite passed; point-in-time live connectivity probe passed (artifact 18302965431). No continuity claim. |
+| Unit 06 | 52898191583 | SUCCESS | Component 140 passed; integration 27 skipped; package 140 passed / 27 skipped / 1 warning; full regression 901 passed / 27 skipped / 1 warning (artifact 18302552452). Optional-live job SKIPPED. |
+| B01 | 52898191587 | SUCCESS | Unit 07 167 passed (artifact 18302244120); Unit 08 157 passed (artifact 18301329232). |
+
+The 27 optional-live market checks remain SKIPPED / UNVERIFIED. All listed required workflows completed SUCCESS on this exact SHA. This is evidence for PR #112's current incremental implementation and regression compatibility only; Unit 15 remains partial and not fully accepted/closed.

@@ -124,6 +124,14 @@ def register_news_source(conn, *, source_id: str, display_name: str, source_type
     if not isinstance(source_family, str) or not source_family.strip():
         raise ValueError("news_source_family_required")
     stamp = utc_iso(parse_utc(created_at, field="created_at"))
+    existing = conn.execute(
+        "SELECT base_url,terms_url,source_type FROM news_sources WHERE source_id=?", (source_id,)
+    ).fetchone()
+    review_reset = existing is not None and (
+        existing["base_url"] != canonical_base
+        or existing["terms_url"] != terms_url
+        or existing["source_type"] != source_type
+    )
     conn.execute(
         """INSERT INTO news_sources
            (source_id,display_name,source_type,source_tier,source_family,base_url,terms_url,
@@ -133,9 +141,14 @@ def register_news_source(conn, *, source_id: str, display_name: str, source_type
              display_name=excluded.display_name,source_type=excluded.source_type,
              source_tier=excluded.source_tier,source_family=excluded.source_family,base_url=excluded.base_url,
              terms_url=excluded.terms_url,may_store_full_text=excluded.may_store_full_text,
-             enabled=excluded.enabled,updated_at=excluded.updated_at""",
+             enabled=excluded.enabled,updated_at=excluded.updated_at,
+             access_review_state=CASE WHEN ? THEN 'UNREVIEWED' ELSE news_sources.access_review_state END,
+             access_reviewed_at=CASE WHEN ? THEN NULL ELSE news_sources.access_reviewed_at END,
+             access_reviewer=CASE WHEN ? THEN NULL ELSE news_sources.access_reviewer END,
+             access_notes=CASE WHEN ? THEN NULL ELSE news_sources.access_notes END""",
         (source_id, display_name, source_type, source_tier, source_family.strip(), canonical_base, terms_url,
-         int(may_store_full_text), int(enabled), stamp, stamp),
+         int(may_store_full_text), int(enabled), stamp, stamp,
+         int(review_reset), int(review_reset), int(review_reset), int(review_reset)),
     )
 
 
@@ -375,7 +388,7 @@ class RSSFeedClient:
     def fetch_registered_items(self, conn, *, source_id: str, received_at: str | datetime,
                                may_store_summary: bool = False) -> tuple[list[dict], dict]:
         row = conn.execute(
-            "SELECT base_url,source_tier,source_type,enabled FROM news_sources WHERE source_id=?",
+            "SELECT base_url,source_tier,source_type,enabled,terms_url,access_review_state FROM news_sources WHERE source_id=?",
             (source_id,),
         ).fetchone()
         if row is None:
@@ -384,5 +397,82 @@ class RSSFeedClient:
             raise FeedFetchError("news_source_disabled")
         if row["source_type"] not in {"RSS", "ATOM"}:
             raise FeedFetchError("news_source_type_not_rss_atom")
+        if not row["terms_url"] or row["access_review_state"] != "APPROVED":
+            raise FeedFetchError("news_source_access_review_required")
         return self.fetch_items(row["base_url"], source_id=source_id, received_at=received_at,
-            source_tier=row["source_tier"], may_store_summary=may_store_summary)
+            source_tier=row["source_tier"], may_store_summary=may_store_summary,
+            origin="LIVE", data_state="LIVE")
+
+
+def review_news_source_access(conn, *, source_id: str, decision: str,
+                              reviewed_at: str, reviewer: str, notes: str | None = None) -> None:
+    """Record an explicit source-terms/access decision; approval requires a terms URL."""
+    if decision not in {"APPROVED", "REJECTED", "PENDING"}:
+        raise ValueError("news_source_access_decision_invalid")
+    if not isinstance(reviewer, str) or not reviewer.strip():
+        raise ValueError("news_source_access_reviewer_required")
+    stamp = utc_iso(parse_utc(reviewed_at, field="access_reviewed_at"))
+    row = conn.execute(
+        "SELECT terms_url FROM news_sources WHERE source_id=?", (source_id,)
+    ).fetchone()
+    if row is None:
+        raise ValueError("news_source_not_registered")
+    if decision == "APPROVED" and not row["terms_url"]:
+        raise ValueError("news_source_terms_url_required")
+    conn.execute(
+        """UPDATE news_sources SET access_review_state=?,access_reviewed_at=?,
+           access_reviewer=?,access_notes=?,updated_at=? WHERE source_id=?""",
+        (decision, stamp, reviewer.strip(), notes, stamp, source_id),
+    )
+
+
+def ingest_approved_rss_sources(conn, *, received_at: str | datetime,
+                                fetcher: RSSFeedClient | None = None,
+                                may_store_summary: bool = False) -> dict:
+    """Run one bounded, source-isolated RSS/Atom batch; this is not a scheduler or continuity claim."""
+    stamp = utc_iso(parse_utc(received_at, field="received_at"))
+    owns_fetcher = fetcher is None
+    active_fetcher = fetcher or RSSFeedClient()
+    results = []
+    try:
+        sources = conn.execute(
+            """SELECT source_id FROM news_sources
+               WHERE enabled=1 AND source_type IN ('RSS','ATOM')
+                 AND terms_url IS NOT NULL AND access_review_state='APPROVED'
+               ORDER BY source_id"""
+        ).fetchall()
+        for source in sources:
+            source_id = source["source_id"]
+            try:
+                items, metadata = active_fetcher.fetch_registered_items(
+                    conn, source_id=source_id, received_at=stamp,
+                    may_store_summary=may_store_summary,
+                )
+                outcomes = [persist_news_item(conn, item) for item in items]
+                results.append({
+                    "source_id": source_id, "state": "SUCCESS",
+                    "items_received": len(items),
+                    "items_inserted": outcomes.count("INSERTED"),
+                    "items_revised": outcomes.count("REVISED"),
+                    "items_unchanged": outcomes.count("UNCHANGED"),
+                    "transport": "HTTP",
+                    "continuity": "NOT_PROVEN",
+                    "metadata": metadata,
+                })
+            except FeedFetchError as exc:
+                results.append({"source_id": source_id, "state": "FAILED",
+                                "reason": str(exc), "continuity": "NOT_PROVEN"})
+            except (ValueError, TypeError) as exc:
+                results.append({"source_id": source_id, "state": "REJECTED",
+                                "reason": str(exc), "continuity": "NOT_PROVEN"})
+        return {
+            "batch_state": "COMPLETED_WITH_ERRORS" if any(x["state"] != "SUCCESS" for x in results) else "COMPLETED",
+            "sources_considered": len(results),
+            "sources_succeeded": sum(x["state"] == "SUCCESS" for x in results),
+            "sources_failed": sum(x["state"] != "SUCCESS" for x in results),
+            "continuity": "NOT_PROVEN",
+            "results": results,
+        }
+    finally:
+        if owns_fetcher:
+            active_fetcher.close()
