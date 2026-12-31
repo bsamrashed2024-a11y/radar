@@ -843,3 +843,13 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Unit 10 and Unit 13 deterministic workflows: SUCCESS. Unit 04, Unit 06 and live-connectivity workflow families: SUCCESS at workflow level; the 27 optional live market checks remain SKIPPED / UNVERIFIED and do not prove continuous connectivity or LIVE data.
 - All seven reported check runs for this exact candidate completed SUCCESS. No new dependency, migration, API or UI was introduced.
 - Unit 11 remains PARTIAL / NOT ACCEPTED: the 50+ distinct-school catalogue, school-specific evaluators, contradiction handling at analysis level, explainability integration, broader API/UI/AI/alerts integration, independent review and owner acceptance remain outstanding. Unit 12 is not implemented by this PR.
+
+
+## 2026-12-31 — PR #118 additive contract hardening
+
+- Hardened Unit 11 school-definition validation for string identities, tuple-based indicator/timeframe declarations, positive integer freshness limits, and boolean closed-candle policy.
+- Hardened evaluator input validation for definition, collection, evidence item, evidence identity and boolean flags.
+- Added global duplicate evidence-ID detection, including reuse across different indicator IDs; duplicate IDs fail as CONFLICTED.
+- Added four deterministic negative tests covering duplicate cross-indicator evidence IDs, malformed collections/items, invalid identity/flags, and invalid definition types.
+- This remains evidence-eligibility validation only. It does not implement school-specific analytical rules, the 50+ school catalogue, strategies, scores, forecasts, probabilities, alerts or trade execution.
+- New code commits: `f4c9a55afa1286d51a90a13b41ee77c6ffa50d93` and `00b33705fbf02ecfbd225d31bb1cbfe60aa65d6d`. Exact-head CI has not yet been established for the resulting branch head.
