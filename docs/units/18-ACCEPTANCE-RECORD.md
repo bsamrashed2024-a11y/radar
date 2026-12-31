@@ -49,3 +49,10 @@ No ranking weights, probability, buy/sell instruction, paid source or live cover
 - A0a Governance Gate run `52954906768`: SUCCESS; governance-and-regression job and all reported steps SUCCESS.
 - This is governance/regression evidence for the documentation-only specification and readiness record. It is not runtime scanner evidence, does not accept any dependency and does not change the readiness decision.
 - Unit 18 remains NOT STARTED / NOT ACCEPTED; implementation gate remains CLOSED. PR #119 remains draft and unmerged.
+
+
+## 2026-12-31 — Unit 09 dependency reconciliation
+
+- Unit 09 now has a separate documentation-only draft PR #120, based on main, defining public on-chain observations, provenance-backed labels, exchange-flow coverage, reorg/finality and historical as-of contracts.
+- PR #120 is not merged and Unit 09 is not accepted or implemented. The scanner must therefore treat all Unit 09-derived features as ADAPTER_REQUIRED/unavailable and must not silently rank, exclude or zero-fill candidates based on them.
+- This update is documentation-only. It does not change Unit 18 runtime readiness: NOT STARTED / NOT ACCEPTED; implementation gate CLOSED.

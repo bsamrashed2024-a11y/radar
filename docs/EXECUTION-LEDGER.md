@@ -856,3 +856,12 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - A0a Governance Gate run `52954906768`: workflow SUCCESS; job `governance-and-regression` SUCCESS. All 29 reported job steps completed successfully, including exact-base resolution, D6 guard, isolated positive/negative fixtures, governance ledger/map/exception validation, exact-main retrospective regression, candidate deterministic regression, artifact uploads and final repository-integrity evidence.
 - This verifies the documentation-only Unit 18 specification/readiness candidate. It is not scanner runtime evidence and does not satisfy upstream acceptance, Unit 19 scoring, Unit 14 validation or owner acceptance.
 - PR #119 remains DRAFT / OPEN / UNMERGED. Unit 18 remains NOT STARTED / NOT ACCEPTED; implementation readiness remains CLOSED.
+
+
+## 2026-12-31 — Unit 18 dependency aligned with Unit 09 specification
+
+- Updated Unit 18 scanner specification and acceptance record to reference Unit 09 public on-chain/whale evidence contract (draft PR #120).
+- Added fail-closed consumer rules: no assumed wallet identity, no exchange-flow classification without accepted label coverage, no transfer-to-buy/sell inference, and no silent candidate ranking/exclusion when Unit 09 is unavailable.
+- Synchronized Unit 18 master index and acceptance matrix. No runtime code or migration changed.
+- Unit 09 remains draft/specification-only; Unit 18 remains NOT STARTED / NOT ACCEPTED and implementation gate CLOSED.
+- New exact PR #119 head requires its own governance/regression verification; prior SHA evidence does not transfer.

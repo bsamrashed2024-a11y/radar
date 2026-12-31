@@ -324,3 +324,10 @@ The 27 optional-live market checks remain SKIPPED / UNVERIFIED. These runs valid
 
 - PR #119 final documentation head `d6644e21a52855d2be1a981be7fb1220a970af44` passed A0a Governance Gate run `52954906768` (workflow and governance-and-regression job SUCCESS).
 - Unit 18 remains specification/readiness only: NOT STARTED / NOT ACCEPTED, implementation gate CLOSED pending accepted dependencies and Unit 19.
+
+
+## 2026-12-31 — Unit 18 dependency cross-reference to Unit 09
+
+- Unit 18 scanner specification and acceptance record now explicitly reference the new Unit 09 public on-chain/whale evidence contract (draft PR #120).
+- Unit 09 is unmerged and not accepted; scanner on-chain enrichment remains ADAPTER_REQUIRED and cannot silently affect eligibility/ranking.
+- Unit 18 remains NOT STARTED / NOT ACCEPTED with implementation gate CLOSED.

@@ -310,3 +310,10 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 - Exact PR #119 head `d6644e21a52855d2be1a981be7fb1220a970af44`: A0a Governance Gate run `52954906768` SUCCESS; governance-and-regression job and all reported steps SUCCESS.
 - Scope: governance validation and deterministic regression for the documentation-only specification/readiness branch. No runtime scanner tests or upstream acceptance are implied.
 - Unit 18 remains NOT STARTED / NOT ACCEPTED; readiness CLOSED pending dependencies and Unit 19. PR #119 remains draft/unmerged.
+
+
+## 2026-12-31 — Unit 18 / Unit 09 dependency alignment
+
+- Unit 18 may consume Unit 09 public on-chain evidence only after Unit 09 source/adapter, provenance, reorg/finality and historical as-of gates are accepted.
+- Unit 09 PR #120 is documentation-only, draft and unmerged. Until acceptance, Unit 18 on-chain fields remain ADAPTER_REQUIRED/unavailable; no ranking or eligibility inference may be based on them.
+- Unit 18 remains NOT STARTED / NOT ACCEPTED; this documentation alignment does not open its implementation gate.

@@ -106,3 +106,10 @@ Unit 18 is read-only. It does not place orders, generate buy/sell instructions, 
 ### Implementation gate — current repository assessment
 
 The implementation gate remains CLOSED. Current-main upstream foundations are accepted only within limited scopes; Units 09, 11 and 12 remain pending, Unit 14 is not started, Unit 15 remains partial, Units 16 and 17 have limited-scope acceptance, and Unit 19 is not accepted. Consequently the full set of inputs and the mandatory scoring contract are not available. This document may be refined, but runtime scanner code, ranking, or claims of candidate eligibility must not be introduced until the dependency docket is satisfied and recorded.
+
+
+## Unit 09 on-chain enrichment dependency — 2026-12-31
+
+Unit 09 is a separate, draft specification PR (#120), not an accepted runtime dependency. The scanner may expose public on-chain context only when a future Unit 09 adapter provides verified chain/network identity, block and transaction provenance, confirmation/finality, as-of timestamps, coverage, source/adapter version and reorg state. Wallet labels must carry provenance and historical revision; unlabelled transfers cannot be classified as exchange flows. Large transfers must not be interpreted as buying, selling, accumulation or distribution by default.
+
+Until Unit 09 is implemented and accepted, on-chain enrichment is `ADAPTER_REQUIRED` / unavailable. It must not silently affect eligibility, ranking or candidate exclusion. The full-universe scanner may still report the candidate with explicit missing-evidence state where other mandatory eligibility gates permit; no zero-fill or fabricated neutral score is allowed. Unit 18 remains blocked by its wider dependency docket and Unit 19 scoring contract.
