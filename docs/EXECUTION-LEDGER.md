@@ -704,3 +704,5 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Added bounded per-source RSS/Atom batch ingestion and idempotent persistence, with continuity explicitly NOT_PROVEN and source-level failures isolated.
 - Added tests for access gating, approval prerequisites and repeated ingestion idempotence.
 - CI and independent review are pending at this ledger entry; no acceptance expansion or unit closure is claimed.
+
+- Additional fail-closed refinement: changing a registered feed endpoint, terms URL or source type invalidates its prior access approval and clears reviewer metadata; a fresh review is required. A regression test covers terms-URL change.
