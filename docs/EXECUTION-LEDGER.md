@@ -1211,3 +1211,11 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Updated `docs/ACCEPTANCE-MATRIX.md` to record the school/strategy naming and non-acceptance boundaries. Matrix commit: `29ed4aed605da877ef5e55cf58b216c9cb4fb509`.
 - Current final ledger append changes the candidate tree; rerun A0a/A0b/A0c/Unit 04/B02 on the new exact head. The previous failing runs and B02 success do not validate later commits.
 - No merge, no acceptance of Unit 11/12, no paid services, no new dependency, no deletions, and no execution capability added.
+
+
+## 2026-12-31 — B04 master-map synchronization and final-head verification
+
+- Updated `docs/units/README.md` with dated cross-links and status for the BSAM ALARYQY school/strategy, preserving the historical plan text and clarifying the current limited implementation status.
+- README synchronization commit: `37941e80b3920677dd8e02da580812933f773330`.
+- The final ledger commit itself changes the tested tree; exact-head CI must complete on the resulting HEAD. No earlier workflow result transfers.
+- Current scope remains additive and documentation/code focused across Units 10, 11 and 12. Unit 11 is not accepted; Unit 12 remains research/specification only; no predictive superiority claim is established.
