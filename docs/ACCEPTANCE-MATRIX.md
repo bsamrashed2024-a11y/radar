@@ -308,3 +308,15 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 - Threshold correction: `volatility.stddev_regime` now requires an explicit positive `relative_threshold`; no 2% production default is embedded. Evaluator correction: both school evaluation entry points default to UNVERIFIED and require explicit upstream readiness.
 - Current candidate `a88218c7980909b34e9b07b5febd0bbccf271ac0` is **pending exact-head CI**. The 27 optional-live tests remain SKIPPED / UNVERIFIED; point-in-time connectivity is not continuous LIVE evidence.
 - This entry records implementation progress only. It is not owner approval and does not change Unit 11 acceptance status.
+
+
+## 2026-12-31 — BSAM ALARYQY naming and strategy authorization
+
+| Item | Approved name / ID | Status | Boundary |
+|---|---|---|---|
+| Proprietary analysis school | **BSAM ALARYQY** / proposed ID `bsam.alaryqy.school` | DESIGN DEFINED — NOT ACCEPTED | 12 evidence families; distinct from the 51-rule catalogue. Existing `owner.integrated_radar` code ID retained for compatibility until an additive migration is implemented. |
+| Owner strategy | **BSAM ALARYQY** / `bsam.alaryqy.strategy` | RESEARCH_ONLY | Distinct multi-evidence strategy, versioned forecast tracking and pre-registered comparative validation. No proven predictive superiority or operational readiness is claimed. |
+
+- The owner's aspiration that the strategy become more predictive than all other schools is recorded as a research objective, not a result. Superiority claims require fair out-of-sample comparative evidence, uncertainty reporting and independent reproducibility review.
+- Probability output remains gated by Unit 19 calibration; historical validation remains gated by Unit 14. Missing/conflicted evidence yields BLOCKED / `أدلة غير كافية`.
+- Naming is approved by the owner. Unit 11 and Unit 12 implementation/acceptance states are not changed by naming approval.
