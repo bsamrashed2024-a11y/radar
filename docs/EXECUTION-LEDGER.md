@@ -1134,3 +1134,11 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - No production logic or test assertions changed in this audit correction.
 - Source head containing the additive-only import correction: `9ce9b2f092efa8adf9076d4d51db67787e58b5ed`.
 - The next ledger commit is the current CI candidate; compare-to-base must remain zero deletions and all five required workflows must be rerun on its exact head.
+
+## 2026-12-31 — PR #118 exact-head A0b regression failure after DEMA/TEMA bridge
+
+- Source head: `e1076a4f42d5a9126e238c075c2b89ec7f5527d3`; A0b run `52982663879`, job `164045395587`.
+- Full deterministic regression: **1,108 passed / 27 skipped / 1 failed**.
+- Sole failure: `test_unwired_additional_school_does_not_fall_through_to_volume_adapter` still expected `trend.dema_alignment` to be adapter-required. The new DEMA bridge correctly reaches period-specific point selection, so the stale test expected the old state.
+- Correct the negative test to use a still-unwired rule (for example `trend.supertrend_state`) while preserving the fail-closed assertion. This is a stale test expectation, not evidence that the new DEMA bridge is broken.
+- The 27 optional-live checks remain SKIPPED / UNVERIFIED. A0b is FAILED on this exact head; other workflow families are still running/pending. No final CI pass or unit acceptance is claimed.
