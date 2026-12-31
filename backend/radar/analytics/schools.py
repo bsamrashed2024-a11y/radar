@@ -13,6 +13,8 @@ SchoolStatus = Literal[
     "READY", "INSUFFICIENT_HISTORY", "UNVERIFIED", "STALE",
     "CONFLICTED", "NOT_APPLICABLE", "ERROR",
 ]
+EvidenceStatus = Literal["READY", "UNVERIFIED", "MISSING", "ERROR"]
+KNOWN_EVIDENCE_STATUSES = frozenset({"READY", "UNVERIFIED", "MISSING", "ERROR"})
 
 
 class SchoolContractError(ValueError):
@@ -54,7 +56,7 @@ class SchoolEvidence:
     indicator_id: str
     market_id: str
     timeframe: str
-    status: str
+    status: EvidenceStatus
     evaluated_at: datetime
     candle_closed: bool
     value_present: bool = True
@@ -91,7 +93,8 @@ def evaluate_school_inputs(
         raise SchoolContractError("school_definition_invalid")
     if not isinstance(evidence, (tuple, list)):
         raise SchoolContractError("evidence_collection_invalid")
-    if not isinstance(market_id, str) or not isinstance(timeframe, str):
+    if (not isinstance(market_id, str) or not market_id.strip()
+            or not isinstance(timeframe, str) or not timeframe.strip()):
         raise SchoolContractError("market_or_timeframe_invalid")
     instant = _aware_utc(as_of, "as_of")
     if not market_id.strip() or timeframe not in definition.allowed_timeframes:
@@ -139,7 +142,9 @@ def evaluate_school_inputs(
             reasons.append("stale_evidence")
         if definition.closed_candles_only and not item.candle_closed:
             reasons.append("open_candle")
-        if item.status != "READY" or not item.value_present:
+        if item.status not in KNOWN_EVIDENCE_STATUSES:
+            reasons.append("evidence_status_unknown")
+        elif item.status != "READY" or not item.value_present:
             reasons.append("evidence_unverified")
 
     unique_reasons = tuple(dict.fromkeys(reasons))
@@ -149,7 +154,9 @@ def evaluate_school_inputs(
         status: SchoolStatus = "CONFLICTED"
     elif "future_evidence" in unique_reasons or "stale_evidence" in unique_reasons:
         status = "STALE"
-    elif "open_candle" in unique_reasons or "evidence_unverified" in unique_reasons:
+    elif any(reason in unique_reasons for reason in (
+        "open_candle", "evidence_unverified", "evidence_status_unknown"
+    )):
         status = "UNVERIFIED"
     elif missing:
         status = "INSUFFICIENT_HISTORY"
