@@ -73,7 +73,7 @@ SCHOOL_RULES: tuple[SchoolRule, ...] = (
     SchoolRule("momentum.awesome_oscillator", "1", ("ao",)),
     SchoolRule("momentum.kst_state", "1", ("kst", "signal")),
     SchoolRule("momentum.force_index", "1", ("force",)),
-    SchoolRule("volatility.stddev_regime", "1", ("stddev", "close")),
+    SchoolRule("volatility.stddev_regime", "1", ("stddev", "close", "relative_threshold")),
     SchoolRule("volatility.bollinger_width", "1", ("bandwidth",)),
     SchoolRule("volatility.atr_expansion", "1", ("atr", "atr_sma")),
     SchoolRule("volatility.historical_volatility", "1", ("hv",)),
@@ -110,7 +110,7 @@ _ADDITIONAL_RULE_MODES = {
     "momentum.awesome_oscillator": ("sign", "ao"),
     "momentum.kst_state": ("compare", "kst", "signal"),
     "momentum.force_index": ("sign", "force"),
-    "volatility.stddev_regime": ("relative", "stddev", "close"),
+    "volatility.stddev_regime": ("relative", "stddev", "close", "relative_threshold"),
     "volatility.bollinger_width": ("positive", "bandwidth"),
     "volatility.atr_expansion": ("compare", "atr", "atr_sma"),
     "volatility.historical_volatility": ("positive", "hv"),
@@ -211,13 +211,13 @@ def _evaluate_additional_rule(school_id: str, data: dict[str, Decimal]) -> tuple
         return ("NONZERO_MEASURE" if value > 0 else "ZERO_MEASURE",
                 ("measure_above_zero",) if value > 0 else ("measure_at_zero",))
     if op == "relative":
-        measure, price = (data[key] for key in mode[1:])
-        if price <= 0 or measure < 0:
+        measure, price, threshold = (data[key] for key in mode[1:])
+        if price <= 0 or measure < 0 or threshold <= 0:
             raise SchoolSignalError("relative_volatility_domain_invalid")
         ratio = measure / price
-        return ("HIGH_RELATIVE_DISPERSION" if ratio >= Decimal("0.02") else "LOW_RELATIVE_DISPERSION",
-                ("dispersion_to_price_at_least_2_percent",) if ratio >= Decimal("0.02")
-                else ("dispersion_to_price_below_2_percent",))
+        return ("HIGH_RELATIVE_DISPERSION" if ratio >= threshold else "LOW_RELATIVE_DISPERSION",
+                ("dispersion_to_price_at_or_above_configured_threshold",)
+                if ratio >= threshold else ("dispersion_to_price_below_configured_threshold",))
     raise SchoolSignalError("additional_rule_mode_unknown")
 
 
