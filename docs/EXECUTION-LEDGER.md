@@ -1219,3 +1219,17 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - README synchronization commit: `37941e80b3920677dd8e02da580812933f773330`.
 - The final ledger commit itself changes the tested tree; exact-head CI must complete on the resulting HEAD. No earlier workflow result transfers.
 - Current scope remains additive and documentation/code focused across Units 10, 11 and 12. Unit 11 is not accepted; Unit 12 remains research/specification only; no predictive superiority claim is established.
+
+
+## 2026-12-31 — PR #118 exact-head CI completion
+
+- Tested PR head: `1e1c54f6b3915442a189e83a4627deecbbd464c7` (the exact current PR head at verification time).
+- Required workflow families all completed SUCCESS on this SHA:
+  - A0a Governance Gate — run `52985319143`; D6 guard, isolated positive/negative fixtures, governance ledger/map/exception validation, exact-main retrospective regression and candidate deterministic regression all completed successfully.
+  - A0b HTTP Status Policy — run `52985319106`; focused HTTP policy tests and complete deterministic backend regression completed successfully.
+  - A0c Source Provenance Gate — run `52985319104`; stream provenance tests and complete deterministic backend regression completed successfully.
+  - Unit 04 Connector Tests — run `52985319093`; complete backend suite and point-in-time public REST/WebSocket connectivity probes completed successfully. This is a point-in-time probe, not proof of continuous LIVE service.
+  - B02 Analytics Tests — run `52985319141`; Unit 10 indicator-engine and Unit 13 timeframe-engine deterministic test jobs completed successfully.
+- Every job and step returned SUCCESS in the five runs above. These results apply only to SHA `1e1c54f6b3915442a189e83a4627deecbbd464c7`; they do not transfer to later commits.
+- The workflow set does not by itself accept Unit 11 or Unit 12, prove the 28 adapter-required rules, establish calibrated probabilities, predictive superiority, profitability, or continuous LIVE coverage. Unit 11 remains IN PROGRESS / NOT ACCEPTED; Unit 12 remains RESEARCH_ONLY / NOT ACCEPTED.
+- PR #118 remains DRAFT / OPEN / UNMERGED. No merge or unit acceptance is inferred.

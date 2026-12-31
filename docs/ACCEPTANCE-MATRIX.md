@@ -320,3 +320,16 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 - The owner's aspiration that the strategy become more predictive than all other schools is recorded as a research objective, not a result. Superiority claims require fair out-of-sample comparative evidence, uncertainty reporting and independent reproducibility review.
 - Probability output remains gated by Unit 19 calibration; historical validation remains gated by Unit 14. Missing/conflicted evidence yields BLOCKED / `أدلة غير كافية`.
 - Naming is approved by the owner. Unit 11 and Unit 12 implementation/acceptance states are not changed by naming approval.
+
+
+## 2026-12-31 — Unit 11/12 candidate exact-head CI (PR #118)
+
+| Gate | Run ID | Result | Scope |
+|---|---:|---|---|
+| A0a Governance Gate | 52985319143 | SUCCESS | D6, governance/ledger/map validation, exact-main retrospective regression and candidate deterministic regression jobs all passed. |
+| A0b HTTP Status Policy | 52985319106 | SUCCESS | Focused HTTP policy tests and full deterministic backend regression jobs passed. |
+| A0c Source Provenance Gate | 52985319104 | SUCCESS | Stream provenance tests and full deterministic backend regression jobs passed. |
+| Unit 04 Connector Tests | 52985319093 | SUCCESS | Complete backend suite and point-in-time public REST/WebSocket probes passed; not continuous LIVE evidence. |
+| B02 Analytics Tests | 52985319141 | SUCCESS | Unit 10 and Unit 13 deterministic test jobs passed. |
+
+All five workflow families above ran against exact PR #118 head `1e1c54f6b3915442a189e83a4627deecbbd464c7`; all jobs/steps completed SUCCESS. This evidence does not transfer to subsequent commits. It does not establish Unit 11/12 acceptance, full adapter coverage, predictive superiority, calibrated probability or continuous LIVE coverage. PR #118 remains draft/open/unmerged; both units remain NOT ACCEPTED.
