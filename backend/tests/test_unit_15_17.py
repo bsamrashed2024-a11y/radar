@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 import pytest
 
 from radar.db.migrations import apply_migrations
-from radar.intelligence.news import (canonicalize_url, normalize_news_item, register_news_source, persist_news_item, parse_feed_payload, parse_gdelt_payload, RSSFeedClient, FeedFetchError)
+from radar.intelligence.news import (canonicalize_url, normalize_news_item, register_news_source, persist_news_item, parse_feed_payload, parse_gdelt_payload, RSSFeedClient, FeedFetchError, review_news_source_access, ingest_approved_rss_sources)
 from radar.intelligence.macro import (select_macro_vintages_as_of, validate_series_definition, validate_macro_observation, fetch_macro_vintages_as_of, normalize_release_event, persist_macro_release)
 from radar.intelligence.events import (
     derive_evidence_state, validate_event_record, validate_event_transition, persist_event_record,
@@ -420,5 +420,81 @@ def test_rss_registered_fetch_rejects_gdelt_source_type():
     with pytest.raises(FeedFetchError, match="news_source_type_not_rss_atom"):
         RSSFeedClient(client=client).fetch_registered_items(conn, source_id="gdelt",
             received_at="2026-12-30T12:00:00Z")
+    client.close()
+    conn.close()
+
+
+
+def test_news_source_access_requires_explicit_terms_review_before_registered_fetch():
+    import httpx
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    apply_migrations(conn)
+    register_news_source(conn, source_id="reviewed-rss", display_name="Reviewed RSS",
+        source_type="RSS", base_url="https://publisher.example/feed",
+        terms_url="https://publisher.example/terms",
+        created_at="2026-12-31T10:00:00Z", enabled=True, source_family="publisher")
+    client = httpx.Client(transport=httpx.MockTransport(lambda request:
+        httpx.Response(200, headers={"content-type":"application/rss+xml"},
+            content=b"<rss><channel><item><title>Headline</title><link>https://publisher.example/a</link></item></channel></rss>")))
+    fetcher = RSSFeedClient(client=client)
+    with pytest.raises(FeedFetchError, match="news_source_access_review_required"):
+        fetcher.fetch_registered_items(conn, source_id="reviewed-rss",
+            received_at="2026-12-31T10:01:00Z")
+    review_news_source_access(conn, source_id="reviewed-rss", decision="APPROVED",
+        reviewed_at="2026-12-31T10:02:00Z", reviewer="owner-approved-review",
+        notes="Terms and permitted feed access reviewed.")
+    items, metadata = fetcher.fetch_registered_items(conn, source_id="reviewed-rss",
+        received_at="2026-12-31T10:03:00Z")
+    assert len(items) == 1
+    assert items[0]["origin"] == "LIVE"
+    assert items[0]["data_state"] == "LIVE"
+    assert metadata["http_status"] == 200
+    client.close()
+    conn.close()
+
+
+def test_news_source_access_approval_requires_terms_url_and_reviewer():
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    apply_migrations(conn)
+    register_news_source(conn, source_id="no-terms", display_name="No terms",
+        source_type="RSS", base_url="https://publisher.example/feed",
+        created_at="2026-12-31T10:00:00Z", enabled=True)
+    with pytest.raises(ValueError, match="news_source_terms_url_required"):
+        review_news_source_access(conn, source_id="no-terms", decision="APPROVED",
+            reviewed_at="2026-12-31T10:01:00Z", reviewer="owner")
+    with pytest.raises(ValueError, match="news_source_access_reviewer_required"):
+        review_news_source_access(conn, source_id="no-terms", decision="PENDING",
+            reviewed_at="2026-12-31T10:01:00Z", reviewer=" ")
+    conn.close()
+
+
+def test_approved_rss_batch_ingestion_is_idempotent_and_reports_point_in_time_only():
+    import httpx
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    apply_migrations(conn)
+    register_news_source(conn, source_id="batch-rss", display_name="Batch RSS",
+        source_type="RSS", base_url="https://publisher.example/feed",
+        terms_url="https://publisher.example/terms",
+        created_at="2026-12-31T10:00:00Z", enabled=True, source_family="publisher")
+    review_news_source_access(conn, source_id="batch-rss", decision="APPROVED",
+        reviewed_at="2026-12-31T10:01:00Z", reviewer="owner",
+        notes="Terms reviewed for feed metadata ingestion.")
+    payload = b"<rss><channel><item><guid>story-1</guid><title>Headline</title><link>https://publisher.example/a</link></item></channel></rss>"
+    client = httpx.Client(transport=httpx.MockTransport(lambda request:
+        httpx.Response(200, headers={"content-type":"application/rss+xml"}, content=payload)))
+    fetcher = RSSFeedClient(client=client)
+    first = ingest_approved_rss_sources(conn, received_at="2026-12-31T10:02:00Z", fetcher=fetcher)
+    second = ingest_approved_rss_sources(conn, received_at="2026-12-31T10:03:00Z", fetcher=fetcher)
+    assert first["sources_succeeded"] == 1
+    assert first["results"][0]["items_inserted"] == 1
+    assert first["continuity"] == "NOT_PROVEN"
+    assert second["results"][0]["items_unchanged"] == 1
+    assert conn.execute("SELECT COUNT(*) FROM news_intelligence_items").fetchone()[0] == 1
     client.close()
     conn.close()
