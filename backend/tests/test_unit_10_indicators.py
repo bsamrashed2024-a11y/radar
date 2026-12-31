@@ -37,7 +37,8 @@ def candles(count=70):
 
 
 @pytest.mark.parametrize("indicator,first_ready", [
-    ("sma", 19), ("ema", 19), ("dema", 38), ("tema", 57), ("macd", 33), ("adx", 27),
+    ("sma", 19), ("ema", 19), ("macd", 33), ("adx", 27),
+    ("dema", 38), ("tema", 57),
     ("ichimoku", 51), ("rsi", 14), ("stochastic", 17),
     ("stoch_rsi", 31), ("cci", 19), ("williams_r", 13),
     ("roc", 12), ("bollinger", 19), ("atr", 13),
