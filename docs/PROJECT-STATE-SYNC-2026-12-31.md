@@ -70,6 +70,14 @@ This is a documentation reconciliation task, not a reason to erase history or br
 4. Review and synchronize #98, #99 and #100 against the merged code and the current unit dependency map.
 5. Start runtime implementation only from a reviewed, current-main specification and in dependency order. Keep implementation, evidence, owner acceptance and merge as separate gates.
 
+
+
+## 8. B04 clean synchronization follow-up
+
+- PR #111 (`docs(B04): transplant Units 11–12 onto current main`) is the clean replacement specification branch based on the verified post-PR-108 main SHA.
+- It carries only Unit 11/12 specifications and a dated unit-map note; the stale PR #94 branch's 71-commit divergence and bundled B02 runtime files are deliberately excluded.
+- PR #94 remains the historical draft and must not be used as the implementation base. PR #111 remains DRAFT / NOT MERGED / SPECIFICATION ONLY.
+
 ## 7. Handoff pointer
 
 **Last verified repository baseline:** `main @ b14783c855defdca7523abe235d64a1379529a8f`.
