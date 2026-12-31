@@ -854,3 +854,15 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Scope: documentation-only Units 14, 19 and 20–26 specification port. This is governance/regression evidence, not unit runtime tests or unit acceptance. All nine units remain NOT STARTED / NOT ACCEPTED as recorded in their separate acceptance records.
 - No performance, probability, live data, provider integration, PWA bilingual completion, AI service, alert delivery, security certification, APK signing or public release is proven by this workflow.
 - The ledger append creates a newer PR head; exact-head CI must be rechecked on the resulting SHA before this PR is considered verified for merge.
+
+
+## 2026-12-31 — B07/B08 current-main implementation inventory reconciliation
+
+- Inspected the exact current-main frontend shell and existing PWA tests rather than treating placeholder views as completed units.
+- Unit 21: a limited Arabic-first PWA shell exists (manifest, service worker, router, home/coin views and seven shell/fallback checks). Full bilingual localization, immediate language switching, broad accessibility/device validation and crypto-universe integration remain open.
+- Unit 22: Radar AI view is a static placeholder; no conversational model/tool integration or evidence-linked read-only assistant is claimed.
+- Unit 23: alerts view is a static list of planned categories; no detection, persistence, deduplication or delivery pipeline is claimed.
+- Unit 24: pytest/backend and PWA test foundations exist, but cross-unit acceptance coverage and artifact/evidence policy remain incomplete.
+- Unit 25: partial provenance/data-quality controls exist, but complete threat model, privacy, dependency/supply-chain and AI security acceptance remain open.
+- Unit 26: PWA manifest/service worker exist; reproducible Android APK, native wrapper, signing/release pipeline and device acceptance are not present.
+- Appended this inventory to the separate acceptance records for Units 21–26. These clarifications are not acceptance decisions; the units remain NOT ACCEPTED.
