@@ -49,7 +49,7 @@ Therefore PR #109 is not a completed revalidation and must not be merged as if t
 
 | PR | Package | Current status | Required synchronization |
 |---|---|---|---|
-| #94 | B04 — Units 11–12 | OPEN / DRAFT; base is the older `feat/b02-timeframe-engine` branch | Rebase/transplant onto current main after prerequisite review; verify only intended B04 changes remain. |
+| #94 | B04 — Units 11–12 | CLOSED — SUPERSEDED; stale base and bundled already-merged B02 files | Use clean replacement PR #111 only. |
 | #98 | B06 — Units 14, 18, 19 | OPEN / DRAFT; based on main | Review dependencies and align contracts with merged B02/B03/B01 foundations before implementation. |
 | #99 | B07 — Units 21–23 | OPEN / DRAFT; based on main | Align UI/API, AI and alert contracts with current API/readiness and truthful status semantics. |
 | #100 | B08 — Units 24–26 | OPEN / DRAFT; based on main | Align verification, security and delivery gates with current repository workflows and FREE-FIRST constraints. |
@@ -93,3 +93,9 @@ This is a documentation reconciliation task, not a reason to erase history or br
 - Its exact branch head is tracked by the PR; the latest recorded implementation includes migration 011, explicit per-source terms/access review, invalidation of prior approval after endpoint/type/terms changes, and bounded RSS/Atom batch ingestion with idempotent persistence.
 - CI is in progress on the recorded head; do not infer pass or closure until all exact-head jobs complete.
 - PR #110 has been synchronized with the PR #112 documentation entries to avoid overwriting its acceptance/ledger notes when these PRs are merged in sequence.
+
+
+## 10. Superseded PR closure
+
+- PR #94 was closed as **SUPERSEDED / NOT MERGED** on 2026-12-31. Its stale branch is no longer an active work docket.
+- Clean replacement PR #111 remains the only active Unit 11/12 specification review branch.
