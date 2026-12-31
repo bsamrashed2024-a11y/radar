@@ -512,6 +512,9 @@ def evaluate_indicator_school(
     elif school_id == "trend.wma_alignment":
         fast, slow = select("wma", 9), select("wma", 21)
         values = {"wma_fast": fast.values["value"], "wma_slow": slow.values["value"], "close": candle.close}
+    elif school_id == "trend.donchian_position":
+        channel = select("donchian")
+        values = {"close": candle.close, "upper": channel.values["upper"], "lower": channel.values["lower"]}
     elif school_id == "momentum.rsi_regime":
         values = {"rsi": select("rsi").values["value"]}
     elif school_id == "momentum.macd_state":
