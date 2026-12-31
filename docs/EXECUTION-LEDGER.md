@@ -848,3 +848,19 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Exact source head `ca29d63a1d8ff418f56e2aaf7a7b003bf6117668`: A0a run `52988085399` completed SUCCESS; governance-and-regression job and all 17 reported steps SUCCESS.
 - D6 guard, governance validation, retrospective main regression, full deterministic backend regression, artifact uploads and final repository-integrity evidence all completed successfully.
 - This verifies only the documentation candidate and deterministic regression; Unit 09 remains specification-only, NOT STARTED / NOT ACCEPTED. No chain adapter, network support, live feed or wallet attribution is proven.
+
+
+## 2026-12-31 — Unit 09 first runtime foundation (PR #123; acceptance pending)
+
+- Implementation branch: `feat/unit09-onchain-observation-contract`; base main: `b4ead64ba4615a46846111388c09605f89a3c053`.
+- Added pure domain package `backend/radar/onchain/` and immutable `OnchainObservation` contract.
+- Preserves raw token quantities as integers and normalizes only with explicit decimals using Decimal; no float conversion or USD valuation.
+- Separates block, first-seen, received, ingested and evaluated timestamps; rejects naive/non-monotonic timestamps.
+- Adds chain/block/transaction/event identity, source and adapter provenance, payload digest, finality, completeness, freshness and explicit data state.
+- Adds deterministic chain-scoped idempotency/observation identity and point-in-time availability based on first-seen + ingestion time.
+- Explicitly prevents wallet identity and buy/sell intent inference; no transfer-direction interpretation.
+- Added `backend/tests/test_unit_09_onchain_observations.py` with deterministic and negative cases (raw precision, identity, malformed hashes/numbers, timestamp validity, fixture/live isolation, reorg status, as-of availability).
+- Exact implementation head before this documentation synchronization: `7ea4d9aa72d56cb3a80a0beb47d071fe68597ae5`.
+- CI on that pre-synchronization head was still running at ledger append time: A0a `52994741179`, A0b `52994741342`, A0c `52994741155`, Unit04 `52994741211`. These runs do **not** verify the subsequent ledger/matrix/acceptance-record commit; rerun all required gates on the final exact head.
+- No provider adapter, RPC access, migration, persistence, API/UI, paid service, USD valuation, wallet attribution, whale threshold, exchange-flow classification or LIVE claim is included in this increment.
+- Unit 09 status: DOMAIN FOUNDATION IMPLEMENTED — CI PENDING / NOT ACCEPTED. Owner network/source scope, adapter, reorg replay, finality policy, downstream integration, review and explicit owner acceptance remain open.
