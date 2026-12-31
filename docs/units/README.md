@@ -310,3 +310,10 @@ The 27 optional-live market checks remain SKIPPED / UNVERIFIED. These runs valid
 - Unit 11 remains specification-only: 50+ genuinely distinct, versioned schools are a target, not an implemented catalogue.
 - Unit 12 remains specification-only: 12+ genuinely distinct, versioned strategies are a target, not implemented strategies.
 - Implementation and acceptance remain blocked until the B04 specification is reviewed and owner-approved. No trade execution or probability claim is authorized.
+
+
+### Unit 11 — PR #118 evidence-contract foundation (2026-12-31)
+
+- Added immutable school definition/evidence/result contracts and fail-closed eligibility validation for required evidence, timestamps, freshness, closed candles, market/timeframe identity, duplicate evidence and unverified inputs.
+- Eight deterministic tests added; exact-head A0a candidate regression: 919 passed / 27 skipped / 1 warning (baseline 911 passed / 27 skipped / 1 warning); D6 PASS.
+- This is a foundation slice only. The 50+ distinct-school catalogue and full Unit 11 acceptance remain outstanding. No directional analysis, forecast, score, probability, trade execution, API/UI integration or LIVE claim is introduced.

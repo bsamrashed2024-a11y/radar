@@ -831,3 +831,15 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Scope is specification-only. No Unit 11/12 runtime implementation or acceptance is claimed. Unit 10 and Unit 13 are limited-scope dependencies; their excluded LIVE/API/UI capability remains excluded.
 - Unit 11 catalogue target: 50+ genuinely distinct versioned methods; Unit 12 target: 12+ distinct versioned strategies. These are design targets, not implemented catalogues. Risk/fee/slippage/stop/target defaults remain owner-decision-gated where not already approved.
 - No trade execution, numeric forecast probability, performance claim, or paid dependency is authorized.
+
+
+## 2026-12-31 — PR #118: Unit 11 evidence-contract foundation
+
+- Based on the approved B04 specification baseline `b4ead64ba4615a46846111388c09605f89a3c053`, PR #118 adds the first runtime slice for Unit 11: immutable school/evidence/result contracts and fail-closed evidence-eligibility validation.
+- Validation covers required-indicator completeness, UTC-aware as-of timestamps, future/stale evidence, closed-candle policy, market/timeframe identity, duplicate evidence and unverified inputs.
+- Added eight deterministic positive/negative tests. The implementation validates evidence eligibility only; it does not calculate direction, school findings, Radar scores, forecasts, probabilities, alerts or trade instructions.
+- Exact candidate head: `38110103c2167df7d86938db3152cdd62b26e3f0`.
+- A0a governance/regression: SUCCESS; D6 PASS; exact-main baseline 911 passed / 27 skipped / 1 warning; candidate 919 passed / 27 skipped / 1 warning. Artifacts: baseline 18305531800; candidate 18306270240.
+- Unit 10 and Unit 13 deterministic workflows: SUCCESS. Unit 04, Unit 06 and live-connectivity workflow families: SUCCESS at workflow level; the 27 optional live market checks remain SKIPPED / UNVERIFIED and do not prove continuous connectivity or LIVE data.
+- All seven reported check runs for this exact candidate completed SUCCESS. No new dependency, migration, API or UI was introduced.
+- Unit 11 remains PARTIAL / NOT ACCEPTED: the 50+ distinct-school catalogue, school-specific evaluators, contradiction handling at analysis level, explainability integration, broader API/UI/AI/alerts integration, independent review and owner acceptance remain outstanding. Unit 12 is not implemented by this PR.
