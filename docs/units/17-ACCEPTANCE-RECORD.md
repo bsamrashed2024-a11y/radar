@@ -56,3 +56,14 @@ This entry supersedes the earlier exact-head reference to `683e3be0639bd25db9f4b
 - Migration 010 adds B01 composite observation indexes and a liquidation-event provider identity index. It does not alter migration 009 or expand Unit 17 acceptance.
 - Exact-head required PR workflows succeeded; aggregate regression 895 passed / 27 skipped / 1 warning. Optional-live remains SKIPPED / UNVERIFIED.
 - Unit 17 remains ACCEPTED — LIMITED SCOPE for its previously documented deterministic event evidence/state/revision foundation only. Full source ingestion, entity resolution, API/UI integration and continuity remain outside acceptance.
+
+## 2026-12-31 — Versioned event/news evidence-link increment
+
+- Added migration 013 with `event_news_links`, a versioned relation between an existing event and a persisted news item.
+- Link state is explicit: `CANDIDATE`, `REVIEWED`, or `REJECTED`. REVIEWED/REJECTED require a reviewer; a candidate is never promoted automatically.
+- Match method and rationale are mandatory. Source ID and source-family snapshot are resolved from the registered news source, not trusted from caller-supplied labels.
+- Link revisions are append-only; the latest-link reader does not delete or rewrite history. Duplicate identical deliveries return UNCHANGED.
+- Added deterministic tests for source-family resolution, candidate/review transitions, reviewer requirements, missing references and migration idempotence.
+- This does not implement automated entity resolution, complete event source ingestion, geopolitical safety classification, API/UI or alert integration. Unit 17 remains partial pending those gates and exact-head CI.
+
+- Added a conservative deterministic public-event-context redaction layer: structured operational fields are removed, marked free-text is replaced, and casualty fields are suppressed for multi-event rollups. The function labels its filter version and redaction paths; it explicitly is not a semantic safety classifier and still requires downstream integration and review.

@@ -789,3 +789,14 @@ Tested exact head: `1b23ce1df3829774d6971e10dc2f590fe4348915`.
 | B01 Unit 07/08 evidence | 52901194409 | SUCCESS | Unit 07 and Unit 08 evidence jobs both passed. |
 
 The earlier failing candidate and correction remain recorded above. The 27 optional-live market checks remain SKIPPED / UNVERIFIED. This evidence validates the PR #115 candidate only; it does not close Unit 16 or establish complete macro-provider ingestion, scheduling, API/UI integration, or owner acceptance.
+
+## 2026-12-31 — PR #114: Unit 17 versioned event/news evidence links
+
+- PR #114 branch `feat/b03-event-news-evidence-links` is stacked on PR #113's Unit 16 branch.
+- Added migration 013 and `event_news_links` table; registered schema inventory increased from 76 to 77.
+- Added append-only link revisions, candidate/reviewed/rejected states, mandatory rationale, reviewer requirement for reviewed/rejected links, and source-family snapshot resolved from the source registry.
+- Added deterministic tests for link persistence, idempotent duplicate, review gate, missing references and migration idempotence.
+- Updated Unit 02/B01/Unit 06 migration sequence and table-count expectations to include migration 013.
+- Exact-head CI, API/UI integration, automated entity resolution, complete event source ingestion and geopolitical safety redaction remain pending. Unit 17 is not closed.
+
+- Added a conservative deterministic public-event-context redaction layer: structured operational fields are removed, marked free-text is replaced, and casualty fields are suppressed for multi-event rollups. The function labels its filter version and redaction paths; it explicitly is not a semantic safety classifier and still requires downstream integration and review.

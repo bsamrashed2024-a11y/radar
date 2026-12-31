@@ -282,3 +282,11 @@ The 27 optional-live market checks remain SKIPPED / UNVERIFIED. These runs valid
 - This does not claim complete provider ingestion, a complete macro catalog, release calendar scheduling, or API/UI integration. Unit 16 remains partial.
 
 - Additional verification coverage: schema version expectations now include migrations 011 and 012; Unit 02 and Unit 06 table-count assertions were updated from 74 to 76, and the B03 table inventory includes both macro registry tables. Added an explicit migration-012 idempotence test.
+
+## 2026-12-31 — Unit 17 event/news evidence linkage increment
+
+- PR #114 adds migration 013 and a versioned event-to-news evidence link contract with candidate/reviewed/rejected states, mandatory rationale, reviewer gate, registered-source provenance snapshot and append-only revisions.
+- The relation is auditable and does not auto-confirm a candidate or infer causality.
+- Automated entity resolution, full event source ingestion, safety classification/redaction, API/UI and alerts remain unimplemented; Unit 17 is not closed.
+
+- Added a conservative deterministic public-event-context redaction layer: structured operational fields are removed, marked free-text is replaced, and casualty fields are suppressed for multi-event rollups. The function labels its filter version and redaction paths; it explicitly is not a semantic safety classifier and still requires downstream integration and review.
