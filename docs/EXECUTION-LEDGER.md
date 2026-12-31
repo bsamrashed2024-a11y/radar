@@ -1099,3 +1099,17 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Optional-live tests, if skipped by workflow configuration, remain SKIPPED / UNVERIFIED and are not passes. No continuous LIVE capability is established.
 - **Scope:** CI evidence only. Unit 11 remains NOT ACCEPTED: 51 rule IDs are registered, 21 have documented Unit 10 bridges (18 original + 3 added), and 30 expansion rules remain adapter-required. Complete evidence fixtures, remaining adapters, independent technical review and explicit owner acceptance remain outstanding.
 - **Synchronization rule:** this ledger-only commit changes the branch head. Its new head requires fresh exact-head governance/regression checks; the five runs above are not transferred to the ledger commit.
+
+## 2026-12-31 — PR #118 Unit 10/11 DEMA-TEMA implementation increment
+
+- **Implementation source head before this ledger entry:** `fc4619b0492657b3c0785fb481f925294b69222d`.
+- Added Unit 10 `dema` and `tema` as additive Decimal indicators using the existing EMA seed/recurrence:
+  - DEMA = `2 × EMA(price, N) − EMA(EMA(price, N), N)`.
+  - TEMA = `3 × EMA(price, N) − 3 × EMA(EMA(price, N), N) + EMA(EMA(EMA(price, N), N), N)`.
+- Readiness begins at index `2N−2` for DEMA and `3N−3` for TEMA within each contiguous CLOSED segment. Recursive lineage retains the full contiguous segment. Gaps and excluded OPEN candles restart the nested EMA warm-up; incomplete values remain unavailable.
+- Added Unit 11 read-only bridges for `trend.dema_alignment` and `trend.tema_alignment`, consuming Unit 10 periods 9 and 21 with the matching CLOSED candle.
+- Added independent nested-EMA golden tests, first-ready boundary tests, full-lineage tests, gap/OPEN reset tests and school-bridge integration tests.
+- The Unit 11 registry remains 51 rules. Documented Unit 10 bridge coverage rises from 21 to 23 (18 original + 5 added); 28 expansion rules remain adapter-required and fail closed.
+- No existing indicator formula was changed; global formula version remains unchanged. No migration, API, UI, provider, dependency, score, probability, trade instruction or execution capability was added.
+- **Verification status:** implementation and tests are committed, but no CI result is yet claimed for the new DEMA/TEMA commits. Exact-head A0a/A0b/A0c/Unit 04/B02 and full regression must complete on the final ledger head before this increment is called verified.
+- Unit 11 remains **NOT ACCEPTED**; independent technical review and explicit owner acceptance remain outstanding.
