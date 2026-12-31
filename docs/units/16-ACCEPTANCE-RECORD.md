@@ -55,3 +55,28 @@ This entry supersedes the earlier exact-head reference to `683e3be0639bd25db9f4b
 - Migration 010 adds B01 composite observation indexes and a liquidation-event provider identity index. It does not alter migration 009 or expand Unit 16 acceptance.
 - Exact-head required PR workflows succeeded; aggregate regression 895 passed / 27 skipped / 1 warning. Optional-live remains SKIPPED / UNVERIFIED.
 - Unit 16 remains ACCEPTED — LIMITED SCOPE for its previously documented deterministic as-of/vintage and release foundation only. Complete macro catalog, provider integration, calendar ingestion and continuity remain outside acceptance.
+
+
+## 2026-12-31 — Immutable macro series registry increment
+
+- Added migration 012 with versioned `macro_series_registry` definitions and append-only `macro_series_access_reviews`.
+- Definitions are immutable by `series_id + definition_version`; a changed definition must be registered under a new version.
+- Series are not implicitly enabled. Consumers can retrieve only definitions whose latest access review is APPROVED; a later REJECTED/PENDING review supersedes approval without deleting history.
+- Required metadata includes provider/native ID, display name, unit, scale, frequency, geography, seasonal-adjustment semantics, source URL and terms URL. Public URLs and positive finite scale are validated.
+- Added deterministic tests for immutable versions, access-review ordering, approval withdrawal and invalid metadata.
+- This increment does not add new macro provider ingestion, a complete series catalog, API/calendar scheduler, or unit conversions. Unit 16 remains partial pending exact-head CI and remaining integration/owner gates.
+
+- Additional refinement: canonicalized and persisted the macro series source URL, with a regression assertion covering uppercase host/default port/fragment normalization.
+
+- Additional verification coverage: schema version expectations now include migrations 011 and 012; Unit 02 and Unit 06 table-count assertions were updated from 74 to 76, and the B03 table inventory includes both macro registry tables. Added an explicit migration-012 idempotence test.
+
+- Fail-closed version selection refinement: the approved-series reader now returns only the latest registered definition version when that version's latest review is APPROVED; it never falls back to an older approved version if a newer version is unreviewed/rejected. Added regression coverage.
+
+## 2026-12-31 — Exact-head verification for the registry increment
+
+- Tested candidate: `1b23ce1df3829774d6971e10dc2f590fe4348915`.
+- Required workflows A0a, A0b, A0c, Unit 04, Unit 06 and B01 all completed SUCCESS.
+- A0a D6 guard passed; exact-main baseline 901 passed / 27 skipped / 1 warning; candidate 906 passed / 27 skipped / 1 warning. A0b and A0c each reported 906 passed / 27 skipped / 1 warning.
+- Unit 04 full backend regression and point-in-time connectivity passed. Unit 06 component, frontend, integration, package and full-regression jobs passed. B01 Unit 07/08 evidence jobs passed.
+- 27 optional-live market checks remain SKIPPED / UNVERIFIED. Connectivity is not continuity.
+- This is verification of the implementation increment only. Unit 16 remains partial and is not accepted/closed by this evidence; provider ingestion, full catalog, scheduling, API/UI integration and owner acceptance remain open.

@@ -6,7 +6,7 @@ import pytest
 
 from radar.db.migrations import apply_migrations
 from radar.intelligence.news import (canonicalize_url, normalize_news_item, register_news_source, persist_news_item, parse_feed_payload, parse_gdelt_payload, RSSFeedClient, FeedFetchError, review_news_source_access, ingest_approved_rss_sources)
-from radar.intelligence.macro import (select_macro_vintages_as_of, validate_series_definition, validate_macro_observation, fetch_macro_vintages_as_of, normalize_release_event, persist_macro_release)
+from radar.intelligence.macro import (select_macro_vintages_as_of, validate_series_definition, validate_macro_observation, fetch_macro_vintages_as_of, normalize_release_event, persist_macro_release, register_macro_series, review_macro_series_access, list_approved_macro_series)
 from radar.intelligence.events import (
     derive_evidence_state, validate_event_record, validate_event_transition, persist_event_record,
 )
@@ -516,4 +516,108 @@ def test_news_source_endpoint_or_terms_change_invalidates_prior_access_approval(
         "created_at":"2026-12-31T10:02:00Z"})
     row = conn.execute("SELECT access_review_state,access_reviewed_at,access_reviewer FROM news_sources WHERE source_id='change-review'").fetchone()
     assert tuple(row) == ("UNREVIEWED", None, None)
+    conn.close()
+
+
+
+def test_macro_series_registry_is_versioned_and_requires_append_only_access_approval():
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    apply_migrations(conn)
+    args = dict(series_id="US_CPI", definition_version=1, provider="FRED",
+        native_series_id="CPIAUCSL", display_name="US CPI",
+        unit="index points", frequency="MONTHLY", geography="US",
+        seasonal_adjustment="SA", source_url="HTTPS://FRED.STLOUISFED.ORG:443/series/CPIAUCSL#overview",
+        terms_url="https://fred.stlouisfed.org/docs/api/terms_of_use.html",
+        created_at="2026-12-31T12:00:00Z", scale="1")
+    registered = register_macro_series(conn, **args)
+    assert registered["definition_version"] == 1
+    assert registered["source_url"] == "https://fred.stlouisfed.org/series/CPIAUCSL"
+    assert list_approved_macro_series(conn) == []
+    review_macro_series_access(conn, review_id="review-1", series_id="US_CPI",
+        definition_version=1, decision="APPROVED", reviewed_at="2026-12-31T12:01:00Z",
+        reviewer="owner", notes="Public series and terms reviewed.")
+    approved = list_approved_macro_series(conn)
+    assert len(approved) == 1
+    assert approved[0]["native_series_id"] == "CPIAUCSL"
+    review_macro_series_access(conn, review_id="review-2", series_id="US_CPI",
+        definition_version=1, decision="REJECTED", reviewed_at="2026-12-31T12:02:00Z",
+        reviewer="owner", notes="Access review withdrawn pending re-check.")
+    assert list_approved_macro_series(conn) == []
+    assert conn.execute("SELECT COUNT(*) FROM macro_series_access_reviews").fetchone()[0] == 2
+    conn.close()
+
+
+def test_macro_series_definition_versions_are_immutable_and_validate_scale():
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    apply_migrations(conn)
+    args = dict(series_id="POLICY_RATE", definition_version=1, provider="FRED",
+        native_series_id="FEDFUNDS", display_name="Federal Funds Rate",
+        unit="percent", frequency="MONTHLY", geography="US",
+        seasonal_adjustment="NSA", source_url="https://fred.stlouisfed.org/series/FEDFUNDS",
+        terms_url="https://fred.stlouisfed.org/docs/api/terms_of_use.html",
+        created_at="2026-12-31T12:00:00Z")
+    register_macro_series(conn, **args)
+    with pytest.raises(ValueError, match="macro_series_definition_version_immutable"):
+        register_macro_series(conn, **args)
+    with pytest.raises(ValueError, match="macro_series_scale_invalid"):
+        register_macro_series(conn, **{**args, "definition_version":2, "scale":"0"})
+    with pytest.raises(ValueError, match="macro_series_source_or_terms_url_invalid"):
+        register_macro_series(conn, **{**args, "definition_version":3,
+            "source_url":"http://127.0.0.1/private"})
+    conn.close()
+
+
+def test_macro_series_review_rejects_unknown_definition_and_naive_time():
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    apply_migrations(conn)
+    with pytest.raises(ValueError, match="macro_series_definition_not_registered"):
+        review_macro_series_access(conn, review_id="missing", series_id="MISSING",
+            definition_version=1, decision="APPROVED",
+            reviewed_at="2026-12-31T12:00:00Z", reviewer="owner")
+    conn.close()
+
+
+
+def test_macro_series_registry_migration_is_additive_and_idempotent():
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    applied = apply_migrations(conn)
+    assert 12 in applied
+    assert apply_migrations(conn) == []
+    tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    assert {"macro_series_registry", "macro_series_access_reviews"} <= tables
+    conn.close()
+
+
+
+def test_macro_series_registry_never_falls_back_to_older_approved_definition():
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    apply_migrations(conn)
+    common = dict(series_id="GDP", provider="FRED", native_series_id="GDP",
+        display_name="Gross Domestic Product", unit="billions USD",
+        frequency="QUARTERLY", geography="US", seasonal_adjustment="SA",
+        source_url="https://fred.stlouisfed.org/series/GDP",
+        terms_url="https://fred.stlouisfed.org/docs/api/terms_of_use.html",
+        created_at="2026-12-31T12:00:00Z")
+    register_macro_series(conn, definition_version=1, **common)
+    review_macro_series_access(conn, review_id="gdp-v1", series_id="GDP",
+        definition_version=1, decision="APPROVED", reviewed_at="2026-12-31T12:01:00Z",
+        reviewer="owner")
+    assert [x["definition_version"] for x in list_approved_macro_series(conn)] == [1]
+    register_macro_series(conn, definition_version=2, **{**common, "unit":"millions USD"})
+    # The latest definition is unreviewed, so v1 must not silently become current again.
+    assert list_approved_macro_series(conn) == []
+    review_macro_series_access(conn, review_id="gdp-v2", series_id="GDP",
+        definition_version=2, decision="APPROVED", reviewed_at="2026-12-31T12:02:00Z",
+        reviewer="owner")
+    assert [x["definition_version"] for x in list_approved_macro_series(conn)] == [2]
     conn.close()

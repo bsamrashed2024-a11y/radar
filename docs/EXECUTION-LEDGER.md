@@ -751,3 +751,41 @@ Tested documentation/runtime candidate SHA: `7d07847437496bfaf7e1bfd6d4f82ad9ed4
 | B01 | 52898191587 | SUCCESS | Unit 07 167 passed (artifact 18302244120); Unit 08 157 passed (artifact 18301329232). |
 
 The 27 optional-live market checks remain SKIPPED / UNVERIFIED. All listed required workflows completed SUCCESS on this exact SHA. This is evidence for PR #112's current incremental implementation and regression compatibility only; Unit 15 remains partial and not fully accepted/closed.
+
+
+## 2026-12-31 — PR #113: Unit 16 macro series registry
+
+- PR #113 branch `feat/b03-macro-series-registry` is stacked on PR #112's B03 source-governance branch; base head at creation: `b1ee9088efcfe0415400803eb24a6e82d4c5d8bd`.
+- Added migration 012 with two additive tables: `macro_series_registry` and `macro_series_access_reviews`; table inventory increased from 74 to 76.
+- Added immutable versioned series registration, append-only access reviews, deterministic latest-review selection and approved-series read filtering.
+- Updated migration-sequence and table-count expectations in Unit 02/B01/Unit 06 regression tests for migrations 011 and 012.
+- Added Unit 16 deterministic tests. Exact-head CI has not yet been observed for PR #113; no acceptance expansion or unit closure is claimed.
+
+- Additional refinement: canonicalized and persisted the macro series source URL, with a regression assertion covering uppercase host/default port/fragment normalization.
+
+- Additional verification coverage: schema version expectations now include migrations 011 and 012; Unit 02 and Unit 06 table-count assertions were updated from 74 to 76, and the B03 table inventory includes both macro registry tables. Added an explicit migration-012 idempotence test.
+
+- Fail-closed version selection refinement: the approved-series reader now returns only the latest registered definition version when that version's latest review is APPROVED; it never falls back to an older approved version if a newer version is unreviewed/rejected. Added regression coverage.
+
+## 2026-12-31 — PR #115 first exact-head CI failure and correction
+
+- Initial mainline-port candidate: `23c1a1b7bab7759a5a5e2efed11802cb4a9c6c4f`.
+- A0b and Unit 04 failed on the same single regression assertion in `test_macro_series_definition_versions_are_immutable_and_validate_scale`: invalid URL input was correctly rejected, but URL and decimal-scale validation shared an exception wrapper, producing the wrong error identifier.
+- Measured regression result: 905 passed, 27 skipped, 1 warning, 1 failed. The live connectivity probe passed point-in-time only. B01 Unit 07/08 evidence passed.
+- Corrected validation to report URL errors separately from scale errors; fix commit: `d1f9a58f518bdb4de07add16eaf80b90960fb3a7`.
+- Fresh exact-head reruns are required. No Unit 16 acceptance expansion or closure is claimed.
+
+## 2026-12-31 — PR #115 exact-head CI after validation correction
+
+Tested exact head: `1b23ce1df3829774d6971e10dc2f590fe4348915`.
+
+| Gate | Run | Result | Evidence |
+|---|---:|---|---|
+| A0a Governance | 52901194364 | SUCCESS | D6 PASS; exact-main baseline 901 passed / 27 skipped / 1 warning; candidate 906 passed / 27 skipped / 1 warning. |
+| A0b HTTP Status | 52901194332 | SUCCESS | 906 passed / 27 skipped / 1 warning. |
+| A0c Source Provenance | 52901194317 | SUCCESS | 906 passed / 27 skipped / 1 warning. |
+| Unit 04 | 52901194398 | SUCCESS | Full backend regression passed; point-in-time connectivity probe passed, not continuity. |
+| Unit 06 | 52901194333 | SUCCESS | Component, frontend, integration, package and full-regression jobs passed; optional-live job SKIPPED. |
+| B01 Unit 07/08 evidence | 52901194409 | SUCCESS | Unit 07 and Unit 08 evidence jobs both passed. |
+
+The earlier failing candidate and correction remain recorded above. The 27 optional-live market checks remain SKIPPED / UNVERIFIED. This evidence validates the PR #115 candidate only; it does not close Unit 16 or establish complete macro-provider ingestion, scheduling, API/UI integration, or owner acceptance.
