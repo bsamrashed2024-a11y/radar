@@ -528,11 +528,12 @@ def test_macro_series_registry_is_versioned_and_requires_append_only_access_appr
     args = dict(series_id="US_CPI", definition_version=1, provider="FRED",
         native_series_id="CPIAUCSL", display_name="US CPI",
         unit="index points", frequency="MONTHLY", geography="US",
-        seasonal_adjustment="SA", source_url="https://fred.stlouisfed.org/series/CPIAUCSL",
+        seasonal_adjustment="SA", source_url="HTTPS://FRED.STLOUISFED.ORG:443/series/CPIAUCSL#overview",
         terms_url="https://fred.stlouisfed.org/docs/api/terms_of_use.html",
         created_at="2026-12-31T12:00:00Z", scale="1")
     registered = register_macro_series(conn, **args)
     assert registered["definition_version"] == 1
+    assert registered["source_url"] == "https://fred.stlouisfed.org/series/CPIAUCSL"
     assert list_approved_macro_series(conn) == []
     review_macro_series_access(conn, review_id="review-1", series_id="US_CPI",
         definition_version=1, decision="APPROVED", reviewed_at="2026-12-31T12:01:00Z",
