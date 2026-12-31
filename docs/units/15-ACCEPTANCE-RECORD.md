@@ -67,3 +67,5 @@ This entry supersedes the earlier exact-head reference to `683e3be0639bd25db9f4b
 - This is an implementation increment, not unit closure. Exact-head CI, API/scheduler integration, broader GDELT/official-source adapters, source-family/entity resolution, publisher-specific retention/attribution verification and independent review remain open. No source has been approved by this code change; approval requires an explicit recorded review per source.
 
 - Additional fail-closed refinement: changing a registered feed endpoint, terms URL or source type invalidates its prior access approval and clears reviewer metadata; a fresh review is required. A regression test covers terms-URL change.
+
+- First exact-head CI exposed **8 migration-sequence expectation failures** in Unit 02/B01 tests because those assertions still stopped at migration 010. Migration 011 itself applied in order; updated only expected forward migration lists/ranges in `test_unit_02.py`, `test_b01_contracts.py`, `test_b01_migration_upgrade.py`, and `test_b01_writer.py`. No production B01 behavior or historical migration was changed. A fresh exact-head CI run is required before acceptance.
