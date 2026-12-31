@@ -977,3 +977,10 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Therefore, neither the test-fix head nor the current branch head is yet CI-validated. A fresh exact-head workflow set is required; no success is inferred from cancelled runs.
 - The test correction changes only the stale expected catalogue count/name. No production code or acceptance criteria changed.
 - Append-only; all prior records retained.
+
+## 2026-12-31 — Unit 11 catalogue assertion follow-up
+
+- The first correction renamed the five-rule test and updated its first expected count, but the adjacent uniqueness assertion still expected five. Exact-head CI on `6201496e41c3036c01d65b4ec05201b7c37db9cc` correctly caught the remaining stale assertion: **1,020 passed / 27 skipped, 1 failed** in A0b and Unit 04; A0a/A0c were still running at the time of this correction.
+- Updated the uniqueness assertion to require eleven distinct IDs as well. No production code changed.
+- Corrective test commit: `6a29304e9d9e9f51870d159963d39a07f8b9b32e`. A fresh exact-head workflow set is required; no passing status is claimed.
+- Append-only.
