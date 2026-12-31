@@ -594,3 +594,30 @@ def test_macro_series_registry_migration_is_additive_and_idempotent():
     tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert {"macro_series_registry", "macro_series_access_reviews"} <= tables
     conn.close()
+
+
+
+def test_macro_series_registry_never_falls_back_to_older_approved_definition():
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    apply_migrations(conn)
+    common = dict(series_id="GDP", provider="FRED", native_series_id="GDP",
+        display_name="Gross Domestic Product", unit="billions USD",
+        frequency="QUARTERLY", geography="US", seasonal_adjustment="SA",
+        source_url="https://fred.stlouisfed.org/series/GDP",
+        terms_url="https://fred.stlouisfed.org/docs/api/terms_of_use.html",
+        created_at="2026-12-31T12:00:00Z")
+    register_macro_series(conn, definition_version=1, **common)
+    review_macro_series_access(conn, review_id="gdp-v1", series_id="GDP",
+        definition_version=1, decision="APPROVED", reviewed_at="2026-12-31T12:01:00Z",
+        reviewer="owner")
+    assert [x["definition_version"] for x in list_approved_macro_series(conn)] == [1]
+    register_macro_series(conn, definition_version=2, **{**common, "unit":"millions USD"})
+    # The latest definition is unreviewed, so v1 must not silently become current again.
+    assert list_approved_macro_series(conn) == []
+    review_macro_series_access(conn, review_id="gdp-v2", series_id="GDP",
+        definition_version=2, decision="APPROVED", reviewed_at="2026-12-31T12:02:00Z",
+        reviewer="owner")
+    assert [x["definition_version"] for x in list_approved_macro_series(conn)] == [2]
+    conn.close()
