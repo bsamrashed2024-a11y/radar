@@ -5,11 +5,22 @@ import pytest
 
 from radar.analytics.indicators import calculate_indicator
 from radar.analytics.school_signals import (
-    SCHOOL_RULES, SchoolSignalError, evaluate_indicator_school, evaluate_school_signal,
+    SCHOOL_RULES, SchoolSignalError, evaluate_indicator_school as _evaluate_indicator_school,
+    evaluate_school_signal as _evaluate_school_signal,
 )
 from radar.analytics.timeframes import Candle
 
 BASE = datetime(2026, 1, 1, tzinfo=timezone.utc)
+
+
+def evaluate_school_signal(*args, **kwargs):
+    kwargs.setdefault("input_status", "READY")
+    return _evaluate_school_signal(*args, **kwargs)
+
+
+def evaluate_indicator_school(*args, **kwargs):
+    kwargs.setdefault("input_status", "READY")
+    return _evaluate_indicator_school(*args, **kwargs)
 
 
 def candles(count=90):
@@ -235,3 +246,11 @@ def test_relative_volatility_requires_positive_explicit_threshold():
             "volatility.stddev_regime",
             {"stddev": "3", "close": "100", "relative_threshold": "0"},
         )
+
+
+def test_indicator_school_bridge_defaults_to_unverified_without_gate_result():
+    source = candles()
+    point = calculate_indicator("rsi", source)[-1]
+    result = _evaluate_indicator_school("momentum.rsi_regime", [point], source[-1])
+    assert result.status == "BLOCKED"
+    assert result.finding == "UNAVAILABLE"
