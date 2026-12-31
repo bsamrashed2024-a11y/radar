@@ -282,3 +282,23 @@ The 27 optional-live market checks remain SKIPPED / UNVERIFIED. These runs valid
 - This does not claim complete provider ingestion, a complete macro catalog, release calendar scheduling, or API/UI integration. Unit 16 remains partial.
 
 - Additional verification coverage: schema version expectations now include migrations 011 and 012; Unit 02 and Unit 06 table-count assertions were updated from 74 to 76, and the B03 table inventory includes both macro registry tables. Added an explicit migration-012 idempotence test.
+
+## 2026-12-31 — Unit 17 event/news evidence linkage increment
+
+- PR #114 adds migration 013 and a versioned event-to-news evidence link contract with candidate/reviewed/rejected states, mandatory rationale, reviewer gate, registered-source provenance snapshot and append-only revisions.
+- The relation is auditable and does not auto-confirm a candidate or infer causality.
+- Automated entity resolution, full event source ingestion, safety classification/redaction, API/UI and alerts remain unimplemented; Unit 17 is not closed.
+
+- Added a conservative deterministic public-event-context redaction layer: structured operational fields are removed, marked free-text is replaced, and casualty fields are suppressed for multi-event rollups. The function labels its filter version and redaction paths; it explicitly is not a semantic safety classifier and still requires downstream integration and review.
+
+### Unit 17 — PR #116 exact-head CI reconciliation (2026-12-31)
+
+- Exact PR head tested: `e86a221a5a19cf69c27ac4473601a4b2efc09993`; GitHub pull-request test merge ref: `a27fd61811783a24cab8d439d784bbc58ee4afe9` (base `cdba80f8af3ec95cb8bc89370abd29262406d087`).
+- A0a Governance Gate run `52902988227`: SUCCESS; D6 PASS; exact-main baseline 906 passed / 27 skipped / 1 warning; PR regression 911 passed / 27 skipped / 1 warning.
+- A0b HTTP Status Policy run `52902988219`: SUCCESS; 911 passed / 27 skipped / 1 warning.
+- A0c Source Provenance Gate run `52902988251`: SUCCESS; 911 passed / 27 skipped / 1 warning.
+- Unit 04 Connector Tests run `52902988215`: SUCCESS; full backend test job passed; point-in-time connectivity probe passed, not continuity.
+- Unit 06 Market Vision run `52902988252`: SUCCESS; component, frontend, integration, package and full-regression jobs passed; full regression 911 passed / 27 skipped / 1 warning; optional-live SKIPPED.
+- B01 Acceptance Evidence run `52902988255`: SUCCESS; Unit 07 167 passed; Unit 08 157 passed.
+- All six required workflow families completed SUCCESS for this exact PR head. The 27 optional-live checks remain SKIPPED / UNVERIFIED. No continuous LIVE status is established.
+- Unit 17 remains NOT ACCEPTED / partial. This CI confirms the implementation candidate only; it does not satisfy complete source ingestion, automated entity resolution, semantic safety classification, downstream API/AI/alert/export integration, independent review or owner acceptance.

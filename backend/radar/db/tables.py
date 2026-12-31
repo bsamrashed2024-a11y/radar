@@ -43,8 +43,8 @@ TABLES: tuple[str, ...] = (
     "news_sources", "news_intelligence_items", "news_item_revisions",
     "event_intelligence", "event_intelligence_revisions",
     "macro_release_events", "macro_release_revisions",
-    "macro_series_registry", "macro_series_access_reviews",
+    "macro_series_registry", "macro_series_access_reviews", "event_news_links",
 )
 
 TABLES_SET: frozenset[str] = frozenset(TABLES)
-EXPECTED_TABLE_COUNT: int = 76
+EXPECTED_TABLE_COUNT: int = 77

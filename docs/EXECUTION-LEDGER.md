@@ -789,3 +789,37 @@ Tested exact head: `1b23ce1df3829774d6971e10dc2f590fe4348915`.
 | B01 Unit 07/08 evidence | 52901194409 | SUCCESS | Unit 07 and Unit 08 evidence jobs both passed. |
 
 The earlier failing candidate and correction remain recorded above. The 27 optional-live market checks remain SKIPPED / UNVERIFIED. This evidence validates the PR #115 candidate only; it does not close Unit 16 or establish complete macro-provider ingestion, scheduling, API/UI integration, or owner acceptance.
+
+## 2026-12-31 — PR #114: Unit 17 versioned event/news evidence links
+
+- PR #114 branch `feat/b03-event-news-evidence-links` is stacked on PR #113's Unit 16 branch.
+- Added migration 013 and `event_news_links` table; registered schema inventory increased from 76 to 77.
+- Added append-only link revisions, candidate/reviewed/rejected states, mandatory rationale, reviewer requirement for reviewed/rejected links, and source-family snapshot resolved from the source registry.
+- Added deterministic tests for link persistence, idempotent duplicate, review gate, missing references and migration idempotence.
+- Updated Unit 02/B01/Unit 06 migration sequence and table-count expectations to include migration 013.
+- Exact-head CI, API/UI integration, automated entity resolution, complete event source ingestion and geopolitical safety redaction remain pending. Unit 17 is not closed.
+
+- Added a conservative deterministic public-event-context redaction layer: structured operational fields are removed, marked free-text is replaced, and casualty fields are suppressed for multi-event rollups. The function labels its filter version and redaction paths; it explicitly is not a semantic safety classifier and still requires downstream integration and review.
+
+## 2026-12-31 — PR #116 first exact-head B01 failure and correction
+
+- First Unit 07/08 evidence run `52902709464` exposed two stale migration-sequence expectations: `test_b01_contracts.py::test_migration_008_preserves_legacy_funding_kind_as_unclassified` and `test_b01_migration_upgrade.py::test_migration_007_preserves_legacy_rows_and_primary_keys` still stopped at migration 012.
+- Unit 07: 2 failed / 165 passed; Unit 08: 2 failed / 155 passed. Both failures were test expectations only; migration 013 applied in order and the expected result includes version 13.
+- Corrected the remaining sequence assertions to include migration 013. No production migration or legacy schema was modified. Fresh exact-head CI is required.
+
+## 2026-12-31 — PR #116 pre-rerun migration expectation audit
+
+- A follow-up scan of Unit 02 found two additional migration-version assertions still ending at 12 (`test_unit_02.py`, legacy schema migration sequence and final schema version list). Updated both to include migration 013 before the next CI attempt.
+- This is a test-expectation-only correction; no migration implementation or prior migration was changed. Fresh exact-head CI remains required.
+
+## 2026-12-31 — PR #116 exact-head CI reconciliation
+
+- Exact PR head tested: `e86a221a5a19cf69c27ac4473601a4b2efc09993`; GitHub pull-request test merge ref: `a27fd61811783a24cab8d439d784bbc58ee4afe9` (base `cdba80f8af3ec95cb8bc89370abd29262406d087`).
+- A0a Governance Gate run `52902988227`: SUCCESS; D6 PASS; exact-main baseline 906 passed / 27 skipped / 1 warning; PR regression 911 passed / 27 skipped / 1 warning.
+- A0b HTTP Status Policy run `52902988219`: SUCCESS; 911 passed / 27 skipped / 1 warning.
+- A0c Source Provenance Gate run `52902988251`: SUCCESS; 911 passed / 27 skipped / 1 warning.
+- Unit 04 Connector Tests run `52902988215`: SUCCESS; full backend test job passed; point-in-time connectivity probe passed, not continuity.
+- Unit 06 Market Vision run `52902988252`: SUCCESS; component, frontend, integration, package and full-regression jobs passed; full regression 911 passed / 27 skipped / 1 warning; optional-live SKIPPED.
+- B01 Acceptance Evidence run `52902988255`: SUCCESS; Unit 07 167 passed; Unit 08 157 passed.
+- All six required workflow families completed SUCCESS for this exact PR head. The 27 optional-live checks remain SKIPPED / UNVERIFIED. No continuous LIVE status is established.
+- Unit 17 remains NOT ACCEPTED / partial. This CI confirms the implementation candidate only; it does not satisfy complete source ingestion, automated entity resolution, semantic safety classification, downstream API/AI/alert/export integration, independent review or owner acceptance.

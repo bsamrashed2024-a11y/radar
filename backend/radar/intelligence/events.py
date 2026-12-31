@@ -173,3 +173,266 @@ def persist_event_record(conn, record: dict, *, category: str, recorded_at: str)
         (record["event_id"], revision, record["evidence_state"], snapshot, stamp),
     )
     return "INSERTED" if revision == 1 else "REVISED"
+
+
+
+EVENT_NEWS_MATCH_METHODS = {
+    "EXPLICIT_REFERENCE", "OFFICIAL_REFERENCE", "MANUAL_REVIEW",
+    "ENTITY_CANDIDATE", "TOPIC_CANDIDATE",
+}
+EVENT_NEWS_LINK_STATES = {"CANDIDATE", "REVIEWED", "REJECTED"}
+
+
+def record_event_news_link(conn, *, event_id: str, item_id: str,
+                           match_method: str, rationale: str,
+                           recorded_at: str, link_state: str = "CANDIDATE",
+                           reviewer: str | None = None) -> str:
+    """Append an auditable event/news association; never auto-confirms a candidate."""
+    if match_method not in EVENT_NEWS_MATCH_METHODS:
+        raise ValueError("event_news_match_method_invalid")
+    if link_state not in EVENT_NEWS_LINK_STATES:
+        raise ValueError("event_news_link_state_invalid")
+    if not isinstance(rationale, str) or not rationale.strip():
+        raise ValueError("event_news_link_rationale_required")
+    if link_state in {"REVIEWED", "REJECTED"} and not (
+        isinstance(reviewer, str) and reviewer.strip()
+    ):
+        raise ValueError("event_news_link_reviewer_required")
+    stamp = parse_utc(recorded_at, "recorded_at", required=True)
+    event = conn.execute(
+        "SELECT 1 FROM event_intelligence WHERE event_id=?", (event_id,)
+    ).fetchone()
+    if event is None:
+        raise ValueError("event_news_event_not_found")
+    item = conn.execute(
+        """SELECT n.source_id,s.source_family
+           FROM news_intelligence_items n
+           JOIN news_sources s ON s.source_id=n.source_id
+           WHERE n.item_id=?""",
+        (item_id,),
+    ).fetchone()
+    if item is None:
+        raise ValueError("event_news_item_or_source_not_found")
+    latest = conn.execute(
+        """SELECT link_state,match_method,rationale,reviewer,source_id,source_family_snapshot
+           FROM event_news_links WHERE event_id=? AND item_id=?
+           ORDER BY link_revision DESC LIMIT 1""",
+        (event_id, item_id),
+    ).fetchone()
+    comparable = (link_state, match_method, rationale.strip(),
+                  reviewer.strip() if reviewer else None, item["source_id"], item["source_family"])
+    if latest is not None and tuple(latest) == comparable:
+        return "UNCHANGED"
+    revision = conn.execute(
+        """SELECT COALESCE(MAX(link_revision),0)+1
+           FROM event_news_links WHERE event_id=? AND item_id=?""",
+        (event_id, item_id),
+    ).fetchone()[0]
+    conn.execute(
+        """INSERT INTO event_news_links
+           (event_id,item_id,link_revision,link_state,match_method,rationale,reviewer,
+            source_id,source_family_snapshot,recorded_at)
+           VALUES(?,?,?,?,?,?,?,?,?,?)""",
+        (event_id,item_id,revision,link_state,match_method,rationale.strip(),
+         reviewer.strip() if reviewer else None,item["source_id"],item["source_family"],stamp),
+    )
+    return "INSERTED" if revision == 1 else "REVISED"
+
+
+def latest_event_news_links(conn, *, event_id: str) -> list[dict]:
+    """Read the latest link revision per event/news pair without erasing history."""
+    rows = conn.execute(
+        """SELECT l.* FROM event_news_links l
+           WHERE l.event_id=?
+             AND NOT EXISTS (
+               SELECT 1 FROM event_news_links newer
+               WHERE newer.event_id=l.event_id AND newer.item_id=l.item_id
+                 AND newer.link_revision>l.link_revision
+             )
+           ORDER BY l.item_id""",
+        (event_id,),
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
+
+_RESTRICTED_EVENT_FIELDS = {
+    "weapon", "weapon_model", "weapon_type", "ammunition", "entry_point",
+    "attacker_position", "positioning", "movement", "movement_path",
+    "action_sequence", "tactical_sequence", "attack_time", "operational_detail",
+}
+_RESTRICTED_TEXT_MARKERS = (
+    "weapon", "ammunition", "entry point", "positioning",
+    "movement sequence", "action sequence", "attack time",
+)
+
+
+def sanitize_event_public_context(record: dict, *, multi_event_rollup: bool = False) -> dict:
+    """Conservatively redact operational attack detail from public/AI event context.
+
+    This is a first-layer deterministic field/marker filter, not a semantic safety
+    classifier. Unclear or newly introduced fields must be reviewed before exposure.
+    """
+    if not isinstance(record, dict):
+        raise ValueError("event_public_context_invalid")
+    redacted: list[str] = []
+
+    def scrub(value, path: str):
+        if isinstance(value, dict):
+            result = {}
+            for key, child in value.items():
+                normalized = str(key).strip().casefold()
+                if normalized in _RESTRICTED_EVENT_FIELDS:
+                    redacted.append(path + "." + str(key))
+                    continue
+                if multi_event_rollup and normalized in {"casualty_count", "casualties", "killed", "injured"}:
+                    redacted.append(path + "." + str(key))
+                    continue
+                result[key] = scrub(child, path + "." + str(key))
+            return result
+        if isinstance(value, list):
+            return [scrub(item, path + "[]") for item in value]
+        if isinstance(value, str):
+            lowered = value.casefold()
+            if any(marker in lowered for marker in _RESTRICTED_TEXT_MARKERS):
+                redacted.append(path)
+                return "[REDACTED_OPERATIONAL_DETAIL]"
+            return value
+        return value
+
+    safe = scrub(record, "event")
+    safe["safety_filter_version"] = "1"
+    safe["safety_redaction_state"] = "REDACTED" if redacted else "NO_MATCH"
+    safe["redacted_field_paths"] = sorted(set(redacted))
+    return safe
+
+
+EVENT_NEWS_MATCH_METHODS = {
+    "EXPLICIT_REFERENCE", "OFFICIAL_REFERENCE", "MANUAL_REVIEW",
+    "ENTITY_CANDIDATE", "TOPIC_CANDIDATE",
+}
+EVENT_NEWS_LINK_STATES = {"CANDIDATE", "REVIEWED", "REJECTED"}
+
+
+def record_event_news_link(conn, *, event_id: str, item_id: str,
+                           match_method: str, rationale: str,
+                           recorded_at: str, link_state: str = "CANDIDATE",
+                           reviewer: str | None = None) -> str:
+    """Append an auditable event/news association; never auto-confirms a candidate."""
+    if match_method not in EVENT_NEWS_MATCH_METHODS:
+        raise ValueError("event_news_match_method_invalid")
+    if link_state not in EVENT_NEWS_LINK_STATES:
+        raise ValueError("event_news_link_state_invalid")
+    if not isinstance(rationale, str) or not rationale.strip():
+        raise ValueError("event_news_link_rationale_required")
+    if link_state in {"REVIEWED", "REJECTED"} and not (
+        isinstance(reviewer, str) and reviewer.strip()
+    ):
+        raise ValueError("event_news_link_reviewer_required")
+    stamp = parse_utc(recorded_at, "recorded_at", required=True)
+    event = conn.execute(
+        "SELECT 1 FROM event_intelligence WHERE event_id=?", (event_id,)
+    ).fetchone()
+    if event is None:
+        raise ValueError("event_news_event_not_found")
+    item = conn.execute(
+        """SELECT n.source_id,s.source_family
+           FROM news_intelligence_items n
+           JOIN news_sources s ON s.source_id=n.source_id
+           WHERE n.item_id=?""",
+        (item_id,),
+    ).fetchone()
+    if item is None:
+        raise ValueError("event_news_item_or_source_not_found")
+    latest = conn.execute(
+        """SELECT link_state,match_method,rationale,reviewer,source_id,source_family_snapshot
+           FROM event_news_links WHERE event_id=? AND item_id=?
+           ORDER BY link_revision DESC LIMIT 1""",
+        (event_id, item_id),
+    ).fetchone()
+    comparable = (link_state, match_method, rationale.strip(),
+                  reviewer.strip() if reviewer else None, item["source_id"], item["source_family"])
+    if latest is not None and tuple(latest) == comparable:
+        return "UNCHANGED"
+    revision = conn.execute(
+        """SELECT COALESCE(MAX(link_revision),0)+1
+           FROM event_news_links WHERE event_id=? AND item_id=?""",
+        (event_id, item_id),
+    ).fetchone()[0]
+    conn.execute(
+        """INSERT INTO event_news_links
+           (event_id,item_id,link_revision,link_state,match_method,rationale,reviewer,
+            source_id,source_family_snapshot,recorded_at)
+           VALUES(?,?,?,?,?,?,?,?,?,?)""",
+        (event_id,item_id,revision,link_state,match_method,rationale.strip(),
+         reviewer.strip() if reviewer else None,item["source_id"],item["source_family"],stamp),
+    )
+    return "INSERTED" if revision == 1 else "REVISED"
+
+
+def latest_event_news_links(conn, *, event_id: str) -> list[dict]:
+    """Read the latest link revision per event/news pair without erasing history."""
+    rows = conn.execute(
+        """SELECT l.* FROM event_news_links l
+           WHERE l.event_id=?
+             AND NOT EXISTS (
+               SELECT 1 FROM event_news_links newer
+               WHERE newer.event_id=l.event_id AND newer.item_id=l.item_id
+                 AND newer.link_revision>l.link_revision
+             )
+           ORDER BY l.item_id""",
+        (event_id,),
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
+
+_RESTRICTED_EVENT_FIELDS = {
+    "weapon", "weapon_model", "weapon_type", "ammunition", "entry_point",
+    "attacker_position", "positioning", "movement", "movement_path",
+    "action_sequence", "tactical_sequence", "attack_time", "operational_detail",
+}
+_RESTRICTED_TEXT_MARKERS = (
+    "weapon", "ammunition", "entry point", "positioning",
+    "movement sequence", "action sequence", "attack time",
+)
+
+
+def sanitize_event_public_context(record: dict, *, multi_event_rollup: bool = False) -> dict:
+    """Conservatively redact operational attack detail from public/AI event context.
+
+    This is a first-layer deterministic field/marker filter, not a semantic safety
+    classifier. Unclear or newly introduced fields must be reviewed before exposure.
+    """
+    if not isinstance(record, dict):
+        raise ValueError("event_public_context_invalid")
+    redacted: list[str] = []
+
+    def scrub(value, path: str):
+        if isinstance(value, dict):
+            result = {}
+            for key, child in value.items():
+                normalized = str(key).strip().casefold()
+                if normalized in _RESTRICTED_EVENT_FIELDS:
+                    redacted.append(path + "." + str(key))
+                    continue
+                if multi_event_rollup and normalized in {"casualty_count", "casualties", "killed", "injured"}:
+                    redacted.append(path + "." + str(key))
+                    continue
+                result[key] = scrub(child, path + "." + str(key))
+            return result
+        if isinstance(value, list):
+            return [scrub(item, path + "[]") for item in value]
+        if isinstance(value, str):
+            lowered = value.casefold()
+            if any(marker in lowered for marker in _RESTRICTED_TEXT_MARKERS):
+                redacted.append(path)
+                return "[REDACTED_OPERATIONAL_DETAIL]"
+            return value
+        return value
+
+    safe = scrub(record, "event")
+    safe["safety_filter_version"] = "1"
+    safe["safety_redaction_state"] = "REDACTED" if redacted else "NO_MATCH"
+    safe["redacted_field_paths"] = sorted(set(redacted))
+    return safe
