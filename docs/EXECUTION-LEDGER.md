@@ -719,3 +719,12 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Corrected candidate head: `756d9a6c8bd8ac22de39bfb3f37d999613106d38`.
 - Exact-head reruns started: A0a `52897650240`, Unit 04 `52897650224`, A0c `52897650221`, B01 Acceptance Evidence `52897650239`, A0b `52897650346`, Unit 06 `52897650219`.
 - At ledger update time these reruns were queued/in progress; no pass is claimed. Wait for all required conclusions and inspect reports before advancing.
+
+
+## 2026-12-31 — PR #113: Unit 16 macro series registry
+
+- PR #113 branch `feat/b03-macro-series-registry` is stacked on PR #112's B03 source-governance branch; base head at creation: `b1ee9088efcfe0415400803eb24a6e82d4c5d8bd`.
+- Added migration 012 with two additive tables: `macro_series_registry` and `macro_series_access_reviews`; table inventory increased from 74 to 76.
+- Added immutable versioned series registration, append-only access reviews, deterministic latest-review selection and approved-series read filtering.
+- Updated migration-sequence and table-count expectations in Unit 02/B01/Unit 06 regression tests for migrations 011 and 012.
+- Added Unit 16 deterministic tests. Exact-head CI has not yet been observed for PR #113; no acceptance expansion or unit closure is claimed.
