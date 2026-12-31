@@ -180,13 +180,12 @@ def _evaluate_additional_rule(school_id: str, data: dict[str, Decimal]) -> tuple
         return "AT_PIVOT", ("close_at_pivot",)
     if op == "fib":
         close, fib382, fib618 = (data[key] for key in mode[1:])
-        if fib618 > fib382:
-            raise SchoolSignalError("fibonacci_levels_order_invalid")
-        if close > fib382:
-            return "ABOVE_382_RETRACEMENT", ("close_above_fib_382",)
-        if close < fib618:
-            return "BELOW_618_RETRACEMENT", ("close_below_fib_618",)
-        return "WITHIN_RETRACEMENT_ZONE", ("close_between_fib_382_and_618",)
+        zone_low, zone_high = min(fib382, fib618), max(fib382, fib618)
+        if close > zone_high:
+            return "ABOVE_RETRACEMENT_ZONE", ("close_above_both_fibonacci_levels",)
+        if close < zone_low:
+            return "BELOW_RETRACEMENT_ZONE", ("close_below_both_fibonacci_levels",)
+        return "WITHIN_RETRACEMENT_ZONE", ("close_between_fibonacci_levels",)
     if op == "swing":
         hh, hl = (data[key] for key in mode[1:])
         if hh not in (0, 1) or hl not in (0, 1):
@@ -194,7 +193,7 @@ def _evaluate_additional_rule(school_id: str, data: dict[str, Decimal]) -> tuple
         if hh == 1 and hl == 1:
             return "HIGHER_HIGH_HIGHER_LOW_SEQUENCE", ("higher_high_and_higher_low",)
         if hh == 0 and hl == 0:
-            return "LOWER_HIGH_LOWER_LOW_SEQUENCE", ("absence_of_higher_high_and_higher_low",)
+            return "NO_HIGHER_HIGH_OR_HIGHER_LOW", ("neither_higher_high_nor_higher_low_confirmed",)
         return "MIXED_SWING_SEQUENCE", ("swing_structure_not_unidirectional",)
     if op == "oscillator":
         value = data[mode[1]]
