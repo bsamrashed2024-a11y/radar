@@ -176,3 +176,11 @@ This specification was rebased additively onto the post-Unit-06 main baseline. U
 - `wma`: linearly weighted moving average over the latest N CLOSED candles; weights increase from 1 for the oldest observation to N for the newest. Output unit is PRICE; exact N-candle rolling lineage is retained.
 - `donchian`: prior-window breakout boundaries. At candle i, upper/lower are the maximum high/minimum low from candles [i-N, i), excluding the current candle. This explicit convention allows a current CLOSED close to be compared with the already completed prior channel without look-ahead. The evidence lineage includes the N prior candles plus the current identity candle; readiness begins only after N prior candles.
 - Both are Decimal-only, gap-resetting, market/timeframe identity checked, and exclude OPEN candles. They add no provider, network, persistence, UI, score or trade behavior.
+
+### Additive recursive indicators — DEMA and TEMA (2026-12-31)
+
+- `dema`: `2 × EMA(price, N) − EMA(EMA(price, N), N)`.
+- `tema`: `3 × EMA(price, N) − 3 × EMA(EMA(price, N), N) + EMA(EMA(EMA(price, N), N), N)`.
+- All EMA layers use the existing Decimal EMA seed/recurrence contract. For period N, first READY output is index `2N−2` for DEMA and `3N−3` for TEMA within each contiguous CLOSED-candle segment.
+- DEMA/TEMA are recursive: lineage includes the complete contiguous segment history through the evaluated candle. Gaps and excluded OPEN candles reset warm-up; no partial recursive value is published.
+- Added independent nested-EMA golden, warm-up, gap/open-candle and lineage tests. No existing indicator formula or global formula version was changed.
