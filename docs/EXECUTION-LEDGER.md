@@ -997,3 +997,16 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Source commits in this additive sequence: `ddde3b2`, `d80523d`, `2a0bff6`, `4297858`, `ba3abf1`, `954235e`.
 - Verification status: **PENDING** on the new branch head. The previous exact-head CI for `3f010850630da2720c03d0c55f437276b6c452e6` passed all five required workflows, but its results do not transfer to this changed head.
 - Scope limits: 18 rules are not the required 50+; Unit 11 remains NOT ACCEPTED. No numeric probabilities, trading instructions, alerts, API/UI integration, paid services, or new dependencies are claimed.
+
+
+## 2026-12-31 — Unit 11 eighteen-rule expansion: exact-head verification result
+
+- Verified source head: `0c535d5bebd4c0ac3a58807fcbf5cc67a9d6dabd`.
+- A0a Governance Gate run `52952808926`: SUCCESS. Exact-main retrospective regression: 911 passed, 27 skipped. Exact PR-head full deterministic regression: 1,055 passed, 27 skipped. D6 PASS; final worktree clean; dependency manifests and protected migrations unchanged.
+- A0b HTTP Status Policy run `52952808873`: SUCCESS. Focused policy tests: 157 passed. Full deterministic regression: 1,055 passed, 27 skipped.
+- A0c Source Provenance run `52952808903`: SUCCESS. Focused provenance tests: 18 passed. Full deterministic regression: 1,055 passed, 27 skipped.
+- Unit 04 Connector Tests run `52952808817`: SUCCESS. Backend regression and point-in-time connectivity job completed. Connectivity evidence retains endpoint-level failures/partial states (including Binance geo-block/timeout, Bybit REST 403 and Kraken payload validation); successful workflow completion is not interpreted as all endpoints being available.
+- B02 Analytics run `52952808899`: SUCCESS. Unit 10: 127 passed; Unit 13: 30 passed.
+- The 27 optional-live tests remained SKIPPED / UNVERIFIED. Point-in-time probes do not prove continuous connectivity, data freshness, or a general LIVE capability.
+- This verification applies only to source head `0c535d5`; it is recorded here before the append-only ledger commit. CI must be rerun on the resulting new head. No results transfer automatically.
+- Unit 11 remains NOT ACCEPTED: the executable catalogue contains 18 rules, below the 50+ requirement; adapter/detector coverage, independent technical review and explicit owner acceptance remain open.
