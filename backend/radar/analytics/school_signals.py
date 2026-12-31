@@ -506,6 +506,14 @@ def evaluate_indicator_school(
             "ema_slow": slow.values["value"],
             "close": candle.close,
         }
+    elif school_id in {"trend.dema_alignment", "trend.tema_alignment"}:
+        indicator_id = "dema" if school_id == "trend.dema_alignment" else "tema"
+        fast, slow = select(indicator_id, 9), select(indicator_id, 21)
+        values = {
+            f"{indicator_id}_fast": fast.values["value"],
+            f"{indicator_id}_slow": slow.values["value"],
+            "close": candle.close,
+        }
     elif school_id == "trend.sma_alignment":
         fast, slow = select("sma", 9), select("sma", 21)
         values = {"sma_fast": fast.values["value"], "sma_slow": slow.values["value"], "close": candle.close}
