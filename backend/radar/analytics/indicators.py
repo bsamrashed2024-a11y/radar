@@ -24,6 +24,7 @@ class IndicatorInputError(ValueError):
 
 DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "sma": {"period": 20},
+    "wma": {"period": 20},
     "ema": {"period": 20},
     "macd": {"fast": 12, "slow": 26, "signal": 9},
     "adx": {"period": 14},
@@ -271,9 +272,18 @@ def _calculate_segment(
     highs = [c.high for c in candles]
     lows = [c.low for c in candles]
 
-    if indicator_id in {"sma", "ema"}:
+    if indicator_id in {"sma", "wma", "ema"}:
         period = params["period"]
-        series = _sma(closes, period) if indicator_id == "sma" else _ema(closes, period)
+        if indicator_id == "sma":
+            series = _sma(closes, period)
+        elif indicator_id == "ema":
+            series = _ema(closes, period)
+        else:
+            series = [None] * count
+            denominator = D(period * (period + 1) // 2)
+            for index in range(period - 1, count):
+                window = closes[index - period + 1:index + 1]
+                series[index] = sum((value * D(weight) for weight, value in enumerate(window, 1)), D(0)) / denominator
         for i, value in enumerate(series):
             if value is not None:
                 rows[i] = {"value": value}
@@ -684,7 +694,7 @@ def _lineage_indices(
         return [prior_index, index] if prior_index >= 0 else list(range(index + 1))
 
     lookback = None
-    if indicator_id in {"sma", "cci", "williams_r", "bollinger", "cmf", "volume_sma"}:
+    if indicator_id in {"sma", "wma", "cci", "williams_r", "bollinger", "cmf", "volume_sma"}:
         lookback = params["period"]
     elif indicator_id == "stochastic":
         lookback = params["period"] + params["smooth_k"] + params["smooth_d"] - 2
@@ -716,7 +726,7 @@ def calculate_indicator(
     segments = _prepare_segments(candles)
     points: list[IndicatorPoint] = []
     output_units = {
-        "sma": "PRICE", "ema": "PRICE", "macd": "PRICE",
+        "sma": "PRICE", "wma": "PRICE", "ema": "PRICE", "macd": "PRICE",
         "adx": "INDEX_0_100", "ichimoku": "PRICE", "rsi": "INDEX_0_100",
         "stochastic": "INDEX_0_100", "stoch_rsi": "INDEX_0_100",
         "cci": "DIMENSIONLESS", "williams_r": "INDEX_MINUS_100_0",
