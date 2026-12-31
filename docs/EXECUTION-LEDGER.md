@@ -893,3 +893,9 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Updated only the Unit 11 header to identify the specification as owner-approved and to state accurately that PR #118 supplies a foundation, while the full unit remains NOT ACCEPTED.
 - No acceptance criterion was weakened, no catalogue completion is implied, and technical review of implementation remains required.
 - This is documentation-only and additive in intent; all earlier ledger entries are retained. It creates a new exact-head CI requirement for the resulting branch head.
+
+## 2026-12-31 — Unit 11 master-map status alignment
+
+- Updated the Unit 11 status line in `docs/units/README.md` to distinguish the owner-approved specification, PR #118 evidence-eligibility foundation under review, and the still-outstanding 50+ school catalogue/full-unit acceptance.
+- No unit scope or acceptance gate was changed. The map remains a planning/status index, not acceptance evidence.
+- This documentation change is additive; prior records remain unchanged and exact-head CI must validate the new branch head.
