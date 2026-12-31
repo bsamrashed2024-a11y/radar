@@ -142,7 +142,9 @@ def evaluate_school_inputs(
             reasons.append("stale_evidence")
         if definition.closed_candles_only and not item.candle_closed:
             reasons.append("open_candle")
-        if item.status not in KNOWN_EVIDENCE_STATUSES:
+        if item.status == "ERROR":
+            reasons.append("evidence_error")
+        elif item.status not in KNOWN_EVIDENCE_STATUSES:
             reasons.append("evidence_status_unknown")
         elif item.status != "READY" or not item.value_present:
             reasons.append("evidence_unverified")
@@ -152,6 +154,8 @@ def evaluate_school_inputs(
         "duplicate_evidence_id", "duplicate_indicator_evidence", "evidence_identity_mismatch"
     )):
         status: SchoolStatus = "CONFLICTED"
+    elif "evidence_error" in unique_reasons:
+        status = "ERROR"
     elif "future_evidence" in unique_reasons or "stale_evidence" in unique_reasons:
         status = "STALE"
     elif any(reason in unique_reasons for reason in (
