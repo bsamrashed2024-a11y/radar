@@ -800,3 +800,9 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Exact-head CI, API/UI integration, automated entity resolution, complete event source ingestion and geopolitical safety redaction remain pending. Unit 17 is not closed.
 
 - Added a conservative deterministic public-event-context redaction layer: structured operational fields are removed, marked free-text is replaced, and casualty fields are suppressed for multi-event rollups. The function labels its filter version and redaction paths; it explicitly is not a semantic safety classifier and still requires downstream integration and review.
+
+## 2026-12-31 — PR #116 first exact-head B01 failure and correction
+
+- First Unit 07/08 evidence run `52902709464` exposed two stale migration-sequence expectations: `test_b01_contracts.py::test_migration_008_preserves_legacy_funding_kind_as_unclassified` and `test_b01_migration_upgrade.py::test_migration_007_preserves_legacy_rows_and_primary_keys` still stopped at migration 012.
+- Unit 07: 2 failed / 165 passed; Unit 08: 2 failed / 155 passed. Both failures were test expectations only; migration 013 applied in order and the expected result includes version 13.
+- Corrected the remaining sequence assertions to include migration 013. No production migration or legacy schema was modified. Fresh exact-head CI is required.
