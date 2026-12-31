@@ -1010,3 +1010,14 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - The 27 optional-live tests remained SKIPPED / UNVERIFIED. Point-in-time probes do not prove continuous connectivity, data freshness, or a general LIVE capability.
 - This verification applies only to source head `0c535d5`; it is recorded here before the append-only ledger commit. CI must be rerun on the resulting new head. No results transfer automatically.
 - Unit 11 remains NOT ACCEPTED: the executable catalogue contains 18 rules, below the 50+ requirement; adapter/detector coverage, independent technical review and explicit owner acceptance remain open.
+
+
+## 2026-12-31 — Unit 11 additive catalogue expansion
+
+- Extended `backend/radar/analytics/school_signals.py` from 18 to 51 unique versioned rule IDs by adding 33 distinct deterministic methods across trend, structure, momentum, volatility, volume and breadth.
+- Added explicit required-value contracts and categorical evaluators; results retain rule ID/version, observed values and explanation reasons. No score, probability, forecast, trade instruction or execution was added.
+- Added parameterized tests for all 33 added rules, registry uniqueness/versioning, missing/non-finite inputs, swing flag domain validation and the Unit 10 bridge fail-closed boundary.
+- Corrected the Unit 10 bridge so unsupported added methods raise `unit10_adapter_required_for_school`; they cannot fall through to the volume-participation mapping.
+- Current branch head at this append: `3d90629155135d720c2adb28e1f15222ff189116`. This commit is a source/test expansion, not acceptance evidence. No CI runs were reported yet for the new head at ledger preparation time.
+- Capability boundary: 18 original rules retain their existing Unit 10 bridge behavior; the 33 new rules are direct-value evaluators only until their indicator adapters and evidence contracts are implemented and tested.
+- Unit 11 remains NOT ACCEPTED. No runtime capability beyond the explicitly tested pure evaluators is claimed.
