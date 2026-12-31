@@ -1120,3 +1120,10 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - B02 Unit 10 job `164044728625` failed: **136 passed / 1 failed**. The sole failure was the independent TEMA golden test, where the oracle used Python Decimal's default precision (28) while the engine calculates at its configured higher internal precision and rounds final output to its declared output precision. The values differed by one unit in the last represented decimal place.
 - This is a test-oracle precision mismatch identified from the raw GitHub Actions log, not evidence that the production TEMA recurrence is incorrect. The oracle must independently calculate at the engine's declared compute precision and apply the documented output rounding before exact comparison.
 - No failure is hidden or overwritten. Fresh exact-head CI is required after the oracle correction; no Unit 10/11 acceptance or pass is claimed.
+
+## 2026-12-31 — PR #118 DEMA/TEMA independent-oracle precision correction
+
+- Corrected only the independent test oracle: its nested EMA recurrence now runs at precision 50, then rounds the expected result at precision 28 using ROUND_HALF_EVEN, matching the engine's declared compute/output precision contract.
+- The production DEMA/TEMA formulas, warm-up boundaries, lineage and implementation are unchanged by this correction.
+- Correction source head: `22d724eb6e42cfcc5ce75cb381506cff20ce0d3c`.
+- The prior failure remains recorded above. Fresh A0a/A0b/A0c/Unit 04/B02 exact-head CI is required on the next ledger commit; no result is transferred.
