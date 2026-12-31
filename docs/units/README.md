@@ -317,3 +317,11 @@ The 27 optional-live market checks remain SKIPPED / UNVERIFIED. These runs valid
 - Added immutable school definition/evidence/result contracts and fail-closed eligibility validation for required evidence, timestamps, freshness, closed candles, market/timeframe identity, duplicate evidence and unverified inputs.
 - Eight deterministic tests added; exact-head A0a candidate regression: 919 passed / 27 skipped / 1 warning (baseline 911 passed / 27 skipped / 1 warning); D6 PASS.
 - This is a foundation slice only. The 50+ distinct-school catalogue and full Unit 11 acceptance remain outstanding. No directional analysis, forecast, score, probability, trade execution, API/UI integration or LIVE claim is introduced.
+
+
+### Unit 11 — additive catalogue expansion (2026-12-31)
+
+- Expanded the deterministic registry to 51 unique versioned rule IDs (18 existing + 33 new), covering trend, structure, momentum, volatility, volume and breadth.
+- Added direct-value categorical evaluators and parameterized tests for the 33 new methods.
+- The 33 new methods are not yet connected to Unit 10 indicator outputs; the bridge explicitly fails closed for them pending adapters. This is a registry/evaluator milestone, not full Unit 11 acceptance or proof of 51 integrated predictive models.
+- PR #118 remains draft and unmerged. Unit 11 remains NOT ACCEPTED pending adapter coverage, evidence contracts, complete tests, independent review and owner acceptance.
