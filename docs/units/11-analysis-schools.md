@@ -181,3 +181,8 @@ The historical header above is intentionally preserved verbatim to maintain the 
 - Added read-only `trend.dema_alignment` and `trend.tema_alignment` bridges using independently calculated Unit 10 fast/slow periods 9 and 21 plus the matching current CLOSED candle.
 - The registry remains 51 rule IDs. Documented Unit 10 bridge coverage is now 23 rules total (18 original + 5 additions: SMA, Bollinger width, relative volume, DEMA, TEMA); 28 expansion rules remain adapter-required and fail closed.
 - This does not make all 51 rules integrated, does not accept Unit 11, and does not authorize forecasts, probabilities, trading instructions or execution.
+
+
+### Threshold governance correction — 2026-12-31
+
+The relative-volatility school no longer embeds a fixed 2% classification boundary. Its evaluator now requires an explicit positive `relative_threshold` input, records it among observed values, and fails closed when it is missing or non-positive. The example value in tests is a fixture only, not an approved product default. Any production default or user-configurable bound remains `OWNER_DECISION_REQUIRED` under the threshold governance rule above.
