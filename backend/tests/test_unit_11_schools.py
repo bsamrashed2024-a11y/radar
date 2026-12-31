@@ -150,3 +150,33 @@ def test_definition_rejects_non_integer_age_and_non_boolean_policy():
         SchoolDefinition("x", "1", "X", "trend", ("sma",), ("5m",), 1.5)
     with pytest.raises(SchoolContractError, match="school_closed_candle_policy_invalid"):
         SchoolDefinition("x", "1", "X", "trend", ("sma",), ("5m",), 60, 1)
+
+
+
+def test_unknown_evidence_status_is_unverified_not_ready():
+    result = evaluate_school_inputs(
+        definition(),
+        [evidence("sma", status="READY-ish"), evidence("ema")],
+        market_id="BTC-USDT", timeframe="5m", as_of=NOW,
+    )
+    assert result.status == "UNVERIFIED"
+    assert "evidence_status_unknown" in result.reasons
+
+
+@pytest.mark.parametrize("market_id,timeframe", [("", "5m"), ("BTC-USDT", ""), (" ", "5m")])
+def test_blank_market_or_timeframe_is_rejected(market_id, timeframe):
+    with pytest.raises(SchoolContractError, match="market_or_timeframe_invalid"):
+        evaluate_school_inputs(
+            definition(), [evidence("sma"), evidence("ema")],
+            market_id=market_id, timeframe=timeframe, as_of=NOW,
+        )
+
+
+def test_known_non_ready_status_is_unverified():
+    result = evaluate_school_inputs(
+        definition(),
+        [evidence("sma", status="MISSING"), evidence("ema")],
+        market_id="BTC-USDT", timeframe="5m", as_of=NOW,
+    )
+    assert result.status == "UNVERIFIED"
+    assert "evidence_unverified" in result.reasons
