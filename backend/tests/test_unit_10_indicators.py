@@ -37,7 +37,7 @@ def candles(count=70):
 
 
 @pytest.mark.parametrize("indicator,first_ready", [
-    ("sma", 19), ("ema", 19), ("macd", 33), ("adx", 27),
+    ("sma", 19), ("wma", 19), ("ema", 19), ("macd", 33), ("adx", 27),
     ("ichimoku", 51), ("rsi", 14), ("stochastic", 17),
     ("stoch_rsi", 31), ("cci", 19), ("williams_r", 13),
     ("roc", 12), ("bollinger", 19), ("atr", 13),
@@ -518,3 +518,25 @@ def test_recursive_and_cumulative_lineage_keeps_full_contiguous_history(
     assert tuple(item["candle_id"] for item in point.input_provenance) == expected_ids
     assert point.interval_start == source[0].start
     assert point.interval_end == source[point_index].end
+
+
+def test_wma_matches_independent_weighted_golden_value():
+    source = candles(25)
+    period = 5
+    window = source[-period:]
+    denominator = Decimal(period * (period + 1) // 2)
+    expected = sum((c.close * Decimal(weight) for weight, c in enumerate(window, 1)), Decimal(0)) / denominator
+    point = calculate_indicator("wma", source, {"period": period})[-1]
+    assert point.status == "READY"
+    assert point.values == {"value": expected}
+    assert point.input_candle_ids == tuple(f"c{i}" for i in range(20, 25))
+
+
+def test_wma_resets_after_gap_and_does_not_use_open_candles():
+    source = candles(12)
+    source[4] = replace(source[4], state="OPEN")
+    points = calculate_indicator("wma", source, {"period": 3})
+    assert all(point.candle_id != "c4" for point in points)
+    after_gap = next(point for point in points if point.candle_id == "c5")
+    assert after_gap.status == "INSUFFICIENT_HISTORY"
+    assert after_gap.input_candle_ids == ("c5",)
