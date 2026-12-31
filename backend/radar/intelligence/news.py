@@ -124,6 +124,14 @@ def register_news_source(conn, *, source_id: str, display_name: str, source_type
     if not isinstance(source_family, str) or not source_family.strip():
         raise ValueError("news_source_family_required")
     stamp = utc_iso(parse_utc(created_at, field="created_at"))
+    existing = conn.execute(
+        "SELECT base_url,terms_url,source_type FROM news_sources WHERE source_id=?", (source_id,)
+    ).fetchone()
+    review_reset = existing is not None and (
+        existing["base_url"] != canonical_base
+        or existing["terms_url"] != terms_url
+        or existing["source_type"] != source_type
+    )
     conn.execute(
         """INSERT INTO news_sources
            (source_id,display_name,source_type,source_tier,source_family,base_url,terms_url,
@@ -133,9 +141,14 @@ def register_news_source(conn, *, source_id: str, display_name: str, source_type
              display_name=excluded.display_name,source_type=excluded.source_type,
              source_tier=excluded.source_tier,source_family=excluded.source_family,base_url=excluded.base_url,
              terms_url=excluded.terms_url,may_store_full_text=excluded.may_store_full_text,
-             enabled=excluded.enabled,updated_at=excluded.updated_at""",
+             enabled=excluded.enabled,updated_at=excluded.updated_at,
+             access_review_state=CASE WHEN ? THEN 'UNREVIEWED' ELSE news_sources.access_review_state END,
+             access_reviewed_at=CASE WHEN ? THEN NULL ELSE news_sources.access_reviewed_at END,
+             access_reviewer=CASE WHEN ? THEN NULL ELSE news_sources.access_reviewer END,
+             access_notes=CASE WHEN ? THEN NULL ELSE news_sources.access_notes END""",
         (source_id, display_name, source_type, source_tier, source_family.strip(), canonical_base, terms_url,
-         int(may_store_full_text), int(enabled), stamp, stamp),
+         int(may_store_full_text), int(enabled), stamp, stamp,
+         int(review_reset), int(review_reset), int(review_reset), int(review_reset)),
     )
 
 
