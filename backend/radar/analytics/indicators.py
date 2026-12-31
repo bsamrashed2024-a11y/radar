@@ -24,6 +24,8 @@ class IndicatorInputError(ValueError):
 
 DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "sma": {"period": 20},
+    "dema": {"period": 20},
+    "tema": {"period": 20},
     "wma": {"period": 20},
     "donchian": {"period": 20},
     "ema": {"period": 20},
@@ -279,6 +281,19 @@ def _calculate_segment(
         for i, value in enumerate(series):
             if value is not None:
                 rows[i] = {"value": value}
+
+    elif indicator_id in {"dema", "tema"}:
+        period = params["period"]
+        ema1 = _ema(closes, period)
+        ema2 = _ema(ema1, period)
+        ema3 = _ema(ema2, period) if indicator_id == "tema" else None
+        for i, (first, second) in enumerate(zip(ema1, ema2)):
+            if first is None or second is None:
+                continue
+            if indicator_id == "dema":
+                rows[i] = {"value": D(2) * first - second}
+            elif ema3 is not None and ema3[i] is not None:
+                rows[i] = {"value": D(3) * first - D(3) * second + ema3[i]}
 
     elif indicator_id == "wma":
         period = params["period"]
@@ -749,6 +764,8 @@ def calculate_indicator(
         "vwap": "PRICE", "mfi": "INDEX_0_100", "cmf": "INDEX_MINUS_1_1",
         "volume_sma": "SOURCE_VOLUME",
     }
+    output_units["dema"] = "PRICE"
+    output_units["tema"] = "PRICE"
     output_units["wma"] = "PRICE"
     output_units["donchian"] = "PRICE"
     with localcontext() as ctx:
