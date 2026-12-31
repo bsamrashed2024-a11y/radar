@@ -134,3 +134,66 @@ def evaluate_school_signal(
         school_id, rule.version, "READY", finding, reasons,
         tuple((key, str(data[key])) for key in rule.required_values),
     )
+
+
+def evaluate_indicator_school(
+    school_id: str,
+    indicator_points: tuple[object, ...] | list[object],
+    candle: object,
+    *,
+    input_status: str = "READY",
+) -> SchoolSignal:
+    """Bind school rules to actual Unit 10 outputs and a canonical Unit 13 candle.
+
+    EMA alignment consumes separately calculated EMA(9) and EMA(21) points.
+    Other rules consume the matching latest indicator point. The caller remains
+    responsible for passing the evidence-eligibility result from schools.py.
+    """
+    from radar.analytics.indicators import IndicatorPoint
+    from radar.analytics.timeframes import Candle
+
+    rule = _RULES.get(school_id)
+    if rule is None:
+        raise SchoolSignalError("unknown_school_id")
+    if input_status != "READY":
+        return evaluate_school_signal(school_id, {}, input_status=input_status)
+    if not isinstance(candle, Candle) or candle.state != "CLOSED":
+        return evaluate_school_signal(school_id, {}, input_status="UNVERIFIED")
+    if not isinstance(indicator_points, (tuple, list)) or not indicator_points:
+        raise SchoolSignalError("indicator_points_invalid")
+    if any(not isinstance(point, IndicatorPoint) for point in indicator_points):
+        raise SchoolSignalError("indicator_point_type_invalid")
+
+    for point in indicator_points:
+        if (point.candle_id != candle.candle_id or point.market_id != candle.market_id
+                or point.timeframe != candle.timeframe or point.interval_end != candle.end):
+            raise SchoolSignalError("indicator_candle_identity_mismatch")
+        if point.status != "READY" or not point.values:
+            return evaluate_school_signal(school_id, {}, input_status=point.status)
+
+    def select(indicator_id: str, period: int | None = None) -> IndicatorPoint:
+        matches = [
+            point for point in indicator_points
+            if point.indicator_id == indicator_id
+            and (period is None or point.parameters.get("period") == period)
+        ]
+        if len(matches) != 1:
+            raise SchoolSignalError(f"indicator_point_selection_invalid:{indicator_id}:{period}")
+        return matches[0]
+
+    if school_id == "trend.ema_alignment":
+        fast, slow = select("ema", 9), select("ema", 21)
+        values = {
+            "ema_fast": fast.values["value"],
+            "ema_slow": slow.values["value"],
+            "close": candle.close,
+        }
+    elif school_id == "momentum.rsi_regime":
+        values = {"rsi": select("rsi").values["value"]}
+    elif school_id == "momentum.macd_state":
+        values = select("macd").values
+    elif school_id == "volatility.bollinger_position":
+        values = {**select("bollinger").values, "close": candle.close}
+    else:
+        values = {"atr": select("atr").values["value"], "close": candle.close}
+    return evaluate_school_signal(school_id, values, input_status=input_status)
