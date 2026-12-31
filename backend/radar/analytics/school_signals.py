@@ -45,6 +45,13 @@ SCHOOL_RULES: tuple[SchoolRule, ...] = (
     SchoolRule("momentum.roc_direction", "1", ("roc",)),
     SchoolRule("momentum.williams_r_regime", "1", ("williams_r",)),
     SchoolRule("volatility.keltner_position", "1", ("close", "upper", "middle", "lower")),
+    SchoolRule("trend.ichimoku_cloud_position", "1", ("close", "span_a", "span_b")),
+    SchoolRule("trend.ichimoku_conversion_base", "1", ("tenkan", "kijun")),
+    SchoolRule("momentum.stoch_rsi_regime", "1", ("percent_k", "percent_d")),
+    SchoolRule("volume.mfi_regime", "1", ("mfi",)),
+    SchoolRule("volume.cmf_flow", "1", ("cmf",)),
+    SchoolRule("volume.vwap_position", "1", ("close", "vwap")),
+    SchoolRule("volume.participation_vs_average", "1", ("volume", "volume_sma")),
 )
 _RULES = {rule.school_id: rule for rule in SCHOOL_RULES}
 
@@ -190,7 +197,7 @@ def evaluate_school_signal(
             finding, reasons = "OVERSOLD_ZONE", ("williams_r_below_minus_80",)
         else:
             finding, reasons = "MID_RANGE", ("williams_r_between_minus_80_and_minus_20",)
-    else:
+    elif school_id == "volatility.keltner_position":
         if not data["lower"] <= data["middle"] <= data["upper"]:
             raise SchoolSignalError("keltner_channel_order_invalid")
         if data["close"] > data["upper"]:
@@ -203,6 +210,75 @@ def evaluate_school_signal(
             finding, reasons = "LOWER_HALF", ("close_below_channel_midline",)
         else:
             finding, reasons = "AT_MIDLINE", ("close_at_channel_midline",)
+    elif school_id == "trend.ichimoku_cloud_position":
+        cloud_top, cloud_bottom = max(data["span_a"], data["span_b"]), min(data["span_a"], data["span_b"])
+        if data["close"] > cloud_top:
+            finding, reasons = "ABOVE_CLOUD", ("close_above_both_spans",)
+        elif data["close"] < cloud_bottom:
+            finding, reasons = "BELOW_CLOUD", ("close_below_both_spans",)
+        else:
+            finding, reasons = "INSIDE_CLOUD", ("close_within_cloud_bounds",)
+    elif school_id == "trend.ichimoku_conversion_base":
+        if data["tenkan"] > data["kijun"]:
+            finding, reasons = "CONVERSION_ABOVE_BASE", ("tenkan_above_kijun",)
+        elif data["tenkan"] < data["kijun"]:
+            finding, reasons = "CONVERSION_BELOW_BASE", ("tenkan_below_kijun",)
+        else:
+            finding, reasons = "CONVERSION_BASE_EQUAL", ("tenkan_equals_kijun",)
+    elif school_id == "momentum.stoch_rsi_regime":
+        k, d = data["percent_k"], data["percent_d"]
+        if not 0 <= k <= 100 or not 0 <= d <= 100:
+            raise SchoolSignalError("stoch_rsi_value_out_of_range")
+        if k > 80:
+            finding, reasons = "OVERBOUGHT_ZONE", ("stoch_rsi_k_above_80",)
+        elif k < 20:
+            finding, reasons = "OVERSOLD_ZONE", ("stoch_rsi_k_below_20",)
+        elif k > d:
+            finding, reasons = "POSITIVE_MOMENTUM", ("stoch_rsi_k_above_d",)
+        elif k < d:
+            finding, reasons = "NEGATIVE_MOMENTUM", ("stoch_rsi_k_below_d",)
+        else:
+            finding, reasons = "NEUTRAL_MOMENTUM", ("stoch_rsi_k_equals_d",)
+    elif school_id == "volume.mfi_regime":
+        mfi = data["mfi"]
+        if not 0 <= mfi <= 100:
+            raise SchoolSignalError("mfi_value_out_of_range")
+        if mfi > 80:
+            finding, reasons = "OVERBOUGHT_FLOW_ZONE", ("mfi_above_80",)
+        elif mfi < 20:
+            finding, reasons = "OVERSOLD_FLOW_ZONE", ("mfi_below_20",)
+        elif mfi > 50:
+            finding, reasons = "POSITIVE_MONEY_FLOW", ("mfi_above_50",)
+        elif mfi < 50:
+            finding, reasons = "NEGATIVE_MONEY_FLOW", ("mfi_below_50",)
+        else:
+            finding, reasons = "NEUTRAL_MONEY_FLOW", ("mfi_at_50",)
+    elif school_id == "volume.cmf_flow":
+        cmf = data["cmf"]
+        if not -1 <= cmf <= 1:
+            raise SchoolSignalError("cmf_value_out_of_range")
+        if cmf > 0:
+            finding, reasons = "POSITIVE_MONEY_FLOW", ("cmf_above_zero",)
+        elif cmf < 0:
+            finding, reasons = "NEGATIVE_MONEY_FLOW", ("cmf_below_zero",)
+        else:
+            finding, reasons = "BALANCED_MONEY_FLOW", ("cmf_at_zero",)
+    elif school_id == "volume.vwap_position":
+        if data["close"] > data["vwap"]:
+            finding, reasons = "ABOVE_SESSION_VWAP", ("close_above_session_vwap",)
+        elif data["close"] < data["vwap"]:
+            finding, reasons = "BELOW_SESSION_VWAP", ("close_below_session_vwap",)
+        else:
+            finding, reasons = "AT_SESSION_VWAP", ("close_equals_session_vwap",)
+    else:
+        if data["volume_sma"] <= 0 or data["volume"] < 0:
+            raise SchoolSignalError("volume_domain_invalid")
+        if data["volume"] > data["volume_sma"]:
+            finding, reasons = "ABOVE_AVERAGE_PARTICIPATION", ("volume_above_volume_sma",)
+        elif data["volume"] < data["volume_sma"]:
+            finding, reasons = "BELOW_AVERAGE_PARTICIPATION", ("volume_below_volume_sma",)
+        else:
+            finding, reasons = "AT_AVERAGE_PARTICIPATION", ("volume_equals_volume_sma",)
 
     return SchoolSignal(
         school_id, rule.version, "READY", finding, reasons,
@@ -280,6 +356,23 @@ def evaluate_indicator_school(
         values = {"roc": select("roc").values["value"]}
     elif school_id == "momentum.williams_r_regime":
         values = {"williams_r": select("williams_r").values["value"]}
-    else:
+    elif school_id == "volatility.keltner_position":
         values = {**select("keltner").values, "close": candle.close}
+    elif school_id == "trend.ichimoku_cloud_position":
+        values = {**select("ichimoku").values, "close": candle.close}
+    elif school_id == "trend.ichimoku_conversion_base":
+        values = select("ichimoku").values
+    elif school_id == "momentum.stoch_rsi_regime":
+        values = select("stoch_rsi").values
+    elif school_id == "volume.mfi_regime":
+        values = {"mfi": select("mfi").values["value"]}
+    elif school_id == "volume.cmf_flow":
+        values = {"cmf": select("cmf").values["value"]}
+    elif school_id == "volume.vwap_position":
+        values = {"vwap": select("vwap").values["value"], "close": candle.close}
+    else:
+        values = {
+            "volume": select("volume_sma").values.get("current_volume", D(0)),
+            "volume_sma": select("volume_sma").values["value"],
+        }
     return evaluate_school_signal(school_id, values, input_status=input_status)
