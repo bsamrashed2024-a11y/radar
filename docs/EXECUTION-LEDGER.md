@@ -899,3 +899,10 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Updated the Unit 11 status line in `docs/units/README.md` to distinguish the owner-approved specification, PR #118 evidence-eligibility foundation under review, and the still-outstanding 50+ school catalogue/full-unit acceptance.
 - No unit scope or acceptance gate was changed. The map remains a planning/status index, not acceptance evidence.
 - This documentation change is additive; prior records remain unchanged and exact-head CI must validate the new branch head.
+
+## 2026-12-31 — Unit 11 negative-test coverage extension
+
+- Added deterministic tests proving evidence from a different timeframe is classified `CONFLICTED`, and a nominal `READY` status without an actual value remains `UNVERIFIED`.
+- School-contract test file now contains **19 test functions / 21 executable cases** (including three parameterized blank-identity cases).
+- No production behavior changed. No directional findings, forecast, score, probability, alert, API/UI or trading behavior is introduced.
+- This test-only change requires fresh exact-head CI; previous workflow results do not transfer to the new head.
