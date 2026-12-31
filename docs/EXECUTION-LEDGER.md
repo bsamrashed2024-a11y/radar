@@ -1176,3 +1176,14 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Source correction commits: `13e1553904473c6b569649ad6d38af461ee3150e`, `e29f5aa037f6be1dc7e40e837336ed367483c823`, `dfdc9bbff47819f990860f18ba88ccdc3ef66c8c`, `e3bf4ac67e802e5d4ead931953c020f26c70f38b`.
 - The previous head `fd5a712e64a1b0b89c5b1d7408561ae7e89ae6bd` had all five required workflow families running at last observation; those results cannot validate this correction. Fresh exact-head A0a/A0b/A0c/Unit 04/B02 verification is required after this append-only ledger commit.
 - Unit 11 remains NOT ACCEPTED; no adapter count or acceptance scope is expanded by this governance correction.
+
+
+## 2026-12-31 — Unit 11 evidence-gate bypass hardening
+
+- Cross-file review found both public school evaluator entry points defaulted `input_status` to `READY`. Although documentation required callers to run the evidence gate first, omitting the status argument could accidentally produce a READY categorical finding without that gate result.
+- Changed both `evaluate_school_signal` and `evaluate_indicator_school` defaults to `UNVERIFIED`; omitted gate status now returns `BLOCKED/UNAVAILABLE`.
+- Updated fixture tests to pass `input_status="READY"` explicitly as a test precondition and added negative tests proving both APIs fail closed when the caller omits the gate result.
+- Added documentation requiring production integrations to pass the actual upstream `evaluate_school_inputs` result; hard-coded READY is not an acceptable production substitute.
+- Source/test commits: `91681ce5b16021a15fa248bcb7632ae1edfd4046`, `2987a8db748ed4fe2687c58df99347e5c96af71f`, `9c3e1e1b8e9ef6143163e556ec52aa0eeb58272e`, `88eaf0852ac225fa49a0a2a8965c131c8ebd4524`, `14c2185a006d28bff25ccd84438aec6e781ee231`.
+- This is a safety/integration-boundary correction; it does not add adapters or change the 23/51 bridge count. Fresh exact-head A0a/A0b/A0c/Unit 04/B02 verification is required on the new final ledger head.
+- Unit 11 remains NOT ACCEPTED pending adapter coverage, complete integration evidence, independent technical review and explicit owner acceptance.
