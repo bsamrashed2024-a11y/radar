@@ -56,3 +56,11 @@ No ranking weights, probability, buy/sell instruction, paid source or live cover
 - Unit 09 now has a separate documentation-only draft PR #120, based on main, defining public on-chain observations, provenance-backed labels, exchange-flow coverage, reorg/finality and historical as-of contracts.
 - PR #120 is not merged and Unit 09 is not accepted or implemented. The scanner must therefore treat all Unit 09-derived features as ADAPTER_REQUIRED/unavailable and must not silently rank, exclude or zero-fill candidates based on them.
 - This update is documentation-only. It does not change Unit 18 runtime readiness: NOT STARTED / NOT ACCEPTED; implementation gate CLOSED.
+
+
+## 2026-12-31 — PR #119 current documentation head governance verification
+
+- Exact source head tested: `57f79d799c509eed97d8bc3bff135d081fa04898`.
+- A0a Governance Gate run `52988177470`: workflow **SUCCESS**; job `governance-and-regression` **SUCCESS**. All 17 reported steps completed SUCCESS, including exact-base resolution, D6 change-control guard, isolated positive/negative fixtures, governance ledger/map validation, exact-main retrospective regression, full deterministic backend regression, report uploads and final repository-integrity evidence.
+- This is governance and deterministic-regression evidence for the documentation-only scanner specification. It is not Unit 18 runtime evidence, dependency acceptance, full-universe coverage, scoring/calibration, or owner acceptance.
+- PR #119 remains draft/open/unmerged. Unit 18 remains NOT STARTED / NOT ACCEPTED; implementation gate CLOSED.
