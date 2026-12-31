@@ -112,3 +112,15 @@ def test_vwap_school_fails_closed_when_session_is_partial():
     point = calculate_indicator("vwap", partial)[-1]
     result = evaluate_indicator_school("volume.vwap_position", [point], partial[-1])
     assert result.status == "BLOCKED"
+
+
+def test_wma_school_consumes_real_unit10_wma9_and_wma21_points():
+    candles = candle_series()
+    points = [
+        calculate_indicator("wma", candles, {"period": 9})[-1],
+        calculate_indicator("wma", candles, {"period": 21})[-1],
+    ]
+    result = evaluate_indicator_school("trend.wma_alignment", points, candles[-1])
+    assert result.status == "READY"
+    assert result.school_id == "trend.wma_alignment"
+    assert result.observed_values
