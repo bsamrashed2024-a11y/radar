@@ -200,3 +200,28 @@ def test_swing_sequence_does_not_claim_lower_structure_without_lower_swing_input
         "structure.swing_sequence", {"higher_highs": "0", "higher_lows": "0"}
     )
     assert result.finding == "NO_HIGHER_HIGH_OR_HIGHER_LOW"
+
+
+def test_new_sma_alignment_school_uses_unit10_sma_outputs():
+    source = candles()
+    fast = calculate_indicator("sma", source, {"period": 9})[-1]
+    slow = calculate_indicator("sma", source, {"period": 21})[-1]
+    result = evaluate_indicator_school("trend.sma_alignment", [fast, slow], source[-1])
+    assert result.status == "READY"
+    assert set(dict(result.observed_values)) == {"sma_fast", "sma_slow", "close"}
+
+
+def test_new_bollinger_width_school_uses_unit10_band_outputs():
+    source = candles()
+    point = calculate_indicator("bollinger", source)[-1]
+    result = evaluate_indicator_school("volatility.bollinger_width", [point], source[-1])
+    assert result.status == "READY"
+    assert dict(result.observed_values)["bandwidth"]
+
+
+def test_new_relative_volume_school_uses_unit10_volume_sma_output():
+    source = candles()
+    point = calculate_indicator("volume_sma", source)[-1]
+    result = evaluate_indicator_school("volume.relative_volume", [point], source[-1])
+    assert result.status == "READY"
+    assert set(dict(result.observed_values)) == {"volume", "volume_sma"}
