@@ -9,8 +9,8 @@ from radar.analytics.school_signals import (
 
 def test_catalog_contains_eleven_distinct_versioned_rules():
     ids = [rule.school_id for rule in SCHOOL_RULES]
-    assert len(ids) == 11
-    assert len(set(ids)) == 11
+    assert len(ids) == 18
+    assert len(set(ids)) == 18
     assert all(rule.version and rule.required_values for rule in SCHOOL_RULES)
 
 
@@ -91,3 +91,76 @@ def test_non_ready_evidence_blocks_semantic_evaluation():
 def test_unknown_school_is_rejected():
     with pytest.raises(SchoolSignalError, match="unknown_school_id"):
         evaluate_school_signal("trend.magic", {})
+
+
+@pytest.mark.parametrize(("values", "expected"), [
+    ({"close": "15", "span_a": "12", "span_b": "10"}, "ABOVE_CLOUD"),
+    ({"close": "7", "span_a": "12", "span_b": "10"}, "BELOW_CLOUD"),
+    ({"close": "11", "span_a": "12", "span_b": "10"}, "INSIDE_CLOUD"),
+])
+def test_ichimoku_cloud_position(values, expected):
+    assert evaluate_school_signal("trend.ichimoku_cloud_position", values).finding == expected
+
+
+@pytest.mark.parametrize(("values", "expected"), [
+    ({"tenkan": "12", "kijun": "10"}, "CONVERSION_ABOVE_BASE"),
+    ({"tenkan": "8", "kijun": "10"}, "CONVERSION_BELOW_BASE"),
+    ({"tenkan": "10", "kijun": "10"}, "CONVERSION_BASE_EQUAL"),
+])
+def test_ichimoku_conversion_base_relationship(values, expected):
+    assert evaluate_school_signal("trend.ichimoku_conversion_base", values).finding == expected
+
+
+@pytest.mark.parametrize(("values", "expected"), [
+    ({"percent_k": "90", "percent_d": "70"}, "OVERBOUGHT_ZONE"),
+    ({"percent_k": "10", "percent_d": "30"}, "OVERSOLD_ZONE"),
+    ({"percent_k": "60", "percent_d": "50"}, "POSITIVE_MOMENTUM"),
+    ({"percent_k": "40", "percent_d": "50"}, "NEGATIVE_MOMENTUM"),
+    ({"percent_k": "50", "percent_d": "50"}, "NEUTRAL_MOMENTUM"),
+])
+def test_stoch_rsi_regimes(values, expected):
+    assert evaluate_school_signal("momentum.stoch_rsi_regime", values).finding == expected
+
+
+@pytest.mark.parametrize(("mfi", "expected"), [
+    ("90", "OVERBOUGHT_FLOW_ZONE"), ("10", "OVERSOLD_FLOW_ZONE"),
+    ("60", "POSITIVE_MONEY_FLOW"), ("40", "NEGATIVE_MONEY_FLOW"),
+    ("50", "NEUTRAL_MONEY_FLOW"),
+])
+def test_mfi_flow_regimes(mfi, expected):
+    assert evaluate_school_signal("volume.mfi_regime", {"mfi": mfi}).finding == expected
+
+
+@pytest.mark.parametrize(("cmf", "expected"), [
+    ("0.2", "POSITIVE_MONEY_FLOW"), ("-0.2", "NEGATIVE_MONEY_FLOW"),
+    ("0", "BALANCED_MONEY_FLOW"),
+])
+def test_cmf_flow_sign(cmf, expected):
+    assert evaluate_school_signal("volume.cmf_flow", {"cmf": cmf}).finding == expected
+
+
+@pytest.mark.parametrize(("values", "expected"), [
+    ({"close": "12", "vwap": "10"}, "ABOVE_SESSION_VWAP"),
+    ({"close": "8", "vwap": "10"}, "BELOW_SESSION_VWAP"),
+    ({"close": "10", "vwap": "10"}, "AT_SESSION_VWAP"),
+])
+def test_vwap_position(values, expected):
+    assert evaluate_school_signal("volume.vwap_position", values).finding == expected
+
+
+@pytest.mark.parametrize(("values", "expected"), [
+    ({"volume": "120", "volume_sma": "100"}, "ABOVE_AVERAGE_PARTICIPATION"),
+    ({"volume": "80", "volume_sma": "100"}, "BELOW_AVERAGE_PARTICIPATION"),
+    ({"volume": "100", "volume_sma": "100"}, "AT_AVERAGE_PARTICIPATION"),
+])
+def test_volume_participation_against_average(values, expected):
+    assert evaluate_school_signal("volume.participation_vs_average", values).finding == expected
+
+
+def test_new_school_rules_reject_invalid_domains():
+    with pytest.raises(SchoolSignalError, match="mfi_value_out_of_range"):
+        evaluate_school_signal("volume.mfi_regime", {"mfi": "101"})
+    with pytest.raises(SchoolSignalError, match="cmf_value_out_of_range"):
+        evaluate_school_signal("volume.cmf_flow", {"cmf": "1.1"})
+    with pytest.raises(SchoolSignalError, match="volume_domain_invalid"):
+        evaluate_school_signal("volume.participation_vs_average", {"volume": "10", "volume_sma": "0"})
