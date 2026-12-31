@@ -841,3 +841,10 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Reviewed existing `backend/radar/db/schema/sqlite/009_b03_intelligence.sql`, `backend/radar/connectors/smart_connection.py` and its tests. These are not a Unit 09 blockchain implementation; none were modified. Existing migrations remain untouched.
 - No runtime adapter, schema migration, dependency, paid service, API/UI, alert, trade instruction or execution path was added.
 - Unit 09 remains SPECIFICATION BASELINE ONLY — NOT STARTED / NOT ACCEPTED. Exact-head CI and owner review are pending.
+
+
+## 2026-12-31 — PR #120 exact-head governance verification
+
+- Exact source head `ca29d63a1d8ff418f56e2aaf7a7b003bf6117668`: A0a run `52988085399` completed SUCCESS; governance-and-regression job and all 17 reported steps SUCCESS.
+- D6 guard, governance validation, retrospective main regression, full deterministic backend regression, artifact uploads and final repository-integrity evidence all completed successfully.
+- This verifies only the documentation candidate and deterministic regression; Unit 09 remains specification-only, NOT STARTED / NOT ACCEPTED. No chain adapter, network support, live feed or wallet attribution is proven.
