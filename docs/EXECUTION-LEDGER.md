@@ -960,3 +960,12 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - The catalogue remains below the 50+ acceptance requirement. Exact-head CI must pass before any acceptance decision.
 - Test commit: `271a21400feae463f3d0877c687840f618e7bb75`; preceding rule/integration code commit: `3c793152a83b054d8924fea650c0c4db714f3139`.
 - Append-only; no prior ledger record was altered.
+
+## 2026-12-31 — Unit 11 eleven-rule catalogue regression correction
+
+- Latest CI on prior head `c4d9d6be6f9ea40cca59e927b138e17cf1c505f1` exposed one stale test assertion: the original five-rule catalogue test still expected 5 after the catalogue was expanded to 11.
+- Updated only that assertion and test name to require eleven distinct school IDs, consistent with the eleven-rule registry and the separate expansion test.
+- Failure was `test_unit_11_school_signals.py::test_catalog_contains_five_distinct_versioned_rules`; all three deterministic full-regression gates and Unit 04 reported the same single failure, with **1,020 passed / 27 skipped** otherwise. Unit 10 (127) and Unit 13 (30) passed; point-in-time connectivity probe passed.
+- The failure is not treated as a pass. The correction is committed as `6e2d6ef975762f90a004bab12fb0ebadae53c20c`; fresh exact-head CI is required.
+- No production logic or acceptance criteria changed. The catalogue is eleven rules, not the required 50+; Unit 11 remains NOT ACCEPTED.
+- Append-only; previous records unchanged.
