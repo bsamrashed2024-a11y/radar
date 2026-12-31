@@ -969,3 +969,11 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - The failure is not treated as a pass. The correction is committed as `6e2d6ef975762f90a004bab12fb0ebadae53c20c`; fresh exact-head CI is required.
 - No production logic or acceptance criteria changed. The catalogue is eleven rules, not the required 50+; Unit 11 remains NOT ACCEPTED.
 - Append-only; previous records unchanged.
+
+## 2026-12-31 — Unit 11 rerun scheduling after branch-head correction
+
+- The first workflow set for the eleven-rule expansion at `c4d9d6be6f9ea40cca59e927b138e17cf1c505f1` completed with one stale test expectation failure: 1,020 passed / 27 skipped and one failed assertion expecting five rules instead of eleven. Unit 10 (127) and Unit 13 (30) passed; Unit 04's point-in-time connectivity probe passed, while its full backend test job failed on the same assertion.
+- The stale assertion was corrected in `6e2d6ef975762f90a004bab12fb0ebadae53c20c`. A subsequent documentation-only ledger append advanced the branch to `848c9ec30eed3130dfab44dd31bd03aa73b274a5` before the new workflow set completed; the runs associated with the test-fix head were cancelled by the later branch update.
+- Therefore, neither the test-fix head nor the current branch head is yet CI-validated. A fresh exact-head workflow set is required; no success is inferred from cancelled runs.
+- The test correction changes only the stale expected catalogue count/name. No production code or acceptance criteria changed.
+- Append-only; all prior records retained.
