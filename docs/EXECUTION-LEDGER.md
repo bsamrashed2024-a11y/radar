@@ -704,3 +704,10 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - PR #109 remains OPEN / DRAFT. A0a candidate run 52820424401 succeeded on candidate head 3306f3fe438ca966d08f976cf4eb9d527b736fef; dedicated Unit 04, Unit 06 and B01 current-main workflow_dispatch evidence remains outstanding. Optional-live skips remain UNVERIFIED. Units 01–06 are not newly owner-accepted.
 - Specification PRs #94 (B04), #98 (B06), #99 (B07), and #100 (B08) remain OPEN / DRAFT. PR #94 is based on the older feat/b02-timeframe-engine branch and requires synchronization before implementation.
 - Handoff checkpoint: `docs/PROJECT-STATE-SYNC-2026-12-31.md` (PR #110). This entry records position only; it does not declare new unit acceptance or merge any PR.
+
+
+## 2026-12-31 — B04 clean specification transplant
+
+- PR #94 was found diverged from current main (71 commits ahead / 6 behind from a common base) and its comparison included B02 runtime files already merged to main, alongside B04 documentation. It is not a safe implementation base.
+- A clean branch from main was created and PR #111 opened with only Unit 11/12 specification files and a dated unit-map synchronization note. No B02 runtime files or stale acceptance/ledger rewrites were carried forward.
+- Unit 10/13 limited-scope accepted contracts are reflected as dependencies; B04 remains DRAFT / NOT IMPLEMENTED / NOT ACCEPTED pending review and owner decision.
