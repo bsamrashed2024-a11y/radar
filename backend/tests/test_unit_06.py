@@ -1113,10 +1113,10 @@ def test_unit06_migration_preserves_existing_and_additive_tables_after_b03(db):
         "news_sources", "news_intelligence_items", "news_item_revisions",
         "event_intelligence", "event_intelligence_revisions",
         "macro_release_events", "macro_release_revisions",
-        "macro_series_registry", "macro_series_access_reviews",
+        "macro_series_registry", "macro_series_access_reviews", "event_news_links",
     }
-    assert len(rows) == 76
-    assert len(expected_b03_tables) == 9
+    assert len(rows) == 77
+    assert len(expected_b03_tables) == 10
     assert expected_b03_tables <= tables
     assert len(expected_new_tables) == 9
     assert len(expected_b01_tables) == 9
