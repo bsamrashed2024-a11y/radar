@@ -950,3 +950,13 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Code commit: `d17e10f2b015758cfaa3b0de36e2d3a34e4cdf86`; integration test commit: `c6c92884ca3efd5e73fc95ee7f6598a7fee6abe0`.
 - Exact-head CI is required. No local execution or passing CI is claimed for this new head. No full Unit 11 acceptance is claimed.
 - Append-only.
+
+
+## 2026-12-31 — Unit 11 expansion to eleven executable school rules
+
+- Expanded the deterministic catalogue from five to eleven distinct versioned rules: added ADX trend strength, Stochastic regime, CCI regime, ROC direction, Williams %R regime and Keltner channel position.
+- Added direct rule boundary/domain tests and read-only integration tests against the corresponding actual Unit 10 indicator outputs.
+- All outputs remain categorical and explainable; these rules do not produce probabilities, predictive performance claims, trade calls or orders.
+- The catalogue remains below the 50+ acceptance requirement. Exact-head CI must pass before any acceptance decision.
+- Test commit: `271a21400feae463f3d0877c687840f618e7bb75`; preceding rule/integration code commit: `3c793152a83b054d8924fea650c0c4db714f3139`.
+- Append-only; no prior ledger record was altered.
