@@ -694,3 +694,13 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Units 15–17 retain their previously owner-approved ACCEPTED — LIMITED SCOPE boundary for deterministic domain/storage foundations and migration 009; PR #107 does not expand that acceptance to full provider ingestion, API/UI integration or continuity.
 - Main-branch governance workflows were not automatically dispatched by this squash merge in the observed push event; a Pages deployment run was waiting. Do not treat PR-head checks as a separately executed exact-main revalidation.
 - Main branch protection remains a manual owner action; do not claim it is enabled.
+
+
+## 2026-12-31 — PR #112: B03 source access governance and RSS batch ingestion
+
+- Branch: `feat/b03-source-access-governance`; base: verified `main @ b14783c855defdca7523abe235d64a1379529a8f`.
+- Added migration 011 with explicit source access review fields; default state is UNREVIEWED and existing rows are not auto-approved.
+- Updated registered RSS/Atom fetch path to require terms URL + APPROVED review; a successful response is marked LIVE only for that point-in-time observation.
+- Added bounded per-source RSS/Atom batch ingestion and idempotent persistence, with continuity explicitly NOT_PROVEN and source-level failures isolated.
+- Added tests for access gating, approval prerequisites and repeated ingestion idempotence.
+- CI and independent review are pending at this ledger entry; no acceptance expansion or unit closure is claimed.
