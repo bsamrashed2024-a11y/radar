@@ -1073,3 +1073,16 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - The 27 optional live-market tests remained SKIPPED, not passed. No live-data capability is inferred from these skipped tests or point-in-time connectivity checks.
 - This verification is tied only to the exact source head above. The following ledger-only commit requires a fresh exact-head CI run; no results are transferred to it.
 - Unit 11 remains NOT ACCEPTED: 51 registered rule IDs exist, but only 21 total rule IDs have documented Unit 10 bridges (18 original plus 3 added); 30 added rules remain adapter-required. Independent technical review and explicit owner acceptance remain outstanding.
+
+
+## 2026-12-31 — Unit 11 exact-head CI verification on expanded catalogue
+
+- Verified source head: `ee32cec19ef081e5ec4089d29919a77019e7d05b`.
+- A0a Governance Gate run `52979555452`: SUCCESS; all governance, D6, retrospective-main regression, exact-PR-head deterministic regression and repository-integrity steps completed successfully.
+- A0b HTTP Status Policy run `52979555414`: SUCCESS; focused HTTP policy and complete deterministic regression steps passed.
+- A0c Source Provenance Gate run `52979555398`: SUCCESS; stream provenance regression and complete deterministic regression steps passed.
+- Unit 04 Connector Tests run `52979555412`: SUCCESS; complete backend test suite and point-in-time REST/WebSocket connectivity probes completed successfully. This does not establish continuous connectivity or universal endpoint availability.
+- B02 Analytics Tests run `52979555466`: SUCCESS; Unit 10 indicator engine and Unit 13 timeframe engine jobs passed.
+- All five required workflows and their reported jobs completed successfully on this exact head. Optional live-market tests, if skipped by the workflows, remain skipped and are not represented as passed.
+- This entry is append-only. The ledger commit created after this verification changes the head and therefore requires a fresh exact-head CI run; no results transfer to that new head.
+- Unit 11 remains NOT ACCEPTED: 51 rule IDs are registered, but only 21 have Unit 10 bridges (18 original plus 3 added); 30 remain adapter-required. Independent technical review and explicit owner acceptance remain outstanding.
