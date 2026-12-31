@@ -39,3 +39,18 @@ No wallet owner identity inference, no complete exchange wallet coverage, no liv
 - A0a Governance Gate run `52988085399`: workflow **SUCCESS**; job `governance-and-regression` **SUCCESS**. All 17 reported steps completed SUCCESS, including exact-base resolution, D6 change-control guard, isolated positive/negative fixtures, governance ledger/map validation, exact-main retrospective regression, full deterministic backend regression, report uploads and final repository-integrity evidence.
 - This is governance and deterministic-regression evidence for the documentation-only Unit 09 specification. It is not blockchain adapter/runtime evidence, network support, live whale coverage, dependency acceptance, or owner acceptance.
 - PR #120 remains draft/open/unmerged. Unit 09 remains SPECIFICATION BASELINE ONLY — NOT STARTED / NOT ACCEPTED.
+
+
+## 2026-12-31 — First additive runtime foundation (PR #123)
+
+- Branch: `feat/unit09-onchain-observation-contract`; implementation head before this record update: `7ea4d9aa72d56cb3a80a0beb47d071fe68597ae5`.
+- Added immutable on-chain observation dataclass and pure validation rules for chain/block/transaction/event identity, integer quantities, token decimals, hashes, UTC timestamps, provenance, finality, completeness and freshness.
+- Raw amount remains integer; normalized amount is exact Decimal. USD valuation remains unavailable.
+- Deterministic observation/idempotency keys preserve case-sensitive asset identifiers.
+- Point-in-time gate requires both first-seen and ingestion timestamps to be at or before the requested as-of time.
+- Fixture origin/state mismatch and ADAPTER_REQUIRED-as-LIVE are rejected. ORPHANED observations are marked stale.
+- Serialization explicitly reports no wallet identity or buy/sell intent inference.
+- Added deterministic/negative test file `backend/tests/test_unit_09_onchain_observations.py`.
+- CI for the pre-record head was in progress (A0a `52994741179`, A0b `52994741342`, A0c `52994741155`, Unit04 `52994741211`); these runs are not evidence for the updated final head.
+- This is a domain foundation only. No provider adapter, network coverage, persistence/migration, valuation, exchange labels/flows, whale detector or API/UI has been implemented.
+- **Status remains NOT ACCEPTED.** Required next gates: exact-head CI, reviewed network/source scope, one lawful free/public adapter, deterministic provider fixtures, reorg/finality and historical replay tests, label/flow/threshold tests, full regression, review and explicit owner acceptance.
