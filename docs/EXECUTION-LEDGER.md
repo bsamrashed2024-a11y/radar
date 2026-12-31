@@ -1060,3 +1060,16 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Exact-head test evidence before correction: 1,094 passed, 27 skipped, 1 failed. The failure was an outdated test expectation, not a production runtime regression. No skips are represented as passes.
 - On that same head, Unit 10 and Unit 13 focused jobs passed; live connectivity passed; full backend regression and Unit 04 failed solely on the stale negative test. A0a D6 guard passed, while overall A0a remained failed due to the same regression.
 - The correction is committed separately; fresh CI on the new head is required. Unit 11 remains NOT ACCEPTED.
+
+
+## 2026-12-31 — Unit 11 exact-head CI verification after adapter/test correction
+
+- Verified source head: `caec7cedeb38f15f1a8a2520492248d403d13c4a`.
+- A0a Governance Gate run `52978983689`: SUCCESS. Exact-main retrospective regression: 911 passed, 27 skipped. Exact PR-head full deterministic regression: 1,095 passed, 27 skipped, 1 warning. D6 PASS; final worktree clean; dependency manifests and protected migrations unchanged.
+- A0b HTTP Status Policy run `52978983701`: SUCCESS.
+- A0c Source Provenance Gate run `52978983666`: SUCCESS.
+- Unit 04 Connector Tests run `52978983851`: SUCCESS; both unit04 and live-connectivity jobs passed for this point-in-time run. This does not establish continuous connectivity or universal endpoint availability.
+- B02 Analytics Tests run `52978983572`: SUCCESS; Unit 10 indicator engine and Unit 13 timeframe engine jobs both passed.
+- The 27 optional live-market tests remained SKIPPED, not passed. No live-data capability is inferred from these skipped tests or point-in-time connectivity checks.
+- This verification is tied only to the exact source head above. The following ledger-only commit requires a fresh exact-head CI run; no results are transferred to it.
+- Unit 11 remains NOT ACCEPTED: 51 registered rule IDs exist, but only 21 total rule IDs have documented Unit 10 bridges (18 original plus 3 added); 30 added rules remain adapter-required. Independent technical review and explicit owner acceptance remain outstanding.
