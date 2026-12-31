@@ -198,3 +198,22 @@ def test_malformed_selected_evidence_timestamp_is_rejected():
             [evidence("sma", evaluated_at=None), evidence("ema")],
             market_id="BTC-USDT", timeframe="5m", as_of=NOW,
         )
+
+def test_evidence_from_another_timeframe_is_conflicted():
+    result = evaluate_school_inputs(
+        definition(),
+        [evidence("sma", timeframe="1h"), evidence("ema")],
+        market_id="BTC-USDT", timeframe="5m", as_of=NOW,
+    )
+    assert result.status == "CONFLICTED"
+    assert "evidence_identity_mismatch" in result.reasons
+
+
+def test_ready_status_without_a_value_is_unverified():
+    result = evaluate_school_inputs(
+        definition(),
+        [evidence("sma", value_present=False), evidence("ema")],
+        market_id="BTC-USDT", timeframe="5m", as_of=NOW,
+    )
+    assert result.status == "UNVERIFIED"
+    assert "evidence_unverified" in result.reasons
