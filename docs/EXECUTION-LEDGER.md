@@ -1195,3 +1195,19 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - The matrix records Unit 11 as **IN PROGRESS — NOT ACCEPTED**, 51 registered rules, 23/51 Unit 10 bridges, 28 adapter-required rules, prior exact-head CI evidence and the current verification boundary.
 - Matrix synchronization commit: `858f45c246885a1b818c8eb5cc6c607efb9a37dd`.
 - The matrix append changes the candidate tree. The resulting final ledger commit requires a fresh exact-head A0a/A0b/A0c/Unit 04/B02 workflow set; prior runs do not transfer.
+
+
+## 2026-12-31 — Exact-head CI failure, fail-closed correction, and BSAM ALARYQY strategy definition
+
+- Exact candidate `746a4ba0683fef8a4ce62fd8d070e54dae7e6834` produced:
+  - B02 Analytics Tests run `52984254395`: SUCCESS; Unit 10 and Unit 13 jobs SUCCESS.
+  - A0a `52984254431`, A0b `52984254384`, A0c `52984254357`, Unit 04 `52984254365`: FAILURE.
+  - Four failures shared the same deterministic regression defect: `evaluate_indicator_school` still defaulted to `input_status="READY"`; two new negative tests correctly exposed that the previous default-hardening edit had changed only `evaluate_school_signal`, not the indicator bridge.
+  - Regression output: 1,111 passed, 2 failed, 27 skipped, 1 warning. A0a D6 guard and its 14 isolated self-tests passed. Unit 04 point-in-time live-connectivity probe succeeded; its overall workflow failed because the shared backend regression failed. The 27 optional-live tests remain skipped/unverified.
+- Corrected the actual public `evaluate_indicator_school` default to `UNVERIFIED` in commit `9647db0bf32c7ba5a12521bd0e65deed200bd77b`. No test was weakened; the failing negative tests remain as regression protection.
+- Added the owner's approved proprietary name **BSAM ALARYQY** to the Unit 11 school specification, while retaining `owner.integrated_radar` as the compatibility code ID until a safe additive ID migration is tested.
+- Added a distinct Unit 12 strategy definition `bsam.alaryqy.strategy`, version `1.0.0`, lifecycle `RESEARCH_ONLY`. It preserves 12 evidence families, contradiction handling, multi-timeframe and challenge checks, forecast outcome tracking and a pre-registered fair comparative-validation plan.
+- Explicitly recorded the aspiration to outperform other schools as a research objective only. No superiority, probability, accuracy or profit claim is made without Unit 14 validation, Unit 19 calibration where applicable, out-of-sample comparative evidence and independent reproducibility review.
+- Updated `docs/ACCEPTANCE-MATRIX.md` to record the school/strategy naming and non-acceptance boundaries. Matrix commit: `29ed4aed605da877ef5e55cf58b216c9cb4fb509`.
+- Current final ledger append changes the candidate tree; rerun A0a/A0b/A0c/Unit 04/B02 on the new exact head. The previous failing runs and B02 success do not validate later commits.
+- No merge, no acceptance of Unit 11/12, no paid services, no new dependency, no deletions, and no execution capability added.
