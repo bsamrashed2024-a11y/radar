@@ -1043,3 +1043,11 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - The PR comparison had three documentation deletions caused by earlier status-line replacements (two in the Unit 11 specification header and one in the units README).
 - Restored all three original baseline lines verbatim in clearly labeled historical audit notes; no baseline wording is now omitted from the branch's file contents.
 - Recheck the final PR comparison for zero deletions before any acceptance or merge decision.
+
+
+## 2026-12-31 — Unit 11 catalogue assertion reconciliation
+
+- A review of the registered `SCHOOL_RULES` tuple confirmed exactly 51 entries and 51 unique school IDs.
+- Found a stale unit-test assertion that still expected 18 entries despite the additive 33-rule catalogue expansion. Updated the test name and exact expected count to 51; no production rule, adapter, threshold or prior test was removed.
+- The 51-entry registry remains a catalogue count only: three added methods have direct Unit 10 bridges, while thirty added methods remain adapter-required. No claim of 51 fully integrated or predictive models is made.
+- The prior B02 success predates this assertion correction; fresh exact-head CI is required. Unit 11 remains NOT ACCEPTED until the remaining adapters, evidence fixtures, negative tests, independent review and owner acceptance are complete.
