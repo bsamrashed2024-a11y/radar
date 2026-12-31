@@ -34,7 +34,7 @@ def candles(count=90):
 
 def test_rule_registry_has_eleven_distinct_versioned_schools():
     ids = [rule.school_id for rule in SCHOOL_RULES]
-    assert len(ids) == 11
+    assert len(ids) == 18
     assert len(ids) == len(set(ids))
     assert all(rule.version == "1" for rule in SCHOOL_RULES)
 
