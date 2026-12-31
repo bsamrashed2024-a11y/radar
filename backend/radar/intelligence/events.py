@@ -253,3 +253,55 @@ def latest_event_news_links(conn, *, event_id: str) -> list[dict]:
         (event_id,),
     ).fetchall()
     return [dict(row) for row in rows]
+
+
+
+_RESTRICTED_EVENT_FIELDS = {
+    "weapon", "weapon_model", "weapon_type", "ammunition", "entry_point",
+    "attacker_position", "positioning", "movement", "movement_path",
+    "action_sequence", "tactical_sequence", "attack_time", "operational_detail",
+}
+_RESTRICTED_TEXT_MARKERS = (
+    "weapon", "ammunition", "entry point", "positioning",
+    "movement sequence", "action sequence", "attack time",
+)
+
+
+def sanitize_event_public_context(record: dict, *, multi_event_rollup: bool = False) -> dict:
+    """Conservatively redact operational attack detail from public/AI event context.
+
+    This is a first-layer deterministic field/marker filter, not a semantic safety
+    classifier. Unclear or newly introduced fields must be reviewed before exposure.
+    """
+    if not isinstance(record, dict):
+        raise ValueError("event_public_context_invalid")
+    redacted: list[str] = []
+
+    def scrub(value, path: str):
+        if isinstance(value, dict):
+            result = {}
+            for key, child in value.items():
+                normalized = str(key).strip().casefold()
+                if normalized in _RESTRICTED_EVENT_FIELDS:
+                    redacted.append(path + "." + str(key))
+                    continue
+                if multi_event_rollup and normalized in {"casualty_count", "casualties", "killed", "injured"}:
+                    redacted.append(path + "." + str(key))
+                    continue
+                result[key] = scrub(child, path + "." + str(key))
+            return result
+        if isinstance(value, list):
+            return [scrub(item, path + "[]") for item in value]
+        if isinstance(value, str):
+            lowered = value.casefold()
+            if any(marker in lowered for marker in _RESTRICTED_TEXT_MARKERS):
+                redacted.append(path)
+                return "[REDACTED_OPERATIONAL_DETAIL]"
+            return value
+        return value
+
+    safe = scrub(record, "event")
+    safe["safety_filter_version"] = "1"
+    safe["safety_redaction_state"] = "REDACTED" if redacted else "NO_MATCH"
+    safe["redacted_field_paths"] = sorted(set(redacted))
+    return safe
