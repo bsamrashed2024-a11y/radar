@@ -225,3 +225,13 @@ def test_new_relative_volume_school_uses_unit10_volume_sma_output():
     result = evaluate_indicator_school("volume.relative_volume", [point], source[-1])
     assert result.status == "READY"
     assert set(dict(result.observed_values)) == {"volume", "volume_sma"}
+
+
+def test_relative_volatility_requires_positive_explicit_threshold():
+    with pytest.raises(SchoolSignalError, match="required_value_missing"):
+        evaluate_school_signal("volatility.stddev_regime", {"stddev": "3", "close": "100"})
+    with pytest.raises(SchoolSignalError, match="relative_volatility_domain_invalid"):
+        evaluate_school_signal(
+            "volatility.stddev_regime",
+            {"stddev": "3", "close": "100", "relative_threshold": "0"},
+        )
