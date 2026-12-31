@@ -7,9 +7,9 @@ from radar.analytics.school_signals import (
 )
 
 
-def test_catalog_contains_five_distinct_versioned_rules():
+def test_catalog_contains_eleven_distinct_versioned_rules():
     ids = [rule.school_id for rule in SCHOOL_RULES]
-    assert len(ids) == 5
+    assert len(ids) == 11
     assert len(set(ids)) == 5
     assert all(rule.version and rule.required_values for rule in SCHOOL_RULES)
 
