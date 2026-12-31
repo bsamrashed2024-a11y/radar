@@ -31,14 +31,21 @@ class SchoolDefinition:
     closed_candles_only: bool = True
 
     def __post_init__(self) -> None:
-        if not self.school_id or not self.version or not self.name or not self.family:
+        identity = (self.school_id, self.version, self.name, self.family)
+        if any(not isinstance(value, str) or not value.strip() for value in identity):
             raise SchoolContractError("school_identity_incomplete")
-        if not self.required_indicators or len(set(self.required_indicators)) != len(self.required_indicators):
+        if (not isinstance(self.required_indicators, tuple) or not self.required_indicators
+                or any(not isinstance(value, str) or not value.strip() for value in self.required_indicators)
+                or len(set(self.required_indicators)) != len(self.required_indicators)):
             raise SchoolContractError("school_required_indicators_invalid")
-        if not self.allowed_timeframes or len(set(self.allowed_timeframes)) != len(self.allowed_timeframes):
+        if (not isinstance(self.allowed_timeframes, tuple) or not self.allowed_timeframes
+                or any(not isinstance(value, str) or not value.strip() for value in self.allowed_timeframes)
+                or len(set(self.allowed_timeframes)) != len(self.allowed_timeframes)):
             raise SchoolContractError("school_timeframes_invalid")
-        if isinstance(self.max_age_seconds, bool) or self.max_age_seconds <= 0:
+        if isinstance(self.max_age_seconds, bool) or not isinstance(self.max_age_seconds, int) or self.max_age_seconds <= 0:
             raise SchoolContractError("school_max_age_invalid")
+        if not isinstance(self.closed_candles_only, bool):
+            raise SchoolContractError("school_closed_candle_policy_invalid")
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,17 +87,36 @@ def evaluate_school_inputs(
     as_of: datetime,
 ) -> SchoolEvaluation:
     """Validate a complete, same-market, same-timeframe, as-of evidence set."""
+    if not isinstance(definition, SchoolDefinition):
+        raise SchoolContractError("school_definition_invalid")
+    if not isinstance(evidence, (tuple, list)):
+        raise SchoolContractError("evidence_collection_invalid")
+    if not isinstance(market_id, str) or not isinstance(timeframe, str):
+        raise SchoolContractError("market_or_timeframe_invalid")
     instant = _aware_utc(as_of, "as_of")
-    if not market_id or timeframe not in definition.allowed_timeframes:
+    if not market_id.strip() or timeframe not in definition.allowed_timeframes:
         return SchoolEvaluation(
             definition.school_id, definition.version, market_id, timeframe,
             instant, "NOT_APPLICABLE", (), ("market_or_timeframe_not_allowed",),
         )
 
     by_indicator: dict[str, SchoolEvidence] = {}
+    seen_evidence_ids: set[str] = set()
     reasons: list[str] = []
     selected: list[SchoolEvidence] = []
     for item in evidence:
+        if not isinstance(item, SchoolEvidence):
+            raise SchoolContractError("evidence_item_invalid")
+        if not all(isinstance(value, str) and value.strip() for value in (
+            item.evidence_id, item.indicator_id, item.market_id, item.timeframe, item.status
+        )):
+            raise SchoolContractError("evidence_identity_incomplete")
+        if not isinstance(item.candle_closed, bool) or not isinstance(item.value_present, bool):
+            raise SchoolContractError("evidence_flags_invalid")
+        if item.evidence_id in seen_evidence_ids:
+            reasons.append("duplicate_evidence_id")
+            continue
+        seen_evidence_ids.add(item.evidence_id)
         if item.indicator_id not in definition.required_indicators:
             continue
         if item.indicator_id in by_indicator:
@@ -117,7 +143,9 @@ def evaluate_school_inputs(
             reasons.append("evidence_unverified")
 
     unique_reasons = tuple(dict.fromkeys(reasons))
-    if "duplicate_indicator_evidence" in unique_reasons or "evidence_identity_mismatch" in unique_reasons:
+    if any(reason in unique_reasons for reason in (
+        "duplicate_evidence_id", "duplicate_indicator_evidence", "evidence_identity_mismatch"
+    )):
         status: SchoolStatus = "CONFLICTED"
     elif "future_evidence" in unique_reasons or "stale_evidence" in unique_reasons:
         status = "STALE"
