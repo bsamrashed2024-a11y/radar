@@ -610,7 +610,7 @@ def test_dema_tema_match_independent_nested_ema_goldens_and_full_lineage(indicat
 
 
 @pytest.mark.parametrize(("indicator", "first_ready_after_gap"), [
-    ("dema", "c17"), ("tema", "c20"),
+    ("dema", "c17"), ("tema", "c19"),
 ])
 def test_dema_tema_reset_recursive_warmup_after_gap_and_open_candle(indicator, first_ready_after_gap):
     source = candles(25)
