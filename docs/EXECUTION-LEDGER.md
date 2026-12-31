@@ -732,3 +732,5 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Additional refinement: canonicalized and persisted the macro series source URL, with a regression assertion covering uppercase host/default port/fragment normalization.
 
 - Additional verification coverage: schema version expectations now include migrations 011 and 012; Unit 02 and Unit 06 table-count assertions were updated from 74 to 76, and the B03 table inventory includes both macro registry tables. Added an explicit migration-012 idempotence test.
+
+- Fail-closed version selection refinement: the approved-series reader now returns only the latest registered definition version when that version's latest review is APPROVED; it never falls back to an older approved version if a newer version is unreviewed/rejected. Added regression coverage.
