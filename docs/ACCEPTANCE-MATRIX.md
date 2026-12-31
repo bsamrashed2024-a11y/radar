@@ -278,3 +278,6 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 
 
 > 2026-12-31 implementation note: Unit 15 has an additional source-access governance and bounded RSS batch-ingestion increment in PR #112. Its earlier limited-scope acceptance remains limited; this increment is pending exact-head CI and does not constitute full Unit 15 closure.
+
+
+> 2026-12-31 B03 implementation dockets: Unit 15 PR #112, Unit 16 PR #113, Unit 17 PR #114. All three remain partial/pending full integration and closure; see the append-only execution ledger for exact scopes and dependency order.
