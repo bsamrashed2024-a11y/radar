@@ -99,3 +99,11 @@ This is a documentation reconciliation task, not a reason to erase history or br
 
 - PR #94 was closed as **SUPERSEDED / NOT MERGED** on 2026-12-31. Its stale branch is no longer an active work docket.
 - Clean replacement PR #111 remains the only active Unit 11/12 specification review branch.
+
+
+## 11. Active B03 follow-on implementation dockets
+
+- PR #112: Unit 15 source access governance and bounded RSS/Atom batch ingestion; exact-head CI has A0a/A0b/A0c, Unit 04 and B01 SUCCESS, with Unit 06 full regression completing; limited Unit 15 closure is not claimed.
+- PR #113: Unit 16 immutable versioned macro series registry and append-only access reviews; stacked on PR #112 branch. Exact-head CI is pending until dependency synchronization/merge.
+- PR #114: Unit 17 versioned event/news evidence links and conservative public-context redaction layer; stacked on PR #113 branch. Exact-head CI is pending.
+- Dependency order is #112 → #113 → #114. Do not merge out of order or treat any of these partial increments as full Unit 15/16/17 closure.
