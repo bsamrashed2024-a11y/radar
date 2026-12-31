@@ -264,3 +264,5 @@ The implementation remains partial: provider adapters, ingestion scheduling, sou
 - No macro series is implicitly approved or enabled. Only definitions whose latest review is APPROVED are returned by the approved-series reader.
 - Deterministic tests cover definition immutability, latest-review semantics, approval withdrawal, URL validation and scale validation.
 - This does not claim complete provider ingestion, a complete macro catalog, release calendar scheduling, or API/UI integration. Unit 16 remains partial.
+
+- Additional verification coverage: schema version expectations now include migrations 011 and 012; Unit 02 and Unit 06 table-count assertions were updated from 74 to 76, and the B03 table inventory includes both macro registry tables. Added an explicit migration-012 idempotence test.
