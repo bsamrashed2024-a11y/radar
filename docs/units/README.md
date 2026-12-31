@@ -318,3 +318,9 @@ The 27 optional-live market checks remain SKIPPED / UNVERIFIED. These runs valid
 - The specification now makes pagination completeness, universe reconciliation, immutable candidate lifecycle, identity resolution, source capability states, unknown/partial evidence, critical-risk handling, expiry/withdrawal and scan-run provenance explicit.
 - Unit 18 implementation remains blocked: Unit 19 scoring is not accepted, Unit 14 is not started, and consumed upstream units have unresolved scope gaps (including Units 09, 11, 12, 15 and 20). Units 07/08/10/13 and 16/17 have limited-scope acceptance only.
 - This is documentation/readiness work only. No scanner runtime, ranking, API, migration, probability, alert or trading capability is implemented or accepted.
+
+
+## 2026-12-31 — Unit 18 governance evidence synchronization
+
+- PR #119 final documentation head `d6644e21a52855d2be1a981be7fb1220a970af44` passed A0a Governance Gate run `52954906768` (workflow and governance-and-regression job SUCCESS).
+- Unit 18 remains specification/readiness only: NOT STARTED / NOT ACCEPTED, implementation gate CLOSED pending accepted dependencies and Unit 19.

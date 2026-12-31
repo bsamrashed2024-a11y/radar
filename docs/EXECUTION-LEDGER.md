@@ -848,3 +848,11 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - PR #119 source head `b7cb710a0b1590eab02fc04f467eefc0e1064fd5`: A0a Governance Gate run `52954341012` completed **SUCCESS**; job `governance-and-regression` completed **SUCCESS**.
 - The workflow result is governance verification for the documentation-only PR. It is not Unit 18 runtime evidence and does not satisfy scanner implementation, upstream dependency acceptance or owner acceptance.
 - This evidence was appended to Unit 18's acceptance record and execution ledger in follow-up documentation commits. PR #119 remains draft and unmerged; Unit 18 remains NOT STARTED / NOT ACCEPTED.
+
+
+## 2026-12-31 — PR #119 final documentation-head A0a verification
+
+- Exact final PR head tested: `d6644e21a52855d2be1a981be7fb1220a970af44`.
+- A0a Governance Gate run `52954906768`: workflow SUCCESS; job `governance-and-regression` SUCCESS. All 29 reported job steps completed successfully, including exact-base resolution, D6 guard, isolated positive/negative fixtures, governance ledger/map/exception validation, exact-main retrospective regression, candidate deterministic regression, artifact uploads and final repository-integrity evidence.
+- This verifies the documentation-only Unit 18 specification/readiness candidate. It is not scanner runtime evidence and does not satisfy upstream acceptance, Unit 19 scoring, Unit 14 validation or owner acceptance.
+- PR #119 remains DRAFT / OPEN / UNMERGED. Unit 18 remains NOT STARTED / NOT ACCEPTED; implementation readiness remains CLOSED.
