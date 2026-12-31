@@ -325,3 +325,10 @@ The 27 optional-live market checks remain SKIPPED / UNVERIFIED. These runs valid
 - Added direct-value categorical evaluators and parameterized tests for the 33 new methods.
 - The 33 new methods are not yet connected to Unit 10 indicator outputs; the bridge explicitly fails closed for them pending adapters. This is a registry/evaluator milestone, not full Unit 11 acceptance or proof of 51 integrated predictive models.
 - PR #118 remains draft and unmerged. Unit 11 remains NOT ACCEPTED pending adapter coverage, evidence contracts, complete tests, independent review and owner acceptance.
+
+
+### Historical baseline wording retained verbatim
+
+The following original baseline line is retained verbatim for additive-only audit traceability; the dated catalogue expansion notes above clarify its superseding status:
+
+- Unit 11 remains specification-only: 50+ genuinely distinct, versioned schools are a target, not an implemented catalogue.
