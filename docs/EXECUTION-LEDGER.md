@@ -939,3 +939,14 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Code commit: `ead295b10520832b8e94ce38fe4b66160a6f18ca`; test commit: `91797e35382ac47a09e5641246d8a15120b76074`.
 - Exact-head CI is required for the resulting branch head. Prior CI results do not transfer. No acceptance or merge is claimed.
 - Append-only; all prior ledger entries remain unchanged.
+
+
+## 2026-12-31 — Unit 11 school-to-indicator integration slice
+
+- Added a read-only bridge from actual Unit 10 `IndicatorPoint` outputs and Unit 13 canonical CLOSED `Candle` records into the five initial deterministic school evaluators.
+- EMA alignment requires distinct EMA(9) and EMA(21) points; RSI, MACD, Bollinger and ATR schools consume their registered indicator outputs. Candle/market/timeframe/interval identity is checked before evaluation.
+- Non-READY indicator results and open candles fail closed. The caller must still supply the upstream Unit 11 evidence-eligibility state; this bridge does not bypass provenance/freshness checks.
+- Added tests against the actual `calculate_indicator` function for all five school rules, plus identity mismatch, insufficient history, ambiguous EMA selection and open-candle rejection.
+- Code commit: `d17e10f2b015758cfaa3b0de36e2d3a34e4cdf86`; integration test commit: `c6c92884ca3efd5e73fc95ee7f6598a7fee6abe0`.
+- Exact-head CI is required. No local execution or passing CI is claimed for this new head. No full Unit 11 acceptance is claimed.
+- Append-only.
