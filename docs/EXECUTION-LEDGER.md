@@ -984,3 +984,16 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Updated the uniqueness assertion to require eleven distinct IDs as well. No production code changed.
 - Corrective test commit: `6a29304e9d9e9f51870d159963d39a07f8b9b32e`. A fresh exact-head workflow set is required; no passing status is claimed.
 - Append-only.
+
+
+## 2026-12-31 — Unit 11 seven-school expansion (exact-head CI pending)
+
+- Expanded the deterministic, versioned school-rule catalogue from 11 to 18 genuinely distinct rule contracts.
+- Added Ichimoku cloud position and conversion/base relationship, Stochastic RSI regime, MFI regime, CMF flow sign, session VWAP position, and volume participation versus its same-unit moving average.
+- Added categorical boundary/domain tests and Unit 10/Unit 13 read-only integration tests for all seven added rules; added a negative partial-session VWAP test.
+- Kept all rules fail-closed on missing/non-ready inputs and retained the existing canonical closed-candle/market/timeframe/interval identity checks.
+- Corrected the participation bridge to read the current volume from the canonical Unit 13 candle and the comparison baseline from the Unit 10 volume-SMA point; no fabricated fallback value is used.
+- Updated the Unit 11 specification status text to report 18 implemented rules while retaining the 50+ catalogue acceptance gate.
+- Source commits in this additive sequence: `ddde3b2`, `d80523d`, `2a0bff6`, `4297858`, `ba3abf1`, `954235e`.
+- Verification status: **PENDING** on the new branch head. The previous exact-head CI for `3f010850630da2720c03d0c55f437276b6c452e6` passed all five required workflows, but its results do not transfer to this changed head.
+- Scope limits: 18 rules are not the required 50+; Unit 11 remains NOT ACCEPTED. No numeric probabilities, trading instructions, alerts, API/UI integration, paid services, or new dependencies are claimed.
