@@ -354,3 +354,13 @@ All five workflow families completed SUCCESS on exact PR #118 head `1c8899278fb3
 - Exact-head CI: A0a `52990752113`, A0b `52990752209`, A0c `52990752090`, Unit04 `52990752155`, B02 `52990752089` — all SUCCESS, all reported jobs/steps successful.
 - Unit04 includes point-in-time public REST/WebSocket probes only; it does not prove continuous LIVE. These runs do not constitute Unit11/12 acceptance or establish strategy performance.
 - This matrix append changes the tree; fresh exact-head CI is required after the remaining documentation sync. No merge or unit acceptance is implied.
+
+
+## 2026-12-31 — PR #118 exact-head CI completion
+
+- Exact tested SHA: `8ebc9e15b63228991f21010e1d9233bd9c42a222`.
+- A0a `52991780042`, A0b `52991780045`, A0c `52991780163`, Unit 04 `52991780058`, and B02 `52991780127`: all workflow families SUCCESS; every reported job and step completed SUCCESS.
+- Unit 04 includes the full backend suite and point-in-time public REST/WebSocket and StreamEngine ticker-adapter probes only; continuous LIVE remains NOT PROVEN.
+- Unit 10 and Unit 13 deterministic jobs in B02 passed. This does not expand their previously accepted limited scope.
+- Unit 11 remains IN PROGRESS — NOT ACCEPTED; 28/51 school rules remain adapter-required. Unit 12 remains RESEARCH_ONLY — NOT ACCEPTED. No predictive superiority, probability, profitability, or execution claim.
+- This evidence applies only to `8ebc9e15...`; subsequent documentation commits require new exact-head CI.
