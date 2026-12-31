@@ -13,3 +13,8 @@ Acceptance requires current threat models, clean or risk-accepted scans, securit
 - A0a Governance Gate run 52786834515 completed SUCCESS on this exact head.
 - This is documentation governance evidence only. Units 24–26 remain PENDING / NOT ACCEPTED. Unit 26 packaging remains blocked on Units 21–25 acceptance.
 - No runtime packaging, SDK, signing key, paid build service, store publication or public release is implemented or approved.
+
+
+## 2026-12-31 — Current-main implementation inventory
+
+Baseline inspected: `main @ b4ead64ba4615a46846111388c09605f89a3c053`. Existing data-quality, source-provenance and repository governance modules provide partial security-relevant controls. They do not constitute a complete threat model, dependency/supply-chain audit, privacy/retention review, secret-handling verification, API abuse review, AI prompt-injection controls or security acceptance for all units. Unit 25 remains PENDING / NOT ACCEPTED; no security certification is claimed.
