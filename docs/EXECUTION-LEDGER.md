@@ -739,3 +739,10 @@ The project owner explicitly directed that every subsequent change be recorded i
 - It adds migration 011, explicit terms/access review, approval invalidation when endpoint/type/terms change, bounded RSS/Atom batch ingestion, idempotent persistence and source-isolated error reporting.
 - Unit 15 remains partial and not closed. Exact-head CI and remaining adapter/entity/scheduler/API evidence are pending.
 - PR #110 must remain a documentation checkpoint and must not overwrite or conflict with PR #112's Unit 15 records; this cross-reference is synchronized here.
+
+
+## 2026-12-31 — PR #94 closed as superseded
+
+- Closed PR #94 as SUPERSEDED / NOT MERGED because its branch was stale and included already-merged B02 runtime files.
+- PR #111 remains the clean B04 specification-only replacement from current main.
+- No runtime changes or unit acceptance were made by closing PR #94.
