@@ -1028,3 +1028,11 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Follow-up review removed two avoidable assumptions in the 33-rule expansion: Fibonacci zone ordering no longer assumes a single trend orientation, and absence of higher-high/higher-low flags is no longer mislabeled as a confirmed lower-high/lower-low sequence.
 - Added regression coverage for both edge cases.
 - The new exact source head after this append-only record is subject to fresh CI; no test result from an earlier head is carried forward.
+
+
+## 2026-12-31 — Unit 11 additional Unit 10 adapters
+
+- Added read-only adapters for SMA alignment (SMA 9/21), Bollinger bandwidth and relative volume using existing Unit 10 indicator outputs plus the Unit 13 CLOSED candle.
+- Added tests that calculate these real indicator outputs and exercise the adapter path with fixture candles.
+- Three of the 33 added rules now have Unit 10 adapters; thirty remain explicitly adapter-required and fail closed. No unsupported indicator formulas or provider inputs were fabricated.
+- The exact-head regression must be rerun after this source and ledger update.
