@@ -823,3 +823,11 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - B01 Acceptance Evidence run `52902988255`: SUCCESS; Unit 07 167 passed; Unit 08 157 passed.
 - All six required workflow families completed SUCCESS for this exact PR head. The 27 optional-live checks remain SKIPPED / UNVERIFIED. No continuous LIVE status is established.
 - Unit 17 remains NOT ACCEPTED / partial. This CI confirms the implementation candidate only; it does not satisfy complete source ingestion, automated entity resolution, semantic safety classification, downstream API/AI/alert/export integration, independent review or owner acceptance.
+
+## 2026-12-31 — B04 clean-mainline specification port (PR #117)
+
+- Current main baseline: `2e647fe6b56f0c9c2af9f96cd0dd0de162cb3e6c` (verified from `refs/heads/main`). The previous B04 documentation PR #111 was stacked on an older base and reported `mergeable=false`; its additive specification files were transplanted onto a clean branch based directly on current main rather than merging stale history.
+- Ported Unit 11 analysis-schools and Unit 12 strategy-engine specifications only. The master map receives only the dated B04 section appended; no older map, acceptance matrix, ledger history, runtime code, schema, or migration was replaced.
+- Scope is specification-only. No Unit 11/12 runtime implementation or acceptance is claimed. Unit 10 and Unit 13 are limited-scope dependencies; their excluded LIVE/API/UI capability remains excluded.
+- Unit 11 catalogue target: 50+ genuinely distinct versioned methods; Unit 12 target: 12+ distinct versioned strategies. These are design targets, not implemented catalogues. Risk/fee/slippage/stop/target defaults remain owner-decision-gated where not already approved.
+- No trade execution, numeric forecast probability, performance claim, or paid dependency is authorized.
