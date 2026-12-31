@@ -114,19 +114,21 @@ def evaluate_owner_school(
     for item in evidence:
         if not isinstance(item, SchoolFamilyEvidence):
             raise SchoolContractError("owner_school_evidence_item_invalid")
-        if item.family_id not in FAMILY_IDS:
+        if not isinstance(item.family_id, str) or item.family_id not in FAMILY_IDS:
             raise SchoolContractError("owner_school_family_unknown")
         if item.family_id in by_family:
             reasons.append("duplicate_family_evidence")
             continue
-        if (not item.market_id.strip() or not item.timeframe.strip()
-                or not item.finding.strip() or not item.correlation_group.strip()):
+        if any(not isinstance(value, str) or not value.strip() for value in (
+            item.market_id, item.timeframe, item.finding, item.correlation_group
+        )):
             raise SchoolContractError("owner_school_evidence_identity_invalid")
-        if item.status not in FAMILY_STATUSES:
+        if not isinstance(item.status, str) or item.status not in FAMILY_STATUSES:
             raise SchoolContractError("owner_school_family_status_unknown")
         if (not isinstance(item.evidence_ids, tuple) or not item.evidence_ids
                 or not isinstance(item.source_ids, tuple) or not item.source_ids
-                or any(not isinstance(x, str) or not x.strip() for x in item.evidence_ids + item.source_ids)):
+                or any(not isinstance(x, str) or not x.strip()
+                       for x in (*item.evidence_ids, *item.source_ids))):
             raise SchoolContractError("owner_school_lineage_invalid")
         if (isinstance(item.max_age_seconds, bool) or not isinstance(item.max_age_seconds, int)
                 or item.max_age_seconds <= 0):
@@ -135,7 +137,8 @@ def evaluate_owner_school(
             raise SchoolContractError("owner_school_candle_flags_invalid")
         if not isinstance(item.challenge_flags, tuple):
             raise SchoolContractError("owner_school_challenge_flags_invalid")
-        if any(flag not in CHALLENGE_FLAGS for flag in item.challenge_flags):
+        if any(not isinstance(flag, str) or flag not in CHALLENGE_FLAGS
+               for flag in item.challenge_flags):
             raise SchoolContractError("owner_school_challenge_unknown")
         stamp = _aware_utc(item.observed_at, "owner_school_observed_at")
         if item.market_id != market_id or item.timeframe != timeframe:
