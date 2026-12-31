@@ -1,0 +1,136 @@
+"""Deterministic, explainable school rules.
+
+These evaluators are pure semantic rules. Callers MUST first pass the matching
+SchoolDefinition and SchoolEvidence through evaluate_school_inputs; this module
+does not bypass freshness, market identity, or closed-candle eligibility gates.
+All thresholds are explicit rule boundaries, not probabilities or forecasts.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
+from typing import Mapping
+
+
+class SchoolSignalError(ValueError):
+    """Raised when a school signal is missing or malformed."""
+
+
+@dataclass(frozen=True, slots=True)
+class SchoolSignal:
+    school_id: str
+    version: str
+    status: str
+    finding: str
+    reasons: tuple[str, ...]
+    observed_values: tuple[tuple[str, str], ...]
+
+
+@dataclass(frozen=True, slots=True)
+class SchoolRule:
+    school_id: str
+    version: str
+    required_values: tuple[str, ...]
+
+
+SCHOOL_RULES: tuple[SchoolRule, ...] = (
+    SchoolRule("trend.ema_alignment", "1", ("ema_fast", "ema_slow", "close")),
+    SchoolRule("momentum.rsi_regime", "1", ("rsi",)),
+    SchoolRule("momentum.macd_state", "1", ("macd", "signal", "histogram")),
+    SchoolRule("volatility.bollinger_position", "1", ("close", "upper", "middle", "lower")),
+    SchoolRule("volatility.atr_regime", "1", ("atr", "close")),
+)
+_RULES = {rule.school_id: rule for rule in SCHOOL_RULES}
+
+
+def _decimal_values(rule: SchoolRule, values: Mapping[str, Decimal | str | int]) -> dict[str, Decimal]:
+    if not isinstance(values, Mapping):
+        raise SchoolSignalError("values_must_be_mapping")
+    parsed: dict[str, Decimal] = {}
+    for key in rule.required_values:
+        if key not in values:
+            raise SchoolSignalError(f"required_value_missing:{key}")
+        try:
+            value = values[key] if isinstance(values[key], Decimal) else Decimal(str(values[key]))
+        except (InvalidOperation, TypeError, ValueError) as exc:
+            raise SchoolSignalError(f"value_invalid:{key}") from exc
+        if not value.is_finite():
+            raise SchoolSignalError(f"value_non_finite:{key}")
+        parsed[key] = value
+    return parsed
+
+
+def evaluate_school_signal(
+    school_id: str,
+    values: Mapping[str, Decimal | str | int],
+    *,
+    input_status: str = "READY",
+) -> SchoolSignal:
+    """Evaluate one categorical school finding after evidence eligibility passes."""
+    rule = _RULES.get(school_id)
+    if rule is None:
+        raise SchoolSignalError("unknown_school_id")
+    if input_status != "READY":
+        return SchoolSignal(school_id, rule.version, "BLOCKED", "UNAVAILABLE",
+                            (f"input_status:{input_status}",), ())
+    data = _decimal_values(rule, values)
+    reasons: tuple[str, ...]
+    finding: str
+
+    if school_id == "trend.ema_alignment":
+        if data["ema_fast"] > data["ema_slow"] and data["close"] > data["ema_fast"]:
+            finding, reasons = "BULLISH_ALIGNMENT", ("ema_fast_above_slow", "close_above_fast_ema")
+        elif data["ema_fast"] < data["ema_slow"] and data["close"] < data["ema_fast"]:
+            finding, reasons = "BEARISH_ALIGNMENT", ("ema_fast_below_slow", "close_below_fast_ema")
+        else:
+            finding, reasons = "MIXED_ALIGNMENT", ("ema_alignment_not_confirmed",)
+    elif school_id == "momentum.rsi_regime":
+        rsi = data["rsi"]
+        if rsi > 70:
+            finding, reasons = "OVERBOUGHT_ZONE", ("rsi_above_70",)
+        elif rsi < 30:
+            finding, reasons = "OVERSOLD_ZONE", ("rsi_below_30",)
+        elif rsi > 50:
+            finding, reasons = "POSITIVE_MOMENTUM", ("rsi_between_50_and_70",)
+        elif rsi < 50:
+            finding, reasons = "NEGATIVE_MOMENTUM", ("rsi_between_30_and_50",)
+        else:
+            finding, reasons = "NEUTRAL_MOMENTUM", ("rsi_at_50",)
+        if rsi < 0 or rsi > 100:
+            raise SchoolSignalError("rsi_out_of_range")
+    elif school_id == "momentum.macd_state":
+        if data["macd"] > data["signal"] and data["histogram"] > 0:
+            finding, reasons = "BULLISH_MOMENTUM", ("macd_above_signal", "positive_histogram")
+        elif data["macd"] < data["signal"] and data["histogram"] < 0:
+            finding, reasons = "BEARISH_MOMENTUM", ("macd_below_signal", "negative_histogram")
+        else:
+            finding, reasons = "MIXED_MOMENTUM", ("macd_confirmation_mixed",)
+    elif school_id == "volatility.bollinger_position":
+        if not data["lower"] <= data["middle"] <= data["upper"]:
+            raise SchoolSignalError("bollinger_band_order_invalid")
+        if data["close"] > data["upper"]:
+            finding, reasons = "ABOVE_UPPER_BAND", ("close_above_upper_band",)
+        elif data["close"] < data["lower"]:
+            finding, reasons = "BELOW_LOWER_BAND", ("close_below_lower_band",)
+        elif data["close"] > data["middle"]:
+            finding, reasons = "UPPER_HALF", ("close_above_middle_band",)
+        elif data["close"] < data["middle"]:
+            finding, reasons = "LOWER_HALF", ("close_below_middle_band",)
+        else:
+            finding, reasons = "AT_MIDDLE_BAND", ("close_at_middle_band",)
+    else:
+        if data["close"] <= 0 or data["atr"] < 0:
+            raise SchoolSignalError("atr_price_domain_invalid")
+        ratio = data["atr"] / data["close"]
+        # Explicit descriptive buckets; these are not calibrated market forecasts.
+        if ratio >= Decimal("0.05"):
+            finding, reasons = "HIGH_RELATIVE_ATR", ("atr_to_close_at_least_5_percent",)
+        elif ratio >= Decimal("0.02"):
+            finding, reasons = "MODERATE_RELATIVE_ATR", ("atr_to_close_2_to_5_percent",)
+        else:
+            finding, reasons = "LOW_RELATIVE_ATR", ("atr_to_close_below_2_percent",)
+
+    return SchoolSignal(
+        school_id, rule.version, "READY", finding, reasons,
+        tuple((key, str(data[key])) for key in rule.required_values),
+    )
