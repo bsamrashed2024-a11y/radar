@@ -52,8 +52,175 @@ SCHOOL_RULES: tuple[SchoolRule, ...] = (
     SchoolRule("volume.cmf_flow", "1", ("cmf",)),
     SchoolRule("volume.vwap_position", "1", ("close", "vwap")),
     SchoolRule("volume.participation_vs_average", "1", ("volume", "volume_sma")),
+    SchoolRule("trend.sma_alignment", "1", ("sma_fast", "sma_slow", "close")),
+    SchoolRule("trend.wma_alignment", "1", ("wma_fast", "wma_slow", "close")),
+    SchoolRule("trend.dema_alignment", "1", ("dema_fast", "dema_slow", "close")),
+    SchoolRule("trend.tema_alignment", "1", ("tema_fast", "tema_slow", "close")),
+    SchoolRule("trend.supertrend_state", "1", ("close", "supertrend")),
+    SchoolRule("trend.parabolic_sar_state", "1", ("close", "sar")),
+    SchoolRule("trend.aroon_state", "1", ("aroon_up", "aroon_down")),
+    SchoolRule("trend.vortex_state", "1", ("vortex_plus", "vortex_minus")),
+    SchoolRule("trend.linear_regression_slope", "1", ("slope",)),
+    SchoolRule("trend.donchian_position", "1", ("close", "upper", "lower")),
+    SchoolRule("structure.pivot_position", "1", ("close", "pivot", "s1", "r1")),
+    SchoolRule("structure.fibonacci_position", "1", ("close", "fib_382", "fib_618")),
+    SchoolRule("structure.swing_sequence", "1", ("higher_highs", "higher_lows")),
+    SchoolRule("momentum.trix_direction", "1", ("trix",)),
+    SchoolRule("momentum.ppo_state", "1", ("ppo", "signal")),
+    SchoolRule("momentum.dpo_regime", "1", ("dpo",)),
+    SchoolRule("momentum.fisher_state", "1", ("fisher", "trigger")),
+    SchoolRule("momentum.ultimate_oscillator", "1", ("uo",)),
+    SchoolRule("momentum.awesome_oscillator", "1", ("ao",)),
+    SchoolRule("momentum.kst_state", "1", ("kst", "signal")),
+    SchoolRule("momentum.force_index", "1", ("force",)),
+    SchoolRule("volatility.stddev_regime", "1", ("stddev", "close")),
+    SchoolRule("volatility.bollinger_width", "1", ("bandwidth",)),
+    SchoolRule("volatility.atr_expansion", "1", ("atr", "atr_sma")),
+    SchoolRule("volatility.historical_volatility", "1", ("hv",)),
+    SchoolRule("volatility.range_expansion", "1", ("true_range", "tr_sma")),
+    SchoolRule("volume.obv_direction", "1", ("obv_slope",)),
+    SchoolRule("volume.accumulation_distribution", "1", ("ad_slope",)),
+    SchoolRule("volume.volume_oscillator", "1", ("volume_osc", "signal")),
+    SchoolRule("volume.relative_volume", "1", ("volume", "volume_sma")),
+    SchoolRule("volume.ease_of_movement", "1", ("emv",)),
+    SchoolRule("breadth.relative_strength", "1", ("asset_return", "benchmark_return")),
+    SchoolRule("breadth.advance_decline", "1", ("advancers", "decliners")),
 )
 _RULES = {rule.school_id: rule for rule in SCHOOL_RULES}
+
+_ADDITIONAL_RULE_MODES = {
+    "trend.sma_alignment": ("align", "sma_fast", "sma_slow", "close"),
+    "trend.wma_alignment": ("align", "wma_fast", "wma_slow", "close"),
+    "trend.dema_alignment": ("align", "dema_fast", "dema_slow", "close"),
+    "trend.tema_alignment": ("align", "tema_fast", "tema_slow", "close"),
+    "trend.supertrend_state": ("price_line", "close", "supertrend"),
+    "trend.parabolic_sar_state": ("price_line", "close", "sar"),
+    "trend.aroon_state": ("compare", "aroon_up", "aroon_down"),
+    "trend.vortex_state": ("compare", "vortex_plus", "vortex_minus"),
+    "trend.linear_regression_slope": ("sign", "slope"),
+    "trend.donchian_position": ("channel", "close", "upper", "lower"),
+    "structure.pivot_position": ("pivot", "close", "pivot", "s1", "r1"),
+    "structure.fibonacci_position": ("fib", "close", "fib_382", "fib_618"),
+    "structure.swing_sequence": ("swing", "higher_highs", "higher_lows"),
+    "momentum.trix_direction": ("sign", "trix"),
+    "momentum.ppo_state": ("compare", "ppo", "signal"),
+    "momentum.dpo_regime": ("sign", "dpo"),
+    "momentum.fisher_state": ("compare", "fisher", "trigger"),
+    "momentum.ultimate_oscillator": ("oscillator", "uo"),
+    "momentum.awesome_oscillator": ("sign", "ao"),
+    "momentum.kst_state": ("compare", "kst", "signal"),
+    "momentum.force_index": ("sign", "force"),
+    "volatility.stddev_regime": ("relative", "stddev", "close"),
+    "volatility.bollinger_width": ("positive", "bandwidth"),
+    "volatility.atr_expansion": ("compare", "atr", "atr_sma"),
+    "volatility.historical_volatility": ("positive", "hv"),
+    "volatility.range_expansion": ("compare", "true_range", "tr_sma"),
+    "volume.obv_direction": ("sign", "obv_slope"),
+    "volume.accumulation_distribution": ("sign", "ad_slope"),
+    "volume.volume_oscillator": ("compare", "volume_osc", "signal"),
+    "volume.relative_volume": ("compare", "volume", "volume_sma"),
+    "volume.ease_of_movement": ("sign", "emv"),
+    "breadth.relative_strength": ("compare", "asset_return", "benchmark_return"),
+    "breadth.advance_decline": ("compare", "advancers", "decliners"),
+}
+
+
+def _evaluate_additional_rule(school_id: str, data: dict[str, Decimal]) -> tuple[str, tuple[str, ...]]:
+    mode = _ADDITIONAL_RULE_MODES[school_id]
+    op = mode[0]
+    if op == "align":
+        fast, slow, close = (data[key] for key in mode[1:])
+        if fast > slow and close > fast:
+            return "BULLISH_ALIGNMENT", ("fast_average_above_slow_and_price_confirmed",)
+        if fast < slow and close < fast:
+            return "BEARISH_ALIGNMENT", ("fast_average_below_slow_and_price_confirmed",)
+        return "MIXED_ALIGNMENT", ("moving_average_alignment_unconfirmed",)
+    if op == "price_line":
+        close, line = (data[key] for key in mode[1:])
+        if close > line:
+            return "PRICE_ABOVE_TREND_LINE", ("close_above_reference_line",)
+        if close < line:
+            return "PRICE_BELOW_TREND_LINE", ("close_below_reference_line",)
+        return "PRICE_AT_TREND_LINE", ("close_equals_reference_line",)
+    if op == "compare":
+        left, right = (data[key] for key in mode[1:])
+        if left > right:
+            return "POSITIVE_RELATION", ("first_measure_above_second",)
+        if left < right:
+            return "NEGATIVE_RELATION", ("first_measure_below_second",)
+        return "BALANCED_RELATION", ("measures_equal",)
+    if op == "sign":
+        value = data[mode[1]]
+        if value > 0:
+            return "POSITIVE_STATE", ("measure_above_zero",)
+        if value < 0:
+            return "NEGATIVE_STATE", ("measure_below_zero",)
+        return "NEUTRAL_STATE", ("measure_at_zero",)
+    if op == "channel":
+        close, upper, lower = (data[key] for key in mode[1:])
+        if lower > upper:
+            raise SchoolSignalError("donchian_channel_order_invalid")
+        if close > upper:
+            return "ABOVE_CHANNEL", ("close_above_channel_high",)
+        if close < lower:
+            return "BELOW_CHANNEL", ("close_below_channel_low",)
+        return "INSIDE_CHANNEL", ("close_inside_channel",)
+    if op == "pivot":
+        close, pivot, s1, r1 = (data[key] for key in mode[1:])
+        if s1 > pivot or pivot > r1:
+            raise SchoolSignalError("pivot_levels_order_invalid")
+        if close > r1:
+            return "ABOVE_FIRST_RESISTANCE", ("close_above_r1",)
+        if close < s1:
+            return "BELOW_FIRST_SUPPORT", ("close_below_s1",)
+        if close > pivot:
+            return "ABOVE_PIVOT", ("close_above_pivot",)
+        if close < pivot:
+            return "BELOW_PIVOT", ("close_below_pivot",)
+        return "AT_PIVOT", ("close_at_pivot",)
+    if op == "fib":
+        close, fib382, fib618 = (data[key] for key in mode[1:])
+        if fib618 > fib382:
+            raise SchoolSignalError("fibonacci_levels_order_invalid")
+        if close > fib382:
+            return "ABOVE_382_RETRACEMENT", ("close_above_fib_382",)
+        if close < fib618:
+            return "BELOW_618_RETRACEMENT", ("close_below_fib_618",)
+        return "WITHIN_RETRACEMENT_ZONE", ("close_between_fib_382_and_618",)
+    if op == "swing":
+        hh, hl = (data[key] for key in mode[1:])
+        if hh not in (0, 1) or hl not in (0, 1):
+            raise SchoolSignalError("swing_flags_must_be_binary")
+        if hh == 1 and hl == 1:
+            return "HIGHER_HIGH_HIGHER_LOW_SEQUENCE", ("higher_high_and_higher_low",)
+        if hh == 0 and hl == 0:
+            return "LOWER_HIGH_LOWER_LOW_SEQUENCE", ("absence_of_higher_high_and_higher_low",)
+        return "MIXED_SWING_SEQUENCE", ("swing_structure_not_unidirectional",)
+    if op == "oscillator":
+        value = data[mode[1]]
+        if not 0 <= value <= 100:
+            raise SchoolSignalError("ultimate_oscillator_out_of_range")
+        if value >= 70:
+            return "POSITIVE_EXTREME", ("ultimate_oscillator_at_least_70",)
+        if value <= 30:
+            return "NEGATIVE_EXTREME", ("ultimate_oscillator_at_most_30",)
+        return "MID_RANGE", ("ultimate_oscillator_between_30_and_70",)
+    if op == "positive":
+        value = data[mode[1]]
+        if value < 0:
+            raise SchoolSignalError("positive_measure_cannot_be_negative")
+        return ("NONZERO_MEASURE" if value > 0 else "ZERO_MEASURE",
+                ("measure_above_zero",) if value > 0 else ("measure_at_zero",))
+    if op == "relative":
+        measure, price = (data[key] for key in mode[1:])
+        if price <= 0 or measure < 0:
+            raise SchoolSignalError("relative_volatility_domain_invalid")
+        ratio = measure / price
+        return ("HIGH_RELATIVE_DISPERSION" if ratio >= Decimal("0.02") else "LOW_RELATIVE_DISPERSION",
+                ("dispersion_to_price_at_least_2_percent",) if ratio >= Decimal("0.02")
+                else ("dispersion_to_price_below_2_percent",))
+    raise SchoolSignalError("additional_rule_mode_unknown")
+
 
 
 def _decimal_values(rule: SchoolRule, values: Mapping[str, Decimal | str | int]) -> dict[str, Decimal]:
@@ -270,7 +437,7 @@ def evaluate_school_signal(
             finding, reasons = "BELOW_SESSION_VWAP", ("close_below_session_vwap",)
         else:
             finding, reasons = "AT_SESSION_VWAP", ("close_equals_session_vwap",)
-    else:
+    elif school_id == "volume.participation_vs_average":
         if data["volume_sma"] <= 0 or data["volume"] < 0:
             raise SchoolSignalError("volume_domain_invalid")
         if data["volume"] > data["volume_sma"]:
@@ -279,6 +446,8 @@ def evaluate_school_signal(
             finding, reasons = "BELOW_AVERAGE_PARTICIPATION", ("volume_below_volume_sma",)
         else:
             finding, reasons = "AT_AVERAGE_PARTICIPATION", ("volume_equals_volume_sma",)
+    else:
+        finding, reasons = _evaluate_additional_rule(school_id, data)
 
     return SchoolSignal(
         school_id, rule.version, "READY", finding, reasons,
