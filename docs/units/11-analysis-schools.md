@@ -135,3 +135,8 @@ This owner-defined school is a distinct framework, not a substitute for the requ
 ### Implemented integration slice — Unit 10 indicators
 
 The initial five deterministic school rules now have a read-only bridge to actual Unit 10 `IndicatorPoint` outputs and Unit 13 canonical CLOSED candles. EMA alignment requires EMA(9) and EMA(21); RSI, MACD, Bollinger and ATR consume their matching indicator points. Candle, market, timeframe and interval identity must match. Non-READY indicators and open candles block findings. The upstream Unit 11 evidence-eligibility gate remains mandatory; this bridge does not create data, persistence, APIs or UI.
+
+
+### Additional implemented school rules
+
+The current deterministic catalogue has eleven rule IDs: EMA alignment, RSI regime, MACD state, Bollinger position, ATR regime, ADX trend strength, Stochastic regime, CCI regime, ROC direction, Williams %R regime and Keltner channel position. Each is connected to its corresponding Unit 10 indicator output through the read-only Unit 13 candle identity boundary. The 50+ catalogue gate remains open.
