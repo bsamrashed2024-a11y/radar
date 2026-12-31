@@ -186,3 +186,8 @@ The historical header above is intentionally preserved verbatim to maintain the 
 ### Threshold governance correction — 2026-12-31
 
 The relative-volatility school no longer embeds a fixed 2% classification boundary. Its evaluator now requires an explicit positive `relative_threshold` input, records it among observed values, and fails closed when it is missing or non-positive. The example value in tests is a fixture only, not an approved product default. Any production default or user-configurable bound remains `OWNER_DECISION_REQUIRED` under the threshold governance rule above.
+
+
+### Fail-closed evaluator invocation — 2026-12-31
+
+Both `evaluate_school_signal` and `evaluate_indicator_school` now default to `input_status="UNVERIFIED"`. A caller must explicitly provide the upstream evidence-gate result before a categorical finding can become READY. Direct unit-test fixtures explicitly pass READY as a test precondition; production integrations must pass the actual `evaluate_school_inputs` result and must not substitute a hard-coded READY value. Negative tests prove that omitting the gate result returns BLOCKED/UNAVAILABLE.
