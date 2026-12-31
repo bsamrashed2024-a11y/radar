@@ -228,10 +228,12 @@ def register_macro_series(conn, *, series_id: str, definition_version: int,
         series_id=series_id, provider=provider, unit=unit, frequency=frequency,
         geography=geography, seasonal_adjustment=seasonal_adjustment, source_url=source_url,
     )
-    from urllib.parse import urlsplit
-    terms = urlsplit(terms_url)
-    if terms.scheme not in {"http", "https"} or not terms.hostname or terms.username or terms.password:
-        raise ValueError("macro_series_terms_url_invalid")
+    from radar.intelligence.news import canonicalize_url
+    try:
+        source_url = canonicalize_url(source_url)
+        terms_url = canonicalize_url(terms_url)
+    except ValueError as exc:
+        raise ValueError("macro_series_source_or_terms_url_invalid") from exc
     stamp = _parse_aware(created_at, "created_at").isoformat(timespec="seconds").replace("+00:00", "Z")
     record = {
         **validated, "definition_version": definition_version,
@@ -239,6 +241,7 @@ def register_macro_series(conn, *, series_id: str, definition_version: int,
         "definition": definition, "scale": scale.strip(), "currency": currency,
         "terms_url": terms_url, "created_at": stamp,
     }
+    import sqlite3
     try:
         conn.execute(
             """INSERT INTO macro_series_registry
@@ -251,10 +254,8 @@ def register_macro_series(conn, *, series_id: str, definition_version: int,
              record["frequency"], record["seasonal_adjustment"], record["source_url"],
              record["terms_url"], record["created_at"]),
         )
-    except Exception as exc:
-        if "UNIQUE" in str(exc) or "PRIMARY KEY" in str(exc):
-            raise ValueError("macro_series_definition_version_immutable") from exc
-        raise
+    except sqlite3.IntegrityError as exc:
+        raise ValueError("macro_series_definition_version_immutable") from exc
     return record
 
 
@@ -288,21 +289,16 @@ def list_approved_macro_series(conn) -> list[dict]:
     """Return only definitions whose latest append-only access review is APPROVED."""
     rows = conn.execute(
         """SELECT d.* FROM macro_series_registry d
-           JOIN (
-             SELECT r.series_id,r.definition_version,r.decision
-             FROM macro_series_access_reviews r
-             JOIN (
-               SELECT series_id,definition_version,MAX(reviewed_at) AS latest_reviewed_at
-               FROM macro_series_access_reviews
-               GROUP BY series_id,definition_version
-             ) latest
-               ON latest.series_id=r.series_id
-              AND latest.definition_version=r.definition_version
-              AND latest.latest_reviewed_at=r.reviewed_at
-           ) current_review
-             ON current_review.series_id=d.series_id
-            AND current_review.definition_version=d.definition_version
-           WHERE current_review.decision='APPROVED'
+           JOIN macro_series_access_reviews r
+             ON r.series_id=d.series_id AND r.definition_version=d.definition_version
+           WHERE r.decision='APPROVED'
+             AND NOT EXISTS (
+               SELECT 1 FROM macro_series_access_reviews newer
+               WHERE newer.series_id=r.series_id
+                 AND newer.definition_version=r.definition_version
+                 AND (newer.reviewed_at > r.reviewed_at
+                      OR (newer.reviewed_at=r.reviewed_at AND newer.review_id > r.review_id))
+             )
            ORDER BY d.series_id,d.definition_version"""
     ).fetchall()
     return [dict(row) for row in rows]
