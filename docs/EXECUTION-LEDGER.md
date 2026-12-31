@@ -853,3 +853,12 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Added four deterministic negative tests covering duplicate cross-indicator evidence IDs, malformed collections/items, invalid identity/flags, and invalid definition types.
 - This remains evidence-eligibility validation only. It does not implement school-specific analytical rules, the 50+ school catalogue, strategies, scores, forecasts, probabilities, alerts or trade execution.
 - New code commits: `f4c9a55afa1286d51a90a13b41ee77c6ffa50d93` and `00b33705fbf02ecfbd225d31bb1cbfe60aa65d6d`. Exact-head CI has not yet been established for the resulting branch head.
+
+
+## 2026-12-31 — PR #118 evidence vocabulary and identity hardening
+
+- Added an explicit evidence-status vocabulary (READY, UNVERIFIED, MISSING, ERROR); unknown runtime status strings now produce UNVERIFIED with an explicit evidence_status_unknown reason rather than being silently treated as an ordinary known status.
+- Rejected blank market and timeframe identifiers at the evaluator boundary instead of returning a misleading NOT_APPLICABLE result for malformed identity input.
+- Added four test functions (five parameterized/executable cases) for unknown status, known non-ready status, and blank market/timeframe identity.
+- Scope remains limited to evidence eligibility; no school-specific directional analysis, scores, forecasts, probabilities, alerts, or trading behavior is introduced.
+- Exact-head CI for the new branch head must complete before readiness or acceptance can be considered. No local test execution is claimed.
