@@ -746,3 +746,11 @@ The project owner explicitly directed that every subsequent change be recorded i
 - Closed PR #94 as SUPERSEDED / NOT MERGED because its branch was stale and included already-merged B02 runtime files.
 - PR #111 remains the clean B04 specification-only replacement from current main.
 - No runtime changes or unit acceptance were made by closing PR #94.
+
+
+## 2026-12-31 — B03 dependency-chain handoff update
+
+- PR #113 adds the Unit 16 immutable macro-series registry and append-only access review history, with migration 012 and schema inventory 76. It is stacked on PR #112.
+- PR #114 adds the Unit 17 versioned event/news evidence relation and conservative public-context redaction, with migration 013 and schema inventory 77. It is stacked on PR #113.
+- PR #112 → #113 → #114 is the active B03 dependency chain. PR #113/#114 exact-head CI remains pending because their bases are non-main stacked branches.
+- Do not close Units 15–17 based on these partial increments. Full source ingestion, macro provider/catalog coverage, automated entity resolution, complete event ingestion, safety integration, API/UI, and owner acceptance remain gates.
