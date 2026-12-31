@@ -845,3 +845,12 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Unit 26: reproducible PWA/APK delivery, with signing keys owner-controlled and no public release implied.
 - Specification-only. No runtime implementation, migrations, dependencies, provider integration, paid service, live claim or unit acceptance is introduced.
 - Existing draft PRs #98–#100 contain overlapping earlier versions. This clean branch is based directly on current main to avoid stale/conflicting branch history; no existing PR is closed or merged by this action.
+
+
+## 2026-12-31 — PR #121 exact-head governance verification
+
+- Exact documentation candidate: `a57a8327f31f9e16c9a01bc35bcd87ba3b468abf`.
+- A0a Governance Gate run `52988871209`: workflow **SUCCESS**; job `governance-and-regression` **SUCCESS**. All 17 reported steps completed SUCCESS, including exact-base resolution, D6 change-control guard, isolated positive/negative fixtures, governance ledger/map/exception validation, retrospective regression on exact main, complete deterministic backend regression, report uploads and final repository-integrity evidence.
+- Scope: documentation-only Units 14, 19 and 20–26 specification port. This is governance/regression evidence, not unit runtime tests or unit acceptance. All nine units remain NOT STARTED / NOT ACCEPTED as recorded in their separate acceptance records.
+- No performance, probability, live data, provider integration, PWA bilingual completion, AI service, alert delivery, security certification, APK signing or public release is proven by this workflow.
+- The ledger append creates a newer PR head; exact-head CI must be rechecked on the resulting SHA before this PR is considered verified for merge.
