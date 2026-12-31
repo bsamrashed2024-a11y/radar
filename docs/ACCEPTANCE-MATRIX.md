@@ -295,3 +295,16 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 - B01 Acceptance Evidence run `52902988255`: SUCCESS; Unit 07 167 passed; Unit 08 157 passed.
 - All six required workflow families completed SUCCESS for this exact PR head. The 27 optional-live checks remain SKIPPED / UNVERIFIED. No continuous LIVE status is established.
 - Unit 17 remains NOT ACCEPTED / partial. This CI confirms the implementation candidate only; it does not satisfy complete source ingestion, automated entity resolution, semantic safety classification, downstream API/AI/alert/export integration, independent review or owner acceptance.
+
+
+## 2026-12-31 — Unit 11 implementation status synchronization (PR #118)
+
+| Unit | Status | Current implementation candidate | Verified scope | Remaining acceptance gates |
+|---|---|---|---|---|
+| 11 Analysis Schools | **IN PROGRESS — NOT ACCEPTED** | PR #118; current candidate head at synchronization: `a88218c7980909b34e9b07b5febd0bbccf271ac0` | 51 unique versioned rule IDs; immutable evidence contract; categorical explainable evaluators; 23/51 Unit 10 bridges; DEMA/TEMA/WMA/Donchian additions; explicit owner-defined 12-family Radar school foundation. | 28 adapters remain; evidence gate and evaluator orchestration integration; complete per-rule fixtures/negative tests; final exact-head CI; independent technical review; explicit owner acceptance. |
+
+- Exact prior source head `016c237848388a43e65542b9d4e2899c31b02ad3`: A0a/A0b/A0c/Unit04/B02 all SUCCESS; PR regression 1,109 passed / 27 skipped / 1 warning; Unit 10 137 passed; Unit 13 30 passed; A0a D6 PASS. Run IDs: A0a `52983050343`, A0b `52983050360`, A0c `52983050244`, Unit 04 `52983050317`, B02 `52983050235`.
+- The above evidence applies only to `016c237`; it does not validate later threshold-governance or fail-closed default changes.
+- Threshold correction: `volatility.stddev_regime` now requires an explicit positive `relative_threshold`; no 2% production default is embedded. Evaluator correction: both school evaluation entry points default to UNVERIFIED and require explicit upstream readiness.
+- Current candidate `a88218c7980909b34e9b07b5febd0bbccf271ac0` is **pending exact-head CI**. The 27 optional-live tests remain SKIPPED / UNVERIFIED; point-in-time connectivity is not continuous LIVE evidence.
+- This entry records implementation progress only. It is not owner approval and does not change Unit 11 acceptance status.
