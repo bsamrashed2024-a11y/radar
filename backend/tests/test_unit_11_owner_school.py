@@ -4,6 +4,7 @@ import pytest
 
 from radar.analytics.owner_school import (
     BLOCKING_CHALLENGES, CORE_FAMILIES, FAMILY_IDS, OWNER_SCHOOL_ID,
+    OWNER_SCHOOL_DISPLAY_NAME, OWNER_STRATEGY_ID, OWNER_STRATEGY_STATUS,
     SchoolFamilyEvidence, evaluate_owner_school,
 )
 from radar.analytics.schools import SchoolContractError
@@ -29,6 +30,9 @@ def core():
 
 def test_owner_school_has_stable_identity_and_all_twelve_evidence_families():
     assert OWNER_SCHOOL_ID == "owner.integrated_radar"
+    assert OWNER_SCHOOL_DISPLAY_NAME == "BSAM ALARYQY"
+    assert OWNER_STRATEGY_ID == "bsam.alaryqy.strategy"
+    assert OWNER_STRATEGY_STATUS == "RESEARCH_ONLY"
     assert len(FAMILY_IDS) == 12
     assert CORE_FAMILIES.issubset(set(FAMILY_IDS))
 
