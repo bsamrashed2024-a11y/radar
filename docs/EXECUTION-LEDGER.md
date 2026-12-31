@@ -906,3 +906,14 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - School-contract test file now contains **19 test functions / 21 executable cases** (including three parameterized blank-identity cases).
 - No production behavior changed. No directional findings, forecast, score, probability, alert, API/UI or trading behavior is introduced.
 - This test-only change requires fresh exact-head CI; previous workflow results do not transfer to the new head.
+
+
+## 2026-12-31 — Unit 11 first deterministic school-rule slice
+
+- Added five versioned, distinct categorical school rules: EMA trend alignment, RSI momentum regime, MACD momentum confirmation, Bollinger-band position, and relative ATR volatility regime.
+- Added explicit required-value contracts, finite-number validation, RSI range validation, Bollinger band-order validation, and fail-closed blocking when upstream evidence status is not READY.
+- Findings include stable reason codes and the exact observed input values. No probabilities, forecast claims, score aggregation, alerting, API/UI integration, or trade execution were added.
+- The school-signal evaluators are pure semantic rules; callers must first pass the evidence through the Unit 11 freshness, identity, and closed-candle eligibility gate. This PR does not yet wire the rules to a production data pipeline.
+- Added deterministic positive and negative test coverage for the five rule families. Tests have been committed but have not yet been executed on this new head; exact-head CI is required.
+- Code commit: `a0208849b9edcf0e1573dfe0c8c50e50905165bf`; test commit: `cdb5850e14c807ee1ec58336935d59c3e38411b7`.
+- The five-rule slice is not the 50+ catalogue and does not constitute Unit 11 acceptance. Prior ledger entries are retained unchanged.
