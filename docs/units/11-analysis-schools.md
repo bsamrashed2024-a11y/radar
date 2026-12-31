@@ -147,3 +147,11 @@ The current deterministic catalogue has eighteen rule IDs: EMA alignment, RSI re
 The registry now contains **51 distinct versioned rule IDs**: the original eighteen plus thirty-three additional methods across moving-average families, trend-following references, channel and pivot structure, Fibonacci zones, swing structure, momentum oscillators, volatility measures, volume/flow and market breadth. Each added method has an explicit required-value contract and deterministic categorical evaluator with recorded reasons and observed values.
 
 Important capability boundary: the thirty-three additional rules currently evaluate supplied, validated values only. They are **not yet wired to Unit 10 indicator outputs**; calls through the Unit 10 bridge fail closed with `unit10_adapter_required_for_school` instead of incorrectly reusing a volume adapter. Unit 11's full acceptance remains open until the adapters, evidence definitions, per-method fixtures/negative tests, documentation review and owner acceptance are complete. Registry count is not a claim of 51 fully integrated or independently validated predictive models.
+
+
+### 2026-12-31 — Rule interpretation edge-case hardening
+
+- Made Fibonacci retracement-zone evaluation orientation-agnostic by comparing the two supplied levels as a bounded zone rather than assuming one trend orientation.
+- Removed an unsupported inference that the absence of higher highs and higher lows necessarily proves a lower-high/lower-low sequence. The result now states only that neither higher swing condition was confirmed.
+- Added regression tests for reversed Fibonacci level ordering and conservative swing interpretation.
+- These corrections refine the 33 direct-value methods; they do not change the Unit 10 adapter limitation or Unit 11 acceptance state.
