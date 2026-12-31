@@ -1114,7 +1114,7 @@ def test_unit06_migration_preserves_existing_and_additive_tables_after_b03(db):
         "event_intelligence", "event_intelligence_revisions",
         "macro_release_events", "macro_release_revisions",
     }
-    assert len(rows) == 74
+    assert len(rows) == 76
     assert len(expected_b03_tables) == 7
     assert expected_b03_tables <= tables
     assert len(expected_new_tables) == 9
