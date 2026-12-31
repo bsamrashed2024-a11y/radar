@@ -1,0 +1,88 @@
+from dataclasses import replace
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+
+import pytest
+
+from radar.analytics.indicators import calculate_indicator
+from radar.analytics.school_signals import SchoolSignalError, evaluate_indicator_school
+from radar.analytics.timeframes import Candle
+
+BASE = datetime(2026, 1, 1, tzinfo=timezone.utc)
+
+
+def candle_series(count=80):
+    rows = []
+    for i in range(count):
+        start = BASE + timedelta(minutes=5 * i)
+        close = Decimal("100") + Decimal(i) / Decimal("5") + Decimal(i % 4) * Decimal("0.7")
+        open_price = close - Decimal("0.3")
+        rows.append(Candle(
+            candle_id=f"c{i}", market_id="BTC-USDT", source_id="fixture-source",
+            market_type="SPOT", contract_id=None, quote_currency="USDT",
+            timeframe="5m", start=start, end=start + timedelta(minutes=5),
+            open=open_price, high=max(open_price, close) + Decimal("1.1"),
+            low=min(open_price, close) - Decimal("0.9"), close=close,
+            volume=Decimal(i + 1), volume_unit="BTC", volume_semantics="BASE_ASSET",
+            state="CLOSED", kind="NATIVE", origin="TEST_FIXTURE",
+            data_state="TEST_FIXTURE", capability_status="UNTESTED",
+            source_ts=start + timedelta(minutes=4), received_at=start + timedelta(minutes=4),
+            evaluated_at=start + timedelta(minutes=5),
+        ))
+    return rows
+
+
+def test_ema_school_consumes_real_unit10_ema9_and_ema21_points():
+    candles = candle_series()
+    points = [
+        calculate_indicator("ema", candles, {"period": 9})[-1],
+        calculate_indicator("ema", candles, {"period": 21})[-1],
+    ]
+    result = evaluate_indicator_school("trend.ema_alignment", points, candles[-1])
+    assert result.status == "READY"
+    assert result.observed_values
+
+
+@pytest.mark.parametrize(("school_id", "indicator_id"), [
+    ("momentum.rsi_regime", "rsi"),
+    ("momentum.macd_state", "macd"),
+    ("volatility.bollinger_position", "bollinger"),
+    ("volatility.atr_regime", "atr"),
+])
+def test_indicator_school_consumes_actual_unit10_indicator_points(school_id, indicator_id):
+    candles = candle_series()
+    point = calculate_indicator(indicator_id, candles)[-1]
+    result = evaluate_indicator_school(school_id, [point], candles[-1])
+    assert result.status == "READY"
+    assert result.observed_values
+
+
+def test_indicator_school_rejects_mismatched_candle_identity():
+    candles = candle_series()
+    point = calculate_indicator("rsi", candles)[-1]
+    other = replace(candles[-1], candle_id="other-candle")
+    with pytest.raises(SchoolSignalError, match="indicator_candle_identity_mismatch"):
+        evaluate_indicator_school("momentum.rsi_regime", [point], other)
+
+
+def test_indicator_school_blocks_non_ready_indicator_points():
+    candles = candle_series()
+    point = calculate_indicator("rsi", candles)[-1]
+    point = replace(point, status="INSUFFICIENT_HISTORY", values={})
+    result = evaluate_indicator_school("momentum.rsi_regime", [point], candles[-1])
+    assert result.status == "BLOCKED"
+
+
+def test_indicator_school_rejects_ambiguous_ema_period_selection():
+    candles = candle_series()
+    point = calculate_indicator("ema", candles, {"period": 9})[-1]
+    with pytest.raises(SchoolSignalError, match="indicator_point_selection_invalid"):
+        evaluate_indicator_school("trend.ema_alignment", [point], candles[-1])
+
+
+def test_indicator_school_rejects_open_candle():
+    candles = candle_series()
+    point = calculate_indicator("rsi", candles)[-1]
+    open_candle = replace(candles[-1], state="OPEN")
+    result = evaluate_indicator_school("momentum.rsi_regime", [point], open_candle)
+    assert result.status == "BLOCKED"
