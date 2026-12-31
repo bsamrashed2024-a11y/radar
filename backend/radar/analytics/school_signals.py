@@ -539,9 +539,8 @@ def evaluate_indicator_school(
         values = {"cmf": select("cmf").values["value"]}
     elif school_id == "volume.vwap_position":
         values = {"vwap": select("vwap").values["value"], "close": candle.close}
+    elif school_id == "volume.participation_vs_average":
+        values = {"volume": candle.volume, "volume_sma": select("volume_sma").values["value"]}
     else:
-        values = {
-            "volume": candle.volume,
-            "volume_sma": select("volume_sma").values["value"],
-        }
+        raise SchoolSignalError("unit10_adapter_required_for_school")
     return evaluate_school_signal(school_id, values, input_status=input_status)
