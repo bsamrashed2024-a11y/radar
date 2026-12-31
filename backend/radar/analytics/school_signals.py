@@ -506,6 +506,9 @@ def evaluate_indicator_school(
             "ema_slow": slow.values["value"],
             "close": candle.close,
         }
+    elif school_id == "trend.sma_alignment":
+        fast, slow = select("sma", 9), select("sma", 21)
+        values = {"sma_fast": fast.values["value"], "sma_slow": slow.values["value"], "close": candle.close}
     elif school_id == "momentum.rsi_regime":
         values = {"rsi": select("rsi").values["value"]}
     elif school_id == "momentum.macd_state":
@@ -538,7 +541,13 @@ def evaluate_indicator_school(
         values = {"cmf": select("cmf").values["value"]}
     elif school_id == "volume.vwap_position":
         values = {"vwap": select("vwap").values["value"], "close": candle.close}
-    elif school_id == "volume.participation_vs_average":
+    elif school_id == "volatility.bollinger_width":
+        bands = select("bollinger").values
+        middle = bands["middle"]
+        if middle <= 0:
+            raise SchoolSignalError("bollinger_width_middle_must_be_positive")
+        values = {"bandwidth": (bands["upper"] - bands["lower"]) / middle}
+    elif school_id in {"volume.participation_vs_average", "volume.relative_volume"}:
         values = {"volume": candle.volume, "volume_sma": select("volume_sma").values["value"]}
     else:
         raise SchoolSignalError("unit10_adapter_required_for_school")
