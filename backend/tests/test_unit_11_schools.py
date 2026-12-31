@@ -180,3 +180,21 @@ def test_known_non_ready_status_is_unverified():
     )
     assert result.status == "UNVERIFIED"
     assert "evidence_unverified" in result.reasons
+
+def test_error_evidence_preserves_explicit_error_state():
+    result = evaluate_school_inputs(
+        definition(),
+        [evidence("sma", status="ERROR"), evidence("ema")],
+        market_id="BTC-USDT", timeframe="5m", as_of=NOW,
+    )
+    assert result.status == "ERROR"
+    assert "evidence_error" in result.reasons
+
+
+def test_malformed_selected_evidence_timestamp_is_rejected():
+    with pytest.raises(SchoolContractError, match="evidence_evaluated_at_must_be_timezone_aware"):
+        evaluate_school_inputs(
+            definition(),
+            [evidence("sma", evaluated_at=None), evidence("ema")],
+            market_id="BTC-USDT", timeframe="5m", as_of=NOW,
+        )
