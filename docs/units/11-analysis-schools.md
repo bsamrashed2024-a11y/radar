@@ -140,3 +140,10 @@ The deterministic school rules have a read-only bridge to actual Unit 10 `Indica
 ### Additional implemented school rules
 
 The current deterministic catalogue has eighteen rule IDs: EMA alignment, RSI regime, MACD state, Bollinger position, ATR regime, ADX trend strength, Stochastic regime, CCI regime, ROC direction, Williams %R regime, Keltner channel position, Ichimoku cloud position, Ichimoku conversion/base relationship, Stochastic RSI regime, MFI regime, Chaikin Money Flow sign, session VWAP position and volume participation versus its moving average. The seven added rules bind to actual Unit 10 indicator outputs and the Unit 13 CLOSED candle identity boundary; the volume-participation rule also uses the canonical candle's volume field. The 50+ catalogue gate remains open.
+
+
+### 2026-12-31 — Additive catalogue expansion (51 registered rule IDs)
+
+The registry now contains **51 distinct versioned rule IDs**: the original eighteen plus thirty-three additional methods across moving-average families, trend-following references, channel and pivot structure, Fibonacci zones, swing structure, momentum oscillators, volatility measures, volume/flow and market breadth. Each added method has an explicit required-value contract and deterministic categorical evaluator with recorded reasons and observed values.
+
+Important capability boundary: the thirty-three additional rules currently evaluate supplied, validated values only. They are **not yet wired to Unit 10 indicator outputs**; calls through the Unit 10 bridge fail closed with `unit10_adapter_required_for_school` instead of incorrectly reusing a volume adapter. Unit 11's full acceptance remains open until the adapters, evidence definitions, per-method fixtures/negative tests, documentation review and owner acceptance are complete. Registry count is not a claim of 51 fully integrated or independently validated predictive models.
