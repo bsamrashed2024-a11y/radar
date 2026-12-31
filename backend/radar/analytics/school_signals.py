@@ -243,7 +243,7 @@ def evaluate_school_signal(
     school_id: str,
     values: Mapping[str, Decimal | str | int],
     *,
-    input_status: str = "READY",
+    input_status: str = "UNVERIFIED",
 ) -> SchoolSignal:
     """Evaluate one categorical school finding after evidence eligibility passes."""
     rule = _RULES.get(school_id)
