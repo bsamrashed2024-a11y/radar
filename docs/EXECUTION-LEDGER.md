@@ -708,3 +708,14 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Additional fail-closed refinement: changing a registered feed endpoint, terms URL or source type invalidates its prior access approval and clears reviewer metadata; a fresh review is required. A regression test covers terms-URL change.
 
 - First exact-head CI exposed **8 migration-sequence expectation failures** in Unit 02/B01 tests because those assertions still stopped at migration 010. Migration 011 itself applied in order; updated only expected forward migration lists/ranges in `test_unit_02.py`, `test_b01_contracts.py`, `test_b01_migration_upgrade.py`, and `test_b01_writer.py`. No production B01 behavior or historical migration was changed. A fresh exact-head CI run is required before acceptance.
+
+
+## 2026-12-31 — PR #112 CI failure analysis and exact-head rerun
+
+- First candidate head: `4b4b3409e8d37153083536b0622f62e980941a9d`.
+- Unit 04 run `52897363838` failed because eight migration-order assertions in existing Unit 02/B01 tests still expected the sequence to end at 010. The run uploaded artifact `18302307664`.
+- A0b run `52897363831` failed with **893 passed / 27 skipped / 8 failed**; all eight failures were the same stale migration-sequence expectations. Artifact `18301904727`.
+- The test assertions were updated to include additive migration 011; no production B01 implementation or historical migration was modified.
+- Corrected candidate head: `756d9a6c8bd8ac22de39bfb3f37d999613106d38`.
+- Exact-head reruns started: A0a `52897650240`, Unit 04 `52897650224`, A0c `52897650221`, B01 Acceptance Evidence `52897650239`, A0b `52897650346`, Unit 06 `52897650219`.
+- At ledger update time these reruns were queued/in progress; no pass is claimed. Wait for all required conclusions and inspect reports before advancing.
