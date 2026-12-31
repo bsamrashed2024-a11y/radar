@@ -1187,3 +1187,11 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Source/test commits: `91681ce5b16021a15fa248bcb7632ae1edfd4046`, `2987a8db748ed4fe2687c58df99347e5c96af71f`, `9c3e1e1b8e9ef6143163e556ec52aa0eeb58272e`, `88eaf0852ac225fa49a0a2a8965c131c8ebd4524`, `14c2185a006d28bff25ccd84438aec6e781ee231`.
 - This is a safety/integration-boundary correction; it does not add adapters or change the 23/51 bridge count. Fresh exact-head A0a/A0b/A0c/Unit 04/B02 verification is required on the new final ledger head.
 - Unit 11 remains NOT ACCEPTED pending adapter coverage, complete integration evidence, independent technical review and explicit owner acceptance.
+
+
+## 2026-12-31 — Unit 11 acceptance-matrix synchronization
+
+- Appended the Unit 11 implementation status to `docs/ACCEPTANCE-MATRIX.md` without rewriting historical acceptance records.
+- The matrix records Unit 11 as **IN PROGRESS — NOT ACCEPTED**, 51 registered rules, 23/51 Unit 10 bridges, 28 adapter-required rules, prior exact-head CI evidence and the current verification boundary.
+- Matrix synchronization commit: `858f45c246885a1b818c8eb5cc6c607efb9a37dd`.
+- The matrix append changes the candidate tree. The resulting final ledger commit requires a fresh exact-head A0a/A0b/A0c/Unit 04/B02 workflow set; prior runs do not transfer.
