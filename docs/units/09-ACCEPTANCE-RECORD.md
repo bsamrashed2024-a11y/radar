@@ -31,3 +31,11 @@
 
 ## Non-claims
 No wallet owner identity inference, no complete exchange wallet coverage, no live whale feed, no accumulation/distribution certainty, no price prediction, no accuracy/profitability claim and no trade execution.
+
+
+## 2026-12-31 — PR #120 exact-head governance verification
+
+- Exact source head tested: `ca29d63a1d8ff418f56e2aaf7a7b003bf6117668`.
+- A0a Governance Gate run `52988085399`: workflow **SUCCESS**; job `governance-and-regression` **SUCCESS**. All 17 reported steps completed SUCCESS, including exact-base resolution, D6 change-control guard, isolated positive/negative fixtures, governance ledger/map validation, exact-main retrospective regression, full deterministic backend regression, report uploads and final repository-integrity evidence.
+- This is governance and deterministic-regression evidence for the documentation-only Unit 09 specification. It is not blockchain adapter/runtime evidence, network support, live whale coverage, dependency acceptance, or owner acceptance.
+- PR #120 remains draft/open/unmerged. Unit 09 remains SPECIFICATION BASELINE ONLY — NOT STARTED / NOT ACCEPTED.
