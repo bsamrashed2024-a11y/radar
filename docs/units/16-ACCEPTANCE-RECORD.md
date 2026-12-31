@@ -55,3 +55,8 @@ This entry supersedes the earlier exact-head reference to `683e3be0639bd25db9f4b
 - Migration 010 adds B01 composite observation indexes and a liquidation-event provider identity index. It does not alter migration 009 or expand Unit 16 acceptance.
 - Exact-head required PR workflows succeeded; aggregate regression 895 passed / 27 skipped / 1 warning. Optional-live remains SKIPPED / UNVERIFIED.
 - Unit 16 remains ACCEPTED — LIMITED SCOPE for its previously documented deterministic as-of/vintage and release foundation only. Complete macro catalog, provider integration, calendar ingestion and continuity remain outside acceptance.
+
+
+## 2026-12-31 — Current status summary reconciliation
+
+The earlier introductory status line above is retained as historical context. The later owner-approved entry dated 2026-12-30 supersedes it for the accepted limited scope only: **ACCEPTED — LIMITED SCOPE**. This does not close the complete macro series catalog, full provider integration, release-calendar ingestion, API/UI integration, continuity, or any LIVE/continuous claim. See also `docs/PROJECT-STATE-SYNC-2026-12-31.md` for the repository handoff checkpoint.
