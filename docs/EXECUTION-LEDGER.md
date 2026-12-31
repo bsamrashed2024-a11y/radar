@@ -1246,3 +1246,17 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - All five required workflow families and their reported jobs/steps completed SUCCESS on this exact SHA. No test-count claim is made because raw pytest totals were not extracted in this verification step.
 - These checks do not accept Unit 11/12, prove all 51 school rules are bridged (28 remain adapter-required), establish Unit 12 operational readiness, calibrated probabilities, predictive superiority, profitability or continuous LIVE coverage. Unit 11 remains IN PROGRESS / NOT ACCEPTED; Unit 12 remains RESEARCH_ONLY / NOT ACCEPTED.
 - This append changes the candidate tree; rerun exact-head CI before treating the updated documentation tree as verified. PR #118 remains draft/open/unmerged.
+
+## 2026-12-31 — PR #118 BSAM ALARYQY code identity and exact-head CI
+
+- Added code-level school display name `BSAM ALARYQY`, strategy ID `bsam.alaryqy.strategy`, version `1.0.0`, status `RESEARCH_ONLY`; retained compatibility ID `owner.integrated_radar`.
+- Added regression assertions for these identifiers. Code commit sequence: `30ba59d94275a2d7d3b160ea4c64785467098a03` (school constants), `d18653fd2b96eab0d19190c5e1edca90442bcb4c` (identity test; tested code head).
+- Exact-head CI on `d18653fd2b96eab0d19190c5e1edca90442bcb4c`:
+  - A0a run `52990752113` SUCCESS.
+  - A0b run `52990752209` SUCCESS.
+  - A0c run `52990752090` SUCCESS.
+  - Unit04 run `52990752155` SUCCESS (full backend suite plus point-in-time public REST/WebSocket probes; not continuous LIVE).
+  - B02 run `52990752089` SUCCESS (Unit10 and Unit13 deterministic test jobs).
+- All reported jobs and steps completed SUCCESS. No test-count assertion is made because raw pytest totals were not extracted here.
+- Scope remains limited: Unit11 IN PROGRESS / NOT ACCEPTED; 23/51 Unit10 bridges, 28 adapter-required; Unit12 RESEARCH_ONLY / NOT ACCEPTED. No superiority, calibrated probability, profitability, execution, or continuous LIVE claim.
+- Documentation synchronization commits following the tested SHA require another exact-head CI pass; earlier evidence does not transfer. No merge or unit acceptance is inferred.
