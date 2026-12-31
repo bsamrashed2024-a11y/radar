@@ -1165,3 +1165,14 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - PR comparison: **107 commits ahead, 0 behind, 14 files changed, 2,477 additions, 0 deletions**. Additive-only comparison verified against the stated base.
 - This is CI and governance evidence only. Unit 11 remains **NOT ACCEPTED**: 51 registered rule IDs are a catalogue count, not 51 integrated detectors; only 23 have documented Unit 10 bridges and 28 remain adapter-required. Remaining evidence adapters/fixtures, independent technical review and explicit owner acceptance are outstanding.
 - This ledger append changes the branch head; all five required workflows must be rerun on the resulting new head. No run above transfers to that later commit.
+
+
+## 2026-12-31 — Unit 11 threshold-governance correction
+
+- Review of the 51-rule evaluator found one unapproved hard-coded classification boundary: relative standard deviation was labelled high/low using a fixed 2% threshold, despite Unit 11 specification §8 reserving unapproved school thresholds for owner decision.
+- Corrected `volatility.stddev_regime` to require an explicit positive `relative_threshold` input. The evaluator records the configured threshold in observed values and rejects missing/non-positive thresholds; it no longer embeds a product default.
+- Added negative tests for missing and zero thresholds. The 0.02 test value is fixture data only and is not an approved production default.
+- Updated Unit 11 documentation to state that production defaults and configurable bounds remain `OWNER_DECISION_REQUIRED`.
+- Source correction commits: `13e1553904473c6b569649ad6d38af461ee3150e`, `e29f5aa037f6be1dc7e40e837336ed367483c823`, `dfdc9bbff47819f990860f18ba88ccdc3ef66c8c`, `e3bf4ac67e802e5d4ead931953c020f26c70f38b`.
+- The previous head `fd5a712e64a1b0b89c5b1d7408561ae7e89ae6bd` had all five required workflow families running at last observation; those results cannot validate this correction. Fresh exact-head A0a/A0b/A0c/Unit 04/B02 verification is required after this append-only ledger commit.
+- Unit 11 remains NOT ACCEPTED; no adapter count or acceptance scope is expanded by this governance correction.
