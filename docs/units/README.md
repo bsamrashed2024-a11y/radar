@@ -252,3 +252,5 @@ The implementation remains partial: provider adapters, ingestion scheduling, sou
 - A bounded source-isolated batch ingestion function persists normalized feed items idempotently. Its output explicitly reports `continuity=NOT_PROVEN`; no scheduler or continuous feed is claimed.
 - Deterministic tests cover access review, terms URL/reviewer requirements and repeated batch ingestion.
 - Unit 15 remains partial pending exact-head CI, integration/scheduling/API work, GDELT and official source adapters, source-specific terms/retention review, entity resolution and owner acceptance of expanded scope. Units 16 and 17 are unchanged by this increment.
+
+- Additional fail-closed refinement: changing a registered feed endpoint, terms URL or source type invalidates its prior access approval and clears reviewer metadata; a fresh review is required. A regression test covers terms-URL change.
