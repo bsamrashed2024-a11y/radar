@@ -711,3 +711,23 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - PR #94 was found diverged from current main (71 commits ahead / 6 behind from a common base) and its comparison included B02 runtime files already merged to main, alongside B04 documentation. It is not a safe implementation base.
 - A clean branch from main was created and PR #111 opened with only Unit 11/12 specification files and a dated unit-map synchronization note. No B02 runtime files or stale acceptance/ledger rewrites were carried forward.
 - Unit 10/13 limited-scope accepted contracts are reflected as dependencies; B04 remains DRAFT / NOT IMPLEMENTED / NOT ACCEPTED pending review and owner decision.
+
+
+## 2026-12-31 — Owner execution mandate: complete Units 01–17 with synchronized evidence
+
+The project owner explicitly directed that every subsequent change be recorded in the repository so an independent reviewer can reconstruct what changed, what was completed, what remains, and the exact restart point. The owner further authorized continued implementation, repair, synchronization and closure of Units 01–17 only after each unit's complete evidence and acceptance gates are satisfied.
+
+### Execution rules for this mandate
+- Every implementation or documentation increment must update the relevant unit record, acceptance matrix and this append-only ledger in the same delivery PR or a clearly cross-referenced follow-up.
+- Unit closure requires code/spec consistency, unit and negative tests, integration/persistence/API evidence where applicable, full regression on exact SHA, security/source-governance checks, artifact/report references, explicit limitations, and owner acceptance. A green aggregate CI job alone is insufficient.
+- Preserve FREE-FIRST and BASELINE-MASTER-LOCKED + ADDITIVE ONLY. No fabricated/live claims, no paid services, no silent schema rewrites, no historical ledger edits.
+- Unit 15–17 currently remain accepted only within their recorded limited scope. Their remaining source adapters, terms governance, entity resolution, ingestion orchestration and integration gates must be implemented and proven before requesting expanded/full closure.
+- Unit 11–12 are specification-only in PR #111; implementation must not be described as complete until the reviewed specification, runtime implementation and evidence gates are delivered.
+- Unit 09 is part of B05 and must not be pulled forward merely to claim Units 01–17 closure; any dependency needed by Unit 17 must be resolved additively and explicitly.
+
+### Current execution checkpoint
+- Baseline remains `main @ b14783c855defdca7523abe235d64a1379529a8f` until a later verified main update is recorded.
+- PR #110 is the state-synchronization and status-reconciliation docket.
+- PR #111 is the clean B04 specification-only branch based on that baseline.
+- PR #109 still lacks dedicated Unit 04, Unit 06 and B01 workflow_dispatch evidence; do not mark Units 01–06 revalidation complete.
+- At this checkpoint, no new runtime implementation or full-unit closure is claimed by this entry.
