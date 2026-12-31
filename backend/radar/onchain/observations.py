@@ -171,7 +171,7 @@ class OnchainObservation:
     @property
     def idempotency_key(self) -> str:
         """Stable chain-scoped identity for deterministic provider replay."""
-        return f"{self.chain_id}:{self.transaction_hash.lower()}:{self.event_index}"
+        return f"{self.chain_id}:{self.transaction_hash.lower()}:{self.event_index}:{self.asset_id}"
 
     @property
     def observation_id(self) -> str:
@@ -179,7 +179,7 @@ class OnchainObservation:
             "chain_id": self.chain_id,
             "transaction_hash": self.transaction_hash.lower(),
             "event_index": self.event_index,
-            "asset_id": self.asset_id.lower(),
+            "asset_id": self.asset_id,
         }
         encoded = json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()
         return hashlib.sha256(encoded).hexdigest()
