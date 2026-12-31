@@ -228,12 +228,16 @@ def register_macro_series(conn, *, series_id: str, definition_version: int,
         series_id=series_id, provider=provider, unit=unit, frequency=frequency,
         geography=geography, seasonal_adjustment=seasonal_adjustment, source_url=source_url,
     )
+    from decimal import Decimal, InvalidOperation
     from radar.intelligence.news import canonicalize_url
     try:
         source_url = canonicalize_url(source_url)
         terms_url = canonicalize_url(terms_url)
-    except ValueError as exc:
-        raise ValueError("macro_series_source_or_terms_url_invalid") from exc
+        scale_value = Decimal(scale)
+    except (ValueError, InvalidOperation) as exc:
+        raise ValueError("macro_series_source_terms_url_or_scale_invalid") from exc
+    if not scale_value.is_finite() or scale_value <= 0:
+        raise ValueError("macro_series_scale_invalid")
     stamp = _parse_aware(created_at, "created_at").isoformat(timespec="seconds").replace("+00:00", "Z")
     record = {
         **validated, "definition_version": definition_version,
