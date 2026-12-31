@@ -55,3 +55,13 @@ This entry supersedes the earlier exact-head reference to `683e3be0639bd25db9f4b
 - Migration 010 adds B01 composite observation indexes and a liquidation-event provider identity index. It does not alter migration 009 or expand Unit 16 acceptance.
 - Exact-head required PR workflows succeeded; aggregate regression 895 passed / 27 skipped / 1 warning. Optional-live remains SKIPPED / UNVERIFIED.
 - Unit 16 remains ACCEPTED — LIMITED SCOPE for its previously documented deterministic as-of/vintage and release foundation only. Complete macro catalog, provider integration, calendar ingestion and continuity remain outside acceptance.
+
+
+## 2026-12-31 — Immutable macro series registry increment
+
+- Added migration 012 with versioned `macro_series_registry` definitions and append-only `macro_series_access_reviews`.
+- Definitions are immutable by `series_id + definition_version`; a changed definition must be registered under a new version.
+- Series are not implicitly enabled. Consumers can retrieve only definitions whose latest access review is APPROVED; a later REJECTED/PENDING review supersedes approval without deleting history.
+- Required metadata includes provider/native ID, display name, unit, scale, frequency, geography, seasonal-adjustment semantics, source URL and terms URL. Public URLs and positive finite scale are validated.
+- Added deterministic tests for immutable versions, access-review ordering, approval withdrawal and invalid metadata.
+- This increment does not add new macro provider ingestion, a complete series catalog, API/calendar scheduler, or unit conversions. Unit 16 remains partial pending exact-head CI and remaining integration/owner gates.
