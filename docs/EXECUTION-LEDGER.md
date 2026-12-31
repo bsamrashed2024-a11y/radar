@@ -930,3 +930,12 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Code commit: `884934c154027c9f166629f42ee23d2f09d9c902`; test commit: `fad4ae2d245327b330875449499a4388a71f3e9a`.
 - This is a foundation only. It does not yet wire all source adapters/detectors or claim a completed 50+ school catalogue, integrated live analysis, predictions, alerts, or Unit 11 acceptance. Exact-head CI is required.
 - Prior ledger entries are retained unchanged.
+
+
+## 2026-12-31 — Owner-school malformed-input hardening
+
+- Tightened runtime type validation for family identity, statuses, evidence/source lineage and challenge flags so malformed or unhashable values fail with stable contract errors instead of leaking Python type exceptions.
+- Added negative tests for malformed identity, lineage, status and challenge-flag payloads.
+- Code commit: `ead295b10520832b8e94ce38fe4b66160a6f18ca`; test commit: `91797e35382ac47a09e5641246d8a15120b76074`.
+- Exact-head CI is required for the resulting branch head. Prior CI results do not transfer. No acceptance or merge is claimed.
+- Append-only; all prior ledger entries remain unchanged.
