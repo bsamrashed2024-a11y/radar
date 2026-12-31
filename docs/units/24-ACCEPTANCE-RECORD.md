@@ -13,3 +13,8 @@ Acceptance requires audited CI policy, reproducible reports, explicit skip reaso
 - A0a Governance Gate run 52786834515 completed SUCCESS on this exact head.
 - This is documentation governance evidence only. Units 24–26 remain PENDING / NOT ACCEPTED. Unit 26 packaging remains blocked on Units 21–25 acceptance.
 - No runtime packaging, SDK, signing key, paid build service, store publication or public release is implemented or approved.
+
+
+## 2026-12-31 — Current-main implementation inventory
+
+Baseline inspected: `main @ b4ead64ba4615a46846111388c09605f89a3c053`. Existing repository test infrastructure includes pytest, backend unit/integration suites and dedicated PWA-shell checks. This is a useful baseline, but it does not by itself satisfy the Unit 24 cross-unit acceptance policy, test inventory, deterministic artifact retention, negative-case completeness, migration matrix or reproducible end-to-end evidence for all 26 units. Unit 24 remains PENDING / NOT ACCEPTED.
