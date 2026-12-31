@@ -86,3 +86,47 @@ Required cases include: missing input, stale/future timestamp, open candle, mism
 ## 8. Unresolved owner decisions
 
 Any school-specific thresholds, default timeframes, alert severity, retention, catalogue prioritization and user-configurable parameter bounds not already approved remain `OWNER_DECISION_REQUIRED`. Use conservative disabled/unverified defaults rather than inventing values.
+
+
+## 9. Owner-defined school — Integrated Radar School
+
+**Stable identity:** `owner.integrated_radar@1.0.0`  
+**Purpose:** the project owner's comprehensive, evidence-led analytical school. It preserves the complete market picture and its disagreements; it is not a weighted buy/sell oracle.
+
+### Evidence families
+1. Price trend and structure.
+2. Momentum.
+3. Volatility and range expansion.
+4. Volume and participation.
+5. Support/resistance and market structure.
+6. Liquidity, order book and microstructure.
+7. Derivatives: open interest, funding, long/short positioning, liquidations and squeeze context.
+8. On-chain activity and whales.
+9. Tokenomics, supply, vesting/unlocks and concentration.
+10. Sentiment, verified news and social/influencer claims.
+11. Macro, regulation, rates, inflation and scheduled events.
+12. Cross-market regime, correlations and market breadth.
+
+The first six families are the minimum core for a READY integrated snapshot. The remaining families must be shown as READY, UNVERIFIED, MISSING, STALE, NOT_APPLICABLE, CONFLICTED or ERROR; they are never silently treated as neutral. Applicability must be explicit per instrument/market type.
+
+### Challenges and integrity gates
+The school preserves upstream challenge flags, including suspected wash trading, spoofing, source disagreement, thin liquidity, holder concentration, unlock proximity, extreme funding, open-interest divergence, unverified news, manipulation risk, chain anomalies, token-contract risk, exchange outage, clock skew, data gaps, unverified volume semantics, cross-market divergence, correlation breakdown, regulatory events and macro-event risk.
+
+Integrity-critical flags (wash trading, spoofing, source conflict, manipulation risk, token-contract risk, exchange outage, clock skew, data gap and unverified volume semantics) block a READY result. Other flags remain visible as risk context and are not converted into a numeric penalty. Detection belongs to validated upstream modules; this school does not fabricate detection from absent inputs.
+
+### Evidence and update rules
+- Keep each family finding separate; never force contradictory evidence into consensus.
+- Preserve evidence IDs, source IDs, market/timeframe identity, as-of time, freshness limit and source-correlation group.
+- Sources sharing the same underlying feed/correlation group are not counted as independent confirmations.
+- Future, stale, duplicate, mismatched, malformed or unsupported evidence fails closed.
+- Candle-derived families must use closed candles and Unit 10/13 formula and candle lineage.
+- No trade/price/OHLCV loss for stream speed: ingestion and persistence must preserve trade and candle integrity, use explicit per-type buffering/deduplication and drain safely on shutdown. A failed or timed-out drain is not a successful shutdown.
+- Preserve source timestamp, receive timestamp and monotonic processing latency; flag suspected clock skew rather than silently normalizing away evidence.
+- Volume kind and USD normalization must be explicit and verified before volume comparisons; unknown semantics remain unverified.
+- Every rule, source adapter, threshold or schema change is versioned. Historical outputs are immutable; new versions append new results rather than rewriting history.
+- Updates must record what changed, why, affected evidence families, compatibility impact, tests, exact commit and CI evidence in the append-only execution ledger.
+
+### Output and limitations
+The result is a qualitative state (READY/PARTIAL/BLOCKED/CONFLICTED/ERROR), family-by-family findings, evidence/source lineage, challenge flags, unavailable families and correlation groups. It does not output probabilities, guaranteed forecasts, buy/sell calls, position sizing or order execution. Any later scoring, alert severity or strategy linkage requires its own approved and validated unit gate.
+
+This owner-defined school is a distinct framework, not a substitute for the required 50+ catalogue entries. Its current code is an evidence orchestration foundation; adapter wiring, source-specific challenge detectors, persistence, UI and full integration remain separate implementation gates.
