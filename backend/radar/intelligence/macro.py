@@ -243,7 +243,7 @@ def register_macro_series(conn, *, series_id: str, definition_version: int,
         **validated, "definition_version": definition_version,
         "native_series_id": native_series_id.strip(), "display_name": display_name.strip(),
         "definition": definition, "scale": scale.strip(), "currency": currency,
-        "terms_url": terms_url, "created_at": stamp,
+        "source_url": source_url, "terms_url": terms_url, "created_at": stamp,
     }
     import sqlite3
     try:
