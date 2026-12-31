@@ -179,7 +179,7 @@ def test_unwired_additional_school_does_not_fall_through_to_volume_adapter():
     source = candles()
     point = calculate_indicator("rsi", source)[-1]
     with pytest.raises(SchoolSignalError, match="unit10_adapter_required_for_school"):
-        evaluate_indicator_school("trend.wma_alignment", [point], source[-1])
+        evaluate_indicator_school("trend.dema_alignment", [point], source[-1])
 
 
 def test_fibonacci_zone_is_orientation_agnostic():
