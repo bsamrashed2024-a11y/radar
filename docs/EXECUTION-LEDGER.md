@@ -1113,3 +1113,10 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - No existing indicator formula was changed; global formula version remains unchanged. No migration, API, UI, provider, dependency, score, probability, trade instruction or execution capability was added.
 - **Verification status:** implementation and tests are committed, but no CI result is yet claimed for the new DEMA/TEMA commits. Exact-head A0a/A0b/A0c/Unit 04/B02 and full regression must complete on the final ledger head before this increment is called verified.
 - Unit 11 remains **NOT ACCEPTED**; independent technical review and explicit owner acceptance remain outstanding.
+
+## 2026-12-31 — PR #118 DEMA/TEMA first exact-head test failure
+
+- Candidate merge head: `78795201c2d863d36b690b33db5a0a0c19ffa631` (PR source head `d70a83dbe1b81ef1880573f85a4609a105426340`).
+- B02 Unit 10 job `164044728625` failed: **136 passed / 1 failed**. The sole failure was the independent TEMA golden test, where the oracle used Python Decimal's default precision (28) while the engine calculates at its configured higher internal precision and rounds final output to its declared output precision. The values differed by one unit in the last represented decimal place.
+- This is a test-oracle precision mismatch identified from the raw GitHub Actions log, not evidence that the production TEMA recurrence is incorrect. The oracle must independently calculate at the engine's declared compute precision and apply the documented output rounding before exact comparison.
+- No failure is hidden or overwritten. Fresh exact-head CI is required after the oracle correction; no Unit 10/11 acceptance or pass is claimed.
