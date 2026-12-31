@@ -509,6 +509,9 @@ def evaluate_indicator_school(
     elif school_id == "trend.sma_alignment":
         fast, slow = select("sma", 9), select("sma", 21)
         values = {"sma_fast": fast.values["value"], "sma_slow": slow.values["value"], "close": candle.close}
+    elif school_id == "trend.wma_alignment":
+        fast, slow = select("wma", 9), select("wma", 21)
+        values = {"wma_fast": fast.values["value"], "wma_slow": slow.values["value"], "close": candle.close}
     elif school_id == "momentum.rsi_regime":
         values = {"rsi": select("rsi").values["value"]}
     elif school_id == "momentum.macd_state":
