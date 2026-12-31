@@ -254,3 +254,5 @@ The implementation remains partial: provider adapters, ingestion scheduling, sou
 - Unit 15 remains partial pending exact-head CI, integration/scheduling/API work, GDELT and official source adapters, source-specific terms/retention review, entity resolution and owner acceptance of expanded scope. Units 16 and 17 are unchanged by this increment.
 
 - Additional fail-closed refinement: changing a registered feed endpoint, terms URL or source type invalidates its prior access approval and clears reviewer metadata; a fresh review is required. A regression test covers terms-URL change.
+
+- First exact-head CI exposed **8 migration-sequence expectation failures** in Unit 02/B01 tests because those assertions still stopped at migration 010. Migration 011 itself applied in order; updated only expected forward migration lists/ranges in `test_unit_02.py`, `test_b01_contracts.py`, `test_b01_migration_upgrade.py`, and `test_b01_writer.py`. No production B01 behavior or historical migration was changed. A fresh exact-head CI run is required before acceptance.
