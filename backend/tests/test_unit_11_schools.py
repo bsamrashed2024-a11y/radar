@@ -106,3 +106,47 @@ def test_disallowed_timeframe_is_not_applicable():
 def test_invalid_definition_is_rejected():
     with pytest.raises(SchoolContractError, match="required_indicators_invalid"):
         SchoolDefinition("bad", "1", "Bad", "trend", (), ("5m",), 60)
+
+
+
+def test_duplicate_evidence_id_across_indicators_is_conflicted():
+    result = evaluate_school_inputs(
+        definition(),
+        [evidence("sma", evidence_id="shared"), evidence("ema", evidence_id="shared")],
+        market_id="BTC-USDT", timeframe="5m", as_of=NOW,
+    )
+    assert result.status == "CONFLICTED"
+    assert "duplicate_evidence_id" in result.reasons
+
+
+def test_invalid_evidence_item_and_collection_are_rejected():
+    with pytest.raises(SchoolContractError, match="evidence_collection_invalid"):
+        evaluate_school_inputs(
+            definition(), "not-a-collection",
+            market_id="BTC-USDT", timeframe="5m", as_of=NOW,
+        )
+    with pytest.raises(SchoolContractError, match="evidence_item_invalid"):
+        evaluate_school_inputs(
+            definition(), [object()],
+            market_id="BTC-USDT", timeframe="5m", as_of=NOW,
+        )
+
+
+def test_invalid_evidence_identity_and_flags_are_rejected():
+    with pytest.raises(SchoolContractError, match="evidence_identity_incomplete"):
+        evaluate_school_inputs(
+            definition(), [evidence("sma", evidence_id=" ")],
+            market_id="BTC-USDT", timeframe="5m", as_of=NOW,
+        )
+    with pytest.raises(SchoolContractError, match="evidence_flags_invalid"):
+        evaluate_school_inputs(
+            definition(), [evidence("sma", candle_closed=1)],
+            market_id="BTC-USDT", timeframe="5m", as_of=NOW,
+        )
+
+
+def test_definition_rejects_non_integer_age_and_non_boolean_policy():
+    with pytest.raises(SchoolContractError, match="school_max_age_invalid"):
+        SchoolDefinition("x", "1", "X", "trend", ("sma",), ("5m",), 1.5)
+    with pytest.raises(SchoolContractError, match="school_closed_candle_policy_invalid"):
+        SchoolDefinition("x", "1", "X", "trend", ("sma",), ("5m",), 60, 1)
