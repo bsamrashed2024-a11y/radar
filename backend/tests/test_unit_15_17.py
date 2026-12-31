@@ -8,7 +8,7 @@ from radar.db.migrations import apply_migrations
 from radar.intelligence.news import (canonicalize_url, normalize_news_item, register_news_source, persist_news_item, parse_feed_payload, parse_gdelt_payload, RSSFeedClient, FeedFetchError, review_news_source_access, ingest_approved_rss_sources)
 from radar.intelligence.macro import (select_macro_vintages_as_of, validate_series_definition, validate_macro_observation, fetch_macro_vintages_as_of, normalize_release_event, persist_macro_release, register_macro_series, review_macro_series_access, list_approved_macro_series)
 from radar.intelligence.events import (
-    derive_evidence_state, validate_event_record, validate_event_transition, persist_event_record, record_event_news_link, latest_event_news_links,
+    derive_evidence_state, validate_event_record, validate_event_transition, persist_event_record, record_event_news_link, latest_event_news_links, sanitize_event_public_context,
 )
 
 
@@ -688,3 +688,35 @@ def test_event_news_links_migration_is_additive_and_idempotent():
     tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert "event_news_links" in tables
     conn.close()
+
+
+
+def test_event_public_context_redacts_structured_operational_fields_and_marked_text():
+    safe = sanitize_event_public_context({
+        "event_id":"event-safe",
+        "factual_description":"A public event was reported.",
+        "operational_detail":"restricted material",
+        "affected_entities":[{"entity_id":"institution-1"}],
+        "impact_hypotheses":[{"hypothesis":"May affect policy", "rationale":"Public notice"}],
+    })
+    assert "operational_detail" not in safe
+    assert safe["safety_redaction_state"] == "REDACTED"
+    assert safe["redacted_field_paths"] == ["event.operational_detail"]
+    marked = sanitize_event_public_context({
+        "event_id":"event-marked",
+        "factual_description":"A report included weapon details and an action sequence.",
+    })
+    assert marked["factual_description"] == "[REDACTED_OPERATIONAL_DETAIL]"
+    assert marked["safety_filter_version"] == "1"
+
+
+def test_event_public_context_removes_casualty_rollups_for_multi_event_views():
+    safe = sanitize_event_public_context({
+        "event_id":"rollup",
+        "casualty_count":12,
+        "casualties":{"killed":4,"injured":8},
+        "factual_description":"High-level public context.",
+    }, multi_event_rollup=True)
+    assert "casualty_count" not in safe
+    assert "casualties" not in safe
+    assert safe["safety_redaction_state"] == "REDACTED"
