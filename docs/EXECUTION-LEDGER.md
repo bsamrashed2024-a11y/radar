@@ -886,3 +886,10 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - The 27 optional-live tests remain **SKIPPED / UNVERIFIED**, not passes. A point-in-time public connectivity probe does not establish continuous availability or general LIVE-data status.
 - These results apply only to the stated code/test head. This ledger reconciliation is a documentation-only descendant and requires its own exact-head governance/regression checks. No Unit 11 acceptance or merge is claimed.
 - All entries above are append-only; no prior ledger content was edited.
+
+## 2026-12-31 — Unit 11 specification/status traceability correction
+
+- PR #117 was explicitly approved by the project owner and merged as `b4ead64ba4615a46846111388c09605f89a3c053`; the Unit 11 specification header's previous `DRAFT — OWNER / TECHNICAL REVIEW REQUIRED` label was therefore stale.
+- Updated only the Unit 11 header to identify the specification as owner-approved and to state accurately that PR #118 supplies a foundation, while the full unit remains NOT ACCEPTED.
+- No acceptance criterion was weakened, no catalogue completion is implied, and technical review of implementation remains required.
+- This is documentation-only and additive in intent; all earlier ledger entries are retained. It creates a new exact-head CI requirement for the resulting branch head.
