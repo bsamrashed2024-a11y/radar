@@ -694,3 +694,13 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Units 15–17 retain their previously owner-approved ACCEPTED — LIMITED SCOPE boundary for deterministic domain/storage foundations and migration 009; PR #107 does not expand that acceptance to full provider ingestion, API/UI integration or continuity.
 - Main-branch governance workflows were not automatically dispatched by this squash merge in the observed push event; a Pages deployment run was waiting. Do not treat PR-head checks as a separately executed exact-main revalidation.
 - Main branch protection remains a manual owner action; do not claim it is enabled.
+
+
+## 2026-12-31 — Project state synchronization checkpoint
+
+- Verified baseline: `main @ b14783c855defdca7523abe235d64a1379529a8f` (post-PR #108).
+- Current merged increments reconciled: PRs #87 (Units 10/13), #97 (Units 15–17 limited foundations), #101 (PWA service-worker registration), #105 (B01 read API/readiness/legal disclosure), #107 (migration 010), and #108 (migration/governance record).
+- Units 15–17 matrix rows and acceptance-record status summaries were reconciled in PR #110. Historical entries remain intact; accepted scope is limited and does not include complete live ingestion, full entity relevance, API/UI integration or continuity.
+- PR #109 remains OPEN / DRAFT. A0a candidate run 52820424401 succeeded on candidate head 3306f3fe438ca966d08f976cf4eb9d527b736fef; dedicated Unit 04, Unit 06 and B01 current-main workflow_dispatch evidence remains outstanding. Optional-live skips remain UNVERIFIED. Units 01–06 are not newly owner-accepted.
+- Specification PRs #94 (B04), #98 (B06), #99 (B07), and #100 (B08) remain OPEN / DRAFT. PR #94 is based on the older feat/b02-timeframe-engine branch and requires synchronization before implementation.
+- Handoff checkpoint: `docs/PROJECT-STATE-SYNC-2026-12-31.md` (PR #110). This entry records position only; it does not declare new unit acceptance or merge any PR.
