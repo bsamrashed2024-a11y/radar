@@ -728,3 +728,5 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Added immutable versioned series registration, append-only access reviews, deterministic latest-review selection and approved-series read filtering.
 - Updated migration-sequence and table-count expectations in Unit 02/B01/Unit 06 regression tests for migrations 011 and 012.
 - Added Unit 16 deterministic tests. Exact-head CI has not yet been observed for PR #113; no acceptance expansion or unit closure is claimed.
+
+- Additional refinement: canonicalized and persisted the macro series source URL, with a regression assertion covering uppercase host/default port/fragment normalization.
