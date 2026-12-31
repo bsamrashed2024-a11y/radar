@@ -243,3 +243,12 @@ The implementation remains partial: provider adapters, ingestion scheduling, sou
 
 
 - Final B02 acceptance docket creation recorded on branch head `c444bf4ad99231ad7f887c543518a97b2d55a440`. Per-unit records explicitly remain NOT ACCEPTED pending independent review and a fresh CI run on the final head.
+
+
+## 2026-12-31 — B03 source access and batch-ingestion increment
+
+- PR #112 adds additive migration 011 for explicit per-source terms/access review. Legacy and newly registered sources default to UNREVIEWED.
+- RSS/Atom registered fetches fail closed unless the source is enabled, has a terms URL and has an explicit APPROVED access review.
+- A bounded source-isolated batch ingestion function persists normalized feed items idempotently. Its output explicitly reports `continuity=NOT_PROVEN`; no scheduler or continuous feed is claimed.
+- Deterministic tests cover access review, terms URL/reviewer requirements and repeated batch ingestion.
+- Unit 15 remains partial pending exact-head CI, integration/scheduling/API work, GDELT and official source adapters, source-specific terms/retention review, entity resolution and owner acceptance of expanded scope. Units 16 and 17 are unchanged by this increment.
