@@ -85,3 +85,11 @@ This is a documentation reconciliation task, not a reason to erase history or br
 **Next documentation cleanup:** Units 15–17 acceptance matrix/status wording.
 **Do not start from:** stale pre-PR-108 baselines or old PR #94 base.
 **Never infer:** LIVE, continuous availability, complete provider coverage, full unit acceptance, or merge from a green aggregate CI run alone.
+
+
+## 9. Active Unit 15 implementation after checkpoint creation
+
+- PR #112 is the current additive Unit 15 implementation docket, based on the same verified main SHA.
+- Its exact branch head is tracked by the PR; the latest recorded implementation includes migration 011, explicit per-source terms/access review, invalidation of prior approval after endpoint/type/terms changes, and bounded RSS/Atom batch ingestion with idempotent persistence.
+- CI is in progress on the recorded head; do not infer pass or closure until all exact-head jobs complete.
+- PR #110 has been synchronized with the PR #112 documentation entries to avoid overwriting its acceptance/ledger notes when these PRs are merged in sequence.
