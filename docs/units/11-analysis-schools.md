@@ -175,3 +175,9 @@ The following original baseline lines are retained verbatim for additive-only au
 ### Current status clarification — 2026-12-31
 
 The historical header above is intentionally preserved verbatim to maintain the original baseline text. Current implementation progress is documented in the dated sections below: 51 unique rule IDs are registered; three of the 33 added rules have Unit 10 adapters; thirty remain adapter-required. The full Unit 11 is NOT ACCEPTED.
+
+### Additive Unit 10 bridge expansion — DEMA and TEMA (2026-12-31)
+
+- Added read-only `trend.dema_alignment` and `trend.tema_alignment` bridges using independently calculated Unit 10 fast/slow periods 9 and 21 plus the matching current CLOSED candle.
+- The registry remains 51 rule IDs. Documented Unit 10 bridge coverage is now 23 rules total (18 original + 5 additions: SMA, Bollinger width, relative volume, DEMA, TEMA); 28 expansion rules remain adapter-required and fail closed.
+- This does not make all 51 rules integrated, does not accept Unit 11, and does not authorize forecasts, probabilities, trading instructions or execution.
