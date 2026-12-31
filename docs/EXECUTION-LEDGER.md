@@ -864,3 +864,14 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - CI on that pre-synchronization head was still running at ledger append time: A0a `52994741179`, A0b `52994741342`, A0c `52994741155`, Unit04 `52994741211`. These runs do **not** verify the subsequent ledger/matrix/acceptance-record commit; rerun all required gates on the final exact head.
 - No provider adapter, RPC access, migration, persistence, API/UI, paid service, USD valuation, wallet attribution, whale threshold, exchange-flow classification or LIVE claim is included in this increment.
 - Unit 09 status: DOMAIN FOUNDATION IMPLEMENTED — CI PENDING / NOT ACCEPTED. Owner network/source scope, adapter, reorg replay, finality policy, downstream integration, review and explicit owner acceptance remain open.
+
+
+## 2026-12-31 — Unit 09 implementation-head CI results (PR #123)
+
+- Exact tested SHA: `0c56b6bf4f200220b648524b6fc27d9ef77a6bb2`.
+- A0a run `52994861041`: SUCCESS; D6 PASS; exact-main retrospective regression **911 passed / 27 skipped / 1 warning**; candidate deterministic regression **930 passed / 27 skipped / 1 warning**; final repository clean.
+- A0b run `52994861246`: SUCCESS; candidate deterministic regression **930 passed / 27 skipped / 1 warning**.
+- A0c run `52994861058`: SUCCESS; candidate deterministic regression **930 passed / 27 skipped / 1 warning**.
+- Unit04 run `52994861129`: both `unit04` full backend suite and `live-connectivity` point-in-time probe jobs SUCCESS. Connectivity is not continuous on-chain adapter proof.
+- All four required workflow families completed SUCCESS on the exact implementation SHA. The 27 optional live-market skips remain UNVERIFIED, not passes; the one Python warning remains recorded.
+- This verifies the domain contract/tests and regression only. Unit 09 remains NOT ACCEPTED; no blockchain adapter, network coverage, persistent storage, LIVE feed or wallet attribution is established.
