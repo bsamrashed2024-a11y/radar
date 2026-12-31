@@ -281,3 +281,6 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 
 
 > 2026-12-31 implementation note: Unit 16 has an additional immutable macro-series registry and append-only access-review increment in PR #113. It remains pending exact-head CI and does not close Unit 16.
+
+
+> 2026-12-31 implementation note: Unit 17 has a versioned event/news evidence-link increment in PR #114. This is a traceability foundation only; it does not close automated entity resolution, full event ingestion, safety redaction or API/UI integration.
