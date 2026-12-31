@@ -134,9 +134,9 @@ This owner-defined school is a distinct framework, not a substitute for the requ
 
 ### Implemented integration slice — Unit 10 indicators
 
-The initial five deterministic school rules now have a read-only bridge to actual Unit 10 `IndicatorPoint` outputs and Unit 13 canonical CLOSED candles. EMA alignment requires EMA(9) and EMA(21); RSI, MACD, Bollinger and ATR consume their matching indicator points. Candle, market, timeframe and interval identity must match. Non-READY indicators and open candles block findings. The upstream Unit 11 evidence-eligibility gate remains mandatory; this bridge does not create data, persistence, APIs or UI.
+The deterministic school rules have a read-only bridge to actual Unit 10 `IndicatorPoint` outputs and Unit 13 canonical CLOSED candles. EMA alignment requires EMA(9) and EMA(21); RSI, MACD, Bollinger and ATR consume their matching indicator points. Candle, market, timeframe and interval identity must match. Non-READY indicators and open candles block findings. The upstream Unit 11 evidence-eligibility gate remains mandatory; this bridge does not create data, persistence, APIs or UI.
 
 
 ### Additional implemented school rules
 
-The current deterministic catalogue has eleven rule IDs: EMA alignment, RSI regime, MACD state, Bollinger position, ATR regime, ADX trend strength, Stochastic regime, CCI regime, ROC direction, Williams %R regime and Keltner channel position. Each is connected to its corresponding Unit 10 indicator output through the read-only Unit 13 candle identity boundary. The 50+ catalogue gate remains open.
+The current deterministic catalogue has eighteen rule IDs: EMA alignment, RSI regime, MACD state, Bollinger position, ATR regime, ADX trend strength, Stochastic regime, CCI regime, ROC direction, Williams %R regime, Keltner channel position, Ichimoku cloud position, Ichimoku conversion/base relationship, Stochastic RSI regime, MFI regime, Chaikin Money Flow sign, session VWAP position and volume participation versus its moving average. The seven added rules bind to actual Unit 10 indicator outputs and the Unit 13 CLOSED candle identity boundary; the volume-participation rule also uses the canonical candle's volume field. The 50+ catalogue gate remains open.
