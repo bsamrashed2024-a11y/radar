@@ -1051,3 +1051,12 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Found a stale unit-test assertion that still expected 18 entries despite the additive 33-rule catalogue expansion. Updated the test name and exact expected count to 51; no production rule, adapter, threshold or prior test was removed.
 - The 51-entry registry remains a catalogue count only: three added methods have direct Unit 10 bridges, while thirty added methods remain adapter-required. No claim of 51 fully integrated or predictive models is made.
 - The prior B02 success predates this assertion correction; fresh exact-head CI is required. Unit 11 remains NOT ACCEPTED until the remaining adapters, evidence fixtures, negative tests, independent review and owner acceptance are complete.
+
+
+## 2026-12-31 — Unit 11 exact-head regression correction
+
+- Exact-head CI on `a119d57c4d98eea8542492459a3e794612932275` exposed one stale negative test: it still classified `trend.sma_alignment` as unwired, although this school now has an explicit Unit 10 SMA(9/21) bridge.
+- The implementation bridge was retained. The negative test was corrected to exercise `trend.wma_alignment`, which remains adapter-required, using an unrelated RSI point and asserting the fail-closed adapter-required error.
+- Exact-head test evidence before correction: 1,094 passed, 27 skipped, 1 failed. The failure was an outdated test expectation, not a production runtime regression. No skips are represented as passes.
+- On that same head, Unit 10 and Unit 13 focused jobs passed; live connectivity passed; full backend regression and Unit 04 failed solely on the stale negative test. A0a D6 guard passed, while overall A0a remained failed due to the same regression.
+- The correction is committed separately; fresh CI on the new head is required. Unit 11 remains NOT ACCEPTED.
