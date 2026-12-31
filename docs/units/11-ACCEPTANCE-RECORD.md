@@ -43,3 +43,18 @@ All five workflow families and their reported jobs/steps completed successfully 
 ## Explicit non-claims
 
 No claim of 50+ fully implemented schools, full 51/51 bridge coverage, predictive superiority, accuracy, calibrated probability, profitability, continuous LIVE data, trade instruction or execution. Missing/conflicting evidence must return BLOCKED / `أدلة غير كافية`.
+
+## 2026-12-31 — BSAM ALARYQY code identity and exact-head verification
+
+- Added explicit code constants: display name `BSAM ALARYQY`, strategy ID `bsam.alaryqy.strategy`, strategy version `1.0.0`, status `RESEARCH_ONLY`.
+- Preserved `owner.integrated_radar` as the stable compatibility identifier; no breaking rename.
+- Added regression assertions for all four identity/status constants.
+- Tested code head: `d18653fd2b96eab0d19190c5e1edca90442bcb4c`.
+- Exact-head workflow runs all completed SUCCESS:
+  - A0a `52990752113` — governance, D6, ledger/map validation, retrospective and candidate deterministic regression.
+  - A0b `52990752209` — focused HTTP policy and complete deterministic regression.
+  - A0c `52990752090` — stream provenance and complete deterministic regression.
+  - Unit04 `52990752155` — complete backend suite and point-in-time REST/WebSocket probes.
+  - B02 `52990752089` — Unit10 indicator and Unit13 timeframe deterministic tests.
+- All reported jobs and steps completed SUCCESS. This is exact-head CI evidence, not unit acceptance or continuous LIVE proof.
+- This acceptance-record append changes the candidate tree; rerun exact-head CI after all ledger/matrix synchronization. Unit11 remains IN PROGRESS / NOT ACCEPTED; Unit12 remains RESEARCH_ONLY / NOT ACCEPTED.
