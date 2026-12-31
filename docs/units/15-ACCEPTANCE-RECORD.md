@@ -56,3 +56,12 @@ This entry supersedes the earlier exact-head reference to `683e3be0639bd25db9f4b
 - Migration 010 adds B01 composite observation indexes and a liquidation-event provider identity index. It does not alter migration 009 or expand Unit 15 acceptance.
 - Exact-head required PR workflows succeeded; aggregate regression 895 passed / 27 skipped / 1 warning. Optional-live remains SKIPPED / UNVERIFIED.
 - Unit 15 remains ACCEPTED — LIMITED SCOPE for its previously documented deterministic domain/storage foundation only. Provider scheduling, full live ingestion, source terms, complete entity relevance, API/UI integration and continuity remain outside acceptance.
+
+
+## 2026-12-31 — Additive source-access governance and batch-ingestion increment
+
+- Added migration `011_b03_source_access_governance.sql` with explicit `UNREVIEWED/PENDING/APPROVED/REJECTED` source access state and review metadata. Existing source rows default to UNREVIEWED; no existing source is silently approved.
+- Registered RSS/Atom fetching now requires a terms URL and explicit APPROVED access review. Successful individual fetches are labelled LIVE at the observation level only; no continuous coverage is inferred.
+- Added a source-isolated, bounded RSS/Atom batch ingestion service that persists normalized items idempotently and reports per-source failures without stopping unrelated sources.
+- Added deterministic tests for review gating, missing terms/reviewer, point-in-time LIVE labelling, idempotent batch ingestion and explicit NOT_PROVEN continuity.
+- This is an implementation increment, not unit closure. Exact-head CI, API/scheduler integration, broader GDELT/official-source adapters, source-family/entity resolution, publisher-specific retention/attribution verification and independent review remain open. No source has been approved by this code change; approval requires an explicit recorded review per source.
