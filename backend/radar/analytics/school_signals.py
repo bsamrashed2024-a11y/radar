@@ -39,6 +39,12 @@ SCHOOL_RULES: tuple[SchoolRule, ...] = (
     SchoolRule("momentum.macd_state", "1", ("macd", "signal", "histogram")),
     SchoolRule("volatility.bollinger_position", "1", ("close", "upper", "middle", "lower")),
     SchoolRule("volatility.atr_regime", "1", ("atr", "close")),
+    SchoolRule("trend.adx_strength", "1", ("adx", "plus_di", "minus_di")),
+    SchoolRule("momentum.stochastic_regime", "1", ("percent_k", "percent_d")),
+    SchoolRule("momentum.cci_regime", "1", ("cci",)),
+    SchoolRule("momentum.roc_direction", "1", ("roc",)),
+    SchoolRule("momentum.williams_r_regime", "1", ("williams_r",)),
+    SchoolRule("volatility.keltner_position", "1", ("close", "upper", "middle", "lower")),
 )
 _RULES = {rule.school_id: rule for rule in SCHOOL_RULES}
 
@@ -118,7 +124,7 @@ def evaluate_school_signal(
             finding, reasons = "LOWER_HALF", ("close_below_middle_band",)
         else:
             finding, reasons = "AT_MIDDLE_BAND", ("close_at_middle_band",)
-    else:
+    elif school_id == "volatility.atr_regime":
         if data["close"] <= 0 or data["atr"] < 0:
             raise SchoolSignalError("atr_price_domain_invalid")
         ratio = data["atr"] / data["close"]
@@ -129,6 +135,74 @@ def evaluate_school_signal(
             finding, reasons = "MODERATE_RELATIVE_ATR", ("atr_to_close_2_to_5_percent",)
         else:
             finding, reasons = "LOW_RELATIVE_ATR", ("atr_to_close_below_2_percent",)
+    elif school_id == "trend.adx_strength":
+        if any(data[key] < 0 or data[key] > 100 for key in ("adx", "plus_di", "minus_di")):
+            raise SchoolSignalError("adx_value_out_of_range")
+        if data["adx"] >= 25 and data["plus_di"] > data["minus_di"]:
+            finding, reasons = "STRONG_UPWARD_TREND", ("adx_at_least_25", "plus_di_above_minus_di")
+        elif data["adx"] >= 25 and data["minus_di"] > data["plus_di"]:
+            finding, reasons = "STRONG_DOWNWARD_TREND", ("adx_at_least_25", "minus_di_above_plus_di")
+        elif data["adx"] >= 25:
+            finding, reasons = "STRONG_TREND_DIRECTION_UNRESOLVED", ("adx_at_least_25", "direction_tied")
+        else:
+            finding, reasons = "WEAK_OR_NON_TRENDING", ("adx_below_25",)
+    elif school_id == "momentum.stochastic_regime":
+        k, d = data["percent_k"], data["percent_d"]
+        if not 0 <= k <= 100 or not 0 <= d <= 100:
+            raise SchoolSignalError("stochastic_value_out_of_range")
+        if k > 80:
+            finding, reasons = "OVERBOUGHT_ZONE", ("stochastic_k_above_80",)
+        elif k < 20:
+            finding, reasons = "OVERSOLD_ZONE", ("stochastic_k_below_20",)
+        elif k > d:
+            finding, reasons = "POSITIVE_MOMENTUM", ("stochastic_k_above_d",)
+        elif k < d:
+            finding, reasons = "NEGATIVE_MOMENTUM", ("stochastic_k_below_d",)
+        else:
+            finding, reasons = "NEUTRAL_MOMENTUM", ("stochastic_k_equals_d",)
+    elif school_id == "momentum.cci_regime":
+        cci = data["cci"]
+        if cci > 100:
+            finding, reasons = "POSITIVE_EXTREME", ("cci_above_100",)
+        elif cci < -100:
+            finding, reasons = "NEGATIVE_EXTREME", ("cci_below_minus_100",)
+        elif cci > 0:
+            finding, reasons = "POSITIVE_MOMENTUM", ("cci_between_0_and_100",)
+        elif cci < 0:
+            finding, reasons = "NEGATIVE_MOMENTUM", ("cci_between_minus_100_and_0",)
+        else:
+            finding, reasons = "NEUTRAL_MOMENTUM", ("cci_at_zero",)
+    elif school_id == "momentum.roc_direction":
+        roc = data["roc"]
+        if roc > 0:
+            finding, reasons = "POSITIVE_RATE_OF_CHANGE", ("roc_above_zero",)
+        elif roc < 0:
+            finding, reasons = "NEGATIVE_RATE_OF_CHANGE", ("roc_below_zero",)
+        else:
+            finding, reasons = "FLAT_RATE_OF_CHANGE", ("roc_at_zero",)
+    elif school_id == "momentum.williams_r_regime":
+        value = data["williams_r"]
+        if not -100 <= value <= 0:
+            raise SchoolSignalError("williams_r_out_of_range")
+        if value > -20:
+            finding, reasons = "OVERBOUGHT_ZONE", ("williams_r_above_minus_20",)
+        elif value < -80:
+            finding, reasons = "OVERSOLD_ZONE", ("williams_r_below_minus_80",)
+        else:
+            finding, reasons = "MID_RANGE", ("williams_r_between_minus_80_and_minus_20",)
+    else:
+        if not data["lower"] <= data["middle"] <= data["upper"]:
+            raise SchoolSignalError("keltner_channel_order_invalid")
+        if data["close"] > data["upper"]:
+            finding, reasons = "ABOVE_UPPER_CHANNEL", ("close_above_upper_channel",)
+        elif data["close"] < data["lower"]:
+            finding, reasons = "BELOW_LOWER_CHANNEL", ("close_below_lower_channel",)
+        elif data["close"] > data["middle"]:
+            finding, reasons = "UPPER_HALF", ("close_above_channel_midline",)
+        elif data["close"] < data["middle"]:
+            finding, reasons = "LOWER_HALF", ("close_below_channel_midline",)
+        else:
+            finding, reasons = "AT_MIDLINE", ("close_at_channel_midline",)
 
     return SchoolSignal(
         school_id, rule.version, "READY", finding, reasons,
@@ -194,6 +268,18 @@ def evaluate_indicator_school(
         values = select("macd").values
     elif school_id == "volatility.bollinger_position":
         values = {**select("bollinger").values, "close": candle.close}
-    else:
+    elif school_id == "volatility.atr_regime":
         values = {"atr": select("atr").values["value"], "close": candle.close}
+    elif school_id == "trend.adx_strength":
+        values = select("adx").values
+    elif school_id == "momentum.stochastic_regime":
+        values = select("stochastic").values
+    elif school_id == "momentum.cci_regime":
+        values = {"cci": select("cci").values["value"]}
+    elif school_id == "momentum.roc_direction":
+        values = {"roc": select("roc").values["value"]}
+    elif school_id == "momentum.williams_r_regime":
+        values = {"williams_r": select("williams_r").values["value"]}
+    else:
+        values = {**select("keltner").values, "close": candle.close}
     return evaluate_school_signal(school_id, values, input_status=input_status)
