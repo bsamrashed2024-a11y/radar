@@ -581,3 +581,16 @@ def test_macro_series_review_rejects_unknown_definition_and_naive_time():
             definition_version=1, decision="APPROVED",
             reviewed_at="2026-12-31T12:00:00Z", reviewer="owner")
     conn.close()
+
+
+
+def test_macro_series_registry_migration_is_additive_and_idempotent():
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    applied = apply_migrations(conn)
+    assert 12 in applied
+    assert apply_migrations(conn) == []
+    tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    assert {"macro_series_registry", "macro_series_access_reviews"} <= tables
+    conn.close()
