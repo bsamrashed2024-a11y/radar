@@ -25,6 +25,7 @@ class IndicatorInputError(ValueError):
 DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "sma": {"period": 20},
     "wma": {"period": 20},
+    "donchian": {"period": 20},
     "ema": {"period": 20},
     "macd": {"fast": 12, "slow": 26, "signal": 9},
     "adx": {"period": 14},
@@ -287,6 +288,15 @@ def _calculate_segment(
         for i, value in enumerate(series):
             if value is not None:
                 rows[i] = {"value": value}
+
+    elif indicator_id == "donchian":
+        period = params["period"]
+        # Compare the current close with the preceding completed channel.
+        for i in range(period, count):
+            window_highs = highs[i - period:i]
+            window_lows = lows[i - period:i]
+            upper, lower = max(window_highs), min(window_lows)
+            rows[i] = {"upper": upper, "middle": (upper + lower) / D(2), "lower": lower}
 
     elif indicator_id == "macd":
         fast = _ema(closes, params["fast"])
@@ -696,6 +706,9 @@ def _lineage_indices(
     lookback = None
     if indicator_id in {"sma", "wma", "cci", "williams_r", "bollinger", "cmf", "volume_sma"}:
         lookback = params["period"]
+    elif indicator_id == "donchian":
+        # Prior completed channel plus current candle identity/close.
+        lookback = params["period"] + 1
     elif indicator_id == "stochastic":
         lookback = params["period"] + params["smooth_k"] + params["smooth_d"] - 2
     elif indicator_id == "ichimoku":
@@ -726,7 +739,7 @@ def calculate_indicator(
     segments = _prepare_segments(candles)
     points: list[IndicatorPoint] = []
     output_units = {
-        "sma": "PRICE", "wma": "PRICE", "ema": "PRICE", "macd": "PRICE",
+        "sma": "PRICE", "wma": "PRICE", "donchian": "PRICE", "ema": "PRICE", "macd": "PRICE",
         "adx": "INDEX_0_100", "ichimoku": "PRICE", "rsi": "INDEX_0_100",
         "stochastic": "INDEX_0_100", "stoch_rsi": "INDEX_0_100",
         "cci": "DIMENSIONLESS", "williams_r": "INDEX_MINUS_100_0",
