@@ -1151,3 +1151,17 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Correction source head: `5d79621fa4e271b2e6e6e6023703e0029617ad26`.
 - Unit 10 and Unit 13 focused B02 jobs on the prior head succeeded (137 and 30 passed respectively). A0b and Unit 04 full regression failed only on the stale assertion; A0c was cancelled. The A0a run had not completed at the time of this entry.
 - Fresh exact-head CI is required after this correction. The earlier failure remains preserved above.
+
+
+## 2026-12-31 — PR #118 exact-head verification completion (016c237)
+
+- **Exact tested source head:** `016c237848388a43e65542b9d4e2899c31b02ad3`; base `main @ b4ead64ba4615a46846111388c09605f89a3c053`.
+- **A0a Governance Gate:** run `52983050343` — SUCCESS; job `164046749312`. Exact-main retrospective regression: **911 passed, 27 skipped**; PR-head deterministic regression: **1,109 passed, 27 skipped, 1 warning**; D6 guard **PASS**; final `git status --porcelain` empty.
+- **A0b HTTP Status Policy:** run `52983050360` — SUCCESS; job `164046798116`. Focused Unit 03/06 policy suite: **157 passed**; full deterministic regression: **1,109 passed, 27 skipped, 1 warning**.
+- **A0c Source Provenance Gate:** run `52983050244` — SUCCESS; job `164046677716`. Focused stream provenance suite: **18 passed**; full deterministic regression: **1,109 passed, 27 skipped, 1 warning**.
+- **Unit 04 Connector Tests:** run `52983050317` — SUCCESS; backend job `164046798890` and point-in-time `live-connectivity` job `164046799155` both SUCCESS. Connectivity is a point-in-time probe only, not proof of continuous live operation or universal endpoint availability.
+- **B02 Analytics Tests:** run `52983050235` — SUCCESS. Unit 10 job `164046672247`: **137 passed**; Unit 13 job `164046672781`: **30 passed**.
+- All five required workflow families completed SUCCESS on this exact source head. The 27 optional-live tests remain **SKIPPED / UNVERIFIED**, never passes. The single pytest warning is recorded; it does not change the successful workflow conclusions.
+- PR comparison: **107 commits ahead, 0 behind, 14 files changed, 2,477 additions, 0 deletions**. Additive-only comparison verified against the stated base.
+- This is CI and governance evidence only. Unit 11 remains **NOT ACCEPTED**: 51 registered rule IDs are a catalogue count, not 51 integrated detectors; only 23 have documented Unit 10 bridges and 28 remain adapter-required. Remaining evidence adapters/fixtures, independent technical review and explicit owner acceptance are outstanding.
+- This ledger append changes the branch head; all five required workflows must be rerun on the resulting new head. No run above transfers to that later commit.
