@@ -831,3 +831,13 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Scope is specification-only. No Unit 11/12 runtime implementation or acceptance is claimed. Unit 10 and Unit 13 are limited-scope dependencies; their excluded LIVE/API/UI capability remains excluded.
 - Unit 11 catalogue target: 50+ genuinely distinct versioned methods; Unit 12 target: 12+ distinct versioned strategies. These are design targets, not implemented catalogues. Risk/fee/slippage/stop/target defaults remain owner-decision-gated where not already approved.
 - No trade execution, numeric forecast probability, performance claim, or paid dependency is authorized.
+
+
+## 2026-12-31 — Unit 09 specification foundation created
+
+- Created branch `spec/unit09-whales-onchain-foundation` from exact current-main SHA `b4ead64ba4615a46846111388c09605f89a3c053`.
+- Added `docs/units/09-whales-onchain.md` and `docs/units/09-ACCEPTANCE-RECORD.md` as a documentation-only foundation for public on-chain and whale intelligence.
+- Additively referenced Unit 09 in Unit 11 and Unit 12 specifications; synchronized the unit index, acceptance matrix and this append-only ledger.
+- Reviewed existing `backend/radar/db/schema/sqlite/009_b03_intelligence.sql`, `backend/radar/connectors/smart_connection.py` and its tests. These are not a Unit 09 blockchain implementation; none were modified. Existing migrations remain untouched.
+- No runtime adapter, schema migration, dependency, paid service, API/UI, alert, trade instruction or execution path was added.
+- Unit 09 remains SPECIFICATION BASELINE ONLY — NOT STARTED / NOT ACCEPTED. Exact-head CI and owner review are pending.

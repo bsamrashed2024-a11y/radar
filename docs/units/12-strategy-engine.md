@@ -71,3 +71,8 @@ Cover positive and negative entry transitions, invalidation, exits, gap/reset, d
 ## 8. Owner decisions
 
 Risk budgets, stop/target defaults, allowed market types, default fees/slippage, signal expiry, alert thresholds and retention are `OWNER_DECISION_REQUIRED` unless already specified in an approved decision record. No defaults are invented in code.
+
+
+## Unit 09 evidence input — BSAM ALARYQY
+
+BSAM ALARYQY may consume public on-chain observations only as a separately identified evidence family. A large transfer is not proof of accumulation, distribution or intent. Every on-chain finding must include chain/block identity, source and adapter version, observed quantity/unit, confirmation/finality, as-of time, coverage, label provenance, alternative explanations and invalidation. Missing wallet-label coverage, stale indexer data, reorg uncertainty or unavailable valuation must block or downgrade the relevant finding; never substitute zero or a bullish/bearish default. Unit 09 is specification-only / NOT ACCEPTED, so production strategy output must mark this family ADAPTER_REQUIRED until its gates pass.
