@@ -155,3 +155,10 @@ Important capability boundary: the thirty-three additional rules currently evalu
 - Removed an unsupported inference that the absence of higher highs and higher lows necessarily proves a lower-high/lower-low sequence. The result now states only that neither higher swing condition was confirmed.
 - Added regression tests for reversed Fibonacci level ordering and conservative swing interpretation.
 - These corrections refine the 33 direct-value methods; they do not change the Unit 10 adapter limitation or Unit 11 acceptance state.
+
+
+### 2026-12-31 — Additional Unit 10 adapter coverage
+
+- Added direct read-only Unit 10 bridges for `trend.sma_alignment` using SMA(9)/SMA(21), `volatility.bollinger_width` using the registered Bollinger bands, and `volume.relative_volume` using the current canonical candle volume plus Unit 10 volume-SMA output.
+- Added tests that calculate those real Unit 10 outputs from CLOSED test-fixture candles and verify the school bridge's observed values.
+- Therefore, of the 33 added methods, three now have Unit 10 adapters and thirty remain explicitly adapter-required. The remaining methods continue to fail closed through the bridge.
