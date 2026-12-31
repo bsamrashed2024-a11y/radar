@@ -243,3 +243,12 @@ The implementation remains partial: provider adapters, ingestion scheduling, sou
 
 
 - Final B02 acceptance docket creation recorded on branch head `c444bf4ad99231ad7f887c543518a97b2d55a440`. Per-unit records explicitly remain NOT ACCEPTED pending independent review and a fresh CI run on the final head.
+
+
+## 2026-12-31 — B04 synchronization onto current main
+
+- Unit 11 and Unit 12 specifications have been transplanted onto the post-PR-108 main baseline in PR #111, without carrying forward stale B02 runtime files, old acceptance-matrix edits, or historical ledger rewrites from PR #94.
+- Unit 10 and Unit 13 are ACCEPTED — LIMITED SCOPE. B04 may consume only their documented deterministic contracts; their excluded LIVE/API/UI capabilities remain excluded.
+- Unit 11 remains specification-only: 50+ genuinely distinct, versioned schools are a target, not an implemented catalogue.
+- Unit 12 remains specification-only: 12+ genuinely distinct, versioned strategies are a target, not implemented strategies.
+- Implementation and acceptance remain blocked until the B04 specification is reviewed and owner-approved. No trade execution or probability claim is authorized.
