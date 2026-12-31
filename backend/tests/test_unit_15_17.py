@@ -498,3 +498,22 @@ def test_approved_rss_batch_ingestion_is_idempotent_and_reports_point_in_time_on
     assert conn.execute("SELECT COUNT(*) FROM news_intelligence_items").fetchone()[0] == 1
     client.close()
     conn.close()
+
+
+
+def test_news_source_endpoint_or_terms_change_invalidates_prior_access_approval():
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    apply_migrations(conn)
+    args = dict(source_id="change-review", display_name="Publisher", source_type="RSS",
+        base_url="https://publisher.example/feed", terms_url="https://publisher.example/terms-v1",
+        created_at="2026-12-31T10:00:00Z", enabled=True, source_family="publisher")
+    register_news_source(conn, **args)
+    review_news_source_access(conn, source_id="change-review", decision="APPROVED",
+        reviewed_at="2026-12-31T10:01:00Z", reviewer="owner")
+    register_news_source(conn, **{**args, "terms_url":"https://publisher.example/terms-v2",
+        "created_at":"2026-12-31T10:02:00Z"})
+    row = conn.execute("SELECT access_review_state,access_reviewed_at,access_reviewer FROM news_sources WHERE source_id='change-review'").fetchone()
+    assert tuple(row) == ("UNREVIEWED", None, None)
+    conn.close()
