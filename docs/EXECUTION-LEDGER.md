@@ -874,3 +874,15 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - This is a semantic correctness hardening only: no directional finding, forecast, score, probability, alert, API/UI, or trading capability is added.
 - Earlier exact-head CI on `7ffd5bf879631b9ec0fc112a9d5dda006c92e2cf` is historical for that head only. The new code/test/ledger head requires fresh exact-head CI; no passing result is transferred.
 - Prior ledger content is retained unchanged; this entry is append-only.
+
+## 2026-12-31 — Unit 11 exact-head CI reconciliation
+
+- **Validated code/test head:** `919bb811ede18d4614475a8597958137a8f5ed92` (PR #118; base `b4ead64ba4615a46846111388c09605f89a3c053`).
+- **A0a Governance Gate:** run `52946056766` — SUCCESS. Raw job log: exact-main retrospective baseline **911 passed / 27 skipped**; PR-head deterministic regression **930 passed / 27 skipped**. D6 PASS; no matching hard-coded credentials in added lines; dependency manifests unchanged; protected migrations 001–004 unchanged; final `git status --porcelain` empty. Artifacts: main baseline `18321557711`, PR regression `18322860319`.
+- **A0b HTTP Status Policy:** run `52946056791` — SUCCESS. Focused policy suite **157 passed**; full deterministic regression **930 passed / 27 skipped**. Artifact `18320918507`.
+- **A0c Source Provenance:** run `52946056796` — SUCCESS. Focused provenance suite **18 passed**; full deterministic regression **930 passed / 27 skipped**. Artifact `18322615362`.
+- **B02 Analytics:** run `52946056829` — SUCCESS. Unit 10 **127 passed** (artifact `18320254811`); Unit 13 **30 passed** (artifact `18320629953`).
+- **Unit 04 Connector Tests:** run `52946056707` — SUCCESS. Complete backend suite and point-in-time connectivity probe succeeded. Artifacts: backend report `18322445960`, connectivity evidence `18322315907`.
+- The 27 optional-live tests remain **SKIPPED / UNVERIFIED**, not passes. A point-in-time public connectivity probe does not establish continuous availability or general LIVE-data status.
+- These results apply only to the stated code/test head. This ledger reconciliation is a documentation-only descendant and requires its own exact-head governance/regression checks. No Unit 11 acceptance or merge is claimed.
+- All entries above are append-only; no prior ledger content was edited.
