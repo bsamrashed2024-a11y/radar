@@ -346,3 +346,11 @@ All five workflow families above ran against exact PR #118 head `1e1c54f6b391544
 | B02 Analytics Tests | 52987097921 | SUCCESS | Unit 10 and Unit 13 deterministic test jobs. |
 
 All five workflow families completed SUCCESS on exact PR #118 head `1c8899278fb3b88c1a7fabae13d51ed5d7135630`. The new evidence-sync commit itself requires fresh exact-head CI. Unit 11/12 remain NOT ACCEPTED; 28 Unit 11 adapters remain adapter-required; no superiority or calibration claim is established.
+
+## 2026-12-31 — BSAM ALARYQY code identity and exact-head CI (PR #118)
+
+- Code-level display name `BSAM ALARYQY`; strategy ID `bsam.alaryqy.strategy`, v1.0.0, `RESEARCH_ONLY`; compatibility ID `owner.integrated_radar` retained.
+- Regression test asserts the identity constants. Tested code SHA: `d18653fd2b96eab0d19190c5e1edca90442bcb4c`.
+- Exact-head CI: A0a `52990752113`, A0b `52990752209`, A0c `52990752090`, Unit04 `52990752155`, B02 `52990752089` — all SUCCESS, all reported jobs/steps successful.
+- Unit04 includes point-in-time public REST/WebSocket probes only; it does not prove continuous LIVE. These runs do not constitute Unit11/12 acceptance or establish strategy performance.
+- This matrix append changes the tree; fresh exact-head CI is required after the remaining documentation sync. No merge or unit acceptance is implied.
