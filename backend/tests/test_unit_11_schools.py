@@ -1,0 +1,108 @@
+from dataclasses import replace
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from radar.analytics.schools import (
+    SchoolContractError, SchoolDefinition, SchoolEvidence, evaluate_school_inputs,
+)
+
+UTC = timezone.utc
+NOW = datetime(2026, 12, 31, 8, 0, tzinfo=UTC)
+
+
+def definition():
+    return SchoolDefinition(
+        school_id="trend.sma_alignment",
+        version="1.0.0",
+        name="SMA alignment contract",
+        family="trend",
+        required_indicators=("sma", "ema"),
+        allowed_timeframes=("5m", "1h"),
+        max_age_seconds=600,
+    )
+
+
+def evidence(indicator_id, **changes):
+    item = SchoolEvidence(
+        evidence_id=f"ev-{indicator_id}",
+        indicator_id=indicator_id,
+        market_id="BTC-USDT",
+        timeframe="5m",
+        status="READY",
+        evaluated_at=NOW - timedelta(seconds=30),
+        candle_closed=True,
+    )
+    return replace(item, **changes)
+
+
+def test_complete_current_closed_evidence_is_eligible():
+    result = evaluate_school_inputs(
+        definition(), [evidence("sma"), evidence("ema")],
+        market_id="BTC-USDT", timeframe="5m", as_of=NOW,
+    )
+    assert result.status == "READY"
+    assert result.evidence_ids == ("ev-sma", "ev-ema")
+
+
+def test_missing_required_evidence_fails_closed():
+    result = evaluate_school_inputs(
+        definition(), [evidence("sma")],
+        market_id="BTC-USDT", timeframe="5m", as_of=NOW,
+    )
+    assert result.status == "INSUFFICIENT_HISTORY"
+    assert "required_evidence_missing" in result.reasons
+
+
+def test_future_or_stale_evidence_is_not_eligible():
+    future = evidence("sma", evaluated_at=NOW + timedelta(seconds=1))
+    stale = evidence("ema", evaluated_at=NOW - timedelta(hours=1))
+    result = evaluate_school_inputs(
+        definition(), [future, stale],
+        market_id="BTC-USDT", timeframe="5m", as_of=NOW,
+    )
+    assert result.status == "STALE"
+    assert "future_evidence" in result.reasons
+    assert "stale_evidence" in result.reasons
+
+
+def test_open_candle_and_unverified_indicator_do_not_become_ready():
+    result = evaluate_school_inputs(
+        definition(),
+        [evidence("sma", candle_closed=False), evidence("ema", status="UNVERIFIED")],
+        market_id="BTC-USDT", timeframe="5m", as_of=NOW,
+    )
+    assert result.status == "UNVERIFIED"
+
+
+def test_duplicate_or_cross_market_evidence_is_conflicted():
+    result = evaluate_school_inputs(
+        definition(),
+        [evidence("sma"), evidence("sma", evidence_id="duplicate"),
+         evidence("ema", market_id="ETH-USDT")],
+        market_id="BTC-USDT", timeframe="5m", as_of=NOW,
+    )
+    assert result.status == "CONFLICTED"
+    assert "duplicate_indicator_evidence" in result.reasons
+    assert "evidence_identity_mismatch" in result.reasons
+
+
+def test_naive_as_of_is_rejected():
+    with pytest.raises(SchoolContractError, match="timezone_aware"):
+        evaluate_school_inputs(
+            definition(), [evidence("sma"), evidence("ema")],
+            market_id="BTC-USDT", timeframe="5m", as_of=NOW.replace(tzinfo=None),
+        )
+
+
+def test_disallowed_timeframe_is_not_applicable():
+    result = evaluate_school_inputs(
+        definition(), [evidence("sma"), evidence("ema")],
+        market_id="BTC-USDT", timeframe="1m", as_of=NOW,
+    )
+    assert result.status == "NOT_APPLICABLE"
+
+
+def test_invalid_definition_is_rejected():
+    with pytest.raises(SchoolContractError, match="required_indicators_invalid"):
+        SchoolDefinition("bad", "1", "Bad", "trend", (), ("5m",), 60)
