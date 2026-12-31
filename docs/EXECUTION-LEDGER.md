@@ -917,3 +917,16 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Added deterministic positive and negative test coverage for the five rule families. Tests have been committed but have not yet been executed on this new head; exact-head CI is required.
 - Code commit: `a0208849b9edcf0e1573dfe0c8c50e50905165bf`; test commit: `cdb5850e14c807ee1ec58336935d59c3e38411b7`.
 - The five-rule slice is not the 50+ catalogue and does not constitute Unit 11 acceptance. Prior ledger entries are retained unchanged.
+
+
+## 2026-12-31 — Owner-defined Integrated Radar School foundation
+
+- Added the owner's distinct school identity `owner.integrated_radar@1.0.0` with twelve evidence families: price trend, momentum, volatility, volume/flow, market structure, liquidity/microstructure, derivatives, on-chain/whales, tokenomics/supply, sentiment/news, macro/events and cross-market regime.
+- Six core families are required for READY. Optional/context families remain explicitly visible as unavailable or not applicable; missing data is never interpreted as neutral.
+- Added family-level lineage, source-correlation grouping, freshness/as-of checks, market/timeframe identity checks, duplicate-evidence detection, closed-candle gating, preserved contradictions and challenge flags.
+- Integrity-critical challenge flags block READY: suspected wash trading, spoofing, source conflict, manipulation risk, token-contract risk, exchange outage, clock skew, data gap and unverified volume semantics. Other challenge flags remain visible without invented numeric penalties.
+- Recorded the user's previously approved stream-integrity principle: do not sacrifice trades or candles to maximize price-stream speed; preserve per-type buffering/deduplication, explicit volume semantics, monotonic latency/clock-skew detection and safe drain-on-shutdown.
+- Added tests for all blocking challenge flags, missing core families, optional unavailable context, stale/future evidence, open candles, duplicate lineage, mismatched identity, correlation grouping and contradictory findings.
+- Code commit: `884934c154027c9f166629f42ee23d2f09d9c902`; test commit: `fad4ae2d245327b330875449499a4388a71f3e9a`.
+- This is a foundation only. It does not yet wire all source adapters/detectors or claim a completed 50+ school catalogue, integrated live analysis, predictions, alerts, or Unit 11 acceptance. Exact-head CI is required.
+- Prior ledger entries are retained unchanged.
