@@ -180,3 +180,23 @@ def test_unwired_additional_school_does_not_fall_through_to_volume_adapter():
     point = calculate_indicator("rsi", source)[-1]
     with pytest.raises(SchoolSignalError, match="unit10_adapter_required_for_school"):
         evaluate_indicator_school("trend.sma_alignment", [point], source[-1])
+
+
+def test_fibonacci_zone_is_orientation_agnostic():
+    rising_levels = evaluate_school_signal(
+        "structure.fibonacci_position",
+        {"close": "10", "fib_382": "11", "fib_618": "9"},
+    )
+    reversed_levels = evaluate_school_signal(
+        "structure.fibonacci_position",
+        {"close": "10", "fib_382": "9", "fib_618": "11"},
+    )
+    assert rising_levels.finding == "WITHIN_RETRACEMENT_ZONE"
+    assert reversed_levels.finding == "WITHIN_RETRACEMENT_ZONE"
+
+
+def test_swing_sequence_does_not_claim_lower_structure_without_lower_swing_inputs():
+    result = evaluate_school_signal(
+        "structure.swing_sequence", {"higher_highs": "0", "higher_lows": "0"}
+    )
+    assert result.finding == "NO_HIGHER_HIGH_OR_HIGHER_LOW"
