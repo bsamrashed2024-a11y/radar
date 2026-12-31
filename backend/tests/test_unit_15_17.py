@@ -8,7 +8,7 @@ from radar.db.migrations import apply_migrations
 from radar.intelligence.news import (canonicalize_url, normalize_news_item, register_news_source, persist_news_item, parse_feed_payload, parse_gdelt_payload, RSSFeedClient, FeedFetchError, review_news_source_access, ingest_approved_rss_sources)
 from radar.intelligence.macro import (select_macro_vintages_as_of, validate_series_definition, validate_macro_observation, fetch_macro_vintages_as_of, normalize_release_event, persist_macro_release, register_macro_series, review_macro_series_access, list_approved_macro_series)
 from radar.intelligence.events import (
-    derive_evidence_state, validate_event_record, validate_event_transition, persist_event_record,
+    derive_evidence_state, validate_event_record, validate_event_transition, persist_event_record, record_event_news_link, latest_event_news_links,
 )
 
 
@@ -620,4 +620,58 @@ def test_macro_series_registry_never_falls_back_to_older_approved_definition():
         definition_version=2, decision="APPROVED", reviewed_at="2026-12-31T12:02:00Z",
         reviewer="owner")
     assert [x["definition_version"] for x in list_approved_macro_series(conn)] == [2]
+    conn.close()
+
+
+
+def test_event_news_links_are_append_only_reviewable_and_source_resolved():
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    apply_migrations(conn)
+    register_news_source(conn, source_id="publisher", display_name="Publisher",
+        source_type="RSS", base_url="https://publisher.example/feed",
+        terms_url="https://publisher.example/terms",
+        created_at="2026-12-31T12:00:00Z", source_family="publisher-family")
+    item = normalize_news_item(source_id="publisher", title="Public filing",
+        url="https://publisher.example/filing",
+        received_at="2026-12-31T12:01:00Z")
+    persist_news_item(conn, item)
+    event = validate_event_record(event_id="event-1", event_type="regulatory",
+        factual_description="A public filing was reported.",
+        first_seen_at="2026-12-31T12:00:00Z", received_at="2026-12-31T12:02:00Z",
+        evidence=[])
+    persist_event_record(conn, event, category="regulatory",
+        recorded_at="2026-12-31T12:03:00Z")
+    assert record_event_news_link(conn, event_id="event-1", item_id=item["item_id"],
+        match_method="TOPIC_CANDIDATE", rationale="Candidate topic overlap.",
+        recorded_at="2026-12-31T12:04:00Z") == "INSERTED"
+    assert record_event_news_link(conn, event_id="event-1", item_id=item["item_id"],
+        match_method="TOPIC_CANDIDATE", rationale="Candidate topic overlap.",
+        recorded_at="2026-12-31T12:05:00Z") == "UNCHANGED"
+    with pytest.raises(ValueError, match="event_news_link_reviewer_required"):
+        record_event_news_link(conn, event_id="event-1", item_id=item["item_id"],
+            match_method="MANUAL_REVIEW", rationale="Reviewed association.",
+            recorded_at="2026-12-31T12:06:00Z", link_state="REVIEWED")
+    assert record_event_news_link(conn, event_id="event-1", item_id=item["item_id"],
+        match_method="MANUAL_REVIEW", rationale="Reviewer confirmed this association.",
+        recorded_at="2026-12-31T12:07:00Z", link_state="REVIEWED",
+        reviewer="owner") == "REVISED"
+    latest = latest_event_news_links(conn, event_id="event-1")
+    assert len(latest) == 1
+    assert latest[0]["link_state"] == "REVIEWED"
+    assert latest[0]["source_family_snapshot"] == "publisher-family"
+    assert conn.execute("SELECT COUNT(*) FROM event_news_links").fetchone()[0] == 2
+    conn.close()
+
+
+def test_event_news_link_rejects_missing_event_or_news_item():
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    apply_migrations(conn)
+    with pytest.raises(ValueError, match="event_news_event_not_found"):
+        record_event_news_link(conn, event_id="missing", item_id="missing",
+            match_method="ENTITY_CANDIDATE", rationale="Candidate only.",
+            recorded_at="2026-12-31T12:00:00Z")
     conn.close()
