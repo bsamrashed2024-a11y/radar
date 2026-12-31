@@ -343,3 +343,15 @@ PR #118 has since added a 51-ID deterministic rule registry. Three of the 33 add
 - Unit 10 adds Decimal DEMA/TEMA with explicit recursive warm-up, full-segment lineage and gap/open-candle reset semantics.
 - Unit 11 connects `trend.dema_alignment` and `trend.tema_alignment` to real Unit 10 period-9/period-21 outputs.
 - Current documented bridge coverage: 23/51 rule IDs; 28 expansion rules remain adapter-required. This is a limited increment, not Unit 11 acceptance.
+
+
+## 2026-12-31 — B04 owner strategy synchronization
+
+The owner's proprietary analysis school and strategy are named **BSAM ALARYQY**:
+- Unit 11 school definition: `docs/units/11-analysis-schools.md`.
+- Unit 12 strategy definition: `docs/units/12-strategy-engine.md`.
+- School evidence orchestration currently uses compatibility ID `owner.integrated_radar`; a new public identifier is not activated until an additive compatibility change is tested.
+- Strategy ID: `bsam.alaryqy.strategy`, version `1.0.0`, lifecycle `RESEARCH_ONLY`.
+- The aspiration to outperform other schools is a research objective only. No predictive superiority, accuracy, probability or profitability is claimed without fair out-of-sample validation and independent review.
+- Unit 11 remains IN PROGRESS / NOT ACCEPTED. Unit 12 remains specification/design only / NOT ACCEPTED. Unit 14 validation and Unit 19 calibration gates remain mandatory before performance claims or probability output.
+- This dated note supersedes the earlier B04 specification-only status only to the extent of the implementation/design increments explicitly listed in the current ledger; it does not accept either unit.
