@@ -1,8 +1,8 @@
 # Unit 11 — Analysis Schools
 
 **Batch:** B04 (paired with Unit 12 — Strategy Engine)  
-**Specification status:** OWNER-APPROVED SPECIFICATION (PR #117 merged) — TECHNICAL REVIEW OF IMPLEMENTATION REQUIRED  
-**Implementation status:** FOUNDATION IMPLEMENTED IN PR #118 — FULL UNIT NOT ACCEPTED  
+**Specification status:** DRAFT — OWNER / TECHNICAL REVIEW REQUIRED  
+**Implementation status:** NOT STARTED — NO ACCEPTANCE  
 **Dependencies:** Units 10 and 13 are ACCEPTED — LIMITED SCOPE; consume only their documented deterministic closed-candle/timeframe contracts. Units 03–06 source/provenance contracts remain mandatory, and no unsupported LIVE/API/UI capability may be inferred.  
 **Governance:** BASELINE-MASTER-LOCKED + ADDITIVE ONLY; FREE-FIRST STUDENT MODE.
 
@@ -170,3 +170,8 @@ The following original baseline lines are retained verbatim for additive-only au
 
 **Specification status:** DRAFT — OWNER / TECHNICAL REVIEW REQUIRED  
 **Implementation status:** NOT STARTED — NO ACCEPTANCE
+
+
+### Current status clarification — 2026-12-31
+
+The historical header above is intentionally preserved verbatim to maintain the original baseline text. Current implementation progress is documented in the dated sections below: 51 unique rule IDs are registered; three of the 33 added rules have Unit 10 adapters; thirty remain adapter-required. The full Unit 11 is NOT ACCEPTED.
