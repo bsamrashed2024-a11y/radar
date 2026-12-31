@@ -675,3 +675,16 @@ def test_event_news_link_rejects_missing_event_or_news_item():
             match_method="ENTITY_CANDIDATE", rationale="Candidate only.",
             recorded_at="2026-12-31T12:00:00Z")
     conn.close()
+
+
+
+def test_event_news_links_migration_is_additive_and_idempotent():
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    applied = apply_migrations(conn)
+    assert 13 in applied
+    assert apply_migrations(conn) == []
+    tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    assert "event_news_links" in tables
+    conn.close()
