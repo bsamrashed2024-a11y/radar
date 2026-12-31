@@ -290,19 +290,29 @@ def review_macro_series_access(conn, *, review_id: str, series_id: str,
 
 
 def list_approved_macro_series(conn) -> list[dict]:
-    """Return only definitions whose latest append-only access review is APPROVED."""
+    """Return only the latest definition version when its latest review is APPROVED."""
     rows = conn.execute(
-        """SELECT d.* FROM macro_series_registry d
-           JOIN macro_series_access_reviews r
-             ON r.series_id=d.series_id AND r.definition_version=d.definition_version
-           WHERE r.decision='APPROVED'
-             AND NOT EXISTS (
+        """WITH latest_definition AS (
+             SELECT series_id,MAX(definition_version) AS definition_version
+             FROM macro_series_registry GROUP BY series_id
+           ),
+           latest_review AS (
+             SELECT r.series_id,r.definition_version,r.decision
+             FROM macro_series_access_reviews r
+             WHERE NOT EXISTS (
                SELECT 1 FROM macro_series_access_reviews newer
                WHERE newer.series_id=r.series_id
                  AND newer.definition_version=r.definition_version
                  AND (newer.reviewed_at > r.reviewed_at
                       OR (newer.reviewed_at=r.reviewed_at AND newer.review_id > r.review_id))
              )
-           ORDER BY d.series_id,d.definition_version"""
+           )
+           SELECT d.* FROM macro_series_registry d
+           JOIN latest_definition ld
+             ON ld.series_id=d.series_id AND ld.definition_version=d.definition_version
+           JOIN latest_review lr
+             ON lr.series_id=d.series_id AND lr.definition_version=d.definition_version
+           WHERE lr.decision='APPROVED'
+           ORDER BY d.series_id"""
     ).fetchall()
     return [dict(row) for row in rows]
