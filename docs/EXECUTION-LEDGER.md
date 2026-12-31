@@ -1086,3 +1086,16 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - All five required workflows and their reported jobs completed successfully on this exact head. Optional live-market tests, if skipped by the workflows, remain skipped and are not represented as passed.
 - This entry is append-only. The ledger commit created after this verification changes the head and therefore requires a fresh exact-head CI run; no results transfer to that new head.
 - Unit 11 remains NOT ACCEPTED: 51 rule IDs are registered, but only 21 have Unit 10 bridges (18 original plus 3 added); 30 remain adapter-required. Independent technical review and explicit owner acceptance remain outstanding.
+
+## 2026-12-31 — PR #118 Unit 11 exact-head CI synchronization (b86fd09)
+
+- **Exact tested source head:** `b86fd09b2c97580fb7c0800149243e85e7dacc22` (PR #118; base `main @ b4ead64ba4615a46846111388c09605f89a3c053`).
+- **A0a Governance Gate:** run `52981100274` — SUCCESS; job `governance-and-regression` completed successfully.
+- **A0b HTTP Status Policy:** run `52981100277` — SUCCESS; job `deterministic-regression` completed successfully.
+- **A0c Source Provenance Gate:** run `52981100282` — SUCCESS; job `deterministic-regression` completed successfully.
+- **Unit 04 Connector Tests:** run `52981100271` — SUCCESS; both `unit04` and `live-connectivity` jobs completed successfully. The connectivity result is point-in-time only and does not prove continuous availability.
+- **B02 Analytics Tests:** run `52981100336` — SUCCESS; both Unit 10 indicator-engine and Unit 13 timeframe-engine jobs completed successfully.
+- All five required workflow families and their reported jobs completed SUCCESS on the exact source head above. These workflow summaries establish job completion only; no raw pytest totals are asserted in this entry.
+- Optional-live tests, if skipped by workflow configuration, remain SKIPPED / UNVERIFIED and are not passes. No continuous LIVE capability is established.
+- **Scope:** CI evidence only. Unit 11 remains NOT ACCEPTED: 51 rule IDs are registered, 21 have documented Unit 10 bridges (18 original + 3 added), and 30 expansion rules remain adapter-required. Complete evidence fixtures, remaining adapters, independent technical review and explicit owner acceptance remain outstanding.
+- **Synchronization rule:** this ledger-only commit changes the branch head. Its new head requires fresh exact-head governance/regression checks; the five runs above are not transferred to the ledger commit.
