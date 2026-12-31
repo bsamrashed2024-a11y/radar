@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from dataclasses import replace
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_EVEN, localcontext
 
 import pytest
 
@@ -569,21 +569,23 @@ def _independent_ema(values, period):
     output = [None] * len(values)
     seed = []
     previous = None
-    alpha = Decimal(2) / Decimal(period + 1)
-    for index, value in enumerate(values):
-        if value is None:
-            seed = []
-            previous = None
-            continue
-        if previous is None:
-            seed.append(value)
-            if len(seed) == period:
-                previous = sum(seed, Decimal(0)) / Decimal(period)
-                output[index] = previous
+    with localcontext() as context:
+        context.prec = 50
+        alpha = Decimal(2) / Decimal(period + 1)
+        for index, value in enumerate(values):
+            if value is None:
                 seed = []
-        else:
-            previous = alpha * value + (Decimal(1) - alpha) * previous
-            output[index] = previous
+                previous = None
+                continue
+            if previous is None:
+                seed.append(value)
+                if len(seed) == period:
+                    previous = sum(seed, Decimal(0)) / Decimal(period)
+                    output[index] = previous
+                    seed = []
+            else:
+                previous = alpha * value + (Decimal(1) - alpha) * previous
+                output[index] = previous
     return output
 
 
@@ -595,11 +597,17 @@ def test_dema_tema_match_independent_nested_ema_goldens_and_full_lineage(indicat
     ema1 = _independent_ema(closes, period)
     ema2 = _independent_ema(ema1, period)
     ema3 = _independent_ema(ema2, period) if indicator == "tema" else None
-    expected = (
-        Decimal(2) * ema1[-1] - ema2[-1]
-        if indicator == "dema"
-        else Decimal(3) * ema1[-1] - Decimal(3) * ema2[-1] + ema3[-1]
-    )
+    with localcontext() as context:
+        context.prec = 50
+        expected_raw = (
+            Decimal(2) * ema1[-1] - ema2[-1]
+            if indicator == "dema"
+            else Decimal(3) * ema1[-1] - Decimal(3) * ema2[-1] + ema3[-1]
+        )
+    with localcontext() as context:
+        context.prec = 28
+        context.rounding = ROUND_HALF_EVEN
+        expected = +expected_raw
     points = calculate_indicator(indicator, source, {"period": period})
     assert points[-1].status == "READY"
     assert points[-1].values == {"value": expected}
