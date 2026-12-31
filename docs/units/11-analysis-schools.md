@@ -130,3 +130,8 @@ Integrity-critical flags (wash trading, spoofing, source conflict, manipulation 
 The result is a qualitative state (READY/PARTIAL/BLOCKED/CONFLICTED/ERROR), family-by-family findings, evidence/source lineage, challenge flags, unavailable families and correlation groups. It does not output probabilities, guaranteed forecasts, buy/sell calls, position sizing or order execution. Any later scoring, alert severity or strategy linkage requires its own approved and validated unit gate.
 
 This owner-defined school is a distinct framework, not a substitute for the required 50+ catalogue entries. Its current code is an evidence orchestration foundation; adapter wiring, source-specific challenge detectors, persistence, UI and full integration remain separate implementation gates.
+
+
+### Implemented integration slice — Unit 10 indicators
+
+The initial five deterministic school rules now have a read-only bridge to actual Unit 10 `IndicatorPoint` outputs and Unit 13 canonical CLOSED candles. EMA alignment requires EMA(9) and EMA(21); RSI, MACD, Bollinger and ATR consume their matching indicator points. Candle, market, timeframe and interval identity must match. Non-READY indicators and open candles block findings. The upstream Unit 11 evidence-eligibility gate remains mandatory; this bridge does not create data, persistence, APIs or UI.
