@@ -208,3 +208,101 @@ def validate_macro_observation(observation: dict, series: dict) -> dict:
         raise ValueError("macro_source_timestamp_after_receipt")
     return {**observation, "observation_period": period.isoformat(), "value": value,
             "validation_state": "VALIDATED_METADATA_ONLY"}
+
+
+
+def register_macro_series(conn, *, series_id: str, definition_version: int,
+                          provider: str, native_series_id: str, display_name: str,
+                          unit: str, frequency: str, geography: str,
+                          seasonal_adjustment: str, source_url: str, terms_url: str,
+                          created_at: str, definition: str | None = None,
+                          scale: str = "1", currency: str | None = None) -> dict:
+    """Insert an immutable versioned macro series definition; no implicit activation."""
+    if not isinstance(definition_version, int) or isinstance(definition_version, bool) or definition_version < 1:
+        raise ValueError("macro_series_definition_version_invalid")
+    required = (series_id, provider, native_series_id, display_name, unit, geography,
+                source_url, terms_url, scale)
+    if any(not isinstance(value, str) or not value.strip() for value in required):
+        raise ValueError("macro_series_required_metadata_missing")
+    validated = validate_series_definition(
+        series_id=series_id, provider=provider, unit=unit, frequency=frequency,
+        geography=geography, seasonal_adjustment=seasonal_adjustment, source_url=source_url,
+    )
+    from urllib.parse import urlsplit
+    terms = urlsplit(terms_url)
+    if terms.scheme not in {"http", "https"} or not terms.hostname or terms.username or terms.password:
+        raise ValueError("macro_series_terms_url_invalid")
+    stamp = _parse_aware(created_at, "created_at").isoformat(timespec="seconds").replace("+00:00", "Z")
+    record = {
+        **validated, "definition_version": definition_version,
+        "native_series_id": native_series_id.strip(), "display_name": display_name.strip(),
+        "definition": definition, "scale": scale.strip(), "currency": currency,
+        "terms_url": terms_url, "created_at": stamp,
+    }
+    try:
+        conn.execute(
+            """INSERT INTO macro_series_registry
+               (series_id,definition_version,provider,native_series_id,display_name,definition,
+                geography,unit,scale,currency,frequency,seasonal_adjustment,source_url,terms_url,created_at)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (record["series_id"], record["definition_version"], record["provider"],
+             record["native_series_id"], record["display_name"], record["definition"],
+             record["geography"], record["unit"], record["scale"], record["currency"],
+             record["frequency"], record["seasonal_adjustment"], record["source_url"],
+             record["terms_url"], record["created_at"]),
+        )
+    except Exception as exc:
+        if "UNIQUE" in str(exc) or "PRIMARY KEY" in str(exc):
+            raise ValueError("macro_series_definition_version_immutable") from exc
+        raise
+    return record
+
+
+def review_macro_series_access(conn, *, review_id: str, series_id: str,
+                               definition_version: int, decision: str,
+                               reviewed_at: str, reviewer: str,
+                               notes: str | None = None) -> None:
+    """Append a source-access decision; later reviews supersede earlier ones without deletion."""
+    if decision not in {"APPROVED", "REJECTED", "PENDING"}:
+        raise ValueError("macro_series_access_decision_invalid")
+    if not isinstance(reviewer, str) or not reviewer.strip():
+        raise ValueError("macro_series_access_reviewer_required")
+    row = conn.execute(
+        "SELECT terms_url FROM macro_series_registry WHERE series_id=? AND definition_version=?",
+        (series_id, definition_version),
+    ).fetchone()
+    if row is None:
+        raise ValueError("macro_series_definition_not_registered")
+    if decision == "APPROVED" and not row["terms_url"]:
+        raise ValueError("macro_series_terms_url_required")
+    stamp = _parse_aware(reviewed_at, "reviewed_at").isoformat(timespec="seconds").replace("+00:00", "Z")
+    conn.execute(
+        """INSERT INTO macro_series_access_reviews
+           (review_id,series_id,definition_version,decision,reviewed_at,reviewer,notes)
+           VALUES(?,?,?,?,?,?,?)""",
+        (review_id, series_id, definition_version, decision, stamp, reviewer.strip(), notes),
+    )
+
+
+def list_approved_macro_series(conn) -> list[dict]:
+    """Return only definitions whose latest append-only access review is APPROVED."""
+    rows = conn.execute(
+        """SELECT d.* FROM macro_series_registry d
+           JOIN (
+             SELECT r.series_id,r.definition_version,r.decision
+             FROM macro_series_access_reviews r
+             JOIN (
+               SELECT series_id,definition_version,MAX(reviewed_at) AS latest_reviewed_at
+               FROM macro_series_access_reviews
+               GROUP BY series_id,definition_version
+             ) latest
+               ON latest.series_id=r.series_id
+              AND latest.definition_version=r.definition_version
+              AND latest.latest_reviewed_at=r.reviewed_at
+           ) current_review
+             ON current_review.series_id=d.series_id
+            AND current_review.definition_version=d.definition_version
+           WHERE current_review.decision='APPROVED'
+           ORDER BY d.series_id,d.definition_version"""
+    ).fetchall()
+    return [dict(row) for row in rows]
