@@ -831,3 +831,14 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Scope is specification-only. No Unit 11/12 runtime implementation or acceptance is claimed. Unit 10 and Unit 13 are limited-scope dependencies; their excluded LIVE/API/UI capability remains excluded.
 - Unit 11 catalogue target: 50+ genuinely distinct versioned methods; Unit 12 target: 12+ distinct versioned strategies. These are design targets, not implemented catalogues. Risk/fee/slippage/stop/target defaults remain owner-decision-gated where not already approved.
 - No trade execution, numeric forecast probability, performance claim, or paid dependency is authorized.
+
+
+## 2026-12-31 — Unit 18 specification port and readiness audit (documentation only)
+
+- Created dedicated branch `docs/unit18-opportunity-scanner-current-main` from current main `b4ead64ba4615a46846111388c09605f89a3c053`.
+- Ported `docs/units/18-opportunity-scanner.md` and `docs/units/18-ACCEPTANCE-RECORD.md` from the B06 specification branch onto the current-main baseline; preserved all existing main history and files.
+- Added operational requirements for fail-closed dependency states, candidate lifecycle, cursor/pagination integrity, universe reconciliation, market/contract identity, owner-approved thresholds, risk gates, correlated evidence, scan scheduling provenance and immutable candidate output lineage.
+- Added negative-test requirements for pagination loops/caps, identity collisions, missing/stale/future/conflicting evidence, unapproved risk thresholds, Unit 19 disabled ranking, Unit 14 absent calibration, correlated evidence, expiry/withdrawal and deterministic replay.
+- Dependency audit: Units 07/08/10/13/16/17 are accepted only within documented limited scopes; Unit 09 pending; Units 11/12 pending; Unit 14 not started; Unit 15 partial; Unit 19 not accepted; Unit 20 not accepted. The full Unit 18 implementation gate therefore remains CLOSED.
+- No runtime code, database migration, adapter, API/UI, ranking, scoring, probability, alert, trading behavior, paid service or new dependency was introduced.
+- Unit 18 remains NOT STARTED / NOT ACCEPTED. This branch contains a completed specification/readiness docket only, not a completed scanner.
