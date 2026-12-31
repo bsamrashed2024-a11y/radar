@@ -86,3 +86,29 @@ def test_indicator_school_rejects_open_candle():
     open_candle = replace(candles[-1], state="OPEN")
     result = evaluate_indicator_school("momentum.rsi_regime", [point], open_candle)
     assert result.status == "BLOCKED"
+
+
+@pytest.mark.parametrize(("school_id", "indicator_id"), [
+    ("trend.ichimoku_cloud_position", "ichimoku"),
+    ("trend.ichimoku_conversion_base", "ichimoku"),
+    ("momentum.stoch_rsi_regime", "stoch_rsi"),
+    ("volume.mfi_regime", "mfi"),
+    ("volume.cmf_flow", "cmf"),
+    ("volume.vwap_position", "vwap"),
+    ("volume.participation_vs_average", "volume_sma"),
+])
+def test_additional_school_families_bind_to_unit10_points(school_id, indicator_id):
+    candles = candle_series(90)
+    point = calculate_indicator(indicator_id, candles)[-1]
+    result = evaluate_indicator_school(school_id, [point], candles[-1])
+    assert result.status == "READY"
+    assert result.school_id == school_id
+    assert result.observed_values
+
+
+def test_vwap_school_fails_closed_when_session_is_partial():
+    candles = candle_series(90)
+    partial = candles[1:]
+    point = calculate_indicator("vwap", partial)[-1]
+    result = evaluate_indicator_school("volume.vwap_position", [point], partial[-1])
+    assert result.status == "BLOCKED"
