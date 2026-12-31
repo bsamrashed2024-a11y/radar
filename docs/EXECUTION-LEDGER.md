@@ -831,3 +831,17 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Scope is specification-only. No Unit 11/12 runtime implementation or acceptance is claimed. Unit 10 and Unit 13 are limited-scope dependencies; their excluded LIVE/API/UI capability remains excluded.
 - Unit 11 catalogue target: 50+ genuinely distinct versioned methods; Unit 12 target: 12+ distinct versioned strategies. These are design targets, not implemented catalogues. Risk/fee/slippage/stop/target defaults remain owner-decision-gated where not already approved.
 - No trade execution, numeric forecast probability, performance claim, or paid dependency is authorized.
+
+
+## 2026-12-31 — B06/B07/B08 current-main specification port
+
+- Created a clean additive current-main documentation batch for Units 14, 19 and 20–26, reusing reviewed draft specifications from prior PR branches and adding a distinct Unit 20 meme/new-listing evidence contract.
+- Added separate acceptance records and unit index links. Updated acceptance matrix and this append-only ledger.
+- Unit 14: point-in-time backtesting, survivorship/no-look-ahead, conservative fills and explicit cost assumptions.
+- Unit 19: evidence-family deduplication, conflict preservation and owner-gated weights/calibration.
+- Unit 20: canonical meme/new-listing identity, low-history handling, source provenance and risk-hypothesis separation.
+- Units 21–23: mobile-first bilingual PWA, read-only context-aware Radar AI and truthful idempotent alert lifecycle.
+- Units 24–25: continuous deterministic testing and security/privacy/supply-chain controls.
+- Unit 26: reproducible PWA/APK delivery, with signing keys owner-controlled and no public release implied.
+- Specification-only. No runtime implementation, migrations, dependencies, provider integration, paid service, live claim or unit acceptance is introduced.
+- Existing draft PRs #98–#100 contain overlapping earlier versions. This clean branch is based directly on current main to avoid stale/conflicting branch history; no existing PR is closed or merged by this action.
