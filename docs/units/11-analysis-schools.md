@@ -1,0 +1,88 @@
+# Unit 11 — Analysis Schools
+
+**Batch:** B04 (paired with Unit 12 — Strategy Engine)  
+**Specification status:** DRAFT — OWNER / TECHNICAL REVIEW REQUIRED  
+**Implementation status:** NOT STARTED — NO ACCEPTANCE  
+**Dependencies:** Units 10 and 13 are ACCEPTED — LIMITED SCOPE; consume only their documented deterministic closed-candle/timeframe contracts. Units 03–06 source/provenance contracts remain mandatory, and no unsupported LIVE/API/UI capability may be inferred.  
+**Governance:** BASELINE-MASTER-LOCKED + ADDITIVE ONLY; FREE-FIRST STUDENT MODE.
+
+## 1. Purpose and boundary
+
+Provide a versioned catalogue of reproducible analytical schools and methods. A school is an explicit, inspectable interpretation framework over validated evidence; it is not an autonomous source, a price feed, a guarantee, or a trade instruction.
+
+The registry must support the product target of at least **50 distinct schools/method families**. Catalogue breadth must not be represented as 50 independently validated predictive models. Each entry carries its own evidence requirements, rule version, output state and limitations.
+
+Unit 11 does not collect market data, infer missing values, execute trades, calculate portfolio sizing, or publish calibrated probabilities. It consumes validated candles, indicators and source-quality metadata from upstream units.
+
+## 2. Required school record
+
+Every school definition must be immutable/versioned and include:
+- stable `school_id`, display name, family/category, semantic version and enabled/deprecated state;
+- rule expression or deterministic evaluator identifier, parameters and parameter-schema version;
+- required inputs by indicator ID, timeframe, market type, candle-closed requirement and minimum history;
+- input provenance references, source timestamps, received/evaluation timestamps, origin, data state, freshness/completeness and quality state;
+- warm-up and reset behavior across gaps, missing values, symbol changes and timeframe changes;
+- output schema: `READY`, `INSUFFICIENT_HISTORY`, `UNVERIFIED`, `STALE`, `CONFLICTED`, `NOT_APPLICABLE`, or `ERROR`;
+- explainability payload naming every rule evaluated, observed value, threshold, result and reason;
+- explicit limitations, invalidation conditions and test vectors.
+
+Unknown or invalid input must fail closed; it must never be silently converted to zero, neutral, bullish or bearish.
+
+## 3. Catalogue coverage
+
+The catalogue is expected to cover multiple independent families, including:
+1. trend and trend-strength;
+2. momentum and rate-of-change;
+3. volatility and range expansion;
+4. support/resistance and price structure;
+5. volume and participation;
+6. market breadth and relative strength;
+7. mean reversion;
+8. breakout and continuation;
+9. multi-timeframe confluence;
+10. market-regime classification;
+11. candlestick/price-action pattern families;
+12. market microstructure inputs only when upstream quality gates permit.
+
+The catalogue must reach at least 50 separately versioned school/method definitions before product-wide completion. Similar parameter variants must not be counted as distinct schools merely to inflate the count. Each school must have a distinct rule contract and tests.
+
+## 4. Determinism and temporal integrity
+
+- Evaluate only closed candles unless a school explicitly declares an experimental intrabar mode; such mode must be disabled by default and visibly labelled.
+- Every input must be available at the evaluation `as_of` time. No future candle, future revision, later event, or hindsight label may leak into the result.
+- Align multi-timeframe inputs using Unit 13 canonical intervals and preserve the source candle IDs and formula versions.
+- Reset state at data gaps according to the school contract; never bridge a gap silently.
+- Decimal arithmetic is required for deterministic numeric thresholds where applicable.
+- Results must be reproducible from the same immutable input snapshot and definition version.
+
+## 5. Output contract
+
+Each evaluation returns:
+- school ID/version and evaluator version;
+- instrument/market identity and timeframe;
+- evaluation timestamp and exact evidence/input IDs;
+- rule-by-rule findings with observed values, units and thresholds;
+- final categorical interpretation only when all mandatory rules are evaluable;
+- confidence state as a qualitative data-quality label, not an uncalibrated percentage;
+- missing/contradictory evidence and limitations;
+- stable result ID suitable for audit and downstream Unit 12 consumption.
+
+Contradictory schools must remain separate findings. Unit 11 must not force a consensus or hide disagreement.
+
+## 6. Negative tests
+
+Required cases include: missing input, stale/future timestamp, open candle, mismatched instrument, mismatched timeframe, invalid unit, NaN/infinite value, insufficient warm-up, gap-crossing window, contradictory evidence, duplicate source evidence and a rule-definition version change. Tests must prove that unsupported input never becomes a valid directional output.
+
+## 7. Acceptance gates
+
+- Registry contains at least 50 genuinely distinct, versioned definitions.
+- Every definition has machine-readable input/output contracts, explainability and deterministic fixtures.
+- Formula/timeframe lineage is traceable to Units 10 and 13.
+- Unit tests, negative tests, integration tests and full regression pass on the exact SHA.
+- No numeric probability or performance claim without Unit 14 out-of-sample validation and Unit 19 calibration.
+- No public API, UI, AI write tool or trade execution is implied by this specification.
+- Acceptance remains separate from implementation and requires the project owner's explicit decision.
+
+## 8. Unresolved owner decisions
+
+Any school-specific thresholds, default timeframes, alert severity, retention, catalogue prioritization and user-configurable parameter bounds not already approved remain `OWNER_DECISION_REQUIRED`. Use conservative disabled/unverified defaults rather than inventing values.
