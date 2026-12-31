@@ -751,3 +751,18 @@ Tested documentation/runtime candidate SHA: `7d07847437496bfaf7e1bfd6d4f82ad9ed4
 | B01 | 52898191587 | SUCCESS | Unit 07 167 passed (artifact 18302244120); Unit 08 157 passed (artifact 18301329232). |
 
 The 27 optional-live market checks remain SKIPPED / UNVERIFIED. All listed required workflows completed SUCCESS on this exact SHA. This is evidence for PR #112's current incremental implementation and regression compatibility only; Unit 15 remains partial and not fully accepted/closed.
+
+
+## 2026-12-31 — PR #113: Unit 16 macro series registry
+
+- PR #113 branch `feat/b03-macro-series-registry` is stacked on PR #112's B03 source-governance branch; base head at creation: `b1ee9088efcfe0415400803eb24a6e82d4c5d8bd`.
+- Added migration 012 with two additive tables: `macro_series_registry` and `macro_series_access_reviews`; table inventory increased from 74 to 76.
+- Added immutable versioned series registration, append-only access reviews, deterministic latest-review selection and approved-series read filtering.
+- Updated migration-sequence and table-count expectations in Unit 02/B01/Unit 06 regression tests for migrations 011 and 012.
+- Added Unit 16 deterministic tests. Exact-head CI has not yet been observed for PR #113; no acceptance expansion or unit closure is claimed.
+
+- Additional refinement: canonicalized and persisted the macro series source URL, with a regression assertion covering uppercase host/default port/fragment normalization.
+
+- Additional verification coverage: schema version expectations now include migrations 011 and 012; Unit 02 and Unit 06 table-count assertions were updated from 74 to 76, and the B03 table inventory includes both macro registry tables. Added an explicit migration-012 idempotence test.
+
+- Fail-closed version selection refinement: the approved-series reader now returns only the latest registered definition version when that version's latest review is APPROVED; it never falls back to an older approved version if a newer version is unreviewed/rejected. Added regression coverage.

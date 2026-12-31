@@ -272,3 +272,13 @@ Tested candidate SHA: `b1ee9088efcfe0415400803eb24a6e82d4c5d8bd`.
 | B01 Unit 07/08 evidence | 52897695960 | SUCCESS | Unit 07: 167 passed (artifact 18301658546); Unit 08: 157 passed (artifact 18302591017). |
 
 The 27 optional-live market checks remain SKIPPED / UNVERIFIED. These runs validate the current PR #112 candidate and its additive migration 011 integration; they do not establish continuous LIVE data, complete Unit 15 coverage, independent review, or full Unit 15 acceptance. Unit 15 remains partial.
+
+
+## 2026-12-31 — Unit 16 macro series registry increment
+
+- PR #113 adds additive migration 012: immutable versioned macro series definitions plus append-only access review history.
+- No macro series is implicitly approved or enabled. Only definitions whose latest review is APPROVED are returned by the approved-series reader.
+- Deterministic tests cover definition immutability, latest-review semantics, approval withdrawal, URL validation and scale validation.
+- This does not claim complete provider ingestion, a complete macro catalog, release calendar scheduling, or API/UI integration. Unit 16 remains partial.
+
+- Additional verification coverage: schema version expectations now include migrations 011 and 012; Unit 02 and Unit 06 table-count assertions were updated from 74 to 76, and the B03 table inventory includes both macro registry tables. Added an explicit migration-012 idempotence test.
