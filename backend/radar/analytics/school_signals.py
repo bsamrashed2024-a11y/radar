@@ -372,7 +372,7 @@ def evaluate_indicator_school(
         values = {"vwap": select("vwap").values["value"], "close": candle.close}
     else:
         values = {
-            "volume": select("volume_sma").values.get("current_volume", D(0)),
+            "volume": candle.volume,
             "volume_sma": select("volume_sma").values["value"],
         }
     return evaluate_school_signal(school_id, values, input_status=input_status)
