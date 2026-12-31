@@ -12,7 +12,11 @@ from typing import Literal
 
 from radar.analytics.schools import SchoolContractError, _aware_utc
 
-OWNER_SCHOOL_ID = "owner.integrated_radar"
+OWNER_SCHOOL_ID = "owner.integrated_radar"  # Stable compatibility identifier.
+OWNER_SCHOOL_DISPLAY_NAME = "BSAM ALARYQY"
+OWNER_STRATEGY_ID = "bsam.alaryqy.strategy"
+OWNER_STRATEGY_VERSION = "1.0.0"
+OWNER_STRATEGY_STATUS = "RESEARCH_ONLY"
 OWNER_SCHOOL_VERSION = "1.0.0"
 
 FAMILY_IDS = (
