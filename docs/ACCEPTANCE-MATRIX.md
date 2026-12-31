@@ -333,3 +333,16 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 | B02 Analytics Tests | 52985319141 | SUCCESS | Unit 10 and Unit 13 deterministic test jobs passed. |
 
 All five workflow families above ran against exact PR #118 head `1e1c54f6b3915442a189e83a4627deecbbd464c7`; all jobs/steps completed SUCCESS. This evidence does not transfer to subsequent commits. It does not establish Unit 11/12 acceptance, full adapter coverage, predictive superiority, calibrated probability or continuous LIVE coverage. PR #118 remains draft/open/unmerged; both units remain NOT ACCEPTED.
+
+
+## 2026-12-31 — PR #118 exact-head verification after evidence synchronization
+
+| Gate | Run ID | Result | Evidence scope |
+|---|---:|---|---|
+| A0a Governance Gate | 52987097855 | SUCCESS | D6, governance validation, exact-main retrospective and candidate regression, artifacts and final integrity steps. |
+| A0b HTTP Status Policy | 52987097930 | SUCCESS | Focused HTTP policy and complete deterministic regression. |
+| A0c Source Provenance Gate | 52987097950 | SUCCESS | Stream provenance and complete deterministic regression. |
+| Unit 04 Connector Tests | 52987097880 | SUCCESS | Full backend suite and point-in-time REST/WebSocket probes; no continuity claim. |
+| B02 Analytics Tests | 52987097921 | SUCCESS | Unit 10 and Unit 13 deterministic test jobs. |
+
+All five workflow families completed SUCCESS on exact PR #118 head `1c8899278fb3b88c1a7fabae13d51ed5d7135630`. The new evidence-sync commit itself requires fresh exact-head CI. Unit 11/12 remain NOT ACCEPTED; 28 Unit 11 adapters remain adapter-required; no superiority or calibration claim is established.

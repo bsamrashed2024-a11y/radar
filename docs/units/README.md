@@ -355,3 +355,10 @@ The owner's proprietary analysis school and strategy are named **BSAM ALARYQY**:
 - The aspiration to outperform other schools is a research objective only. No predictive superiority, accuracy, probability or profitability is claimed without fair out-of-sample validation and independent review.
 - Unit 11 remains IN PROGRESS / NOT ACCEPTED. Unit 12 remains specification/design only / NOT ACCEPTED. Unit 14 validation and Unit 19 calibration gates remain mandatory before performance claims or probability output.
 - This dated note supersedes the earlier B04 specification-only status only to the extent of the implementation/design increments explicitly listed in the current ledger; it does not accept either unit.
+
+
+## 2026-12-31 — B04 exact-head CI reconciliation
+
+- PR #118 exact candidate `1c8899278fb3b88c1a7fabae13d51ed5d7135630` passed A0a `52987097855`, A0b `52987097930`, A0c `52987097950`, Unit 04 `52987097880` and B02 `52987097921`.
+- These are exact-head workflow results for the candidate only. They do not accept Unit 11/12 or establish live continuity, complete school adapter coverage, calibrated probabilities or predictive superiority.
+- The following documentation-only synchronization commit requires its own exact-head CI. No PR merge is inferred.

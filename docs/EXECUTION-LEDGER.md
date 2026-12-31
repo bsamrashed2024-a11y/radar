@@ -1233,3 +1233,16 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Every job and step returned SUCCESS in the five runs above. These results apply only to SHA `1e1c54f6b3915442a189e83a4627deecbbd464c7`; they do not transfer to later commits.
 - The workflow set does not by itself accept Unit 11 or Unit 12, prove the 28 adapter-required rules, establish calibrated probabilities, predictive superiority, profitability, or continuous LIVE coverage. Unit 11 remains IN PROGRESS / NOT ACCEPTED; Unit 12 remains RESEARCH_ONLY / NOT ACCEPTED.
 - PR #118 remains DRAFT / OPEN / UNMERGED. No merge or unit acceptance is inferred.
+
+
+## 2026-12-31 — PR #118 exact-head verification after ledger/matrix synchronization
+
+- Exact tested PR head: `1c8899278fb3b88c1a7fabae13d51ed5d7135630`.
+- A0a Governance Gate run `52987097855`: SUCCESS; governance-and-regression job completed all reported steps, including D6, isolated fixtures, governance validation, exact-main retrospective regression, candidate regression, report uploads and final integrity evidence.
+- A0b HTTP Status Policy run `52987097930`: SUCCESS; focused HTTP policy and complete deterministic regression steps completed.
+- A0c Source Provenance Gate run `52987097950`: SUCCESS; stream provenance and complete deterministic regression steps completed.
+- Unit 04 Connector Tests run `52987097880`: SUCCESS; full backend suite and point-in-time public REST/WebSocket probes completed. This is not continuous LIVE evidence.
+- B02 Analytics Tests run `52987097921`: SUCCESS; Unit 10 and Unit 13 deterministic jobs completed.
+- All five required workflow families and their reported jobs/steps completed SUCCESS on this exact SHA. No test-count claim is made because raw pytest totals were not extracted in this verification step.
+- These checks do not accept Unit 11/12, prove all 51 school rules are bridged (28 remain adapter-required), establish Unit 12 operational readiness, calibrated probabilities, predictive superiority, profitability or continuous LIVE coverage. Unit 11 remains IN PROGRESS / NOT ACCEPTED; Unit 12 remains RESEARCH_ONLY / NOT ACCEPTED.
+- This append changes the candidate tree; rerun exact-head CI before treating the updated documentation tree as verified. PR #118 remains draft/open/unmerged.
