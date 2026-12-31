@@ -862,3 +862,15 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Added four test functions (five parameterized/executable cases) for unknown status, known non-ready status, and blank market/timeframe identity.
 - Scope remains limited to evidence eligibility; no school-specific directional analysis, scores, forecasts, probabilities, alerts, or trading behavior is introduced.
 - Exact-head CI for the new branch head must complete before readiness or acceptance can be considered. No local test execution is claimed.
+
+## 2026-12-31 — Unit 11 evidence error-state hardening
+
+- **PR:** #118 — additive changes on `feature/unit11-school-contract-foundation`.
+- **Code commit:** `d56983e3f383096b71d16426317e314f9627b9a5`.
+- **Test commit:** `5b7e7d87547ad5131de8ccbefd5e5ad8ac561154`.
+- Explicit upstream evidence status `ERROR` now remains `ERROR` in the school evaluation result instead of being collapsed into generic `UNVERIFIED`. Conflict status retains precedence; evidence errors take precedence over stale/unverified/missing states.
+- Added deterministic negative coverage for explicit evidence errors and malformed selected-evidence timestamps.
+- Unit 11 school-contract test file now contains **17 test functions / 19 executable cases** (parameterized cases included).
+- This is a semantic correctness hardening only: no directional finding, forecast, score, probability, alert, API/UI, or trading capability is added.
+- Earlier exact-head CI on `7ffd5bf879631b9ec0fc112a9d5dda006c92e2cf` is historical for that head only. The new code/test/ledger head requires fresh exact-head CI; no passing result is transferred.
+- Prior ledger content is retained unchanged; this entry is append-only.
