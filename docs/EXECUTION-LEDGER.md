@@ -1142,3 +1142,12 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Sole failure: `test_unwired_additional_school_does_not_fall_through_to_volume_adapter` still expected `trend.dema_alignment` to be adapter-required. The new DEMA bridge correctly reaches period-specific point selection, so the stale test expected the old state.
 - Correct the negative test to use a still-unwired rule (for example `trend.supertrend_state`) while preserving the fail-closed assertion. This is a stale test expectation, not evidence that the new DEMA bridge is broken.
 - The 27 optional-live checks remain SKIPPED / UNVERIFIED. A0b is FAILED on this exact head; other workflow families are still running/pending. No final CI pass or unit acceptance is claimed.
+
+## 2026-12-31 — PR #118 stale negative-test correction for DEMA bridge
+
+- Exact prior failing head: `e1076a4f42d5a9126e238c075c2b89ec7f5527d3`.
+- The same stale negative assertion also failed the Unit 04 full-backend job `164045417726`; its raw log confirms the identical `trend.dema_alignment` adapter-required expectation.
+- Corrected the negative test to use `trend.supertrend_state`, which remains intentionally adapter-required, preserving the fail-closed assertion without disabling or weakening DEMA/TEMA bridges.
+- Correction source head: `5d79621fa4e271b2e6e6e6023703e0029617ad26`.
+- Unit 10 and Unit 13 focused B02 jobs on the prior head succeeded (137 and 30 passed respectively). A0b and Unit 04 full regression failed only on the stale assertion; A0c was cancelled. The A0a run had not completed at the time of this entry.
+- Fresh exact-head CI is required after this correction. The earlier failure remains preserved above.
