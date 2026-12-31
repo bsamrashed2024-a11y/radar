@@ -1260,3 +1260,16 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - All reported jobs and steps completed SUCCESS. No test-count assertion is made because raw pytest totals were not extracted here.
 - Scope remains limited: Unit11 IN PROGRESS / NOT ACCEPTED; 23/51 Unit10 bridges, 28 adapter-required; Unit12 RESEARCH_ONLY / NOT ACCEPTED. No superiority, calibrated probability, profitability, execution, or continuous LIVE claim.
 - Documentation synchronization commits following the tested SHA require another exact-head CI pass; earlier evidence does not transfer. No merge or unit acceptance is inferred.
+
+
+## 2026-12-31 — Final exact-head CI completion record for PR #118 (8ebc9e15)
+
+- Exact tested SHA: `8ebc9e15b63228991f21010e1d9233bd9c42a222`.
+- A0a Governance Gate `52991780042`: SUCCESS; every reported step completed successfully, including D6, governance validation, exact-main and candidate regressions, artifact upload and final integrity.
+- A0b HTTP Status Policy `52991780045`: SUCCESS; focused policy tests and complete deterministic backend regression succeeded.
+- A0c Source Provenance Gate `52991780163`: SUCCESS; stream provenance tests and complete deterministic backend regression succeeded.
+- Unit 04 Connector Tests `52991780058`: SUCCESS; complete backend suite and point-in-time public REST/WebSocket and StreamEngine ticker-adapter probes succeeded. Continuity remains NOT PROVEN.
+- B02 Analytics Tests `52991780127`: SUCCESS; Unit 10 and Unit 13 deterministic jobs succeeded.
+- All five workflow families and all reported jobs/steps were SUCCESS on this exact SHA. Raw pytest totals are intentionally omitted because they were not extracted from the available result payloads.
+- These runs do not accept Unit 11/12, do not prove 51/51 rule adapters, and do not establish calibrated probability, predictive superiority, profitability, execution or continuous LIVE coverage. Unit 11 remains IN PROGRESS / NOT ACCEPTED; Unit 12 remains RESEARCH_ONLY / NOT ACCEPTED.
+- Subsequent docs synchronization commits `1b78dcfc5f10685c8a557d12a07127f1eb319ede` and `bd0d124df23382ed910220fa55f61fc5d81d9319` change the tree; the final resulting head must receive a fresh exact-head workflow set before it is described as fully verified. PR #118 remains draft/open/unmerged.
