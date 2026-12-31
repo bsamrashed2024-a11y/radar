@@ -143,7 +143,7 @@ def test_expanded_school_domains_and_channel_order_fail_closed():
     ("momentum.awesome_oscillator", {"ao": "-0.4"}),
     ("momentum.kst_state", {"kst": "2", "signal": "1"}),
     ("momentum.force_index", {"force": "100"}),
-    ("volatility.stddev_regime", {"stddev": "3", "close": "100"}),
+    ("volatility.stddev_regime", {"stddev": "3", "close": "100", "relative_threshold": "0.02"}),
     ("volatility.bollinger_width", {"bandwidth": "0.1"}),
     ("volatility.atr_expansion", {"atr": "3", "atr_sma": "2"}),
     ("volatility.historical_volatility", {"hv": "0.3"}),
