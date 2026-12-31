@@ -731,3 +731,11 @@ The project owner explicitly directed that every subsequent change be recorded i
 - PR #111 is the clean B04 specification-only branch based on that baseline.
 - PR #109 still lacks dedicated Unit 04, Unit 06 and B01 workflow_dispatch evidence; do not mark Units 01–06 revalidation complete.
 - At this checkpoint, no new runtime implementation or full-unit closure is claimed by this entry.
+
+
+## 2026-12-31 — Cross-reference PR #112 B03 source governance increment
+
+- PR #112 (`feat(B03): add source access governance and bounded RSS ingestion`) is the active Unit 15 implementation increment from the same verified main baseline.
+- It adds migration 011, explicit terms/access review, approval invalidation when endpoint/type/terms change, bounded RSS/Atom batch ingestion, idempotent persistence and source-isolated error reporting.
+- Unit 15 remains partial and not closed. Exact-head CI and remaining adapter/entity/scheduler/API evidence are pending.
+- PR #110 must remain a documentation checkpoint and must not overwrite or conflict with PR #112's Unit 15 records; this cross-reference is synchronized here.
