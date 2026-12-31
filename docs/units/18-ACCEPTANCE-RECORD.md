@@ -1,0 +1,35 @@
+# Unit 18 — Opportunity Scanner Acceptance Record
+
+**Status: NOT STARTED / NOT ACCEPTED**
+
+Specification-only. Implementation is blocked on accepted upstream data contracts and Unit 19 scoring. The scanner must cover the full discoverable universe without hidden top-N truncation and disclose coverage, exclusions, missing inputs and stale candidates.
+
+No ranking weights, probability, buy/sell instruction, paid source or live coverage is approved.
+
+
+## 2026-12-30 — B06 exact-head governance verification
+
+- Exact PR #98 head: 3f144c862d9bb4ba512cbc7044a480a1b86fa566; base main: 333b2f38283d0bbccfa892dcca8bd7424a972299.
+- A0a Governance Gate run 52785996854 completed SUCCESS on this exact head.
+- This is documentation governance evidence only. Units 14, 18 and 19 remain NOT STARTED / NOT ACCEPTED; implementation remains blocked on upstream B01–B05 acceptance.
+- No backtest performance, score weights, probability, opportunity ranking, data adapter, API, migration or trading capability is implemented or claimed.
+
+
+## 2026-12-31 — Current-main dependency and readiness audit
+
+- Unit 18 specification was ported to a branch based directly on current `main`; this is a documentation-only synchronization, not runtime implementation.
+- Upstream status checked against current-main records:
+  - Units 07 and 08: accepted limited scope.
+  - Unit 09: pending.
+  - Units 10 and 13: accepted limited scope.
+  - Units 11 and 12: not accepted; the current Unit 11 implementation candidate remains an unmerged draft PR and does not satisfy the full 50+ school requirement.
+  - Unit 14: not started / not accepted.
+  - Unit 15: partial; full source adapters/scheduling and expanded acceptance remain open.
+  - Unit 16: accepted limited scope; full provider integration/catalog/scheduling remain open.
+  - Unit 17: accepted limited scope; full ingestion/entity resolution/safety and downstream integration remain open.
+  - Unit 19: not started / not accepted; scoring and calibration contract is therefore unavailable.
+  - Unit 20: not accepted; meme-token risk inputs are unavailable for scanner eligibility.
+- **Decision: NOT READY FOR RUNTIME IMPLEMENTATION.** Unit 18 requires accepted consumed upstream contracts and Unit 19. Merged PRs, green CI, or limited-scope acceptance cannot be treated as full dependency acceptance.
+- Prepared explicit fail-closed dependency states, candidate lifecycle, pagination/coverage invariants, identity and risk gates, scan-run/output lineage, and additional negative-test requirements in the specification.
+- No runtime code, schema, migration, API, UI, data adapter, scoring, ranking, probabilities, alert, trading behavior, paid service or dependency was added.
+- Unit 18 remains **NOT STARTED / NOT ACCEPTED**. The acceptance record is a readiness docket only; no implementation evidence or owner acceptance is claimed.
