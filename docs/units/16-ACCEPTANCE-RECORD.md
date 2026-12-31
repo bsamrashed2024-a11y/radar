@@ -65,3 +65,5 @@ This entry supersedes the earlier exact-head reference to `683e3be0639bd25db9f4b
 - Required metadata includes provider/native ID, display name, unit, scale, frequency, geography, seasonal-adjustment semantics, source URL and terms URL. Public URLs and positive finite scale are validated.
 - Added deterministic tests for immutable versions, access-review ordering, approval withdrawal and invalid metadata.
 - This increment does not add new macro provider ingestion, a complete series catalog, API/calendar scheduler, or unit conversions. Unit 16 remains partial pending exact-head CI and remaining integration/owner gates.
+
+- Additional refinement: canonicalized and persisted the macro series source URL, with a regression assertion covering uppercase host/default port/fragment normalization.
