@@ -5,10 +5,15 @@ from decimal import Decimal
 import pytest
 
 from radar.analytics.indicators import calculate_indicator
-from radar.analytics.school_signals import SchoolSignalError, evaluate_indicator_school
+from radar.analytics.school_signals import SchoolSignalError, evaluate_indicator_school as _evaluate_indicator_school
 from radar.analytics.timeframes import Candle
 
 BASE = datetime(2026, 1, 1, tzinfo=timezone.utc)
+
+
+def evaluate_indicator_school(*args, **kwargs):
+    kwargs.setdefault("input_status", "READY")
+    return _evaluate_indicator_school(*args, **kwargs)
 
 
 def candle_series(count=80):
@@ -149,3 +154,11 @@ def test_dema_tema_schools_consume_real_unit10_fast_and_slow_outputs(school_id, 
     assert result.school_id == school_id
     assert result.observed_values
 
+
+
+def test_indicator_school_bridge_is_unverified_by_default():
+    candles = candle_series()
+    point = calculate_indicator("rsi", candles)[-1]
+    result = _evaluate_indicator_school("momentum.rsi_regime", [point], candles[-1])
+    assert result.status == "BLOCKED"
+    assert result.finding == "UNAVAILABLE"
