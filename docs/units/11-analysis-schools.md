@@ -162,3 +162,11 @@ Important capability boundary: the thirty-three additional rules currently evalu
 - Added direct read-only Unit 10 bridges for `trend.sma_alignment` using SMA(9)/SMA(21), `volatility.bollinger_width` using the registered Bollinger bands, and `volume.relative_volume` using the current canonical candle volume plus Unit 10 volume-SMA output.
 - Added tests that calculate those real Unit 10 outputs from CLOSED test-fixture candles and verify the school bridge's observed values.
 - Therefore, of the 33 added methods, three now have Unit 10 adapters and thirty remain explicitly adapter-required. The remaining methods continue to fail closed through the bridge.
+
+
+### Historical baseline wording retained verbatim
+
+The following original baseline lines are retained verbatim for additive-only audit traceability; the dated implementation notes above and below clarify their superseding status:
+
+**Specification status:** DRAFT — OWNER / TECHNICAL REVIEW REQUIRED  
+**Implementation status:** NOT STARTED — NO ACCEPTANCE
