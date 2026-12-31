@@ -129,3 +129,21 @@ def test_conflicting_upstream_findings_remain_separate():
     findings = {item[0]: item[2] for item in result.family_findings}
     assert findings["derivatives"] == "funding_extreme_positive"
     assert findings["sentiment_news"] == "sentiment_negative"
+
+
+def test_malformed_family_identity_and_lineage_fail_closed():
+    with pytest.raises(SchoolContractError, match="owner_school_evidence_identity_invalid"):
+        evaluate_owner_school(core()[:1] + [family("derivatives", market_id=None)],
+                              market_id="BTC-USDT", timeframe="5m", as_of=NOW)
+    with pytest.raises(SchoolContractError, match="owner_school_lineage_invalid"):
+        evaluate_owner_school(core()[:1] + [family("derivatives", evidence_ids=("ok", 7))],
+                              market_id="BTC-USDT", timeframe="5m", as_of=NOW)
+
+
+def test_malformed_status_and_challenge_types_fail_closed():
+    with pytest.raises(SchoolContractError, match="owner_school_family_status_unknown"):
+        evaluate_owner_school(core()[:1] + [family("derivatives", status=[])],
+                              market_id="BTC-USDT", timeframe="5m", as_of=NOW)
+    with pytest.raises(SchoolContractError, match="owner_school_challenge_unknown"):
+        evaluate_owner_school(core()[:1] + [family("derivatives", challenge_flags=([],))],
+                              market_id="BTC-USDT", timeframe="5m", as_of=NOW)
