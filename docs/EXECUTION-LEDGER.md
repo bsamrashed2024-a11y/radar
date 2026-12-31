@@ -1127,3 +1127,10 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - The production DEMA/TEMA formulas, warm-up boundaries, lineage and implementation are unchanged by this correction.
 - Correction source head: `22d724eb6e42cfcc5ce75cb381506cff20ce0d3c`.
 - The prior failure remains recorded above. Fresh A0a/A0b/A0c/Unit 04/B02 exact-head CI is required on the next ledger commit; no result is transferred.
+
+## 2026-12-31 — PR #118 additive-import audit correction
+
+- Preserved the pre-existing `from decimal import Decimal` import verbatim and added `ROUND_HALF_EVEN` / `localcontext` on a separate import line for the independent precision-controlled test oracle.
+- No production logic or test assertions changed in this audit correction.
+- Source head containing the additive-only import correction: `9ce9b2f092efa8adf9076d4d51db67787e58b5ed`.
+- The next ledger commit is the current CI candidate; compare-to-base must remain zero deletions and all five required workflows must be rerun on its exact head.
