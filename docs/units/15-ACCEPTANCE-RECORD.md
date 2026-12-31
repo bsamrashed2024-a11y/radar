@@ -85,3 +85,19 @@ Tested candidate SHA: `b1ee9088efcfe0415400803eb24a6e82d4c5d8bd`.
 | B01 Unit 07/08 evidence | 52897695960 | SUCCESS | Unit 07: 167 passed (artifact 18301658546); Unit 08: 157 passed (artifact 18302591017). |
 
 The 27 optional-live market checks remain SKIPPED / UNVERIFIED. These runs validate the current PR #112 candidate and its additive migration 011 integration; they do not establish continuous LIVE data, complete Unit 15 coverage, independent review, or full Unit 15 acceptance. Unit 15 remains partial.
+
+
+## 2026-12-31 — Final exact-head CI rerun after evidence-log synchronization
+
+Tested documentation/runtime candidate SHA: `7d07847437496bfaf7e1bfd6d4f82ad9ed4f9cf0`.
+
+| Gate | Run | Conclusion | Measured result / artifact |
+|---|---:|---|---|
+| A0a Governance | 52898191581 | SUCCESS | D6 PASS; baseline 897 passed / 27 skipped / 1 warning; candidate 901 passed / 27 skipped / 1 warning. Artifacts 18301869380 and 18302825545. |
+| A0b HTTP Status | 52898191571 | SUCCESS | 901 passed / 27 skipped / 1 warning; artifact 18302442425. |
+| A0c Source Provenance | 52898191591 | SUCCESS | 901 passed / 27 skipped / 1 warning; artifact 18301864065. |
+| Unit 04 | 52898191579 | SUCCESS | Full backend suite passed; point-in-time live connectivity probe passed (artifact 18302965431). No continuity claim. |
+| Unit 06 | 52898191583 | SUCCESS | Component 140 passed; integration 27 skipped; package 140 passed / 27 skipped / 1 warning; full regression 901 passed / 27 skipped / 1 warning (artifact 18302552452). Optional-live job SKIPPED. |
+| B01 | 52898191587 | SUCCESS | Unit 07 167 passed (artifact 18302244120); Unit 08 157 passed (artifact 18301329232). |
+
+The 27 optional-live market checks remain SKIPPED / UNVERIFIED. All listed required workflows completed SUCCESS on this exact SHA. This is evidence for PR #112's current incremental implementation and regression compatibility only; Unit 15 remains partial and not fully accepted/closed.
