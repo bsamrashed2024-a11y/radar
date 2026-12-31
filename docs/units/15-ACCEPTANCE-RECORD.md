@@ -56,3 +56,13 @@ This entry supersedes the earlier exact-head reference to `683e3be0639bd25db9f4b
 - Migration 010 adds B01 composite observation indexes and a liquidation-event provider identity index. It does not alter migration 009 or expand Unit 15 acceptance.
 - Exact-head required PR workflows succeeded; aggregate regression 895 passed / 27 skipped / 1 warning. Optional-live remains SKIPPED / UNVERIFIED.
 - Unit 15 remains ACCEPTED — LIMITED SCOPE for its previously documented deterministic domain/storage foundation only. Provider scheduling, full live ingestion, source terms, complete entity relevance, API/UI integration and continuity remain outside acceptance.
+
+
+## 2026-12-31 — Current status summary reconciliation
+
+The earlier introductory status line above is retained as historical context. The later owner-approved entry dated 2026-12-30 supersedes it for the accepted limited scope only: **ACCEPTED — LIMITED SCOPE**. This does not close provider scheduling/ingestion, complete publisher/source terms review, complete entity relevance, API/UI integration, continuity, or any LIVE/continuous claim. See also `docs/PROJECT-STATE-SYNC-2026-12-31.md` for the repository handoff checkpoint.
+
+
+## 2026-12-31 — Cross-reference to PR #112
+
+PR #112 contains the additive source access governance and bounded RSS/Atom ingestion increment. The limited-scope acceptance recorded above is not expanded by code presence. Review the exact-head CI and the PR's remaining limitations before considering any expanded Unit 15 acceptance.

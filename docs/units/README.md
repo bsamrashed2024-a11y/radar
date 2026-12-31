@@ -243,3 +243,16 @@ The implementation remains partial: provider adapters, ingestion scheduling, sou
 
 
 - Final B02 acceptance docket creation recorded on branch head `c444bf4ad99231ad7f887c543518a97b2d55a440`. Per-unit records explicitly remain NOT ACCEPTED pending independent review and a fresh CI run on the final head.
+
+
+## 2026-12-31 — Active Unit 15 implementation docket
+
+PR #112 is the active source-access governance and bounded RSS/Atom batch-ingestion increment. It is pending exact-head CI and does not close Unit 15. Continue from PR #112's exact head and its appended ledger entry; do not use an earlier B03 implementation branch.
+
+
+## 2026-12-31 — B03 active dependency chain
+
+- Unit 15: PR #112 — source access governance and bounded RSS/Atom batch ingestion.
+- Unit 16: PR #113 — immutable macro series registry and append-only access review.
+- Unit 17: PR #114 — versioned event/news evidence links and conservative public-context redaction.
+- Dependency order: #112 → #113 → #114. These are implementation increments, not full unit closure.

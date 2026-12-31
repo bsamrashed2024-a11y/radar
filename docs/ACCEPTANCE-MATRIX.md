@@ -20,9 +20,9 @@ This is a gate template, not a declaration that any unit is complete. Every row 
 | 12 Strategies | Explicit entry/exit/risk rules and versioning | Look-ahead bias, overfit, missing stop/fees | Pending |
 | 13 Timeframes | Provider-neutral canonical periods, strict CLOSED eligibility and derived 10m lineage | Missing history, incorrect 24h vs 1d, synthetic history | **ACCEPTED — LIMITED SCOPE (2026-12-30); 30 focused tests passed; 10m DERIVED ONLY** |
 | 14 Backtesting | Out-of-sample evaluation, fees/slippage, benchmark and sample-size report | Look-ahead, survivorship bias, leakage, insufficient sample | Pending |
-| 15 News | Source, publication/receipt time, deduplication and relevance | Old/repeated/unverified story, timestamp ambiguity | DOMAIN + SQLITE FOUNDATION IMPLEMENTED — PENDING ADAPTERS / ACCEPTANCE |
-| 16 Macro | Official source, release/vintage timestamps, units and revisions | Look-ahead, revised-vintage leakage, unit mismatch | AS-OF VINTAGE SELECTOR IMPLEMENTED — PENDING SOURCE/UNIT INTEGRATION / ACCEPTANCE |
-| 17 Events | Event source, evidence state, time window, impact rationale | Rumor presented as fact, unsupported causal claim | DOMAIN FOUNDATION IMPLEMENTED — PENDING PERSISTENCE / ACCEPTANCE |
+| 15 News | Source, publication/receipt time, deduplication and relevance | Old/repeated/unverified story, timestamp ambiguity | **ACCEPTED — LIMITED SCOPE (2026-12-30); deterministic domain/storage foundation + migration 009; provider ingestion, complete terms/entity coverage, API/UI and continuity excluded** |
+| 16 Macro | Official source, release/vintage timestamps, units and revisions | Look-ahead, revised-vintage leakage, unit mismatch | **ACCEPTED — LIMITED SCOPE (2026-12-30); as-of/vintage and release foundation; complete catalog, provider/calendar ingestion and continuity excluded** |
+| 17 Events | Event source, evidence state, time window, impact rationale | Rumor presented as fact, unsupported causal claim | **ACCEPTED — LIMITED SCOPE (2026-12-30); deterministic evidence/state/revision foundation; full ingestion, entity resolution, API/UI and continuity excluded** |
 | 18 Opportunity Scanner | Universe coverage, eligibility rules, evidence and risk output | Fixed top-N bias, missing-market data, duplicate evidence | Pending |
 | 19 Scoring | Evidence-family weighting, calibration and model-risk report | Correlated evidence double-counting, uncalibrated confidence | Pending |
 | 20 Memory / Meme | Explainable memory, token/contract risk, liquidity and holder concentration | Rug-risk blind spots, fabricated community metrics, unsafe contract assumptions | Pending |
@@ -275,3 +275,9 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 - Required exact-head PR workflow families A0a/A0b/A0c/Unit 04/Unit 06/B01 Acceptance Evidence succeeded; aggregate regression 895 passed / 27 skipped / 1 warning.
 - Optional-live remains SKIPPED / UNVERIFIED. This database migration does not establish live ingestion, continuity or provider coverage.
 - Units 15–17 remain ACCEPTED — LIMITED SCOPE only as recorded above; no scope expansion is implied by migration 010.
+
+
+> 2026-12-31 implementation note: Unit 15 has an additional source-access governance and bounded RSS batch-ingestion increment in PR #112. Its earlier limited-scope acceptance remains limited; this increment is pending exact-head CI and does not constitute full Unit 15 closure.
+
+
+> 2026-12-31 B03 implementation dockets: Unit 15 PR #112, Unit 16 PR #113, Unit 17 PR #114. All three remain partial/pending full integration and closure; see the append-only execution ledger for exact scopes and dependency order.

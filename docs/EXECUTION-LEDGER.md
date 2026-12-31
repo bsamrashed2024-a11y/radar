@@ -694,3 +694,63 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Units 15–17 retain their previously owner-approved ACCEPTED — LIMITED SCOPE boundary for deterministic domain/storage foundations and migration 009; PR #107 does not expand that acceptance to full provider ingestion, API/UI integration or continuity.
 - Main-branch governance workflows were not automatically dispatched by this squash merge in the observed push event; a Pages deployment run was waiting. Do not treat PR-head checks as a separately executed exact-main revalidation.
 - Main branch protection remains a manual owner action; do not claim it is enabled.
+
+
+## 2026-12-31 — Project state synchronization checkpoint
+
+- Verified baseline: `main @ b14783c855defdca7523abe235d64a1379529a8f` (post-PR #108).
+- Current merged increments reconciled: PRs #87 (Units 10/13), #97 (Units 15–17 limited foundations), #101 (PWA service-worker registration), #105 (B01 read API/readiness/legal disclosure), #107 (migration 010), and #108 (migration/governance record).
+- Units 15–17 matrix rows and acceptance-record status summaries were reconciled in PR #110. Historical entries remain intact; accepted scope is limited and does not include complete live ingestion, full entity relevance, API/UI integration or continuity.
+- PR #109 remains OPEN / DRAFT. A0a candidate run 52820424401 succeeded on candidate head 3306f3fe438ca966d08f976cf4eb9d527b736fef; dedicated Unit 04, Unit 06 and B01 current-main workflow_dispatch evidence remains outstanding. Optional-live skips remain UNVERIFIED. Units 01–06 are not newly owner-accepted.
+- Specification PRs #94 (B04), #98 (B06), #99 (B07), and #100 (B08) remain OPEN / DRAFT. PR #94 is based on the older feat/b02-timeframe-engine branch and requires synchronization before implementation.
+- Handoff checkpoint: `docs/PROJECT-STATE-SYNC-2026-12-31.md` (PR #110). This entry records position only; it does not declare new unit acceptance or merge any PR.
+
+
+## 2026-12-31 — B04 clean specification transplant
+
+- PR #94 was found diverged from current main (71 commits ahead / 6 behind from a common base) and its comparison included B02 runtime files already merged to main, alongside B04 documentation. It is not a safe implementation base.
+- A clean branch from main was created and PR #111 opened with only Unit 11/12 specification files and a dated unit-map synchronization note. No B02 runtime files or stale acceptance/ledger rewrites were carried forward.
+- Unit 10/13 limited-scope accepted contracts are reflected as dependencies; B04 remains DRAFT / NOT IMPLEMENTED / NOT ACCEPTED pending review and owner decision.
+
+
+## 2026-12-31 — Owner execution mandate: complete Units 01–17 with synchronized evidence
+
+The project owner explicitly directed that every subsequent change be recorded in the repository so an independent reviewer can reconstruct what changed, what was completed, what remains, and the exact restart point. The owner further authorized continued implementation, repair, synchronization and closure of Units 01–17 only after each unit's complete evidence and acceptance gates are satisfied.
+
+### Execution rules for this mandate
+- Every implementation or documentation increment must update the relevant unit record, acceptance matrix and this append-only ledger in the same delivery PR or a clearly cross-referenced follow-up.
+- Unit closure requires code/spec consistency, unit and negative tests, integration/persistence/API evidence where applicable, full regression on exact SHA, security/source-governance checks, artifact/report references, explicit limitations, and owner acceptance. A green aggregate CI job alone is insufficient.
+- Preserve FREE-FIRST and BASELINE-MASTER-LOCKED + ADDITIVE ONLY. No fabricated/live claims, no paid services, no silent schema rewrites, no historical ledger edits.
+- Unit 15–17 currently remain accepted only within their recorded limited scope. Their remaining source adapters, terms governance, entity resolution, ingestion orchestration and integration gates must be implemented and proven before requesting expanded/full closure.
+- Unit 11–12 are specification-only in PR #111; implementation must not be described as complete until the reviewed specification, runtime implementation and evidence gates are delivered.
+- Unit 09 is part of B05 and must not be pulled forward merely to claim Units 01–17 closure; any dependency needed by Unit 17 must be resolved additively and explicitly.
+
+### Current execution checkpoint
+- Baseline remains `main @ b14783c855defdca7523abe235d64a1379529a8f` until a later verified main update is recorded.
+- PR #110 is the state-synchronization and status-reconciliation docket.
+- PR #111 is the clean B04 specification-only branch based on that baseline.
+- PR #109 still lacks dedicated Unit 04, Unit 06 and B01 workflow_dispatch evidence; do not mark Units 01–06 revalidation complete.
+- At this checkpoint, no new runtime implementation or full-unit closure is claimed by this entry.
+
+
+## 2026-12-31 — Cross-reference PR #112 B03 source governance increment
+
+- PR #112 (`feat(B03): add source access governance and bounded RSS ingestion`) is the active Unit 15 implementation increment from the same verified main baseline.
+- It adds migration 011, explicit terms/access review, approval invalidation when endpoint/type/terms change, bounded RSS/Atom batch ingestion, idempotent persistence and source-isolated error reporting.
+- Unit 15 remains partial and not closed. Exact-head CI and remaining adapter/entity/scheduler/API evidence are pending.
+- PR #110 must remain a documentation checkpoint and must not overwrite or conflict with PR #112's Unit 15 records; this cross-reference is synchronized here.
+
+
+## 2026-12-31 — PR #94 closed as superseded
+
+- Closed PR #94 as SUPERSEDED / NOT MERGED because its branch was stale and included already-merged B02 runtime files.
+- PR #111 remains the clean B04 specification-only replacement from current main.
+- No runtime changes or unit acceptance were made by closing PR #94.
+
+
+## 2026-12-31 — B03 dependency-chain handoff update
+
+- PR #113 adds the Unit 16 immutable macro-series registry and append-only access review history, with migration 012 and schema inventory 76. It is stacked on PR #112.
+- PR #114 adds the Unit 17 versioned event/news evidence relation and conservative public-context redaction, with migration 013 and schema inventory 77. It is stacked on PR #113.
+- PR #112 → #113 → #114 is the active B03 dependency chain. PR #113/#114 exact-head CI remains pending because their bases are non-main stacked branches.
+- Do not close Units 15–17 based on these partial increments. Full source ingestion, macro provider/catalog coverage, automated entity resolution, complete event ingestion, safety integration, API/UI, and owner acceptance remain gates.
