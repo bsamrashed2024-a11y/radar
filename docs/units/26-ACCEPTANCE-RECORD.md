@@ -11,3 +11,8 @@ Packaging is blocked until Units 21–25 are accepted. PWA/APK builds must be re
 - A0a Governance Gate run 52786834515 completed SUCCESS on this exact head.
 - This is documentation governance evidence only. Units 24–26 remain PENDING / NOT ACCEPTED. Unit 26 packaging remains blocked on Units 21–25 acceptance.
 - No runtime packaging, SDK, signing key, paid build service, store publication or public release is implemented or approved.
+
+
+## 2026-12-31 — Current-main implementation inventory
+
+Baseline inspected: `main @ b4ead64ba4615a46846111388c09605f89a3c053`. Existing PWA manifest, service worker and static-shell workflow provide a web-installable foundation. They do not establish a reproducible Android APK, Capacitor/native wrapper, signing pipeline, installation/upgrade verification on supported devices, Play Store package or public release. Signing remains owner-controlled and no paid build service is approved. Unit 26 remains NOT STARTED / NOT ACCEPTED.
