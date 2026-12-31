@@ -3,8 +3,21 @@ from decimal import Decimal
 import pytest
 
 from radar.analytics.school_signals import (
-    SCHOOL_RULES, SchoolSignalError, evaluate_school_signal,
+    SCHOOL_RULES, SchoolSignalError, evaluate_school_signal as _evaluate_school_signal,
 )
+
+
+def evaluate_school_signal(*args, **kwargs):
+    kwargs.setdefault("input_status", "READY")
+    return _evaluate_school_signal(*args, **kwargs)
+
+
+def test_school_signal_defaults_to_unverified_without_gate_result():
+    result = _evaluate_school_signal("trend.ema_alignment", {
+        "ema_fast": "12", "ema_slow": "10", "close": "13",
+    })
+    assert result.status == "BLOCKED"
+    assert result.finding == "UNAVAILABLE"
 
 
 def test_catalog_contains_fifty_one_distinct_versioned_rules():
