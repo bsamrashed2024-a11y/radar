@@ -1036,3 +1036,10 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Added tests that calculate these real indicator outputs and exercise the adapter path with fixture candles.
 - Three of the 33 added rules now have Unit 10 adapters; thirty remain explicitly adapter-required and fail closed. No unsupported indicator formulas or provider inputs were fabricated.
 - The exact-head regression must be rerun after this source and ledger update.
+
+
+## 2026-12-31 — Additive-only documentation audit correction
+
+- The PR comparison had three documentation deletions caused by earlier status-line replacements (two in the Unit 11 specification header and one in the units README).
+- Restored all three original baseline lines verbatim in clearly labeled historical audit notes; no baseline wording is now omitted from the branch's file contents.
+- Recheck the final PR comparison for zero deletions before any acceptance or merge decision.
