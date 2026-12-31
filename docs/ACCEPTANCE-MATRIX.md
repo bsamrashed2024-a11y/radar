@@ -295,3 +295,11 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 - B01 Acceptance Evidence run `52902988255`: SUCCESS; Unit 07 167 passed; Unit 08 157 passed.
 - All six required workflow families completed SUCCESS for this exact PR head. The 27 optional-live checks remain SKIPPED / UNVERIFIED. No continuous LIVE status is established.
 - Unit 17 remains NOT ACCEPTED / partial. This CI confirms the implementation candidate only; it does not satisfy complete source ingestion, automated entity resolution, semantic safety classification, downstream API/AI/alert/export integration, independent review or owner acceptance.
+
+
+## 2026-12-31 — Unit 18 acceptance-matrix clarification
+
+- Unit 18 remains **PENDING / NOT STARTED**. Its scanner acceptance row is unchanged until runtime implementation and exact-head evidence exist.
+- Readiness requires full-universe pagination/reconciliation, versioned eligibility, deterministic candidate lifecycle, explicit partial/unknown coverage, evidence lineage, critical risk visibility, stale-candidate withdrawal, and score-disabled behavior before Unit 19 acceptance.
+- Implementation is blocked by the unaccepted Unit 19 scoring contract and other consumed upstream gaps. Limited-scope acceptance of individual inputs is not full capability acceptance.
+- No ranking, score, probability, forecast, trade instruction, alert, API/UI or live coverage is claimed.
