@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from dataclasses import replace
-from decimal import Decimal, ROUND_HALF_EVEN, localcontext
+from decimal import Decimal
+from decimal import ROUND_HALF_EVEN, localcontext
 
 import pytest
 
