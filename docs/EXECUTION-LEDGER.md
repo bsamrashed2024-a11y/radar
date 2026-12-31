@@ -744,3 +744,5 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Added deterministic tests for link persistence, idempotent duplicate, review gate, missing references and migration idempotence.
 - Updated Unit 02/B01/Unit 06 migration sequence and table-count expectations to include migration 013.
 - Exact-head CI, API/UI integration, automated entity resolution, complete event source ingestion and geopolitical safety redaction remain pending. Unit 17 is not closed.
+
+- Added a conservative deterministic public-event-context redaction layer: structured operational fields are removed, marked free-text is replaced, and casualty fields are suppressed for multi-event rollups. The function labels its filter version and redaction paths; it explicitly is not a semantic safety classifier and still requires downstream integration and review.
