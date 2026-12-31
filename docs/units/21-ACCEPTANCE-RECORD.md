@@ -13,3 +13,12 @@ Acceptance requires responsive/device, localization, accessibility, navigation, 
 - A0a Governance Gate run 52786439691 completed SUCCESS on this exact head.
 - This is documentation governance evidence only. Units 21–23 remain NOT STARTED / NOT ACCEPTED; module integration, Radar AI tools and alerts remain gated on accepted upstream read contracts.
 - No paid AI provider, push/background delivery, live module integration, secrets or notification provider is implemented or approved.
+
+
+## 2026-12-31 — Current-main implementation inventory (limited foundation)
+
+Baseline inspected: `main @ b4ead64ba4615a46846111388c09605f89a3c053`.
+
+Existing artifacts: `frontend/index.html`, `frontend/manifest.json`, `frontend/service-worker.js`, `frontend/js/router.js`, `frontend/js/views/home.js`, `frontend/js/views/coin.js`, and `backend/tests/test_unit_21_pwa_shell.py`. The test file contains seven shell/fallback checks covering service-worker scope, network-first navigation/dynamic data, cache build stamping, bounded metal API timeout/parallel snapshot start, legal route/cache and configurable API base.
+
+This is a limited Arabic-first PWA shell, not completed Unit 21. The router and view strings are Arabic-only; full English translation, immediate language switching, complete RTL/LTR coverage, comprehensive screen/navigation accessibility, supported-device/offline validation and full-universe crypto views remain unimplemented or unverified. Existing metal display is not evidence of crypto-market integration. Status is therefore FOUNDATION EXISTS — NOT ACCEPTED, not a completed localization/UI unit.
