@@ -58,3 +58,22 @@ No claim of 50+ fully implemented schools, full 51/51 bridge coverage, predictiv
   - B02 `52990752089` — Unit10 indicator and Unit13 timeframe deterministic tests.
 - All reported jobs and steps completed SUCCESS. This is exact-head CI evidence, not unit acceptance or continuous LIVE proof.
 - This acceptance-record append changes the candidate tree; rerun exact-head CI after all ledger/matrix synchronization. Unit11 remains IN PROGRESS / NOT ACCEPTED; Unit12 remains RESEARCH_ONLY / NOT ACCEPTED.
+
+
+## 2026-12-31 — Exact-head CI verification checkpoint
+
+**Tested candidate:** `8ebc9e15b63228991f21010e1d9233bd9c42a222`
+
+| Gate | Run ID | Result | Verified scope |
+|---|---:|---|---|
+| A0a Governance Gate | 52991780042 | SUCCESS | D6, isolated fixtures, governance validation, exact-main and candidate deterministic regressions, artifact uploads, final integrity |
+| A0b HTTP Status Policy | 52991780045 | SUCCESS | Focused HTTP policy tests and complete deterministic backend regression |
+| A0c Source Provenance Gate | 52991780163 | SUCCESS | Stream provenance tests and complete deterministic backend regression |
+| Unit 04 Connector Tests | 52991780058 | SUCCESS | Complete backend suite; point-in-time public REST/WebSocket and StreamEngine ticker adapter probes |
+| B02 Analytics Tests | 52991780127 | SUCCESS | Unit 10 and Unit 13 deterministic test jobs |
+
+All five workflow families and all reported jobs/steps completed SUCCESS on the exact tested SHA. Raw pytest totals are not asserted because they were not extracted from the available job-result evidence. Unit 04 probes are point-in-time only and do not prove continuous LIVE coverage.
+
+**Acceptance remains unchanged:** Unit 11 IN PROGRESS / NOT ACCEPTED; 28 rule adapters remain adapter-required. Unit 12 remains RESEARCH_ONLY / NOT ACCEPTED. Independent review and explicit owner acceptance remain outstanding. No strategy accuracy, superiority, probability, profitability, or trading-execution claim is established.
+
+This evidence applies only to the SHA above. Any later documentation commit changes the tree and requires fresh exact-head CI.
