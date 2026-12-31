@@ -734,3 +734,13 @@ This section is an additive reconciliation of the H-02, H-03, H-04 and M-01 pull
 - Additional verification coverage: schema version expectations now include migrations 011 and 012; Unit 02 and Unit 06 table-count assertions were updated from 74 to 76, and the B03 table inventory includes both macro registry tables. Added an explicit migration-012 idempotence test.
 
 - Fail-closed version selection refinement: the approved-series reader now returns only the latest registered definition version when that version's latest review is APPROVED; it never falls back to an older approved version if a newer version is unreviewed/rejected. Added regression coverage.
+
+
+## 2026-12-31 — PR #114: Unit 17 versioned event/news evidence links
+
+- PR #114 branch `feat/b03-event-news-evidence-links` is stacked on PR #113's Unit 16 branch.
+- Added migration 013 and `event_news_links` table; registered schema inventory increased from 76 to 77.
+- Added append-only link revisions, candidate/reviewed/rejected states, mandatory rationale, reviewer requirement for reviewed/rejected links, and source-family snapshot resolved from the source registry.
+- Added deterministic tests for link persistence, idempotent duplicate, review gate, missing references and migration idempotence.
+- Updated Unit 02/B01/Unit 06 migration sequence and table-count expectations to include migration 013.
+- Exact-head CI, API/UI integration, automated entity resolution, complete event source ingestion and geopolitical safety redaction remain pending. Unit 17 is not closed.
