@@ -1021,3 +1021,10 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Current branch head at this append: `3d90629155135d720c2adb28e1f15222ff189116`. This commit is a source/test expansion, not acceptance evidence. No CI runs were reported yet for the new head at ledger preparation time.
 - Capability boundary: 18 original rules retain their existing Unit 10 bridge behavior; the 33 new rules are direct-value evaluators only until their indicator adapters and evidence contracts are implemented and tested.
 - Unit 11 remains NOT ACCEPTED. No runtime capability beyond the explicitly tested pure evaluators is claimed.
+
+
+## 2026-12-31 — Unit 11 rule interpretation hardening
+
+- Follow-up review removed two avoidable assumptions in the 33-rule expansion: Fibonacci zone ordering no longer assumes a single trend orientation, and absence of higher-high/higher-low flags is no longer mislabeled as a confirmed lower-high/lower-low sequence.
+- Added regression coverage for both edge cases.
+- The new exact source head after this append-only record is subject to fresh CI; no test result from an earlier head is carried forward.
