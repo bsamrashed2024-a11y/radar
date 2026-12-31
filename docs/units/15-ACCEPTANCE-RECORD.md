@@ -65,3 +65,5 @@ This entry supersedes the earlier exact-head reference to `683e3be0639bd25db9f4b
 - Added a source-isolated, bounded RSS/Atom batch ingestion service that persists normalized items idempotently and reports per-source failures without stopping unrelated sources.
 - Added deterministic tests for review gating, missing terms/reviewer, point-in-time LIVE labelling, idempotent batch ingestion and explicit NOT_PROVEN continuity.
 - This is an implementation increment, not unit closure. Exact-head CI, API/scheduler integration, broader GDELT/official-source adapters, source-family/entity resolution, publisher-specific retention/attribution verification and independent review remain open. No source has been approved by this code change; approval requires an explicit recorded review per source.
+
+- Additional fail-closed refinement: changing a registered feed endpoint, terms URL or source type invalidates its prior access approval and clears reviewer metadata; a fresh review is required. A regression test covers terms-URL change.
