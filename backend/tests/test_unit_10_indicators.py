@@ -37,7 +37,7 @@ def candles(count=70):
 
 
 @pytest.mark.parametrize("indicator,first_ready", [
-    ("sma", 19), ("ema", 19), ("macd", 33), ("adx", 27),
+    ("sma", 19), ("ema", 19), ("dema", 38), ("tema", 57), ("macd", 33), ("adx", 27),
     ("ichimoku", 51), ("rsi", 14), ("stochastic", 17),
     ("stoch_rsi", 31), ("cci", 19), ("williams_r", 13),
     ("roc", 12), ("bollinger", 19), ("atr", 13),
@@ -563,3 +563,64 @@ def test_donchian_requires_full_prior_window_after_gap():
     ready = next(point for point in points if point.candle_id == "c10")
     assert ready.status == "READY"
     assert ready.input_candle_ids == ("c7", "c8", "c9", "c10")
+
+def _independent_ema(values, period):
+    output = [None] * len(values)
+    seed = []
+    previous = None
+    alpha = Decimal(2) / Decimal(period + 1)
+    for index, value in enumerate(values):
+        if value is None:
+            seed = []
+            previous = None
+            continue
+        if previous is None:
+            seed.append(value)
+            if len(seed) == period:
+                previous = sum(seed, Decimal(0)) / Decimal(period)
+                output[index] = previous
+                seed = []
+        else:
+            previous = alpha * value + (Decimal(1) - alpha) * previous
+            output[index] = previous
+    return output
+
+
+@pytest.mark.parametrize("indicator", ["dema", "tema"])
+def test_dema_tema_match_independent_nested_ema_goldens_and_full_lineage(indicator):
+    source = candles(30)
+    period = 5
+    closes = [item.close for item in source]
+    ema1 = _independent_ema(closes, period)
+    ema2 = _independent_ema(ema1, period)
+    ema3 = _independent_ema(ema2, period) if indicator == "tema" else None
+    expected = (
+        Decimal(2) * ema1[-1] - ema2[-1]
+        if indicator == "dema"
+        else Decimal(3) * ema1[-1] - Decimal(3) * ema2[-1] + ema3[-1]
+    )
+    points = calculate_indicator(indicator, source, {"period": period})
+    assert points[-1].status == "READY"
+    assert points[-1].values == {"value": expected}
+    assert points[-1].output_unit == "PRICE"
+    assert points[-1].input_candle_ids == tuple(item.candle_id for item in source)
+    first_ready = 2 * period - 2 if indicator == "dema" else 3 * period - 3
+    assert points[first_ready - 1].status == "INSUFFICIENT_HISTORY"
+    assert points[first_ready].status == "READY"
+
+
+@pytest.mark.parametrize(("indicator", "first_ready_after_gap"), [
+    ("dema", "c17"), ("tema", "c20"),
+])
+def test_dema_tema_reset_recursive_warmup_after_gap_and_open_candle(indicator, first_ready_after_gap):
+    source = candles(25)
+    source[12] = replace(source[12], state="OPEN")
+    points = calculate_indicator(indicator, source, {"period": 3})
+    by_id = {point.candle_id: point for point in points}
+    assert "c12" not in by_id
+    assert by_id["c13"].status == "INSUFFICIENT_HISTORY"
+    assert by_id[first_ready_after_gap].status == "READY"
+    assert by_id[first_ready_after_gap].input_candle_ids == tuple(
+        f"c{i}" for i in range(13, int(first_ready_after_gap[1:]) + 1)
+    )
+
