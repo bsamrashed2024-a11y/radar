@@ -307,7 +307,7 @@ The 27 optional-live market checks remain SKIPPED / UNVERIFIED. These runs valid
 
 - Unit 11 and Unit 12 specifications have been transplanted onto the post-PR-108 main baseline in PR #111, without carrying forward stale B02 runtime files, old acceptance-matrix edits, or historical ledger rewrites from PR #94.
 - Unit 10 and Unit 13 are ACCEPTED — LIMITED SCOPE. B04 may consume only their documented deterministic contracts; their excluded LIVE/API/UI capabilities remain excluded.
-- Unit 11 specification is owner-approved via merged PR #117. PR #118 provides an evidence-eligibility foundation under review; the 50+ genuinely distinct, versioned school catalogue and full Unit 11 acceptance remain outstanding.
+- Unit 11 remains specification-only: 50+ genuinely distinct, versioned schools are a target, not an implemented catalogue.
 - Unit 12 remains specification-only: 12+ genuinely distinct, versioned strategies are a target, not implemented strategies.
 - Implementation and acceptance remain blocked until the B04 specification is reviewed and owner-approved. No trade execution or probability claim is authorized.
 
@@ -332,3 +332,8 @@ The 27 optional-live market checks remain SKIPPED / UNVERIFIED. These runs valid
 The following original baseline line is retained verbatim for additive-only audit traceability; the dated catalogue expansion notes above clarify its superseding status:
 
 - Unit 11 remains specification-only: 50+ genuinely distinct, versioned schools are a target, not an implemented catalogue.
+
+
+### Current Unit 11 implementation clarification — 2026-12-31
+
+PR #118 has since added a 51-ID deterministic rule registry. Three of the 33 additional rules are now connected to existing Unit 10 outputs (SMA alignment, Bollinger bandwidth and relative volume); thirty remain adapter-required. The full unit remains NOT ACCEPTED, and the historical baseline wording above is preserved verbatim.
