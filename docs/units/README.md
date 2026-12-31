@@ -273,3 +273,5 @@ The implementation remains partial: provider adapters, ingestion scheduling, sou
 - PR #114 adds migration 013 and a versioned event-to-news evidence link contract with candidate/reviewed/rejected states, mandatory rationale, reviewer gate, registered-source provenance snapshot and append-only revisions.
 - The relation is auditable and does not auto-confirm a candidate or infer causality.
 - Automated entity resolution, full event source ingestion, safety classification/redaction, API/UI and alerts remain unimplemented; Unit 17 is not closed.
+
+- Added a conservative deterministic public-event-context redaction layer: structured operational fields are removed, marked free-text is replaced, and casualty fields are suppressed for multi-event rollups. The function labels its filter version and redaction paths; it explicitly is not a semantic safety classifier and still requires downstream integration and review.
