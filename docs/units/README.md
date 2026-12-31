@@ -302,3 +302,11 @@ The 27 optional-live market checks remain SKIPPED / UNVERIFIED. These runs valid
 - B01 Acceptance Evidence run `52902988255`: SUCCESS; Unit 07 167 passed; Unit 08 157 passed.
 - All six required workflow families completed SUCCESS for this exact PR head. The 27 optional-live checks remain SKIPPED / UNVERIFIED. No continuous LIVE status is established.
 - Unit 17 remains NOT ACCEPTED / partial. This CI confirms the implementation candidate only; it does not satisfy complete source ingestion, automated entity resolution, semantic safety classification, downstream API/AI/alert/export integration, independent review or owner acceptance.
+
+## 2026-12-31 — B04 synchronization onto current main
+
+- Unit 11 and Unit 12 specifications have been transplanted onto the post-PR-108 main baseline in PR #111, without carrying forward stale B02 runtime files, old acceptance-matrix edits, or historical ledger rewrites from PR #94.
+- Unit 10 and Unit 13 are ACCEPTED — LIMITED SCOPE. B04 may consume only their documented deterministic contracts; their excluded LIVE/API/UI capabilities remain excluded.
+- Unit 11 remains specification-only: 50+ genuinely distinct, versioned schools are a target, not an implemented catalogue.
+- Unit 12 remains specification-only: 12+ genuinely distinct, versioned strategies are a target, not implemented strategies.
+- Implementation and acceptance remain blocked until the B04 specification is reviewed and owner-approved. No trade execution or probability claim is authorized.
