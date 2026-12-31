@@ -124,3 +124,12 @@ def test_wma_school_consumes_real_unit10_wma9_and_wma21_points():
     assert result.status == "READY"
     assert result.school_id == "trend.wma_alignment"
     assert result.observed_values
+
+
+def test_donchian_school_uses_prior_channel_and_current_closed_candle():
+    candles = candle_series(90)
+    point = calculate_indicator("donchian", candles, {"period": 20})[-1]
+    result = evaluate_indicator_school("trend.donchian_position", [point], candles[-1])
+    assert result.status == "READY"
+    assert result.school_id == "trend.donchian_position"
+    assert result.observed_values
