@@ -1,0 +1,60 @@
+name: B04 Integrated Scanner Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/radar/scanner/**"
+      - "backend/radar/analytics/owner_school.py"
+      - "backend/radar/analytics/strategies.py"
+      - "backend/radar/ai/**"
+      - "backend/radar/alerts/**"
+      - "backend/radar/onchain/**"
+      - "backend/tests/test_unit_18_scanner.py"
+      - "backend/tests/test_unit_12_strategies.py"
+      - "backend/tests/test_integrated_09_11_22_23_pipeline.py"
+      - "backend/requirements.txt"
+      - ".github/workflows/b04-integrated-scanner.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: b04-integrated-scanner-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integrated-scanner:
+    name: Units 09/11/12/18/22/23 integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+      - name: Run cross-unit scanner and evidence tests
+        working-directory: backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
+          PYTEST_ASYNCIO_DEFAULT_FIXTURE_LOOP_SCOPE: function
+        run: >
+          pytest
+          -o asyncio_default_fixture_loop_scope=function
+          tests/test_unit_18_scanner.py
+          tests/test_unit_12_strategies.py
+          tests/test_integrated_09_11_22_23_pipeline.py
+          -ra --tb=short --html=b04-integration-report.html --self-contained-html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b04-integrated-scanner-report
+          path: backend/b04-integration-report.html
+          if-no-files-found: warn
+          retention-days: 14
