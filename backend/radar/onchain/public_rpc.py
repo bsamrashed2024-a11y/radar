@@ -46,8 +46,8 @@ class EvmRpcConfig:
             raise ValueError("confirmations_out_of_bounds")
         if not 1 <= self.timeout_seconds <= 30:
             raise ValueError("timeout_seconds_out_of_bounds")
-        if not self.endpoint.startswith("https://"):
-            raise ValueError("https_endpoint_required")
+        if self.endpoint.rstrip("/") != "https://ethereum-rpc.publicnode.com":
+            raise ValueError("only_reviewed_publicnode_ethereum_endpoint_supported")
 
 
 class EthereumErc20TransferAdapter:
@@ -150,6 +150,8 @@ class EthereumErc20TransferAdapter:
         }])
         if not isinstance(logs, list):
             raise EvmRpcError("eth_getLogs_result_not_list")
+        if len(logs) > 10000:
+            raise EvmRpcError("eth_getLogs_result_exceeds_safety_limit")
 
         parsed: list[dict[str, object]] = []
         block_numbers: set[int] = set()
