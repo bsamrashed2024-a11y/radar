@@ -144,3 +144,39 @@ def test_all_school_results_withhold_freshness_and_production_eligibility():
     assert result.freshness == "UNASSESSED"
     assert result.production_eligible is False
     assert "school_thresholds_are_research_defaults_owner_approval_required" in result.limitations
+
+
+def test_future_received_timestamp_is_rejected_even_if_evaluation_time_is_old():
+    item = point("rsi", {"value": Decimal("80")})
+    item.received_at = datetime(2027, 1, 1, 0, 1, tzinfo=UTC)
+    item.input_provenance = ({
+        "source_ts": AS_OF, "received_at": item.received_at,
+        "evaluated_at": AS_OF, "interval_end": AS_OF,
+    },)
+    result = evaluate_school("momentum.rsi_zone", [item], as_of=AS_OF, candle_id="c-1")
+    assert result.status == "INSUFFICIENT_HISTORY"
+
+
+def test_missing_input_provenance_fails_closed():
+    item = point("rsi", {"value": Decimal("80")})
+    item.input_provenance = ()
+    result = evaluate_school("momentum.rsi_zone", [item], as_of=AS_OF, candle_id="c-1")
+    assert result.status == "INSUFFICIENT_HISTORY"
+
+
+def test_adx_uses_unit10_adx_field_not_generic_value():
+    result = evaluate_school("trend.adx_strength", [
+        point("adx", {"adx": Decimal("20"), "plus_di": Decimal("40"),
+                      "minus_di": Decimal("10")})
+    ], as_of=AS_OF, candle_id="c-1")
+    assert result.interpretation == "TREND_STRENGTH_THRESHOLD_NOT_MET"
+
+
+def test_school_result_exports_auditable_source_and_formula_lineage():
+    result = evaluate_school("momentum.rsi_zone",
+        [point("rsi", {"value": Decimal("55")})], as_of=AS_OF, candle_id="c-1")
+    payload = result.as_dict()
+    assert payload["source_ids"] == ["fixture-source"]
+    assert payload["formula_ids"] == ["radar.indicator.rsi"]
+    assert payload["freshness"] == "UNASSESSED"
+    assert payload["production_eligible"] is False
