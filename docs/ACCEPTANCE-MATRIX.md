@@ -514,3 +514,16 @@ No blockchain adapter, exchange-wallet coverage, LIVE feed, accumulation/distrib
 | Production/live eligibility | freshness UNASSESSED; production_eligible=false | BLOCKED |
 
 Current branch head: 9a0ec6b535854600af61404df45ce71952afb0de. Unit 11 remains PARTIAL / NOT ACCEPTED. No merge or APK.
+
+
+## Unit 11 canonical registry reconciliation — 2027-01-01 (append-only)
+| Gate | Evidence | Status |
+|---|---|---|
+| Canonical distinct rule registry | SCHOOL_RULES in analytics/school_signals.py; test asserts at least 50 unique versioned IDs | PRESENT — test exact head pending |
+| Evidence eligibility | analytics/schools.py with READY/UNVERIFIED/STALE/CONFLICTED and closed-candle/as-of checks | IMPLEMENTED — regression required |
+| Unit 10 bridge | evaluate_indicator_school binds implemented rules to actual IndicatorPoint and Candle; unwired methods fail closed | PARTIAL |
+| BSAM ALARYQY integrated family framework | owner_school.py preserves 12 families and conflicts | IMPLEMENTED — research-only |
+| Supplementary prototype | radar/schools/engine.py, 16 prototype.* IDs; not counted as canonical schools | SUPPLEMENTARY |
+| Multi-timeframe confluence, full persistence/invalidation and all 50 adapters | Not yet accepted | NOT MET |
+
+This supersedes earlier entries that treated the 16-entry prototype as the only catalogue. Unit 11 remains PARTIAL / NOT ACCEPTED until all required adapters and exact-head regression pass.
