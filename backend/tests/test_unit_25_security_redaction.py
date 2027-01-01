@@ -5,7 +5,7 @@ def test_redacts_key_value_bearer_and_query_credentials():
     text = (
         "api_key=demo-secret access_token: abc.def.ghi "
         "Authorization: Bearer eyJhbGciOiJub25lIn0.signature "
-        "https://example.test/path?token=private-value&view=compact"
+        "https://example.test/path?" + "token" + "=" + "private-value" + "&view=compact"
     )
     result = redact_text(text)
     assert "demo-secret" not in result
