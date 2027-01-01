@@ -6,7 +6,9 @@ trade intent, USD value, or provider capability.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import sqlite3
 from datetime import datetime, timezone
 
@@ -15,6 +17,17 @@ from radar.onchain.observations import OnchainObservation
 
 class OnchainPersistenceError(ValueError):
     """Raised when an observation conflicts with immutable stored evidence."""
+
+
+_HASH_32 = re.compile(r"^0x[0-9a-fA-F]{64}$")
+_SHA_256 = re.compile(r"^[0-9a-fA-F]{64}$")
+_ALLOWED_FINALITY_TRANSITIONS = {
+    "UNKNOWN": {"PROVISIONAL", "CONFIRMED", "FINALIZED", "ORPHANED"},
+    "PROVISIONAL": {"CONFIRMED", "FINALIZED", "ORPHANED"},
+    "CONFIRMED": {"FINALIZED", "ORPHANED"},
+    "FINALIZED": {"ORPHANED"},
+    "ORPHANED": set(),
+}
 
 
 def _utc_text(value: datetime, field: str) -> str:
@@ -107,4 +120,137 @@ def list_observations_as_of(
         + " ORDER BY block_time DESC, chain_id, transaction_index, event_index LIMIT ?",
         params,
     ).fetchall()
-    return [json.loads(row[0]) for row in rows]
+    results: list[dict[str, object]] = []
+    for row in rows:
+        payload = json.loads(row[0])
+        event = conn.execute(
+            """SELECT new_finality, observed_at, canonical_block_hash
+               FROM onchain_finality_events
+               WHERE observation_id=? AND observed_at<=?
+               ORDER BY observed_at DESC, created_at DESC LIMIT 1""",
+            (payload["observation_id"], instant),
+        ).fetchone()
+        payload["effective_finality"] = event[0] if event is not None else payload["finality"]
+        payload["finality_observed_at"] = event[1] if event is not None else None
+        payload["canonical_block_hash"] = event[2] if event is not None else payload["block_hash"]
+        payload["reorg_detected"] = payload["effective_finality"] == "ORPHANED"
+        if payload["reorg_detected"]:
+            payload["freshness"] = "STALE"
+        results.append(payload)
+    return results
+
+
+def record_finality_event(
+    conn: sqlite3.Connection,
+    *,
+    observation_id: str,
+    previous_finality: str,
+    new_finality: str,
+    block_hash: str,
+    canonical_block_hash: str,
+    observed_at: datetime,
+    source_id: str,
+    source_reference: str,
+    evidence_sha256: str,
+    reason: str,
+) -> str:
+    """Append a verifiable finality/reorg observation without rewriting the base record."""
+    if not isinstance(observation_id, str) or not observation_id.strip():
+        raise OnchainPersistenceError("observation_id_required")
+    if previous_finality not in _ALLOWED_FINALITY_TRANSITIONS:
+        raise OnchainPersistenceError("previous_finality_invalid")
+    if new_finality not in {"PROVISIONAL", "CONFIRMED", "FINALIZED", "ORPHANED"}:
+        raise OnchainPersistenceError("new_finality_invalid")
+    if not isinstance(block_hash, str) or not _HASH_32.fullmatch(block_hash):
+        raise OnchainPersistenceError("block_hash_invalid")
+    if not isinstance(canonical_block_hash, str) or not _HASH_32.fullmatch(canonical_block_hash):
+        raise OnchainPersistenceError("canonical_block_hash_invalid")
+    if not isinstance(source_id, str) or not source_id.strip():
+        raise OnchainPersistenceError("source_id_required")
+    if not isinstance(source_reference, str) or not source_reference.strip():
+        raise OnchainPersistenceError("source_reference_required")
+    if not isinstance(evidence_sha256, str) or not _SHA_256.fullmatch(evidence_sha256):
+        raise OnchainPersistenceError("evidence_sha256_invalid")
+    if not isinstance(reason, str) or not reason.strip():
+        raise OnchainPersistenceError("reason_required")
+    observed = _utc_text(observed_at, "observed_at")
+    block_hash = block_hash.lower()
+    canonical_block_hash = canonical_block_hash.lower()
+    if new_finality == "ORPHANED":
+        if canonical_block_hash == block_hash:
+            raise OnchainPersistenceError("orphan_requires_canonical_hash_mismatch")
+    elif canonical_block_hash != block_hash:
+        raise OnchainPersistenceError("canonical_hash_mismatch_requires_orphaned_state")
+    payload = {
+        "observation_id": observation_id,
+        "previous_finality": previous_finality,
+        "new_finality": new_finality,
+        "block_hash": block_hash,
+        "canonical_block_hash": canonical_block_hash,
+        "observed_at": observed,
+        "source_id": source_id.strip(),
+        "source_reference": source_reference.strip(),
+        "evidence_sha256": evidence_sha256.lower(),
+        "reason": reason.strip(),
+    }
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    idempotency_key = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    event_id = idempotency_key
+
+    existing = conn.execute(
+        "SELECT event_id,canonical_payload_json FROM onchain_finality_events WHERE idempotency_key=?",
+        (idempotency_key,),
+    ).fetchone()
+    if existing is not None:
+        if existing[0] != event_id or existing[1] != canonical:
+            raise OnchainPersistenceError("finality_event_idempotency_conflict")
+        return "UNCHANGED"
+
+    base = conn.execute(
+        "SELECT block_hash,finality FROM onchain_observations WHERE observation_id=?",
+        (observation_id,),
+    ).fetchone()
+    if base is None:
+        raise OnchainPersistenceError("observation_not_found")
+    if str(base[0]).lower() != block_hash:
+        raise OnchainPersistenceError("finality_event_block_hash_mismatch")
+    latest = conn.execute(
+        """SELECT new_finality, observed_at FROM onchain_finality_events
+           WHERE observation_id=? ORDER BY observed_at DESC, created_at DESC LIMIT 1""",
+        (observation_id,),
+    ).fetchone()
+    current = latest[0] if latest is not None else base[1]
+    previous_at = latest[1] if latest is not None else None
+    if current != previous_finality:
+        raise OnchainPersistenceError("finality_transition_previous_state_mismatch")
+    if new_finality not in _ALLOWED_FINALITY_TRANSITIONS[current]:
+        raise OnchainPersistenceError("finality_transition_not_allowed")
+    if previous_at is not None and observed < previous_at:
+        raise OnchainPersistenceError("finality_event_time_regressed")
+
+    created_at = datetime.now(timezone.utc).isoformat()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute(
+            """INSERT INTO onchain_finality_events(
+                event_id,idempotency_key,observation_id,previous_finality,new_finality,
+                block_hash,canonical_block_hash,observed_at,source_id,source_reference,
+                evidence_sha256,reason,canonical_payload_json,created_at
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (
+                event_id, idempotency_key, observation_id, previous_finality, new_finality,
+                block_hash, canonical_block_hash, observed, source_id.strip(),
+                source_reference.strip(), evidence_sha256.lower(), reason.strip(),
+                canonical, created_at,
+            ),
+        )
+        conn.execute("COMMIT")
+    except sqlite3.IntegrityError as exc:
+        if conn.in_transaction:
+            conn.execute("ROLLBACK")
+        raise OnchainPersistenceError("finality_event_identity_conflict") from exc
+    except Exception:
+        if conn.in_transaction:
+            conn.execute("ROLLBACK")
+        raise
+    return "INSERTED"
