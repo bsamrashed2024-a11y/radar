@@ -48,6 +48,9 @@ class SchoolEvaluation:
     source_ids: tuple[str, ...] = ()
     formula_ids: tuple[str, ...] = ()
     input_count: int = 0
+    data_states: tuple[str, ...] = ()
+    capability_statuses: tuple[str, ...] = ()
+    origin_states: tuple[str, ...] = ()
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -70,6 +73,9 @@ class SchoolEvaluation:
             "source_ids": list(self.source_ids),
             "formula_ids": list(self.formula_ids),
             "input_count": self.input_count,
+            "data_states": list(self.data_states),
+            "capability_statuses": list(self.capability_statuses),
+            "origin_states": list(self.origin_states),
         }
 
 
@@ -217,8 +223,19 @@ def _select(
         temporal_ok = True
         for item in provenance:
             try:
-                if any(_utc(item.get(key)) > as_of for key in
-                       ("source_ts", "received_at", "evaluated_at", "interval_end")):
+                if (item.get("state") != "CLOSED"
+                        or item.get("market_id") != point.market_id
+                        or not item.get("source_id")
+                        or item.get("data_state") not in {
+                            "LIVE", "DELAYED", "PARTIAL", "MOCK",
+                            "TEST_FIXTURE", "ADAPTER_REQUIRED", "UNAVAILABLE"
+                        }
+                        or item.get("capability_status") not in {
+                            "SUPPORTED", "PARTIAL", "UNSUPPORTED", "UNTESTED",
+                            "GEO_BLOCKED", "ERROR"
+                        }
+                        or any(_utc(item.get(key)) > as_of for key in
+                               ("source_ts", "received_at", "evaluated_at", "interval_end"))):
                     temporal_ok = False
                     break
             except (AttributeError, SchoolInputError):
@@ -270,6 +287,18 @@ def _result(
         source_ids=tuple(dict.fromkeys(str(getattr(point, "source_id", "")) for point in points if getattr(point, "source_id", None))),
         formula_ids=tuple(dict.fromkeys(str(getattr(point, "formula_id", "")) for point in points if getattr(point, "formula_id", None))),
         input_count=sum(int(getattr(point, "input_count", 0)) for point in points),
+        data_states=tuple(dict.fromkeys(
+            str(item.get("data_state")) for point in points
+            for item in getattr(point, "input_provenance", ()) if item.get("data_state")
+        )),
+        capability_statuses=tuple(dict.fromkeys(
+            str(item.get("capability_status")) for point in points
+            for item in getattr(point, "input_provenance", ()) if item.get("capability_status")
+        )),
+        origin_states=tuple(dict.fromkeys(
+            str(item.get("origin")) for point in points
+            for item in getattr(point, "input_provenance", ()) if item.get("origin")
+        )),
     )
 
 
