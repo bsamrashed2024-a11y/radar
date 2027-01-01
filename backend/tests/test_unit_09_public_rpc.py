@@ -55,7 +55,7 @@ def test_fetches_allowlisted_transfer_and_preserves_exact_amount():
     assert row.origin == "LIVE"
     assert row.sender_address == SENDER
     assert row.recipient_address == RECIPIENT
-    assert row.usd_value if hasattr(row, "usd_value") else row.as_dict()["usd_value"] is None
+    assert row.as_dict()["usd_value"] is None
     assert [c[0] for c in fake.calls] == [
         "eth_chainId", "eth_blockNumber", "eth_getLogs", "eth_getBlockByNumber"
     ]
