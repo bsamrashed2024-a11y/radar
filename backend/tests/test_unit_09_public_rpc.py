@@ -117,3 +117,18 @@ def test_endpoint_and_token_allowlist_are_validated():
         EvmRpcConfig(endpoint="http://localhost")
     with pytest.raises(ValueError, match="explicit_token_allowlist_required"):
         EthereumErc20TransferAdapter(tokens={}, transport=FakeRpc())
+
+
+def test_provider_log_outside_requested_range_fails_closed():
+    fake = FakeRpc()
+    outside = dict(LOG, blockNumber=hex(101))
+    fake.logs = [outside]
+    with pytest.raises(EvmRpcError, match="provider_returned_log_outside_requested_range"):
+        adapter(fake).fetch_transfers(from_block=100, to_block=100)
+
+
+def test_malformed_transfer_topic_fails_closed():
+    fake = FakeRpc()
+    fake.logs = [dict(LOG, topics=[None, topic_address(SENDER), topic_address(RECIPIENT)])]
+    with pytest.raises(EvmRpcError, match="erc20_transfer_topics_invalid"):
+        adapter(fake).fetch_transfers(from_block=100, to_block=100)
