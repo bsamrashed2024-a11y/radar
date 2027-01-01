@@ -1,0 +1,32 @@
+# Unit 11 — Analysis Schools Acceptance Record
+
+## Current disposition
+**PARTIAL / NOT ACCEPTED** for the full canonical school system. The deterministic school contract and a growing subset of real Unit10 indicator adapters are implemented and regression-tested. The 50-rule registry is not equivalent to 50 fully connected live/production schools.
+
+## Implemented evidence
+- Canonical `SCHOOL_RULES` registry contains 50 distinct, versioned rule identifiers.
+- Deterministic categorical rule evaluation rejects missing, malformed and non-finite values.
+- School evidence eligibility checks enforce identity, freshness, timeframe and closed-candle constraints.
+- Unit10 indicator bridge binds actual calculated points to school findings, including EMA/SMA/WMA/DEMA/TEMA alignment, RSI/MACD, Bollinger/ATR, ADX, stochastic, CCI, ROC, Williams %R, Keltner, Ichimoku, Stoch RSI, MFI, CMF, VWAP, volume participation/relative volume, Donchian and now Aroon.
+- BSAM ALARYQY owner school preserves 12 evidence families, source lineage, independence groups and contradictory evidence; it does not invent missing evidence or calibrated probabilities.
+
+## Aroon extension — exact evidence
+Code head: `47281bb4a76f16a0b86452cc7b278742fac6f87d`.
+- Unit10 Aroon outputs `aroon_up` and `aroon_down`, configurable rolling period (default 25), values bounded to 0–100.
+- Most-recent equal extreme wins, documented in code and tested.
+- Rolling-window lineage is limited to the configured period; candle gaps reset the window; open candles are excluded by the common engine.
+- Unit11 `trend.aroon_state` adapter consumes the real Unit10 Aroon point and validates candle identity via the shared bridge.
+- B02 run `53195240532`: Unit10 **141 passed**; Unit11 canonical + integration suite **184 passed**.
+
+## Remaining acceptance requirements
+1. Implement real Unit10 calculations and bridge adapters for remaining canonical school rules; do not map rules to synthetic values or rename prototypes as canonical.
+2. Validate each adapter's formula, parameter semantics, warm-up, lineage, gap behavior, domain boundaries and deterministic output.
+3. Add multi-timeframe evaluation and persistence/invalidation/replay contracts.
+4. Connect all 12 BSAM ALARYQY evidence families to validated upstream services; missing families remain explicitly unavailable.
+5. Complete end-to-end UI/AI/strategy consumption, source status and owner review.
+
+## Scope boundaries
+- Rule findings are categorical technical evidence, not forecasts, probabilities or trading instructions.
+- A passing deterministic suite does not establish live data, production eligibility, predictive edge or continuous operation.
+- Strategy status remains RESEARCH_ONLY; no superiority claim is made.
+- This record does not claim full Unit11 acceptance. Explicit owner acceptance is still required for the complete scope.
