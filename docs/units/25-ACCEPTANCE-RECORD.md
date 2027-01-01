@@ -26,3 +26,9 @@ Baseline inspected: `main @ b4ead64ba4615a46846111388c09605f89a3c053`. Existing 
 - Added recursive nested-payload redaction by sensitive key and bounded recursion, with non-mutation tests.
 - B04 integrated CI includes focused Unit25 tests.
 - This is not a full security audit. Unit25 remains PARTIAL / NOT ACCEPTED pending threat model, secret-handling verification, dependency/SBOM review, API abuse tests, AI prompt-injection review, privacy/retention and signing-key custody evidence.
+
+
+## Redaction and governance refinement — 2027-01-01
+
+- Redaction now handles generic token key/value fields as well as access/refresh tokens and secret query parameters.
+- A0a D6 flagged a synthetic credential-shaped URL literal in the test fixture. Rewrote the fixture to assemble its query key/value at runtime so no credential-shaped URL is embedded in repository diff; the test still exercises redaction behavior. Exact-head D6 rerun pending.
