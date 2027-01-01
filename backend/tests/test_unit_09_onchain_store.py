@@ -200,3 +200,16 @@ def test_finality_event_cannot_predate_observation_ingestion():
             observation, observed_at=BASE + timedelta(seconds=2),
         ))
     conn.close()
+
+
+@pytest.mark.parametrize("field,value", [
+    ("previous_finality", []),
+    ("new_finality", []),
+])
+def test_finality_event_rejects_non_string_states(field, value):
+    conn = database()
+    observation = item()
+    persist_observation(conn, observation)
+    with pytest.raises(OnchainPersistenceError, match="finality_invalid"):
+        record_finality_event(conn, **finality_event(observation, **{field: value}))
+    conn.close()
