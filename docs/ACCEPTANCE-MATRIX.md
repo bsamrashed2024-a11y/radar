@@ -314,3 +314,16 @@ No blockchain adapter, exchange-wallet coverage, LIVE feed, accumulation/distrib
 - Unit 07: **167 passed**; Unit 08: **157 passed**. Unit 04 point-in-time REST/WebSocket connectivity succeeded. Unit 06 frontend/browser PWA, Gold API point-in-time proof, component/package/full regression succeeded.
 - Unit 06 optional-live job and 27 optional-live checks are **SKIPPED / UNVERIFIED**. Fixture-backed adapter tests are not a live Ethereum RPC probe.
 - Unit 09 status: **PARTIAL IMPLEMENTATION — NOT ACCEPTED**. Remaining: controlled public RPC probe, deeper reorg/finality persistence replay, independent review, explicit owner acceptance. No merge or continuous-live claim.
+
+
+## 2027-01-01 — Docs-synchronized head exact CI completed
+
+- Exact PR #126 head validated: `b86038d86edab4a0954633ebd390cff7c940b2d1`.
+- A0a Governance `53135528879`: SUCCESS; D6 PASS; candidate regression **950 passed / 27 skipped / 1 warning**.
+- A0b HTTP Status `53135528884`: SUCCESS; **950 passed / 27 skipped / 1 warning**.
+- A0c Source Provenance `53135528839`: SUCCESS; focused source/provenance suite **18 passed**; complete regression **950 passed / 27 skipped / 1 warning**.
+- Unit 04 `53135528887`: SUCCESS; full backend job and REST/WebSocket connectivity job succeeded.
+- Unit 06 `53135528901`: SUCCESS; component, frontend/browser PWA, Gold API point-in-time proof, integration job, package tests and full regression succeeded; full regression **950 passed / 27 skipped / 1 warning**. Optional-live job was **SKIPPED**.
+- B01 `53135528795`: SUCCESS; Unit 07 **167 passed**; Unit 08 **157 passed**.
+- The 27 optional-live market checks remain SKIPPED / UNVERIFIED. The Ethereum RPC adapter remains fixture-tested only; no external Ethereum RPC probe or continuous-feed claim.
+- This confirms the docs-synchronized PR head did not introduce regression. It does not change Unit 09 acceptance: **PARTIAL IMPLEMENTATION — NOT ACCEPTED** pending controlled RPC probe, reorg/finality persistence replay, independent review and owner acceptance.
