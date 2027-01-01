@@ -545,6 +545,8 @@ def evaluate_indicator_school(
         values = {**select("keltner").values, "close": candle.close}
     elif school_id == "trend.ichimoku_cloud_position":
         values = {**select("ichimoku").values, "close": candle.close}
+    elif school_id == "trend.aroon_state":
+        values = select("aroon").values
     elif school_id == "trend.ichimoku_conversion_base":
         values = select("ichimoku").values
     elif school_id == "momentum.stoch_rsi_regime":
