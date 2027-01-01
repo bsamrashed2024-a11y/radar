@@ -9,3 +9,6 @@
 | Governance and security | 24–25 | Secret/dependency scans, exception registry, D6 positive/negative fixtures, audit evidence |
 
 Acceptance is per unit and exact commit. Mock, deterministic Integration, and Live evidence are reported separately; skipped/unavailable tests are not PASS.
+
+
+| On-chain / whale evidence | 09 | Chain identity, integer precision, source provenance, wallet-label lineage, exchange-flow coverage, reorg/finality, historical as-of and no-lookahead tests |

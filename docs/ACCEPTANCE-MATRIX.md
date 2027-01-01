@@ -14,7 +14,7 @@ This is a gate template, not a declaration that any unit is complete. Every row 
 | 06 Market Vision | Instrument/unit contract, source tier, point-in-time data, external gate, macro vintage | Spot/futures confusion, naive timestamps, clock skew, stale source, provider 403/404 | PARTIAL REVALIDATION — EXACT MAIN REGRESSION 861 PASSED; PR CANDIDATE COMPONENT 140 PASSED / 27 INTEGRATION SKIPPED; NOT RE-ACCEPTED |
 | 07 Liquidity | Owner-approved limited scope: Binance/Bybit/OKX SPOT `FIXTURE_VERIFIED`; evidence job on exact head | Spoofed/crossed/locked, malformed levels, gap/reset, stale/unverified, unsupported venue fail-closed; heuristic/freshness/live/API/AI excluded or unproven | **ACCEPTED — LIMITED SCOPE (2026-12-30); 167 selected-suite passed; NO LIVE/SUPPORTED** |
 | 08 Derivatives | Owner-approved limited scope: Binance USD-M only; evidence job on exact head | Spot/futures mismatch, unknown units, stale inputs, duplicate replay, mixed populations/contracts; dated/inverse/leverage/API/AI/live excluded or unproven | **ACCEPTED — LIMITED SCOPE (2026-12-30); 157 selected-suite passed; NO LIVE/SUPPORTED** |
-| 09 Whales | Wallet/entity attribution confidence, flow provenance, chain coverage | False attribution, duplicate flows, incomplete chain data | Pending |
+| 09 Whales | Wallet/entity attribution confidence, flow provenance, chain coverage | False attribution, duplicate flows, incomplete chain data | DOMAIN FOUNDATION IMPLEMENTED — EXACT-HEAD CI PASS (930 PASSED / 27 SKIPPED / 1 WARNING); NOT ACCEPTED; NO ADAPTER/LIVE CLAIM |
 | 10 Indicators | Deterministic provider-neutral calculations over validated CLOSED candles | Insufficient history, NaN/zero division, timeframe leakage | **ACCEPTED — LIMITED SCOPE (2026-12-30); 127 focused tests passed; NO LIVE/API/UI** |
 | 11 Schools | Reproducible rule definitions and evidence links | Contradictory signals and missing inputs | Pending |
 | 12 Strategies | Explicit entry/exit/risk rules and versioning | Look-ahead bias, overfit, missing stop/fees | Pending |
@@ -295,3 +295,12 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 - B01 Acceptance Evidence run `52902988255`: SUCCESS; Unit 07 167 passed; Unit 08 157 passed.
 - All six required workflow families completed SUCCESS for this exact PR head. The 27 optional-live checks remain SKIPPED / UNVERIFIED. No continuous LIVE status is established.
 - Unit 17 remains NOT ACCEPTED / partial. This CI confirms the implementation candidate only; it does not satisfy complete source ingestion, automated entity resolution, semantic safety classification, downstream API/AI/alert/export integration, independent review or owner acceptance.
+
+
+## 2026-12-31 — Unit 09 specification baseline (not acceptance)
+
+| Unit | Candidate scope | Status | Missing acceptance evidence |
+|---|---|---|---|
+| 09 — Whale / On-Chain / Smart Money | Public-chain observation contracts, whale transfer classification, provenance-backed labels, exchange flows, holder/supply metrics, reorg/finality and point-in-time replay | SPECIFICATION BASELINE ONLY — NOT STARTED / NOT ACCEPTED | Owner-approved network/source scope, reviewed additive schema, adapter(s), deterministic fixtures, reorg/as-of tests, full regression, exact-head CI and owner acceptance |
+
+No blockchain adapter, exchange-wallet coverage, LIVE feed, accumulation/distribution claim or predictive result is implied by this specification.

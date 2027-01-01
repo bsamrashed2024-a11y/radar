@@ -1,0 +1,73 @@
+# Unit 09 — Acceptance Record
+
+**Status:** SPECIFICATION BASELINE ONLY — NOT STARTED / NOT ACCEPTED  
+**Branch:** `spec/unit09-whales-onchain-foundation`  
+**Base:** `b4ead64ba4615a46846111388c09605f89a3c053`  
+**Runtime implementation:** None claimed  
+**Migration:** None added  
+**Paid providers/dependencies:** None added
+
+## Existing repository evidence reviewed
+- Current main contains migration `009_b03_intelligence.sql` for Units 15–17 news, event and macro records. It is not a Unit 09 whale/on-chain schema and was not modified.
+- Existing `smart_connection.py` and `test_smart_connection.py` cover bounded retry/network diagnostics; they are not blockchain indexers or whale intelligence adapters.
+- Existing Units 15–17 specs establish useful shared principles: provenance, UTC timestamps, append-only revisions, no causal claims, public-source terms and negative tests.
+
+## Specification delivered
+- `09-whales-onchain.md`: source registry, canonical observation contract, whale-event detection, label provenance, exchange flows, concentration/supply, reorg/finality, downstream contracts and acceptance gates.
+- Unit 11 and Unit 12 specs receive additive references to Unit 09; Unit 18 is identified as a downstream consumer but its separate PR is not modified here.
+
+## Verification
+- Documentation-only change. No runtime tests are claimed as Unit 09 tests.
+- A0a/A0b/A0c/Unit04/B02 exact-head CI is pending for the final PR head.
+- No network is claimed supported and no LIVE feed is claimed.
+
+## Outstanding
+1. Owner review of public networks and source scope.
+2. Design and review an additive schema/migration only after the observation contract is approved.
+3. Implement one limited public-source adapter and deterministic fixtures.
+4. Add reorg/finality, label lineage, flow and threshold tests.
+5. Run exact-head governance and full deterministic regression.
+6. Obtain independent review and owner acceptance.
+
+## Non-claims
+No wallet owner identity inference, no complete exchange wallet coverage, no live whale feed, no accumulation/distribution certainty, no price prediction, no accuracy/profitability claim and no trade execution.
+
+
+## 2026-12-31 — PR #120 exact-head governance verification
+
+- Exact source head tested: `ca29d63a1d8ff418f56e2aaf7a7b003bf6117668`.
+- A0a Governance Gate run `52988085399`: workflow **SUCCESS**; job `governance-and-regression` **SUCCESS**. All 17 reported steps completed SUCCESS, including exact-base resolution, D6 change-control guard, isolated positive/negative fixtures, governance ledger/map validation, exact-main retrospective regression, full deterministic backend regression, report uploads and final repository-integrity evidence.
+- This is governance and deterministic-regression evidence for the documentation-only Unit 09 specification. It is not blockchain adapter/runtime evidence, network support, live whale coverage, dependency acceptance, or owner acceptance.
+- PR #120 remains draft/open/unmerged. Unit 09 remains SPECIFICATION BASELINE ONLY — NOT STARTED / NOT ACCEPTED.
+
+
+## 2026-12-31 — First additive runtime foundation (PR #123)
+
+- Branch: `feat/unit09-onchain-observation-contract`; implementation head before this record update: `7ea4d9aa72d56cb3a80a0beb47d071fe68597ae5`.
+- Added immutable on-chain observation dataclass and pure validation rules for chain/block/transaction/event identity, integer quantities, token decimals, hashes, UTC timestamps, provenance, finality, completeness and freshness.
+- Raw amount remains integer; normalized amount is exact Decimal. USD valuation remains unavailable.
+- Deterministic observation/idempotency keys preserve case-sensitive asset identifiers.
+- Point-in-time gate requires both first-seen and ingestion timestamps to be at or before the requested as-of time.
+- Fixture origin/state mismatch and ADAPTER_REQUIRED-as-LIVE are rejected. ORPHANED observations are marked stale.
+- Serialization explicitly reports no wallet identity or buy/sell intent inference.
+- Added deterministic/negative test file `backend/tests/test_unit_09_onchain_observations.py`.
+- CI for the pre-record head was in progress (A0a `52994741179`, A0b `52994741342`, A0c `52994741155`, Unit04 `52994741211`); these runs are not evidence for the updated final head.
+- This is a domain foundation only. No provider adapter, network coverage, persistence/migration, valuation, exchange labels/flows, whale detector or API/UI has been implemented.
+- **Status remains NOT ACCEPTED.** Required next gates: exact-head CI, reviewed network/source scope, one lawful free/public adapter, deterministic provider fixtures, reorg/finality and historical replay tests, label/flow/threshold tests, full regression, review and explicit owner acceptance.
+
+
+## 2026-12-31 — Unit 09 implementation-head CI results (PR #123)
+
+- Exact tested SHA: `0c56b6bf4f200220b648524b6fc27d9ef77a6bb2`.
+- A0a run `52994861041`: SUCCESS; D6 PASS; exact-main retrospective regression **911 passed / 27 skipped / 1 warning**; candidate deterministic regression **930 passed / 27 skipped / 1 warning**; final repository clean.
+- A0b run `52994861246`: SUCCESS; candidate deterministic regression **930 passed / 27 skipped / 1 warning**.
+- A0c run `52994861058`: SUCCESS; candidate deterministic regression **930 passed / 27 skipped / 1 warning**.
+- Unit04 run `52994861129`: both `unit04` full backend suite and `live-connectivity` point-in-time probe jobs SUCCESS. Connectivity is not continuous on-chain adapter proof.
+- All four required workflow families completed SUCCESS on the exact implementation SHA. The 27 optional live-market skips remain UNVERIFIED, not passes; the one Python warning remains recorded.
+- This verifies the domain contract/tests and regression only. Unit 09 remains NOT ACCEPTED; no blockchain adapter, network coverage, persistent storage, LIVE feed or wallet attribution is established.
+
+
+## Exact-head CI — 2027-01-01
+- Candidate SHA: `faa3f10e3e0b0311440ba3cbd3a160497c052265`.
+- A0a run 52995781327 SUCCESS; A0b 52995781362 SUCCESS; A0c 52995781427 SUCCESS; Unit04 52995781356 SUCCESS (full backend suite and point-in-time connectivity probes).
+- Evidence validates the observation contract only. No blockchain provider adapter, persistent observation store, chain coverage or whale detector is implemented; Unit09 remains NOT ACCEPTED.

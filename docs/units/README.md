@@ -310,3 +310,12 @@ The 27 optional-live market checks remain SKIPPED / UNVERIFIED. These runs valid
 - Unit 11 remains specification-only: 50+ genuinely distinct, versioned schools are a target, not an implemented catalogue.
 - Unit 12 remains specification-only: 12+ genuinely distinct, versioned strategies are a target, not implemented strategies.
 - Implementation and acceptance remain blocked until the B04 specification is reviewed and owner-approved. No trade execution or probability claim is authorized.
+
+
+## 2026-12-31 — Unit 09 specification foundation
+
+- Added `docs/units/09-whales-onchain.md` and `docs/units/09-ACCEPTANCE-RECORD.md` on a clean branch based on current main `b4ead64ba4615a46846111388c09605f89a3c053`.
+- Unit 09 scope covers public on-chain observations, large transfers, provenance-backed address labels, exchange-flow coverage, holder concentration, supply/tokenomics, reorg/finality and historical as-of integrity.
+- Added explicit downstream boundaries for Units 11/12/18/19/14. Unit 11/12 must treat Unit 09 as unavailable/adapter-required until accepted; no transfer is automatically a buy/sell signal.
+- Existing migration `009_b03_intelligence.sql` (Units 15–17) and SmartConnection connector were reviewed but not modified or misrepresented as Unit 09 implementation.
+- Unit 09 remains SPECIFICATION BASELINE ONLY — NOT STARTED / NOT ACCEPTED. No schema migration, runtime adapter, paid service, dependency or LIVE claim was added.
