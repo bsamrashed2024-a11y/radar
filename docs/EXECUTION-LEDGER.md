@@ -1077,3 +1077,13 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - **Test correction history:** an earlier candidate run exposed missing test imports (not a production failure); imports were corrected additively and the exact head above passed the complete B04 selected integration suite.
 - **Still not accepted:** Unit 22 remains partial; indicator/school context handlers, production composition, authentication/authorization, model/provider integration and UI remain outstanding. Unit 23 still lacks persistent user preference storage, consent UI and delivery/retry infrastructure.
 - **Other exact-head gates at ledger update:** A0a queued; A0b/A0c and Unit 04/06 still running. Do not infer their results from prior heads. No merge, no APK, no continuous-live claim.
+
+
+## 2027-01-01 — Unit 11 foundational school engine (append-only)
+- Branch: integration/units-09-26; PR #127 remains open/unmerged.
+- Added backend/radar/schools/engine.py, package exports, backend/tests/test_unit_11_school_engine.py and B02 job unit11-school-engine.
+- Five research-only evaluators: SMA20/50 alignment, RSI zones, ROC sign, MACD configuration and ADX strength. Inputs are restricted to Unit 10 READY/versioned points with timestamp/provenance cutoffs; source/formula lineage is emitted; freshness is UNASSESSED and production eligibility false.
+- ADX adapter corrected to consume Unit 10's values['adx'] field (not generic value).
+- B04 on prior exact head 2b17177d940e6a496ee79a6454218be534d65794: 135 passed in 1.10s; point-in-time RPC probe 625 observations; continuity NOT_PROVEN. This is not the current code head.
+- Current code head at this append: 9a0ec6b535854600af61404df45ce71952afb0de. B04 passed on this head. B02 Unit 11 job queued; no Unit11 pass claim yet. Other exact-head gates remain pending/in progress.
+- Scope remains PARTIAL / NOT ACCEPTED (5/50 schools). No merge, no APK.
