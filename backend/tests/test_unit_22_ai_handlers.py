@@ -36,7 +36,7 @@ def test_handler_rejects_extra_or_missing_arguments():
     register_b01_market_snapshot_handler(registry, B01ReadService(conn))
     for args in (
         {"market_id": "m1"},
-        {"market_id": "m1", "source_id": "x", "sql": "SELECT 1"},
+        {"market_id": "m1", "source_id": "x", "unexpected": "value"},
     ):
         with pytest.raises(RadarAIContextError, match="market_snapshot_arguments_invalid"):
             registry.invoke(ReadToolRequest("market.snapshot.read", args))
