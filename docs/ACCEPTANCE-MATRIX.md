@@ -569,3 +569,20 @@ Interpretation: these CI results prove deterministic test and bounded point-in-t
 ## 2027-01-01 — Exact-head evidence update (`b5a56359924430eaaa506686f1a3af9a522c63c2`)
 
 All eight required workflows completed successfully on this exact head. B04 cross-unit suite: 182 passed; B02 Unit11: 183 passed and Unit10/12/13/14/18/19/20 jobs SUCCESS; Unit06 full regression: 1309 passed / 27 skipped / 1 warning, with optional-live SKIPPED; A0a/A0b/A0c, Unit04 and B01 jobs SUCCESS. Ethereum RPC sampled one bounded range on chain 1 (26759719–26759723; 642 observations), continuity NOT_PROVEN. Unit07/08 remain limited-scope. Unit09 and Unit11 remain PARTIAL. Unit22 now has an explicit acceptance record and remains PARTIAL / NOT ACCEPTED. No APK build, merge, or owner acceptance is implied.
+
+
+## 2027-01-01 — Aroon cross-unit extension and exact-head CI (`47281bb4a76f16a0b86452cc7b278742fac6f87d`)
+
+Implemented Unit10 Aroon (period configurable; closed-candle only; bounded 0–100 output; latest-equal-extreme tie rule; rolling lineage; gap reset) and connected its values to Unit11 canonical school `trend.aroon_state`. Added dedicated Unit10 warm-up/tie/gap/parameter tests and a Unit11 real-engine bridge test.
+
+Exact-head workflows: A0a `53195240369`, A0b `53195240734`, A0c `53195240376`, Unit04 `53195240341`, Unit06 `53195240421`, B02 `53195240532`, B04 `53195240393`, B01 `53195240375` — all completed SUCCESS. Unit06 optional-live job was SKIPPED, not passed.
+- A0a: D6 PASS; exact main baseline 911 passed / 27 skipped / 1 warning; PR deterministic regression 1313 passed / 27 skipped / 1 warning.
+- A0b: focused HTTP policy 157 passed; deterministic regression 1313 passed / 27 skipped / 1 warning.
+- A0c: stream provenance regression 18 passed; deterministic regression 1313 passed / 27 skipped / 1 warning.
+- Unit06: component, frontend/browser, package, integration and full regression SUCCESS; full regression 1313 passed / 27 skipped / 1 warning. Gold API point-in-time proof SUCCESS; optional-live SKIPPED.
+- B02: Unit10 **141 passed**; Unit11 canonical + integration suite **184 passed**; Unit18 **6 passed**; Unit12/13/14/19/20 jobs SUCCESS.
+- B04: **182 passed**; Ethereum chain 1 bounded sample blocks 26759788–26759792, 720 observations; continuity remains `NOT_PROVEN`.
+- B01: Unit07 and Unit08 limited-scope evidence jobs SUCCESS.
+- Unit04: complete backend suite and live-connectivity probe jobs SUCCESS. Point-in-time exchange probe details: OKX, Coinbase, KuCoin, Gate.io, Bitget, MEXC and HTX REST+WS responded; Bybit REST 403 while WS responded; Kraken REST returned HTTP 200 with invalid payload while WS responded; Binance REST and WS were geo-blocked (HTTP 451). StreamEngine ticker probe received 9/10; Binance timed out, other nine received a ticker. These are one-time environment-specific probes, not continuous availability or full adapter acceptance.
+
+Unit11 remains PARTIAL / NOT ACCEPTED: Aroon now has a real Unit10 adapter, but other canonical rules still require valid Unit10 adapters and full multi-timeframe/persistence/invalidation acceptance. Unit09 remains PARTIAL / NOT ACCEPTED (bounded Ethereum point-in-time sample only). Unit22 remains PARTIAL / NOT ACCEPTED. No merge, APK, release or continuous-LIVE claim.
