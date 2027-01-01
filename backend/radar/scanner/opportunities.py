@@ -68,6 +68,8 @@ def scan_opportunities(
             raise ScannerContractError("scan_market_id_invalid")
         if not isinstance(target.strategy_id, str) or not target.strategy_id.strip():
             raise ScannerContractError("scan_strategy_id_invalid")
+        if not isinstance(target.school, OwnerSchoolResult):
+            raise ScannerContractError("scan_owner_school_result_required")
         if target.school.market_id != target.market_id:
             raise ScannerContractError("scan_school_market_mismatch")
         identity = (target.market_id, target.strategy_id)
@@ -96,8 +98,21 @@ def scan_opportunities(
                 "market_id": target.market_id,
                 "strategy_id": target.strategy_id,
                 "school_version": target.school.version,
+                "school_status": target.school.status,
+                "school_as_of": target.school.as_of.isoformat(),
                 "evidence_ids": list(target.school.evidence_ids),
-                "condition_ids": sorted(item.condition_id for item in target.conditions),
+                "source_ids": list(target.school.source_ids),
+                "conditions": [
+                    {
+                        "condition_id": item.condition_id,
+                        "state": item.state,
+                        "evidence_ids": list(item.evidence_ids),
+                        "source_ids": list(item.source_ids),
+                        "observed_at": item.observed_at.isoformat(),
+                        "max_age_seconds": item.max_age_seconds,
+                    }
+                    for item in sorted(target.conditions, key=lambda value: value.condition_id)
+                ],
             }
             for target in ordered
         ],
