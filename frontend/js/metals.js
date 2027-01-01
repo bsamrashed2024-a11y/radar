@@ -135,10 +135,10 @@ function renderCard(metal, quote, error) {
   const ageLabel = ageSeconds < 60 ? `${ageSeconds} ${t('seconds')}`
     : `${Math.floor(ageSeconds / 60)} ${t('minutes')}`;
   return `<article class="metal-tile ${quote.delivery === 'snapshot' ? 'snapshot-delivery' : 'api-delivery'}" data-expires-at="${quote.expiresAt}">
-    <div class="metal-name">${metal.name}</div>
+    <div class="metal-name">${t(metal.nameKey)}</div>
     <div class="metal-price" dir="ltr">${price} <small>USD</small></div>
     <div class="metal-unit">${t(metal.unitKey)} · ${delivery}</div>
-    <div class="metal-time"><strong class="metal-age-badge" title="${t("dataAge")}">${ageLabel} · عمر البيانات</strong><br>${t('sourceUpdated')}: ${formatTime(quote.updatedAt)}</div>
+    <div class="metal-time"><strong class="metal-age-badge" title="${t("dataAge")}">${ageLabel} · ${t("dataAge")}</strong><br>${t('sourceUpdated')}: ${formatTime(quote.updatedAt)}</div>
   </article>`;
 }
 
@@ -187,7 +187,7 @@ async function refresh(root) {
       const sourceTime = newest ? formatTime(newest) : t('noData');
       const snapshotTime = snapshotCount && snapshot?.generatedAt
         ? ` · ${t('snapshotCreated')}: ${formatTime(snapshot.generatedAt)}` : '';
-      updated.textContent = `آخر تحديث من المصدر: ${sourceTime}${snapshotTime}`;
+      updated.textContent = `${t("sourceUpdated")}: ${sourceTime}${snapshotTime}`;
     }
   } catch {
     if (root.isConnected) {
