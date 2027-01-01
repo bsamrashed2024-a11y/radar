@@ -90,82 +90,82 @@ _COMMON_LIMITATIONS = (
 
 SCHOOL_CATALOGUE: tuple[SchoolDefinition, ...] = (
     SchoolDefinition(
-        "trend.sma_alignment", "Simple moving-average alignment", "trend", "1.0.0",
+        "prototype.trend.sma_alignment", "Simple moving-average alignment", "trend", "1.0.0",
         ("sma",), "school.sma_alignment.v1",
         _COMMON_LIMITATIONS + ("requires_sma_period_20_and_50",),
     ),
     SchoolDefinition(
-        "momentum.rsi_zone", "Relative-strength index zone", "momentum", "1.0.0",
+        "prototype.momentum.rsi_zone", "Relative-strength index zone", "momentum", "1.0.0",
         ("rsi",), "school.rsi_zone.v1",
         _COMMON_LIMITATIONS + ("zone_labels_are_descriptive_not_entry_signals",),
     ),
     SchoolDefinition(
-        "momentum.roc_direction", "Rate-of-change direction", "momentum", "1.0.0",
+        "prototype.momentum.roc_direction", "Rate-of-change direction", "momentum", "1.0.0",
         ("roc",), "school.roc_direction.v1",
         _COMMON_LIMITATIONS + ("flat_tolerance_is_exact_zero",),
     ),
     SchoolDefinition(
-        "momentum.macd_state", "MACD line and signal state", "momentum", "1.0.0",
+        "prototype.momentum.macd_state", "MACD line and signal state", "momentum", "1.0.0",
         ("macd",), "school.macd_state.v1",
         _COMMON_LIMITATIONS + ("histogram_sign_is_not_a_calibrated_signal",),
     ),
     SchoolDefinition(
-        "trend.adx_strength", "Average directional index strength", "trend", "1.0.0",
+        "prototype.trend.adx_strength", "Average directional index strength", "trend", "1.0.0",
         ("adx",), "school.adx_strength.v1",
         _COMMON_LIMITATIONS + ("strength_is_not_direction",),
     ),
     SchoolDefinition(
-        "trend.ema_alignment", "Exponential moving-average alignment", "trend", "1.0.0",
+        "prototype.trend.ema_alignment", "Exponential moving-average alignment", "trend", "1.0.0",
         ("ema",), "school.ema_alignment.v1",
         _COMMON_LIMITATIONS + ("requires_ema_period_20_and_50",),
     ),
     SchoolDefinition(
-        "momentum.stochastic_zone", "Stochastic oscillator zone and line relation", "momentum", "1.0.0",
+        "prototype.momentum.stochastic_zone", "Stochastic oscillator zone and line relation", "momentum", "1.0.0",
         ("stochastic",), "school.stochastic_zone.v1",
         _COMMON_LIMITATIONS + ("80_20_zones_are_research_defaults",),
     ),
     SchoolDefinition(
-        "momentum.williams_r_zone", "Williams percent R zone", "momentum", "1.0.0",
+        "prototype.momentum.williams_r_zone", "Williams percent R zone", "momentum", "1.0.0",
         ("williams_r",), "school.williams_r_zone.v1",
         _COMMON_LIMITATIONS + ("minus_20_minus_80_zones_are_research_defaults",),
     ),
     SchoolDefinition(
-        "momentum.cci_zone", "Commodity channel index zone", "momentum", "1.0.0",
+        "prototype.momentum.cci_zone", "Commodity channel index zone", "momentum", "1.0.0",
         ("cci",), "school.cci_zone.v1",
         _COMMON_LIMITATIONS + ("plus_minus_100_zones_are_research_defaults",),
     ),
     SchoolDefinition(
-        "volume.mfi_zone", "Money flow index zone", "volume", "1.0.0",
+        "prototype.volume.mfi_zone", "Money flow index zone", "volume", "1.0.0",
         ("mfi",), "school.mfi_zone.v1",
         _COMMON_LIMITATIONS + ("80_20_zones_require_verified_volume_semantics",),
     ),
     SchoolDefinition(
-        "volume.cmf_flow", "Chaikin money-flow direction", "volume", "1.0.0",
+        "prototype.volume.cmf_flow", "Chaikin money-flow direction", "volume", "1.0.0",
         ("cmf",), "school.cmf_flow.v1",
         _COMMON_LIMITATIONS + ("volume_semantics_must_be_verified_upstream",),
     ),
     SchoolDefinition(
-        "trend.dema_alignment", "Double exponential moving-average alignment", "trend", "1.0.0",
+        "prototype.trend.dema_alignment", "Double exponential moving-average alignment", "trend", "1.0.0",
         ("dema",), "school.dema_alignment.v1",
         _COMMON_LIMITATIONS + ("requires_dema_period_20_and_50",),
     ),
     SchoolDefinition(
-        "trend.tema_alignment", "Triple exponential moving-average alignment", "trend", "1.0.0",
+        "prototype.trend.tema_alignment", "Triple exponential moving-average alignment", "trend", "1.0.0",
         ("tema",), "school.tema_alignment.v1",
         _COMMON_LIMITATIONS + ("requires_tema_period_20_and_50",),
     ),
     SchoolDefinition(
-        "trend.wma_alignment", "Weighted moving-average alignment", "trend", "1.0.0",
+        "prototype.trend.wma_alignment", "Weighted moving-average alignment", "trend", "1.0.0",
         ("wma",), "school.wma_alignment.v1",
         _COMMON_LIMITATIONS + ("requires_wma_period_20_and_50",),
     ),
     SchoolDefinition(
-        "momentum.stoch_rsi_state", "Stochastic RSI zone and line relation", "momentum", "1.0.0",
+        "prototype.momentum.stoch_rsi_state", "Stochastic RSI zone and line relation", "momentum", "1.0.0",
         ("stoch_rsi",), "school.stoch_rsi_state.v1",
         _COMMON_LIMITATIONS + ("80_20_zones_are_research_defaults",),
     ),
     SchoolDefinition(
-        "trend.ichimoku_structure", "Ichimoku conversion-base and cloud structure", "trend", "1.0.0",
+        "prototype.trend.ichimoku_structure", "Ichimoku conversion-base and cloud structure", "trend", "1.0.0",
         ("ichimoku",), "school.ichimoku_structure.v1",
         _COMMON_LIMITATIONS + ("cloud_is_forward_projected_not_current_price_position",),
     ),
@@ -316,9 +316,9 @@ def evaluate_school(
     points = list(indicator_points)
 
     alignment_indicators = {
-        "trend.sma_alignment": "sma", "trend.ema_alignment": "ema",
-        "trend.dema_alignment": "dema", "trend.tema_alignment": "tema",
-        "trend.wma_alignment": "wma",
+        "prototype.trend.sma_alignment": "sma", "prototype.trend.ema_alignment": "ema",
+        "prototype.trend.dema_alignment": "dema", "prototype.trend.tema_alignment": "tema",
+        "prototype.trend.wma_alignment": "wma",
     }
     if school_id in alignment_indicators:
         indicator_id = alignment_indicators[school_id]
@@ -343,17 +343,17 @@ def evaluate_school(
 
     indicator = definition.required_indicators[0]
     expected_params = {
-        "momentum.rsi_zone": {"period": 14},
-        "momentum.roc_direction": {"period": 12},
-        "momentum.macd_state": {"fast": 12, "slow": 26, "signal": 9},
-        "trend.adx_strength": {"period": 14},
-        "momentum.stochastic_zone": {"period": 14, "smooth_k": 3, "smooth_d": 3},
-        "momentum.williams_r_zone": {"period": 14},
-        "momentum.cci_zone": {"period": 20},
-        "volume.mfi_zone": {"period": 14},
-        "volume.cmf_flow": {"period": 20},
-        "momentum.stoch_rsi_state": {"rsi_period": 14, "period": 14, "smooth_k": 3, "smooth_d": 3},
-        "trend.ichimoku_structure": {"conversion": 9, "base": 26, "span_b": 52},
+        "prototype.momentum.rsi_zone": {"period": 14},
+        "prototype.momentum.roc_direction": {"period": 12},
+        "prototype.momentum.macd_state": {"fast": 12, "slow": 26, "signal": 9},
+        "prototype.trend.adx_strength": {"period": 14},
+        "prototype.momentum.stochastic_zone": {"period": 14, "smooth_k": 3, "smooth_d": 3},
+        "prototype.momentum.williams_r_zone": {"period": 14},
+        "prototype.momentum.cci_zone": {"period": 20},
+        "prototype.volume.mfi_zone": {"period": 14},
+        "prototype.volume.cmf_flow": {"period": 20},
+        "prototype.momentum.stoch_rsi_state": {"rsi_period": 14, "period": 14, "smooth_k": 3, "smooth_d": 3},
+        "prototype.trend.ichimoku_structure": {"conversion": 9, "base": 26, "span_b": 52},
     }
     point = _select(points, indicator, as_of=instant, market_id=market_id,
                     timeframe=timeframe, candle_id=candle_id,
@@ -362,19 +362,19 @@ def evaluate_school(
         return _result(definition, as_of=instant, points=[], interpretation=None,
                        findings=(), required=(indicator,), missing=(indicator,))
     values = point.values
-    if school_id == "momentum.rsi_zone":
+    if school_id == "prototype.momentum.rsi_zone":
         value = values.get("value")
         if not isinstance(value, Decimal) or not value.is_finite() or value < 0 or value > 100:
             raise SchoolInputError("rsi_value_invalid")
         interpretation = "OVERBOUGHT_ZONE" if value >= 70 else "OVERSOLD_ZONE" if value <= 30 else "MID_RANGE"
         findings = ({"rule":"rsi_0_100_zone","observed":str(value),"result":interpretation},)
-    elif school_id == "momentum.roc_direction":
+    elif school_id == "prototype.momentum.roc_direction":
         value = values.get("value")
         if not isinstance(value, Decimal) or not value.is_finite():
             raise SchoolInputError("roc_value_invalid")
         interpretation = "POSITIVE" if value > 0 else "NEGATIVE" if value < 0 else "FLAT"
         findings = ({"rule":"roc_sign","observed":str(value),"result":interpretation},)
-    elif school_id == "momentum.macd_state":
+    elif school_id == "prototype.momentum.macd_state":
         macd, signal, histogram = (values.get(key) for key in ("macd","signal","histogram"))
         if any(not isinstance(v, Decimal) or not v.is_finite() for v in (macd,signal,histogram)):
             raise SchoolInputError("macd_values_invalid")
@@ -384,14 +384,14 @@ def evaluate_school(
         findings = ({"rule":"macd_vs_signal","observed_macd":str(macd),
                      "observed_signal":str(signal),"observed_histogram":str(histogram),
                      "result":interpretation},)
-    elif school_id == "trend.adx_strength":
+    elif school_id == "prototype.trend.adx_strength":
         value = values.get("adx")
         if not isinstance(value, Decimal) or not value.is_finite() or value < 0 or value > 100:
             raise SchoolInputError("adx_value_invalid")
         interpretation = "TREND_STRENGTH_THRESHOLD_MET" if value >= 25 else "TREND_STRENGTH_THRESHOLD_NOT_MET"
         findings = ({"rule":"adx_25_strength_threshold","observed":str(value),"threshold":"25",
                      "result":interpretation},)
-    elif school_id == "momentum.stochastic_zone":
+    elif school_id == "prototype.momentum.stochastic_zone":
         k, d = values.get("percent_k"), values.get("percent_d")
         if any(not isinstance(v, Decimal) or not v.is_finite() or v < 0 or v > 100 for v in (k, d)):
             raise SchoolInputError("stochastic_values_invalid")
@@ -400,31 +400,31 @@ def evaluate_school(
         interpretation = f"{zone}:{relation}"
         findings = ({"rule":"stochastic_80_20_zone_and_k_d_relation","percent_k":str(k),
                      "percent_d":str(d),"result":interpretation},)
-    elif school_id == "momentum.williams_r_zone":
+    elif school_id == "prototype.momentum.williams_r_zone":
         value = values.get("value")
         if not isinstance(value, Decimal) or not value.is_finite() or value < -100 or value > 0:
             raise SchoolInputError("williams_r_value_invalid")
         interpretation = "OVERBOUGHT_ZONE" if value >= -20 else "OVERSOLD_ZONE" if value <= -80 else "MID_RANGE"
         findings = ({"rule":"williams_r_minus20_minus80_zone","observed":str(value),"result":interpretation},)
-    elif school_id == "momentum.cci_zone":
+    elif school_id == "prototype.momentum.cci_zone":
         value = values.get("value")
         if not isinstance(value, Decimal) or not value.is_finite():
             raise SchoolInputError("cci_value_invalid")
         interpretation = "POSITIVE_EXTREME" if value >= 100 else "NEGATIVE_EXTREME" if value <= -100 else "CENTRAL_RANGE"
         findings = ({"rule":"cci_plus_minus100_zone","observed":str(value),"result":interpretation},)
-    elif school_id == "volume.mfi_zone":
+    elif school_id == "prototype.volume.mfi_zone":
         value = values.get("value")
         if not isinstance(value, Decimal) or not value.is_finite() or value < 0 or value > 100:
             raise SchoolInputError("mfi_value_invalid")
         interpretation = "OVERBOUGHT_ZONE" if value >= 80 else "OVERSOLD_ZONE" if value <= 20 else "MID_RANGE"
         findings = ({"rule":"mfi_80_20_zone","observed":str(value),"result":interpretation},)
-    elif school_id == "volume.cmf_flow":
+    elif school_id == "prototype.volume.cmf_flow":
         value = values.get("value")
         if not isinstance(value, Decimal) or not value.is_finite() or value < -1 or value > 1:
             raise SchoolInputError("cmf_value_invalid")
         interpretation = "POSITIVE_FLOW" if value > 0 else "NEGATIVE_FLOW" if value < 0 else "NEUTRAL_FLOW"
         findings = ({"rule":"cmf_sign","observed":str(value),"result":interpretation},)
-    elif school_id == "momentum.stoch_rsi_state":
+    elif school_id == "prototype.momentum.stoch_rsi_state":
         k, d = values.get("percent_k"), values.get("percent_d")
         if any(not isinstance(v, Decimal) or not v.is_finite() or v < 0 or v > 100 for v in (k, d)):
             raise SchoolInputError("stoch_rsi_values_invalid")
@@ -433,7 +433,7 @@ def evaluate_school(
         interpretation = f"{zone}:{relation}"
         findings = ({"rule":"stoch_rsi_80_20_zone_and_k_d_relation","percent_k":str(k),
                      "percent_d":str(d),"result":interpretation},)
-    elif school_id == "trend.ichimoku_structure":
+    elif school_id == "prototype.trend.ichimoku_structure":
         tenkan, kijun, span_a, span_b = (values.get(key) for key in ("tenkan","kijun","span_a","span_b"))
         if any(not isinstance(v, Decimal) or not v.is_finite() for v in (tenkan,kijun,span_a,span_b)):
             raise SchoolInputError("ichimoku_values_invalid")
