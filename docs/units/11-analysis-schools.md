@@ -102,3 +102,14 @@ Added backend/radar/schools/engine.py and package exports, with five explicitly 
 Tests added in backend/tests/test_unit_11_school_engine.py cover core interpretations, missing inputs, duplicate evidence, future evidence, non-ready/unversioned inputs, invalid numbers, contradictory findings, ADX field semantics and audit lineage. B02 includes a dedicated Unit 11 job. The exact-head CI result is pending at the time of this entry.
 
 **Remaining acceptance gaps:** only 5 of at least 50 genuinely distinct schools exist; no approved catalogue breadth/owner thresholds, no stable persisted evaluation ID, no complete state taxonomy (STALE/CONFLICTED/NOT_APPLICABLE/ERROR), no direct Candle/Unit 13 multi-timeframe adapter, no gap-crossing integration acceptance, and no Unit 12 production composition. Do not mark accepted or production-ready.
+
+
+## Canonical registry reconciliation — 2027-01-01 (append-only correction)
+
+The authoritative Unit 11 catalogue is backend/radar/analytics/school_signals.py, not the supplementary prototype under backend/radar/schools/. SCHOOL_RULES contains at least 50 unique, versioned rule IDs (asserted by test_unit_11_school_expansion.py). Its pure evaluator is evaluate_school_signal; the evidence gate is backend/radar/analytics/schools.py; the Unit 10/Candle bridge is evaluate_indicator_school. The integrated owner framework BSAM ALARYQY remains separately implemented in owner_school.py and preserves the 12 evidence families without forcing consensus.
+
+The new backend/radar/schools/engine.py is explicitly isolated under prototype.* IDs and is supplementary research code only. Its 16 entries are NOT counted toward the canonical 50 and are not the authoritative Unit 11 catalogue.
+
+B02 has been expanded to run the canonical registry, school expansion, Unit 10 indicator integration, evidence gate, owner-school tests, and supplementary prototype tests together. Earlier notes in this document describing the five-entry prototype as the sole catalogue, or stating 5/50, are superseded by this correction.
+
+**Current Unit 11 status remains PARTIAL — NOT ACCEPTED.** The canonical 50-rule registry exists, but not all 50 rules have a validated Unit 10 adapter; unwired rules deliberately fail closed with adapter-required errors. Multi-timeframe confluence, full invalidation/persistence and exact-head integrated acceptance remain outstanding. A registry count alone is not acceptance.
