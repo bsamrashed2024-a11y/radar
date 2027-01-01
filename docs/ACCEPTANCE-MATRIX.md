@@ -538,3 +538,14 @@ This supersedes earlier entries that treated the 16-entry prototype as the only 
 | Unit09 product acceptance | same | Single-chain limited adapter; no continuity or broad coverage proof | NOT ACCEPTED |
 
 PR #127 remains open/unmerged. No APK.
+
+
+## 2027-01-01 — Exact-head integrated gate closure (ef470103aee747d0225172dd6e12bb65b02e8953)
+
+- A0a Governance Gate run `53191180153`: SUCCESS. Retrospective main baseline: **911 passed / 27 skipped**; full PR deterministic regression: **1309 passed / 27 skipped**. D6 governance, ledger/map validation and integrity checks completed successfully.
+- A0b HTTP Status Policy run `53191180182`: SUCCESS; deterministic PR regression **1309 passed / 27 skipped**.
+- A0c Source Provenance Gate run `53191180148`: SUCCESS; deterministic PR regression **1309 passed / 27 skipped**.
+- Unit 04 Connector Tests run `53191180147`: backend and point-in-time public connectivity jobs SUCCESS. REST+WS both responded for OKX, Coinbase, KuCoin, Gate.io, Bitget, MEXC and HTX; Bybit WebSocket responded while REST returned HTTP 403; Kraken WebSocket responded while REST payload validation failed; Binance was geo-blocked (HTTP 451) and its StreamEngine ticker probe timed out. These are single point-in-time probes, not continuity or full adapter acceptance.
+- Unit 06 Market Vision run `53191180179`: component, Gold API point-in-time proof, browser/PWA validation, integration, package and full-regression jobs SUCCESS. Full deterministic regression: **1309 passed / 27 skipped**. Browser freshness-boundary and fallback matrix checks passed. The 27 optional live market tests remain SKIPPED / UNVERIFIED; optional-live job was skipped.
+- Unit 11 canonical school suite: **183 passed** in B02 run `53191180177`. Unit 09/strategy/scanner cross-unit B04 run `53191180183`: **182 passed**; Ethereum RPC point-in-time sample returned 380 observations, with continuity **NOT_PROVEN**.
+- All results above belong only to the exact SHA stated in this entry. They do not grant owner acceptance or imply production readiness. Unit 09 remains PARTIAL; Unit 11 remains PARTIAL due missing adapters. Provider gaps and optional-live skips remain explicit.
