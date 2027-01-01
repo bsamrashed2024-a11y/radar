@@ -79,7 +79,7 @@ def test_macd_mixed_configuration_is_not_forced_into_direction():
 
 def test_adx_reports_strength_not_direction():
     result = evaluate_school("trend.adx_strength",
-        [point("adx", {"value": Decimal("30")})], as_of=AS_OF, candle_id="c-1")
+        [point("adx", {"adx": Decimal("30")})], as_of=AS_OF, candle_id="c-1")
     assert result.interpretation == "TREND_STRENGTH_THRESHOLD_MET"
     assert "strength_is_not_direction" in result.limitations
 
