@@ -1066,3 +1066,14 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - First exact-head B04 run `53186923980` exposed a test mismatch: the test supplied globally forbidden `sql`, which the shared policy correctly rejected before the handler. It reported 131 passed / 1 failed. Corrected the fixture to use a non-forbidden unexpected argument; production policy and handler were not weakened.
 - Corrected code head: `52806a7a798caaf0a50652c51e5ab65e5c509953`. B04 run `53187008257`, job `164703459762`: SUCCESS; **132 passed in 1.07s**. Controlled Ethereum RPC point-in-time probe: `ONCHAIN_RPC_POINT_IN_TIME=PASS chain=1 range=26759446-26759450 observations=607 continuity=NOT_PROVEN`.
 - This adds one more concrete Unit22 read handler only. Indicator, school, alert-history handlers, production composition, auth/authorization, AI model/provider and UI integration remain outstanding. Unit22 remains PARTIAL / NOT ACCEPTED. Other exact-head gates are still running; no merge and no APK.
+
+
+## Unit 22/23 alert-history read adapter — 2027-01-01
+
+- **Exact tested code head:** `0b07b644b1fc8bc9a3cb68f52bd56a14e113500d` (PR #127 candidate; not merged).
+- **Additive implementation:** `backend/radar/alerts/read_service.py` wraps the existing immutable Unit 23 alert-decision reader; `backend/radar/ai/handlers.py` registers the bounded `alert.history.read` tool. The handler accepts an explicit as-of timestamp, optional instrument filter and optional suppressed-record inclusion; it projects only a fixed set of persisted decision fields.
+- **Safety behavior:** rejects naive/invalid timestamps and extra/unsafe arguments; expired records are omitted by the store; suppressed records are excluded unless explicitly requested; response always states `delivery_status=NOT_ATTEMPTED`, `delivery_claim=NONE`, `production_eligible=false`. It does not send, queue, retry or mutate alerts.
+- **B04 exact-head result:** run `53187702380`, job `164705646433`: **135 passed in 0.87s**. Ethereum point-in-time RPC probe: `PASS`, 679 observations over the sampled range; continuity remains `NOT_PROVEN`.
+- **Test correction history:** an earlier candidate run exposed missing test imports (not a production failure); imports were corrected additively and the exact head above passed the complete B04 selected integration suite.
+- **Still not accepted:** Unit 22 remains partial; indicator/school context handlers, production composition, authentication/authorization, model/provider integration and UI remain outstanding. Unit 23 still lacks persistent user preference storage, consent UI and delivery/retry infrastructure.
+- **Other exact-head gates at ledger update:** A0a queued; A0b/A0c and Unit 04/06 still running. Do not infer their results from prior heads. No merge, no APK, no continuous-live claim.
