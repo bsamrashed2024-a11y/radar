@@ -45,7 +45,7 @@ class AlertPreferences:
         for field in ("quiet_start", "quiet_end"):
             value = getattr(self, field)
             if value is not None and (
-                not isinstance(value, str) or not re.fullmatch(r"(?:[01]\\d|2[0-3]):[0-5]\\d", value)
+                not isinstance(value, str) or not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", value)
             ):
                 raise AlertPreferenceError(f"{field}_invalid")
         if (self.quiet_start is None) != (self.quiet_end is None):
