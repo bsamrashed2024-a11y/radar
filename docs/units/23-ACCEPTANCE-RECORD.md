@@ -34,3 +34,9 @@
 - PostgreSQL schema/store parity and production database wiring remain open.
 - No independent third-party review or owner acceptance has occurred.
 - Unit 23 remains NOT ACCEPTED. This record describes a partial increment only.
+
+
+## CI incident and correction — 2027-01-01
+- Candidate `f0a96e05064e29a58ba8c058bf97d8a10bf5b764`: Unit 08 exposed one remaining migration expectation at line 465 in `test_b01_contracts.py`; expected 1–13 while migration 014 correctly applied. Result: **156 passed / 1 failed**.
+- Corrected in commit `1b6ae14a6b1d6c19b0bad3e5409d945efad43944` to expect 1–14.
+- Correction is not verified until fresh exact-head CI completes. The failed run is preserved and not reclassified as success.
