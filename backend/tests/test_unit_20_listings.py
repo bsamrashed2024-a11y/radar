@@ -43,7 +43,7 @@ def test_conflicting_lifecycle_states_are_reported_not_silently_collapsed():
     active = listing(observation_id="active", status="ACTIVE")
     suspended = listing(
         observation_id="suspended", status="SUSPENDED",
-        first_seen=AS_OF-timedelta(seconds=5), payload="b"*64,
+        first_seen=AS_OF-timedelta(seconds=10), payload="b"*64,
     )
     result = listings_as_of([active, suspended], as_of=AS_OF)
     assert len(result.observations) == 2
@@ -72,3 +72,14 @@ def test_invalid_symbol_or_non_monotonic_timestamps_are_rejected():
     bad_time = replace(bad_time, received_at=AS_OF-timedelta(seconds=5))
     with pytest.raises(ListingContractError, match="monotonic"):
         listings_as_of([bad_time], as_of=AS_OF)
+
+
+def test_distinct_source_times_are_lifecycle_transitions_not_conflicts():
+    active = listing(observation_id="active", status="ACTIVE")
+    later_suspended = listing(
+        observation_id="suspended", status="SUSPENDED",
+        first_seen=AS_OF-timedelta(seconds=5), payload="b"*64,
+    )
+    result = listings_as_of([active, later_suspended], as_of=AS_OF)
+    assert result.conflicted_listing_keys == ()
+    assert len(result.observations) == 2
