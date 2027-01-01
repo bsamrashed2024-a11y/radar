@@ -1,0 +1,131 @@
+from datetime import datetime, timezone
+from decimal import Decimal
+from types import SimpleNamespace
+
+import pytest
+
+from radar.schools.engine import (
+    SCHOOL_CATALOGUE, SchoolInputError, evaluate_school,
+    evaluate_school_catalogue,
+)
+
+UTC = timezone.utc
+AS_OF = datetime(2027, 1, 1, tzinfo=UTC)
+
+
+def point(indicator_id, values, *, candle_id="c-1", status="READY",
+          evaluated_at=AS_OF, parameters=None, market_id="BTC-USDT",
+          timeframe="5m", formula_version="1", evidence=("c-1",)):
+    return SimpleNamespace(
+        indicator_id=indicator_id, values=values, candle_id=candle_id,
+        market_id=market_id, timeframe=timeframe, status=status,
+        evaluated_at=evaluated_at, parameters=parameters or {},
+        formula_version=formula_version, input_candle_ids=evidence,
+    )
+
+
+def test_catalogue_has_five_explicit_versioned_foundation_schools():
+    assert len(SCHOOL_CATALOGUE) == 5
+    assert len({item.school_id for item in SCHOOL_CATALOGUE}) == 5
+    assert all(item.version == "1.0.0" and item.evaluator_id for item in SCHOOL_CATALOGUE)
+
+
+def test_sma_alignment_requires_both_periods_on_same_candle():
+    evidence = [
+        point("sma", {"value": Decimal("105")}, parameters={"period": 20}),
+        point("sma", {"value": Decimal("100")}, parameters={"period": 50}),
+    ]
+    result = evaluate_school("trend.sma_alignment", evidence, as_of=AS_OF,
+                             market_id="BTC-USDT", timeframe="5m", candle_id="c-1")
+    assert result.status == "READY"
+    assert result.interpretation == "FAST_ABOVE_SLOW"
+    assert result.confidence_state == "EVIDENCE_PRESENT_UNCALIBRATED"
+    assert result.evidence_ids == ("c-1",)
+
+
+def test_sma_alignment_fails_closed_when_required_period_missing():
+    evidence = [point("sma", {"value": Decimal("105")}, parameters={"period": 20})]
+    result = evaluate_school("trend.sma_alignment", evidence, as_of=AS_OF, candle_id="c-1")
+    assert result.status == "INSUFFICIENT_HISTORY"
+    assert result.interpretation is None
+    assert result.missing_inputs == ("sma:50",)
+
+
+@pytest.mark.parametrize("value,expected", [
+    ("75", "OVERBOUGHT_ZONE"), ("25", "OVERSOLD_ZONE"), ("50", "MID_RANGE"),
+])
+def test_rsi_zone_is_descriptive_not_trade_instruction(value, expected):
+    result = evaluate_school("momentum.rsi_zone",
+        [point("rsi", {"value": Decimal(value)})], as_of=AS_OF, candle_id="c-1")
+    assert result.interpretation == expected
+    assert "zone_labels_are_descriptive_not_entry_signals" in result.limitations
+
+
+@pytest.mark.parametrize("value,expected", [
+    ("1.2", "POSITIVE"), ("-0.5", "NEGATIVE"), ("0", "FLAT"),
+])
+def test_roc_direction_uses_decimal_sign(value, expected):
+    result = evaluate_school("momentum.roc_direction",
+        [point("roc", {"value": Decimal(value)})], as_of=AS_OF, candle_id="c-1")
+    assert result.interpretation == expected
+
+
+def test_macd_mixed_configuration_is_not_forced_into_direction():
+    result = evaluate_school("momentum.macd_state", [point("macd", {
+        "macd": Decimal("2"), "signal": Decimal("1"), "histogram": Decimal("-1")
+    })], as_of=AS_OF, candle_id="c-1")
+    assert result.interpretation == "MIXED_CONFIGURATION"
+
+
+def test_adx_reports_strength_not_direction():
+    result = evaluate_school("trend.adx_strength",
+        [point("adx", {"value": Decimal("30")})], as_of=AS_OF, candle_id="c-1")
+    assert result.interpretation == "TREND_STRENGTH_THRESHOLD_MET"
+    assert "strength_is_not_direction" in result.limitations
+
+
+def test_future_evidence_is_not_used():
+    future = datetime(2027, 1, 1, 0, 1, tzinfo=UTC)
+    result = evaluate_school("momentum.rsi_zone",
+        [point("rsi", {"value": Decimal("80")}, evaluated_at=future)],
+        as_of=AS_OF, candle_id="c-1")
+    assert result.status == "INSUFFICIENT_HISTORY"
+    assert result.interpretation is None
+
+
+def test_non_ready_or_unversioned_indicator_is_not_used():
+    result = evaluate_school("momentum.rsi_zone", [
+        point("rsi", {"value": Decimal("80")}, status="UNVERIFIED"),
+        point("rsi", {"value": Decimal("80")}, formula_version="2"),
+    ], as_of=AS_OF, candle_id="c-1")
+    assert result.status == "INSUFFICIENT_HISTORY"
+
+
+def test_duplicate_candidate_evidence_is_rejected():
+    evidence = [point("rsi", {"value": Decimal("50")}),
+                point("rsi", {"value": Decimal("55")})]
+    with pytest.raises(SchoolInputError, match="ambiguous_rsi"):
+        evaluate_school("momentum.rsi_zone", evidence, as_of=AS_OF, candle_id="c-1")
+
+
+def test_invalid_numeric_evidence_is_rejected():
+    with pytest.raises(SchoolInputError, match="rsi_value_invalid"):
+        evaluate_school("momentum.rsi_zone",
+            [point("rsi", {"value": Decimal("NaN")})], as_of=AS_OF, candle_id="c-1")
+
+
+def test_naive_as_of_and_unknown_school_are_rejected():
+    with pytest.raises(SchoolInputError, match="timezone_aware"):
+        evaluate_school("momentum.rsi_zone", [], as_of=datetime(2027, 1, 1))
+    with pytest.raises(SchoolInputError, match="not_registered"):
+        evaluate_school("unknown.school", [], as_of=AS_OF)
+
+
+def test_catalogue_keeps_contradictory_findings_separate():
+    evidence = [point("rsi", {"value": Decimal("75")}),
+                point("roc", {"value": Decimal("-1")})]
+    results = evaluate_school_catalogue(evidence, as_of=AS_OF, candle_id="c-1")
+    by_id = {item.school_id: item for item in results}
+    assert by_id["momentum.rsi_zone"].interpretation == "OVERBOUGHT_ZONE"
+    assert by_id["momentum.roc_direction"].interpretation == "NEGATIVE"
+    assert len(results) == len(SCHOOL_CATALOGUE)
