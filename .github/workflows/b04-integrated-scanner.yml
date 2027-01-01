@@ -13,6 +13,7 @@ on:
       - "backend/radar/alerts/**"
       - "backend/radar/onchain/**"
       - "backend/radar/db/schema/sqlite/015_unit09_onchain_observations.sql"
+      - "backend/radar/db/schema/sqlite/016_unit09_finality_events.sql"
       - "backend/tests/test_unit_09_onchain_observations.py"
       - "backend/tests/test_unit_09_onchain_store.py"
       - "backend/tests/test_unit_09_public_rpc.py"
