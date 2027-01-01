@@ -1056,3 +1056,13 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Reports uploaded: PR-head regression artifact `18420995663`; exact-main baseline artifacts `18420341415` and `18419953156`. The run also uploaded a PR-head report artifact `18419909539` in an earlier attempt before the rerun completed; the completed-run artifact is `18420995663`.
 - No raw pytest total is asserted here because the job summary available in this check did not expose the report's pass/skip counts. The artifact is retained for independent inspection.
 - This closes the previously pending A0a status for the tested code head only. It does not validate documentation commits made after that code head, does not prove live continuity, and does not accept Units 09–26 as complete. No merge or APK build.
+
+
+## 2027-01-01 — Unit22 source-status read adapter and B04 correction
+
+- Added `register_source_status_handler` in `backend/radar/ai/handlers.py`, registering the allowlisted `source.status.read` tool against the existing `SourceStatusRepo`.
+- The adapter accepts exactly `source_id`, projects only status/latency/timestamps, withholds raw `last_error`, and explicitly reports `capability_status=NOT_ASSESSED`, `freshness=UNASSESSED`, `production_eligible=false`. A legacy status value such as `ok` is not upgraded to LIVE or SUPPORTED.
+- Added three tests for safe projection, unknown source, and strict argument schema in `backend/tests/test_unit_22_ai_handlers.py`.
+- First exact-head B04 run `53186923980` exposed a test mismatch: the test supplied globally forbidden `sql`, which the shared policy correctly rejected before the handler. It reported 131 passed / 1 failed. Corrected the fixture to use a non-forbidden unexpected argument; production policy and handler were not weakened.
+- Corrected code head: `52806a7a798caaf0a50652c51e5ab65e5c509953`. B04 run `53187008257`, job `164703459762`: SUCCESS; **132 passed in 1.07s**. Controlled Ethereum RPC point-in-time probe: `ONCHAIN_RPC_POINT_IN_TIME=PASS chain=1 range=26759446-26759450 observations=607 continuity=NOT_PROVEN`.
+- This adds one more concrete Unit22 read handler only. Indicator, school, alert-history handlers, production composition, auth/authorization, AI model/provider and UI integration remain outstanding. Unit22 remains PARTIAL / NOT ACCEPTED. Other exact-head gates are still running; no merge and no APK.
