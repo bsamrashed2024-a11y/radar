@@ -1,8 +1,10 @@
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 
 import pytest
 
 from radar.analytics.owner_school import CORE_FAMILIES, SchoolFamilyEvidence, evaluate_owner_school
+from radar.analytics.scoring import FamilyScoreEvidence, ResearchScoringProfile
 from radar.analytics.strategies import StrategyConditionEvidence, get_strategy
 from radar.scanner.opportunities import ScanTarget, ScannerContractError, scan_opportunities
 
@@ -71,3 +73,26 @@ def test_scanner_empty_batch_is_explicit_and_deterministic():
     assert first.status == "EMPTY"
     assert first.target_count == 0
     assert first.scan_id == second.scan_id
+
+
+def test_scanner_integrates_research_score_without_promoting_strategy_state():
+    base = target("BTC-USDT")
+    profile = ResearchScoringProfile(
+        "research-v1", "1.0.0", "fixture-profile",
+        (("price_trend", Decimal("0.6")), ("momentum", Decimal("0.4"))),
+    )
+    scores = (
+        FamilyScoreEvidence("price_trend", Decimal("80"), "READY", AS_OF, 60,
+            ("score:trend",), ("source:trend",), (), "BTC-USDT", "5m"),
+        FamilyScoreEvidence("momentum", Decimal("60"), "READY", AS_OF, 60,
+            ("score:momentum",), ("source:momentum",), (), "BTC-USDT", "5m"),
+    )
+    integrated = ScanTarget(
+        base.market_id, base.strategy_id, base.school, base.conditions, profile, scores
+    )
+    result = scan_opportunities([integrated], as_of=AS_OF)
+    assert result.research_scores[0].score == Decimal("72.00")
+    assert result.research_scores[0].confidence_status == "UNCALIBRATED"
+    assert result.research_scores[0].probability is None
+    assert result.evaluations[0].state == "BLOCKED_POLICY_REQUIRED"
+    assert result.eligible_count == 0
