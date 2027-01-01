@@ -40,3 +40,11 @@
 - Candidate `f0a96e05064e29a58ba8c058bf97d8a10bf5b764`: Unit 08 exposed one remaining migration expectation at line 465 in `test_b01_contracts.py`; expected 1–13 while migration 014 correctly applied. Result: **156 passed / 1 failed**.
 - Corrected in commit `1b6ae14a6b1d6c19b0bad3e5409d945efad43944` to expect 1–14.
 - Correction is not verified until fresh exact-head CI completes. The failed run is preserved and not reclassified as success.
+
+
+## Second CI incident and correction — 2027-01-01
+- Candidate `695338df9d710cf1098b76ad84baed2f5fa0a697` failed broad exact-head regressions because three older Unit 02 assertions still expected only migration versions 1–13 (or 6–13) after additive migration 014.
+- Failures: `test_migrations_apply_in_order`, `test_migration_006_defaults_preexisting_external_quotes_to_adapter_required`, `test_migration_010_is_idempotent_and_forward_only`. Unit06 full regression: **929 passed / 3 failed / 27 skipped**. These are stale test expectations; no migration 001–013 or runtime behavior was changed.
+- Corrected expected sequences in `backend/tests/test_unit_02.py`, commit `cf04791b54fdd76cfb400d1056dee9fa5b35cc39`.
+- Unit07/08 B01 jobs passed; Unit06 component/integration/package/frontend/Gold API proof jobs passed; Unit04 live-connectivity passed. Broad regression workflows failed on the three stale assertions.
+- Fresh exact-head CI is required for the correction. Unit 23 remains NOT ACCEPTED.
