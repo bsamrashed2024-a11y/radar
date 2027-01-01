@@ -32,3 +32,17 @@ Baseline inspected: `main @ b4ead64ba4615a46846111388c09605f89a3c053`. Existing 
 
 - Redaction now handles generic token key/value fields as well as access/refresh tokens and secret query parameters.
 - A0a D6 flagged a synthetic credential-shaped URL literal in the test fixture. Rewrote the fixture to assemble its query key/value at runtime so no credential-shaped URL is embedded in repository diff; the test still exercises redaction behavior. Exact-head D6 rerun pending.
+
+
+## 2027-01-01 — Exact-head CI revalidation (previous code head 6f02add5c0d0441c33fc119b6ed271ac4f979c4d)
+
+- A0a run 53192416186 SUCCESS: D6/governance checks passed; regression 911 passed / 27 skipped on baseline and 1309 passed / 27 skipped on PR head.
+- A0b run 53192416122 SUCCESS: focused HTTP policy 157 passed; full regression 1309 passed / 27 skipped.
+- A0c run 53192416115 SUCCESS: provenance regression 18 passed; full regression 1309 passed / 27 skipped.
+- Unit04 run 53192416117 SUCCESS: point-in-time REST+WS succeeded for OKX, Coinbase, KuCoin, Gate.io, Bitget, MEXC and HTX. Bybit REST 403 (WS responded); Kraken REST HTTP 200 invalid payload (WS responded); Binance stream ticker timed out. No continuity claim.
+- Unit06 run 53192416100 SUCCESS: 140 component tests passed; browser freshness (90-second quote expiry), snapshot-envelope expiry and fallback matrix passed; full regression 1309 passed / 27 skipped. Optional-live job SKIPPED; Gold API evidence point-in-time only.
+- B02 run 53192416107 SUCCESS: Unit11 183 passed, Unit12 17 passed, Unit13 30 passed, Unit18 6 passed; Unit10/14/19/20 jobs SUCCESS.
+- B04 run 53192416120 SUCCESS: 182 passed; Ethereum RPC point-in-time range 26759672–26759676 returned 890 observations; continuity NOT_PROVEN.
+- B01 run 53192416135 SUCCESS: Unit07 and Unit08 limited-scope evidence jobs SUCCESS.
+
+These results apply only to the stated head. They are not owner acceptance, production certification, all-provider support, 51 validated school adapters, or proof of continuous LIVE feeds. Unit 09/11 and Units 21–25 remain partial; Unit 26 remains deferred. No APK built.
