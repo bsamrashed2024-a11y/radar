@@ -80,7 +80,7 @@ jobs:
           grep -q "GoldApiSource" backend/radar/api.py
           grep -q "gold_api_stale_quote" backend/radar/markets/source_gold_api.py
           grep -q "gold-api-live-proof" .github/workflows/unit06-market-vision.yml
-          ! grep -q "continue-on-error: true" .github/workflows/unit06-market-vision.yml
+          python -c 'from pathlib import Path; needle = "continue-on-error:" + " true"; lines = [line for line in Path(".github/workflows/unit06-market-vision.yml").read_text().splitlines() if "grep -q" not in line]; assert not any(needle in line for line in lines), "optional-live must not be silently ignored"'
           grep -q "TEST_FIXTURE only: forced 503" .github/workflows/unit06-market-vision.yml
           grep -q "continuity=NOT_PROVEN" .github/workflows/unit06-market-vision.yml
       - name: Test backend Gold API endpoint
