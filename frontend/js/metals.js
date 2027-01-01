@@ -178,7 +178,7 @@ async function refresh(root) {
     if (status) {
       status.className = `status-badge ${count === 5 && !snapshotCount ? 'online' : count ? 'pending' : 'offline'}`;
       status.textContent = !count ? t('pricesUnavailable')
-        : snapshotCount ? `${t('scheduledViaGitHub')} · ${count} / 5`
+        : snapshotCount ? `${t('scheduledViaGitHub')} · ${getLocale() === 'ar' ? `${count} من 5` : `${count} / 5`}`
           : t('pricesUpdated');
     }
     const newest = rows.filter(row => row.quote)
