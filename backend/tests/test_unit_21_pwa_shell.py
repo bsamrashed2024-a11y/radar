@@ -48,7 +48,8 @@ def test_legal_route_is_registered_and_service_worker_caches_legal_view():
     assert "'./js/views/legal.js'" in service_worker
     assert "disclaimer1" in legal
     assert "ليست نصيحة مالية أو استثمارية" in i18n
-    assert "الخصوصية" in legal
+    assert "privacyTitle" in legal
+    assert "الخصوصية" in i18n
 
 
 def test_api_base_is_configurable_without_changing_default_route():
