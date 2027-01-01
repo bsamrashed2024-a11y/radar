@@ -858,3 +858,17 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Corrected only the stale expected migration lists to 1–14 / 6–14 in commit `cf04791b54fdd76cfb400d1056dee9fa5b35cc39`. No migration or production behavior changed.
 - On the same candidate, Unit07 and Unit08 B01 evidence jobs succeeded (run 53130256613); Unit06 component, integration, package, frontend validation and Gold API live-proof jobs succeeded, while full regression failed only on the three stale assertions. Unit04 live-connectivity job succeeded but its full backend suite failed on the same stale assertions.
 - New commit requires fresh exact-head CI; this correction is NOT VERIFIED yet. Unit23 remains NOT ACCEPTED.
+
+
+## 2027-01-01 — exact-head CI recovery confirmed (PR #124)
+
+- Corrected candidate SHA: `664f11f4cba36c77fd71c4c259e3f8b632459506`.
+- A0a run 53131231276: SUCCESS (governance + deterministic regression).
+- A0b run 53131231250: SUCCESS.
+- A0c run 53131231243: SUCCESS.
+- Unit04 run 53131231221: SUCCESS (full backend suite and point-in-time public REST/WebSocket probes).
+- Unit06 run 53131231278: SUCCESS (component, integration, frontend/browser smoke, freshness/fallback matrix, package and full regression jobs). Optional-live job was SKIPPED, not passed.
+- B01 run 53131231211: SUCCESS (Unit07 and Unit08 limited-scope evidence jobs).
+- This confirms the stale migration expectation correction on this exact head. It does not by itself accept Unit23; Unit23-specific acceptance and remaining delivery/preferences/security scope remain open.
+- Unit09 PR #123 exact head `faa3f10e3e0b0311440ba3cbd3a160497c052265`: A0a 52995781327, A0b 52995781362, A0c 52995781427, Unit04 52995781356 all SUCCESS.
+- Unit22 PR #125 exact head `03485245451ea9ebd3e5b34c78d0c1b9d5d5bc86`: A0a 53129910099, A0b 53129910080, A0c 53129910088, Unit04 53129910123 all SUCCESS. These runs validate the registry increment, but no production handlers are registered and Unit22 remains NOT ACCEPTED.
