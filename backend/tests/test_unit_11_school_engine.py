@@ -129,3 +129,11 @@ def test_catalogue_keeps_contradictory_findings_separate():
     assert by_id["momentum.rsi_zone"].interpretation == "OVERBOUGHT_ZONE"
     assert by_id["momentum.roc_direction"].interpretation == "NEGATIVE"
     assert len(results) == len(SCHOOL_CATALOGUE)
+
+
+def test_all_school_results_withhold_freshness_and_production_eligibility():
+    result = evaluate_school("momentum.rsi_zone",
+        [point("rsi", {"value": Decimal("55")})], as_of=AS_OF, candle_id="c-1")
+    assert result.freshness == "UNASSESSED"
+    assert result.production_eligible is False
+    assert "school_thresholds_are_research_defaults_owner_approval_required" in result.limitations
