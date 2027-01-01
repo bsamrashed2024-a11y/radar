@@ -34,7 +34,12 @@ Unit 26 remains PENDING until Units 21–25 are accepted, PWA/APK builds are rep
 PR #127 adds a minimal Java Android WebView wrapper that packages the existing frontend assets without Flutter plugins, Capacitor or Android Studio:
 - Android Gradle project pinned to AGP 8.7.3 / Gradle 8.9 / JDK 17 / compile SDK 35.
 - Native WebView wrapper with JavaScript/DOM storage enabled, file-to-file and universal file access disabled, cleartext traffic disabled and mixed content blocked.
-- Build script copies the PWA frontend into Android assets and produces an unsigned debug APK.
+- Build script copies the PWA frontend into Android assets and produces an debug-signed APK (not release-signed).
 - GitHub Actions workflow installs the Android SDK platform/build tools and uploads the debug APK artifact. No signing key or paid build service is used.
 
 This is a build scaffold, not a verified installable release. It still requires exact-head workflow success, APK inspection, emulator/device installation and navigation checks, PWA/locale/offline behavior validation inside WebView, upgrade/reinstall tests, release signing owned outside the repository and acceptance of Units 21–25. No store publication or public release is authorized.
+
+
+## Signing terminology correction — 2027-01-01
+
+Gradle assembleDebug uses the generated Android debug signing identity. The APK is therefore debug-signed, not unsigned and not release-signed. The artifact must not be represented or distributed as a production release; owner-controlled release signing remains outside the repository and CI.
