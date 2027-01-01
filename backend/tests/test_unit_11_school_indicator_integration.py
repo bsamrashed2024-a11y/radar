@@ -172,3 +172,13 @@ def test_aroon_school_consumes_real_unit10_aroon_output():
     assert result.school_id == "trend.aroon_state"
     assert result.finding in {"POSITIVE_RELATION", "NEGATIVE_RELATION", "BALANCED_RELATION"}
     assert dict(result.observed_values).keys() == {"aroon_up", "aroon_down"}
+
+
+def test_vortex_school_consumes_real_unit10_vortex_output():
+    candles = candle_series(80)
+    point = calculate_indicator("vortex", candles, {"period": 14})[-1]
+    result = evaluate_indicator_school("trend.vortex_state", [point], candles[-1])
+    assert result.status == "READY"
+    assert result.school_id == "trend.vortex_state"
+    assert result.finding in {"POSITIVE_RELATION", "NEGATIVE_RELATION", "BALANCED_RELATION"}
+    assert dict(result.observed_values).keys() == {"vortex_plus", "vortex_minus"}
