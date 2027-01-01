@@ -875,3 +875,16 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Unit04 run `52994861129`: both `unit04` full backend suite and `live-connectivity` point-in-time probe jobs SUCCESS. Connectivity is not continuous on-chain adapter proof.
 - All four required workflow families completed SUCCESS on the exact implementation SHA. The 27 optional live-market skips remain UNVERIFIED, not passes; the one Python warning remains recorded.
 - This verifies the domain contract/tests and regression only. Unit 09 remains NOT ACCEPTED; no blockchain adapter, network coverage, persistent storage, LIVE feed or wallet attribution is established.
+
+
+## 2027-01-01 — PR #126 exact-head CI reconciliation (Unit 09 persistence + Ethereum ERC-20 adapter)
+
+- Exact PR source head tested: `ffa7fc6aa200244f7c5d80c108f1f3b12adfb561`; PR #126 remains draft/open/unmerged.
+- A0a Governance run `53134204597`: SUCCESS; D6 PASS; positive/negative governance fixtures and repository-integrity checks passed; exact-main baseline **911 passed / 27 skipped / 1 warning**; candidate regression **950 passed / 27 skipped / 1 warning**.
+- A0b HTTP Status run `53134204584`: SUCCESS; complete deterministic regression **950 passed / 27 skipped / 1 warning**.
+- A0c Source Provenance run `53134204577`: SUCCESS; complete deterministic regression **950 passed / 27 skipped / 1 warning**.
+- Unit 04 run `53134204519`: SUCCESS; full backend suite and REST/WebSocket point-in-time connectivity jobs succeeded.
+- Unit 06 run `53134204561`: SUCCESS; component, frontend/browser PWA, Gold API point-in-time proof, package and full-regression jobs succeeded; full regression **950 passed / 27 skipped / 1 warning**. Optional-live job was **SKIPPED**, not passed.
+- B01 run `53134204635`: SUCCESS; Unit 07 **167 passed**, Unit 08 **157 passed**.
+- The 27 optional-live market checks remain SKIPPED / UNVERIFIED. Public RPC adapter tests in the deterministic regression use fixtures; no external Ethereum RPC probe or continuous feed is claimed.
+- These six workflow families validate the candidate head and its regression compatibility. Unit 09 remains **PARTIAL IMPLEMENTATION — NOT ACCEPTED** pending a separately controlled public RPC probe, deeper persistence/reorg/finality replay semantics, independent source/code review and explicit owner acceptance. No merge or scope expansion is authorized by CI.
