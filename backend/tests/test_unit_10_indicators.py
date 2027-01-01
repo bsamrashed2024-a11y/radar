@@ -44,7 +44,7 @@ def candles(count=70):
     ("stoch_rsi", 31), ("cci", 19), ("williams_r", 13),
     ("roc", 12), ("bollinger", 19), ("atr", 13),
     ("keltner", 19), ("obv", 0), ("vwap", 0),
-    ("mfi", 14), ("cmf", 19), ("volume_sma", 19),
+    ("mfi", 14), ("cmf", 19), ("volume_sma", 19), ("aroon", 24),
 ])
 def test_all_registered_indicators_emit_after_warmup(indicator, first_ready):
     points = calculate_indicator(indicator, candles())
@@ -640,3 +640,28 @@ def test_indicator_input_provenance_preserves_candle_origin():
     point = calculate_indicator("sma", candles(25), {"period": 5})[-1]
     assert point.input_provenance
     assert all(item["origin"] == "TEST_FIXTURE" for item in point.input_provenance)
+
+
+def test_aroon_values_are_bounded_and_use_most_recent_equal_extreme():
+    source = candles(30)
+    # Force the latest candle to repeat the highest high and lowest low in the
+    # 25-candle window; tie handling must select the latest occurrence.
+    latest = source[-1]
+    prior_high = max(item.high for item in source[-25:-1])
+    prior_low = min(item.low for item in source[-25:-1])
+    source[-1] = replace(latest, high=prior_high, low=prior_low)
+    point = calculate_indicator("aroon", source)[-1]
+    assert point.status == "READY"
+    assert point.values["aroon_up"] == Decimal("100")
+    assert point.values["aroon_down"] == Decimal("100")
+    assert all(Decimal("0") <= value <= Decimal("100") for value in point.values.values())
+
+
+def test_aroon_resets_after_candle_gap_and_rejects_invalid_period():
+    source = candles(60)
+    gapped = source[:30] + source[31:]
+    points = calculate_indicator("aroon", gapped, {"period": 10})
+    assert points[30 + 8].status == "INSUFFICIENT_HISTORY"
+    assert points[30 + 9].status == "READY"
+    with pytest.raises(IndicatorInputError, match="out_of_bounds"):
+        calculate_indicator("aroon", source, {"period": 1})
