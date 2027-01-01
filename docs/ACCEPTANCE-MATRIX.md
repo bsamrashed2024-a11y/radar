@@ -386,3 +386,13 @@ No blockchain adapter, exchange-wallet coverage, LIVE feed, accumulation/distrib
 - Localized home, coin, alerts, Radar AI, legal/privacy and metals views including dynamic source/freshness/status labels. Navigation now fits five routes and adds visible keyboard focus styles.
 - Unit21 remains PARTIAL / NOT ACCEPTED: dynamic-string audit, all-route no-mixed-language verification, accessibility/screen-reader, crypto detail screens, offline and device/PWA install acceptance remain pending.
 - Exact-head frontend/browser CI is pending.
+
+
+## 2027-01-01 — Unit 20 immutable listing evidence foundation
+
+- Added `backend/radar/meme/listings.py` and `backend/tests/test_unit_20_listings.py`.
+- Listing identity includes exchange/market and chain-qualified base/quote assets; source reference/hash and lifecycle timestamps are mandatory.
+- Point-in-time reader excludes observations not yet source-seen/ingested/evaluated; exact replay deduplicates, changed payload under same observation ID fails closed, conflicting lifecycle statuses are surfaced, and equal symbols on different chains remain separate.
+- No listing providers, token legitimacy/contract safety/holder/liquidity scoring, social integration, probability, ranking or buy/sell intent.
+- Existing B02 workflow extended with Unit20 listing-contract job; exact-head CI pending.
+- Unit20 remains PARTIAL / NOT ACCEPTED pending adapters, token risk evidence, cross-source corroboration, scanner integration, security review and owner acceptance.
