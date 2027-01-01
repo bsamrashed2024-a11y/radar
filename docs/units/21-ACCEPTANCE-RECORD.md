@@ -37,3 +37,9 @@ This is a limited Arabic-first PWA shell, not completed Unit 21. The router and 
 
 - Updated the metals snapshot count to retain localized Arabic wording (5 من 5) and English wording (5 / 5).
 - Extended the Unit06 real-browser smoke to toggle Arabic→English→Arabic and assert document lang/dir plus localized navigation. Exact latest-head browser result pending.
+
+
+## Cross-unit regression correction — 2027-01-01
+
+- A0b/A0c/Unit04 regression identified a stale Unit21 shell assertion that expected the Arabic disclaimer literal inside legal.js. Since text now correctly lives in the shared i18n dictionary, the test now asserts the route references the disclaimer key and the Arabic translation exists in i18n.js. Exact latest-head regression pending.
+- Browser smoke on the preceding code head passed the Arabic→English→Arabic toggle, document lang/dir and navigation label checks; localized numeric formatting and missing-translation fallback were subsequently tightened.
