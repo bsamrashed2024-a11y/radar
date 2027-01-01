@@ -24,6 +24,10 @@ class IndicatorInputError(ValueError):
 
 DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "sma": {"period": 20},
+    "dema": {"period": 20},
+    "tema": {"period": 20},
+    "wma": {"period": 20},
+    "donchian": {"period": 20},
     "ema": {"period": 20},
     "macd": {"fast": 12, "slow": 26, "signal": 9},
     "adx": {"period": 14},
@@ -277,6 +281,36 @@ def _calculate_segment(
         for i, value in enumerate(series):
             if value is not None:
                 rows[i] = {"value": value}
+
+    elif indicator_id in {"dema", "tema"}:
+        period = params["period"]
+        ema1 = _ema(closes, period)
+        ema2 = _ema(ema1, period)
+        ema3 = _ema(ema2, period) if indicator_id == "tema" else None
+        for i, (first, second) in enumerate(zip(ema1, ema2)):
+            if first is None or second is None:
+                continue
+            if indicator_id == "dema":
+                rows[i] = {"value": D(2) * first - second}
+            elif ema3 is not None and ema3[i] is not None:
+                rows[i] = {"value": D(3) * first - D(3) * second + ema3[i]}
+
+    elif indicator_id == "wma":
+        period = params["period"]
+        denominator = D(period * (period + 1) // 2)
+        for index in range(period - 1, count):
+            window = closes[index - period + 1:index + 1]
+            value = sum((item * D(weight) for weight, item in enumerate(window, 1)), D(0)) / denominator
+            rows[index] = {"value": value}
+
+    elif indicator_id == "donchian":
+        period = params["period"]
+        # Compare the current close with the preceding completed channel.
+        for i in range(period, count):
+            window_highs = highs[i - period:i]
+            window_lows = lows[i - period:i]
+            upper, lower = max(window_highs), min(window_lows)
+            rows[i] = {"upper": upper, "middle": (upper + lower) / D(2), "lower": lower}
 
     elif indicator_id == "macd":
         fast = _ema(closes, params["fast"])
@@ -686,6 +720,11 @@ def _lineage_indices(
     lookback = None
     if indicator_id in {"sma", "cci", "williams_r", "bollinger", "cmf", "volume_sma"}:
         lookback = params["period"]
+    elif indicator_id == "wma":
+        lookback = params["period"]
+    elif indicator_id == "donchian":
+        # Prior completed channel plus current candle identity/close.
+        lookback = params["period"] + 1
     elif indicator_id == "stochastic":
         lookback = params["period"] + params["smooth_k"] + params["smooth_d"] - 2
     elif indicator_id == "ichimoku":
@@ -725,6 +764,10 @@ def calculate_indicator(
         "vwap": "PRICE", "mfi": "INDEX_0_100", "cmf": "INDEX_MINUS_1_1",
         "volume_sma": "SOURCE_VOLUME",
     }
+    output_units["dema"] = "PRICE"
+    output_units["tema"] = "PRICE"
+    output_units["wma"] = "PRICE"
+    output_units["donchian"] = "PRICE"
     with localcontext() as ctx:
         ctx.prec = COMPUTE_PRECISION
         for segment_index, segment in enumerate(segments):

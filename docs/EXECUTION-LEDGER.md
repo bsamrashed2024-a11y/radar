@@ -831,3 +831,445 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Scope is specification-only. No Unit 11/12 runtime implementation or acceptance is claimed. Unit 10 and Unit 13 are limited-scope dependencies; their excluded LIVE/API/UI capability remains excluded.
 - Unit 11 catalogue target: 50+ genuinely distinct versioned methods; Unit 12 target: 12+ distinct versioned strategies. These are design targets, not implemented catalogues. Risk/fee/slippage/stop/target defaults remain owner-decision-gated where not already approved.
 - No trade execution, numeric forecast probability, performance claim, or paid dependency is authorized.
+
+
+## 2026-12-31 — PR #118: Unit 11 evidence-contract foundation
+
+- Based on the approved B04 specification baseline `b4ead64ba4615a46846111388c09605f89a3c053`, PR #118 adds the first runtime slice for Unit 11: immutable school/evidence/result contracts and fail-closed evidence-eligibility validation.
+- Validation covers required-indicator completeness, UTC-aware as-of timestamps, future/stale evidence, closed-candle policy, market/timeframe identity, duplicate evidence and unverified inputs.
+- Added eight deterministic positive/negative tests. The implementation validates evidence eligibility only; it does not calculate direction, school findings, Radar scores, forecasts, probabilities, alerts or trade instructions.
+- Exact candidate head: `38110103c2167df7d86938db3152cdd62b26e3f0`.
+- A0a governance/regression: SUCCESS; D6 PASS; exact-main baseline 911 passed / 27 skipped / 1 warning; candidate 919 passed / 27 skipped / 1 warning. Artifacts: baseline 18305531800; candidate 18306270240.
+- Unit 10 and Unit 13 deterministic workflows: SUCCESS. Unit 04, Unit 06 and live-connectivity workflow families: SUCCESS at workflow level; the 27 optional live market checks remain SKIPPED / UNVERIFIED and do not prove continuous connectivity or LIVE data.
+- All seven reported check runs for this exact candidate completed SUCCESS. No new dependency, migration, API or UI was introduced.
+- Unit 11 remains PARTIAL / NOT ACCEPTED: the 50+ distinct-school catalogue, school-specific evaluators, contradiction handling at analysis level, explainability integration, broader API/UI/AI/alerts integration, independent review and owner acceptance remain outstanding. Unit 12 is not implemented by this PR.
+
+
+## 2026-12-31 — PR #118 additive contract hardening
+
+- Hardened Unit 11 school-definition validation for string identities, tuple-based indicator/timeframe declarations, positive integer freshness limits, and boolean closed-candle policy.
+- Hardened evaluator input validation for definition, collection, evidence item, evidence identity and boolean flags.
+- Added global duplicate evidence-ID detection, including reuse across different indicator IDs; duplicate IDs fail as CONFLICTED.
+- Added four deterministic negative tests covering duplicate cross-indicator evidence IDs, malformed collections/items, invalid identity/flags, and invalid definition types.
+- This remains evidence-eligibility validation only. It does not implement school-specific analytical rules, the 50+ school catalogue, strategies, scores, forecasts, probabilities, alerts or trade execution.
+- New code commits: `f4c9a55afa1286d51a90a13b41ee77c6ffa50d93` and `00b33705fbf02ecfbd225d31bb1cbfe60aa65d6d`. Exact-head CI has not yet been established for the resulting branch head.
+
+
+## 2026-12-31 — PR #118 evidence vocabulary and identity hardening
+
+- Added an explicit evidence-status vocabulary (READY, UNVERIFIED, MISSING, ERROR); unknown runtime status strings now produce UNVERIFIED with an explicit evidence_status_unknown reason rather than being silently treated as an ordinary known status.
+- Rejected blank market and timeframe identifiers at the evaluator boundary instead of returning a misleading NOT_APPLICABLE result for malformed identity input.
+- Added four test functions (five parameterized/executable cases) for unknown status, known non-ready status, and blank market/timeframe identity.
+- Scope remains limited to evidence eligibility; no school-specific directional analysis, scores, forecasts, probabilities, alerts, or trading behavior is introduced.
+- Exact-head CI for the new branch head must complete before readiness or acceptance can be considered. No local test execution is claimed.
+
+## 2026-12-31 — Unit 11 evidence error-state hardening
+
+- **PR:** #118 — additive changes on `feature/unit11-school-contract-foundation`.
+- **Code commit:** `d56983e3f383096b71d16426317e314f9627b9a5`.
+- **Test commit:** `5b7e7d87547ad5131de8ccbefd5e5ad8ac561154`.
+- Explicit upstream evidence status `ERROR` now remains `ERROR` in the school evaluation result instead of being collapsed into generic `UNVERIFIED`. Conflict status retains precedence; evidence errors take precedence over stale/unverified/missing states.
+- Added deterministic negative coverage for explicit evidence errors and malformed selected-evidence timestamps.
+- Unit 11 school-contract test file now contains **17 test functions / 19 executable cases** (parameterized cases included).
+- This is a semantic correctness hardening only: no directional finding, forecast, score, probability, alert, API/UI, or trading capability is added.
+- Earlier exact-head CI on `7ffd5bf879631b9ec0fc112a9d5dda006c92e2cf` is historical for that head only. The new code/test/ledger head requires fresh exact-head CI; no passing result is transferred.
+- Prior ledger content is retained unchanged; this entry is append-only.
+
+## 2026-12-31 — Unit 11 exact-head CI reconciliation
+
+- **Validated code/test head:** `919bb811ede18d4614475a8597958137a8f5ed92` (PR #118; base `b4ead64ba4615a46846111388c09605f89a3c053`).
+- **A0a Governance Gate:** run `52946056766` — SUCCESS. Raw job log: exact-main retrospective baseline **911 passed / 27 skipped**; PR-head deterministic regression **930 passed / 27 skipped**. D6 PASS; no matching hard-coded credentials in added lines; dependency manifests unchanged; protected migrations 001–004 unchanged; final `git status --porcelain` empty. Artifacts: main baseline `18321557711`, PR regression `18322860319`.
+- **A0b HTTP Status Policy:** run `52946056791` — SUCCESS. Focused policy suite **157 passed**; full deterministic regression **930 passed / 27 skipped**. Artifact `18320918507`.
+- **A0c Source Provenance:** run `52946056796` — SUCCESS. Focused provenance suite **18 passed**; full deterministic regression **930 passed / 27 skipped**. Artifact `18322615362`.
+- **B02 Analytics:** run `52946056829` — SUCCESS. Unit 10 **127 passed** (artifact `18320254811`); Unit 13 **30 passed** (artifact `18320629953`).
+- **Unit 04 Connector Tests:** run `52946056707` — SUCCESS. Complete backend suite and point-in-time connectivity probe succeeded. Artifacts: backend report `18322445960`, connectivity evidence `18322315907`.
+- The 27 optional-live tests remain **SKIPPED / UNVERIFIED**, not passes. A point-in-time public connectivity probe does not establish continuous availability or general LIVE-data status.
+- These results apply only to the stated code/test head. This ledger reconciliation is a documentation-only descendant and requires its own exact-head governance/regression checks. No Unit 11 acceptance or merge is claimed.
+- All entries above are append-only; no prior ledger content was edited.
+
+## 2026-12-31 — Unit 11 specification/status traceability correction
+
+- PR #117 was explicitly approved by the project owner and merged as `b4ead64ba4615a46846111388c09605f89a3c053`; the Unit 11 specification header's previous `DRAFT — OWNER / TECHNICAL REVIEW REQUIRED` label was therefore stale.
+- Updated only the Unit 11 header to identify the specification as owner-approved and to state accurately that PR #118 supplies a foundation, while the full unit remains NOT ACCEPTED.
+- No acceptance criterion was weakened, no catalogue completion is implied, and technical review of implementation remains required.
+- This is documentation-only and additive in intent; all earlier ledger entries are retained. It creates a new exact-head CI requirement for the resulting branch head.
+
+## 2026-12-31 — Unit 11 master-map status alignment
+
+- Updated the Unit 11 status line in `docs/units/README.md` to distinguish the owner-approved specification, PR #118 evidence-eligibility foundation under review, and the still-outstanding 50+ school catalogue/full-unit acceptance.
+- No unit scope or acceptance gate was changed. The map remains a planning/status index, not acceptance evidence.
+- This documentation change is additive; prior records remain unchanged and exact-head CI must validate the new branch head.
+
+## 2026-12-31 — Unit 11 negative-test coverage extension
+
+- Added deterministic tests proving evidence from a different timeframe is classified `CONFLICTED`, and a nominal `READY` status without an actual value remains `UNVERIFIED`.
+- School-contract test file now contains **19 test functions / 21 executable cases** (including three parameterized blank-identity cases).
+- No production behavior changed. No directional findings, forecast, score, probability, alert, API/UI or trading behavior is introduced.
+- This test-only change requires fresh exact-head CI; previous workflow results do not transfer to the new head.
+
+
+## 2026-12-31 — Unit 11 first deterministic school-rule slice
+
+- Added five versioned, distinct categorical school rules: EMA trend alignment, RSI momentum regime, MACD momentum confirmation, Bollinger-band position, and relative ATR volatility regime.
+- Added explicit required-value contracts, finite-number validation, RSI range validation, Bollinger band-order validation, and fail-closed blocking when upstream evidence status is not READY.
+- Findings include stable reason codes and the exact observed input values. No probabilities, forecast claims, score aggregation, alerting, API/UI integration, or trade execution were added.
+- The school-signal evaluators are pure semantic rules; callers must first pass the evidence through the Unit 11 freshness, identity, and closed-candle eligibility gate. This PR does not yet wire the rules to a production data pipeline.
+- Added deterministic positive and negative test coverage for the five rule families. Tests have been committed but have not yet been executed on this new head; exact-head CI is required.
+- Code commit: `a0208849b9edcf0e1573dfe0c8c50e50905165bf`; test commit: `cdb5850e14c807ee1ec58336935d59c3e38411b7`.
+- The five-rule slice is not the 50+ catalogue and does not constitute Unit 11 acceptance. Prior ledger entries are retained unchanged.
+
+
+## 2026-12-31 — Owner-defined Integrated Radar School foundation
+
+- Added the owner's distinct school identity `owner.integrated_radar@1.0.0` with twelve evidence families: price trend, momentum, volatility, volume/flow, market structure, liquidity/microstructure, derivatives, on-chain/whales, tokenomics/supply, sentiment/news, macro/events and cross-market regime.
+- Six core families are required for READY. Optional/context families remain explicitly visible as unavailable or not applicable; missing data is never interpreted as neutral.
+- Added family-level lineage, source-correlation grouping, freshness/as-of checks, market/timeframe identity checks, duplicate-evidence detection, closed-candle gating, preserved contradictions and challenge flags.
+- Integrity-critical challenge flags block READY: suspected wash trading, spoofing, source conflict, manipulation risk, token-contract risk, exchange outage, clock skew, data gap and unverified volume semantics. Other challenge flags remain visible without invented numeric penalties.
+- Recorded the user's previously approved stream-integrity principle: do not sacrifice trades or candles to maximize price-stream speed; preserve per-type buffering/deduplication, explicit volume semantics, monotonic latency/clock-skew detection and safe drain-on-shutdown.
+- Added tests for all blocking challenge flags, missing core families, optional unavailable context, stale/future evidence, open candles, duplicate lineage, mismatched identity, correlation grouping and contradictory findings.
+- Code commit: `884934c154027c9f166629f42ee23d2f09d9c902`; test commit: `fad4ae2d245327b330875449499a4388a71f3e9a`.
+- This is a foundation only. It does not yet wire all source adapters/detectors or claim a completed 50+ school catalogue, integrated live analysis, predictions, alerts, or Unit 11 acceptance. Exact-head CI is required.
+- Prior ledger entries are retained unchanged.
+
+
+## 2026-12-31 — Owner-school malformed-input hardening
+
+- Tightened runtime type validation for family identity, statuses, evidence/source lineage and challenge flags so malformed or unhashable values fail with stable contract errors instead of leaking Python type exceptions.
+- Added negative tests for malformed identity, lineage, status and challenge-flag payloads.
+- Code commit: `ead295b10520832b8e94ce38fe4b66160a6f18ca`; test commit: `91797e35382ac47a09e5641246d8a15120b76074`.
+- Exact-head CI is required for the resulting branch head. Prior CI results do not transfer. No acceptance or merge is claimed.
+- Append-only; all prior ledger entries remain unchanged.
+
+
+## 2026-12-31 — Unit 11 school-to-indicator integration slice
+
+- Added a read-only bridge from actual Unit 10 `IndicatorPoint` outputs and Unit 13 canonical CLOSED `Candle` records into the five initial deterministic school evaluators.
+- EMA alignment requires distinct EMA(9) and EMA(21) points; RSI, MACD, Bollinger and ATR schools consume their registered indicator outputs. Candle/market/timeframe/interval identity is checked before evaluation.
+- Non-READY indicator results and open candles fail closed. The caller must still supply the upstream Unit 11 evidence-eligibility state; this bridge does not bypass provenance/freshness checks.
+- Added tests against the actual `calculate_indicator` function for all five school rules, plus identity mismatch, insufficient history, ambiguous EMA selection and open-candle rejection.
+- Code commit: `d17e10f2b015758cfaa3b0de36e2d3a34e4cdf86`; integration test commit: `c6c92884ca3efd5e73fc95ee7f6598a7fee6abe0`.
+- Exact-head CI is required. No local execution or passing CI is claimed for this new head. No full Unit 11 acceptance is claimed.
+- Append-only.
+
+
+## 2026-12-31 — Unit 11 expansion to eleven executable school rules
+
+- Expanded the deterministic catalogue from five to eleven distinct versioned rules: added ADX trend strength, Stochastic regime, CCI regime, ROC direction, Williams %R regime and Keltner channel position.
+- Added direct rule boundary/domain tests and read-only integration tests against the corresponding actual Unit 10 indicator outputs.
+- All outputs remain categorical and explainable; these rules do not produce probabilities, predictive performance claims, trade calls or orders.
+- The catalogue remains below the 50+ acceptance requirement. Exact-head CI must pass before any acceptance decision.
+- Test commit: `271a21400feae463f3d0877c687840f618e7bb75`; preceding rule/integration code commit: `3c793152a83b054d8924fea650c0c4db714f3139`.
+- Append-only; no prior ledger record was altered.
+
+## 2026-12-31 — Unit 11 eleven-rule catalogue regression correction
+
+- Latest CI on prior head `c4d9d6be6f9ea40cca59e927b138e17cf1c505f1` exposed one stale test assertion: the original five-rule catalogue test still expected 5 after the catalogue was expanded to 11.
+- Updated only that assertion and test name to require eleven distinct school IDs, consistent with the eleven-rule registry and the separate expansion test.
+- Failure was `test_unit_11_school_signals.py::test_catalog_contains_five_distinct_versioned_rules`; all three deterministic full-regression gates and Unit 04 reported the same single failure, with **1,020 passed / 27 skipped** otherwise. Unit 10 (127) and Unit 13 (30) passed; point-in-time connectivity probe passed.
+- The failure is not treated as a pass. The correction is committed as `6e2d6ef975762f90a004bab12fb0ebadae53c20c`; fresh exact-head CI is required.
+- No production logic or acceptance criteria changed. The catalogue is eleven rules, not the required 50+; Unit 11 remains NOT ACCEPTED.
+- Append-only; previous records unchanged.
+
+## 2026-12-31 — Unit 11 rerun scheduling after branch-head correction
+
+- The first workflow set for the eleven-rule expansion at `c4d9d6be6f9ea40cca59e927b138e17cf1c505f1` completed with one stale test expectation failure: 1,020 passed / 27 skipped and one failed assertion expecting five rules instead of eleven. Unit 10 (127) and Unit 13 (30) passed; Unit 04's point-in-time connectivity probe passed, while its full backend test job failed on the same assertion.
+- The stale assertion was corrected in `6e2d6ef975762f90a004bab12fb0ebadae53c20c`. A subsequent documentation-only ledger append advanced the branch to `848c9ec30eed3130dfab44dd31bd03aa73b274a5` before the new workflow set completed; the runs associated with the test-fix head were cancelled by the later branch update.
+- Therefore, neither the test-fix head nor the current branch head is yet CI-validated. A fresh exact-head workflow set is required; no success is inferred from cancelled runs.
+- The test correction changes only the stale expected catalogue count/name. No production code or acceptance criteria changed.
+- Append-only; all prior records retained.
+
+## 2026-12-31 — Unit 11 catalogue assertion follow-up
+
+- The first correction renamed the five-rule test and updated its first expected count, but the adjacent uniqueness assertion still expected five. Exact-head CI on `6201496e41c3036c01d65b4ec05201b7c37db9cc` correctly caught the remaining stale assertion: **1,020 passed / 27 skipped, 1 failed** in A0b and Unit 04; A0a/A0c were still running at the time of this correction.
+- Updated the uniqueness assertion to require eleven distinct IDs as well. No production code changed.
+- Corrective test commit: `6a29304e9d9e9f51870d159963d39a07f8b9b32e`. A fresh exact-head workflow set is required; no passing status is claimed.
+- Append-only.
+
+
+## 2026-12-31 — Unit 11 seven-school expansion (exact-head CI pending)
+
+- Expanded the deterministic, versioned school-rule catalogue from 11 to 18 genuinely distinct rule contracts.
+- Added Ichimoku cloud position and conversion/base relationship, Stochastic RSI regime, MFI regime, CMF flow sign, session VWAP position, and volume participation versus its same-unit moving average.
+- Added categorical boundary/domain tests and Unit 10/Unit 13 read-only integration tests for all seven added rules; added a negative partial-session VWAP test.
+- Kept all rules fail-closed on missing/non-ready inputs and retained the existing canonical closed-candle/market/timeframe/interval identity checks.
+- Corrected the participation bridge to read the current volume from the canonical Unit 13 candle and the comparison baseline from the Unit 10 volume-SMA point; no fabricated fallback value is used.
+- Updated the Unit 11 specification status text to report 18 implemented rules while retaining the 50+ catalogue acceptance gate.
+- Source commits in this additive sequence: `ddde3b2`, `d80523d`, `2a0bff6`, `4297858`, `ba3abf1`, `954235e`.
+- Verification status: **PENDING** on the new branch head. The previous exact-head CI for `3f010850630da2720c03d0c55f437276b6c452e6` passed all five required workflows, but its results do not transfer to this changed head.
+- Scope limits: 18 rules are not the required 50+; Unit 11 remains NOT ACCEPTED. No numeric probabilities, trading instructions, alerts, API/UI integration, paid services, or new dependencies are claimed.
+
+
+## 2026-12-31 — Unit 11 eighteen-rule expansion: exact-head verification result
+
+- Verified source head: `0c535d5bebd4c0ac3a58807fcbf5cc67a9d6dabd`.
+- A0a Governance Gate run `52952808926`: SUCCESS. Exact-main retrospective regression: 911 passed, 27 skipped. Exact PR-head full deterministic regression: 1,055 passed, 27 skipped. D6 PASS; final worktree clean; dependency manifests and protected migrations unchanged.
+- A0b HTTP Status Policy run `52952808873`: SUCCESS. Focused policy tests: 157 passed. Full deterministic regression: 1,055 passed, 27 skipped.
+- A0c Source Provenance run `52952808903`: SUCCESS. Focused provenance tests: 18 passed. Full deterministic regression: 1,055 passed, 27 skipped.
+- Unit 04 Connector Tests run `52952808817`: SUCCESS. Backend regression and point-in-time connectivity job completed. Connectivity evidence retains endpoint-level failures/partial states (including Binance geo-block/timeout, Bybit REST 403 and Kraken payload validation); successful workflow completion is not interpreted as all endpoints being available.
+- B02 Analytics run `52952808899`: SUCCESS. Unit 10: 127 passed; Unit 13: 30 passed.
+- The 27 optional-live tests remained SKIPPED / UNVERIFIED. Point-in-time probes do not prove continuous connectivity, data freshness, or a general LIVE capability.
+- This verification applies only to source head `0c535d5`; it is recorded here before the append-only ledger commit. CI must be rerun on the resulting new head. No results transfer automatically.
+- Unit 11 remains NOT ACCEPTED: the executable catalogue contains 18 rules, below the 50+ requirement; adapter/detector coverage, independent technical review and explicit owner acceptance remain open.
+
+
+## 2026-12-31 — Unit 11 additive catalogue expansion
+
+- Extended `backend/radar/analytics/school_signals.py` from 18 to 51 unique versioned rule IDs by adding 33 distinct deterministic methods across trend, structure, momentum, volatility, volume and breadth.
+- Added explicit required-value contracts and categorical evaluators; results retain rule ID/version, observed values and explanation reasons. No score, probability, forecast, trade instruction or execution was added.
+- Added parameterized tests for all 33 added rules, registry uniqueness/versioning, missing/non-finite inputs, swing flag domain validation and the Unit 10 bridge fail-closed boundary.
+- Corrected the Unit 10 bridge so unsupported added methods raise `unit10_adapter_required_for_school`; they cannot fall through to the volume-participation mapping.
+- Current branch head at this append: `3d90629155135d720c2adb28e1f15222ff189116`. This commit is a source/test expansion, not acceptance evidence. No CI runs were reported yet for the new head at ledger preparation time.
+- Capability boundary: 18 original rules retain their existing Unit 10 bridge behavior; the 33 new rules are direct-value evaluators only until their indicator adapters and evidence contracts are implemented and tested.
+- Unit 11 remains NOT ACCEPTED. No runtime capability beyond the explicitly tested pure evaluators is claimed.
+
+
+## 2026-12-31 — Unit 11 rule interpretation hardening
+
+- Follow-up review removed two avoidable assumptions in the 33-rule expansion: Fibonacci zone ordering no longer assumes a single trend orientation, and absence of higher-high/higher-low flags is no longer mislabeled as a confirmed lower-high/lower-low sequence.
+- Added regression coverage for both edge cases.
+- The new exact source head after this append-only record is subject to fresh CI; no test result from an earlier head is carried forward.
+
+
+## 2026-12-31 — Unit 11 additional Unit 10 adapters
+
+- Added read-only adapters for SMA alignment (SMA 9/21), Bollinger bandwidth and relative volume using existing Unit 10 indicator outputs plus the Unit 13 CLOSED candle.
+- Added tests that calculate these real indicator outputs and exercise the adapter path with fixture candles.
+- Three of the 33 added rules now have Unit 10 adapters; thirty remain explicitly adapter-required and fail closed. No unsupported indicator formulas or provider inputs were fabricated.
+- The exact-head regression must be rerun after this source and ledger update.
+
+
+## 2026-12-31 — Additive-only documentation audit correction
+
+- The PR comparison had three documentation deletions caused by earlier status-line replacements (two in the Unit 11 specification header and one in the units README).
+- Restored all three original baseline lines verbatim in clearly labeled historical audit notes; no baseline wording is now omitted from the branch's file contents.
+- Recheck the final PR comparison for zero deletions before any acceptance or merge decision.
+
+
+## 2026-12-31 — Unit 11 catalogue assertion reconciliation
+
+- A review of the registered `SCHOOL_RULES` tuple confirmed exactly 51 entries and 51 unique school IDs.
+- Found a stale unit-test assertion that still expected 18 entries despite the additive 33-rule catalogue expansion. Updated the test name and exact expected count to 51; no production rule, adapter, threshold or prior test was removed.
+- The 51-entry registry remains a catalogue count only: three added methods have direct Unit 10 bridges, while thirty added methods remain adapter-required. No claim of 51 fully integrated or predictive models is made.
+- The prior B02 success predates this assertion correction; fresh exact-head CI is required. Unit 11 remains NOT ACCEPTED until the remaining adapters, evidence fixtures, negative tests, independent review and owner acceptance are complete.
+
+
+## 2026-12-31 — Unit 11 exact-head regression correction
+
+- Exact-head CI on `a119d57c4d98eea8542492459a3e794612932275` exposed one stale negative test: it still classified `trend.sma_alignment` as unwired, although this school now has an explicit Unit 10 SMA(9/21) bridge.
+- The implementation bridge was retained. The negative test was corrected to exercise `trend.wma_alignment`, which remains adapter-required, using an unrelated RSI point and asserting the fail-closed adapter-required error.
+- Exact-head test evidence before correction: 1,094 passed, 27 skipped, 1 failed. The failure was an outdated test expectation, not a production runtime regression. No skips are represented as passes.
+- On that same head, Unit 10 and Unit 13 focused jobs passed; live connectivity passed; full backend regression and Unit 04 failed solely on the stale negative test. A0a D6 guard passed, while overall A0a remained failed due to the same regression.
+- The correction is committed separately; fresh CI on the new head is required. Unit 11 remains NOT ACCEPTED.
+
+
+## 2026-12-31 — Unit 11 exact-head CI verification after adapter/test correction
+
+- Verified source head: `caec7cedeb38f15f1a8a2520492248d403d13c4a`.
+- A0a Governance Gate run `52978983689`: SUCCESS. Exact-main retrospective regression: 911 passed, 27 skipped. Exact PR-head full deterministic regression: 1,095 passed, 27 skipped, 1 warning. D6 PASS; final worktree clean; dependency manifests and protected migrations unchanged.
+- A0b HTTP Status Policy run `52978983701`: SUCCESS.
+- A0c Source Provenance Gate run `52978983666`: SUCCESS.
+- Unit 04 Connector Tests run `52978983851`: SUCCESS; both unit04 and live-connectivity jobs passed for this point-in-time run. This does not establish continuous connectivity or universal endpoint availability.
+- B02 Analytics Tests run `52978983572`: SUCCESS; Unit 10 indicator engine and Unit 13 timeframe engine jobs both passed.
+- The 27 optional live-market tests remained SKIPPED, not passed. No live-data capability is inferred from these skipped tests or point-in-time connectivity checks.
+- This verification is tied only to the exact source head above. The following ledger-only commit requires a fresh exact-head CI run; no results are transferred to it.
+- Unit 11 remains NOT ACCEPTED: 51 registered rule IDs exist, but only 21 total rule IDs have documented Unit 10 bridges (18 original plus 3 added); 30 added rules remain adapter-required. Independent technical review and explicit owner acceptance remain outstanding.
+
+
+## 2026-12-31 — Unit 11 exact-head CI verification on expanded catalogue
+
+- Verified source head: `ee32cec19ef081e5ec4089d29919a77019e7d05b`.
+- A0a Governance Gate run `52979555452`: SUCCESS; all governance, D6, retrospective-main regression, exact-PR-head deterministic regression and repository-integrity steps completed successfully.
+- A0b HTTP Status Policy run `52979555414`: SUCCESS; focused HTTP policy and complete deterministic regression steps passed.
+- A0c Source Provenance Gate run `52979555398`: SUCCESS; stream provenance regression and complete deterministic regression steps passed.
+- Unit 04 Connector Tests run `52979555412`: SUCCESS; complete backend test suite and point-in-time REST/WebSocket connectivity probes completed successfully. This does not establish continuous connectivity or universal endpoint availability.
+- B02 Analytics Tests run `52979555466`: SUCCESS; Unit 10 indicator engine and Unit 13 timeframe engine jobs passed.
+- All five required workflows and their reported jobs completed successfully on this exact head. Optional live-market tests, if skipped by the workflows, remain skipped and are not represented as passed.
+- This entry is append-only. The ledger commit created after this verification changes the head and therefore requires a fresh exact-head CI run; no results transfer to that new head.
+- Unit 11 remains NOT ACCEPTED: 51 rule IDs are registered, but only 21 have Unit 10 bridges (18 original plus 3 added); 30 remain adapter-required. Independent technical review and explicit owner acceptance remain outstanding.
+
+## 2026-12-31 — PR #118 Unit 11 exact-head CI synchronization (b86fd09)
+
+- **Exact tested source head:** `b86fd09b2c97580fb7c0800149243e85e7dacc22` (PR #118; base `main @ b4ead64ba4615a46846111388c09605f89a3c053`).
+- **A0a Governance Gate:** run `52981100274` — SUCCESS; job `governance-and-regression` completed successfully.
+- **A0b HTTP Status Policy:** run `52981100277` — SUCCESS; job `deterministic-regression` completed successfully.
+- **A0c Source Provenance Gate:** run `52981100282` — SUCCESS; job `deterministic-regression` completed successfully.
+- **Unit 04 Connector Tests:** run `52981100271` — SUCCESS; both `unit04` and `live-connectivity` jobs completed successfully. The connectivity result is point-in-time only and does not prove continuous availability.
+- **B02 Analytics Tests:** run `52981100336` — SUCCESS; both Unit 10 indicator-engine and Unit 13 timeframe-engine jobs completed successfully.
+- All five required workflow families and their reported jobs completed SUCCESS on the exact source head above. These workflow summaries establish job completion only; no raw pytest totals are asserted in this entry.
+- Optional-live tests, if skipped by workflow configuration, remain SKIPPED / UNVERIFIED and are not passes. No continuous LIVE capability is established.
+- **Scope:** CI evidence only. Unit 11 remains NOT ACCEPTED: 51 rule IDs are registered, 21 have documented Unit 10 bridges (18 original + 3 added), and 30 expansion rules remain adapter-required. Complete evidence fixtures, remaining adapters, independent technical review and explicit owner acceptance remain outstanding.
+- **Synchronization rule:** this ledger-only commit changes the branch head. Its new head requires fresh exact-head governance/regression checks; the five runs above are not transferred to the ledger commit.
+
+## 2026-12-31 — PR #118 Unit 10/11 DEMA-TEMA implementation increment
+
+- **Implementation source head before this ledger entry:** `fc4619b0492657b3c0785fb481f925294b69222d`.
+- Added Unit 10 `dema` and `tema` as additive Decimal indicators using the existing EMA seed/recurrence:
+  - DEMA = `2 × EMA(price, N) − EMA(EMA(price, N), N)`.
+  - TEMA = `3 × EMA(price, N) − 3 × EMA(EMA(price, N), N) + EMA(EMA(EMA(price, N), N), N)`.
+- Readiness begins at index `2N−2` for DEMA and `3N−3` for TEMA within each contiguous CLOSED segment. Recursive lineage retains the full contiguous segment. Gaps and excluded OPEN candles restart the nested EMA warm-up; incomplete values remain unavailable.
+- Added Unit 11 read-only bridges for `trend.dema_alignment` and `trend.tema_alignment`, consuming Unit 10 periods 9 and 21 with the matching CLOSED candle.
+- Added independent nested-EMA golden tests, first-ready boundary tests, full-lineage tests, gap/OPEN reset tests and school-bridge integration tests.
+- The Unit 11 registry remains 51 rules. Documented Unit 10 bridge coverage rises from 21 to 23 (18 original + 5 added); 28 expansion rules remain adapter-required and fail closed.
+- No existing indicator formula was changed; global formula version remains unchanged. No migration, API, UI, provider, dependency, score, probability, trade instruction or execution capability was added.
+- **Verification status:** implementation and tests are committed, but no CI result is yet claimed for the new DEMA/TEMA commits. Exact-head A0a/A0b/A0c/Unit 04/B02 and full regression must complete on the final ledger head before this increment is called verified.
+- Unit 11 remains **NOT ACCEPTED**; independent technical review and explicit owner acceptance remain outstanding.
+
+## 2026-12-31 — PR #118 DEMA/TEMA first exact-head test failure
+
+- Candidate merge head: `78795201c2d863d36b690b33db5a0a0c19ffa631` (PR source head `d70a83dbe1b81ef1880573f85a4609a105426340`).
+- B02 Unit 10 job `164044728625` failed: **136 passed / 1 failed**. The sole failure was the independent TEMA golden test, where the oracle used Python Decimal's default precision (28) while the engine calculates at its configured higher internal precision and rounds final output to its declared output precision. The values differed by one unit in the last represented decimal place.
+- This is a test-oracle precision mismatch identified from the raw GitHub Actions log, not evidence that the production TEMA recurrence is incorrect. The oracle must independently calculate at the engine's declared compute precision and apply the documented output rounding before exact comparison.
+- No failure is hidden or overwritten. Fresh exact-head CI is required after the oracle correction; no Unit 10/11 acceptance or pass is claimed.
+
+## 2026-12-31 — PR #118 DEMA/TEMA independent-oracle precision correction
+
+- Corrected only the independent test oracle: its nested EMA recurrence now runs at precision 50, then rounds the expected result at precision 28 using ROUND_HALF_EVEN, matching the engine's declared compute/output precision contract.
+- The production DEMA/TEMA formulas, warm-up boundaries, lineage and implementation are unchanged by this correction.
+- Correction source head: `22d724eb6e42cfcc5ce75cb381506cff20ce0d3c`.
+- The prior failure remains recorded above. Fresh A0a/A0b/A0c/Unit 04/B02 exact-head CI is required on the next ledger commit; no result is transferred.
+
+## 2026-12-31 — PR #118 additive-import audit correction
+
+- Preserved the pre-existing `from decimal import Decimal` import verbatim and added `ROUND_HALF_EVEN` / `localcontext` on a separate import line for the independent precision-controlled test oracle.
+- No production logic or test assertions changed in this audit correction.
+- Source head containing the additive-only import correction: `9ce9b2f092efa8adf9076d4d51db67787e58b5ed`.
+- The next ledger commit is the current CI candidate; compare-to-base must remain zero deletions and all five required workflows must be rerun on its exact head.
+
+## 2026-12-31 — PR #118 exact-head A0b regression failure after DEMA/TEMA bridge
+
+- Source head: `e1076a4f42d5a9126e238c075c2b89ec7f5527d3`; A0b run `52982663879`, job `164045395587`.
+- Full deterministic regression: **1,108 passed / 27 skipped / 1 failed**.
+- Sole failure: `test_unwired_additional_school_does_not_fall_through_to_volume_adapter` still expected `trend.dema_alignment` to be adapter-required. The new DEMA bridge correctly reaches period-specific point selection, so the stale test expected the old state.
+- Correct the negative test to use a still-unwired rule (for example `trend.supertrend_state`) while preserving the fail-closed assertion. This is a stale test expectation, not evidence that the new DEMA bridge is broken.
+- The 27 optional-live checks remain SKIPPED / UNVERIFIED. A0b is FAILED on this exact head; other workflow families are still running/pending. No final CI pass or unit acceptance is claimed.
+
+## 2026-12-31 — PR #118 stale negative-test correction for DEMA bridge
+
+- Exact prior failing head: `e1076a4f42d5a9126e238c075c2b89ec7f5527d3`.
+- The same stale negative assertion also failed the Unit 04 full-backend job `164045417726`; its raw log confirms the identical `trend.dema_alignment` adapter-required expectation.
+- Corrected the negative test to use `trend.supertrend_state`, which remains intentionally adapter-required, preserving the fail-closed assertion without disabling or weakening DEMA/TEMA bridges.
+- Correction source head: `5d79621fa4e271b2e6e6e6023703e0029617ad26`.
+- Unit 10 and Unit 13 focused B02 jobs on the prior head succeeded (137 and 30 passed respectively). A0b and Unit 04 full regression failed only on the stale assertion; A0c was cancelled. The A0a run had not completed at the time of this entry.
+- Fresh exact-head CI is required after this correction. The earlier failure remains preserved above.
+
+
+## 2026-12-31 — PR #118 exact-head verification completion (016c237)
+
+- **Exact tested source head:** `016c237848388a43e65542b9d4e2899c31b02ad3`; base `main @ b4ead64ba4615a46846111388c09605f89a3c053`.
+- **A0a Governance Gate:** run `52983050343` — SUCCESS; job `164046749312`. Exact-main retrospective regression: **911 passed, 27 skipped**; PR-head deterministic regression: **1,109 passed, 27 skipped, 1 warning**; D6 guard **PASS**; final `git status --porcelain` empty.
+- **A0b HTTP Status Policy:** run `52983050360` — SUCCESS; job `164046798116`. Focused Unit 03/06 policy suite: **157 passed**; full deterministic regression: **1,109 passed, 27 skipped, 1 warning**.
+- **A0c Source Provenance Gate:** run `52983050244` — SUCCESS; job `164046677716`. Focused stream provenance suite: **18 passed**; full deterministic regression: **1,109 passed, 27 skipped, 1 warning**.
+- **Unit 04 Connector Tests:** run `52983050317` — SUCCESS; backend job `164046798890` and point-in-time `live-connectivity` job `164046799155` both SUCCESS. Connectivity is a point-in-time probe only, not proof of continuous live operation or universal endpoint availability.
+- **B02 Analytics Tests:** run `52983050235` — SUCCESS. Unit 10 job `164046672247`: **137 passed**; Unit 13 job `164046672781`: **30 passed**.
+- All five required workflow families completed SUCCESS on this exact source head. The 27 optional-live tests remain **SKIPPED / UNVERIFIED**, never passes. The single pytest warning is recorded; it does not change the successful workflow conclusions.
+- PR comparison: **107 commits ahead, 0 behind, 14 files changed, 2,477 additions, 0 deletions**. Additive-only comparison verified against the stated base.
+- This is CI and governance evidence only. Unit 11 remains **NOT ACCEPTED**: 51 registered rule IDs are a catalogue count, not 51 integrated detectors; only 23 have documented Unit 10 bridges and 28 remain adapter-required. Remaining evidence adapters/fixtures, independent technical review and explicit owner acceptance are outstanding.
+- This ledger append changes the branch head; all five required workflows must be rerun on the resulting new head. No run above transfers to that later commit.
+
+
+## 2026-12-31 — Unit 11 threshold-governance correction
+
+- Review of the 51-rule evaluator found one unapproved hard-coded classification boundary: relative standard deviation was labelled high/low using a fixed 2% threshold, despite Unit 11 specification §8 reserving unapproved school thresholds for owner decision.
+- Corrected `volatility.stddev_regime` to require an explicit positive `relative_threshold` input. The evaluator records the configured threshold in observed values and rejects missing/non-positive thresholds; it no longer embeds a product default.
+- Added negative tests for missing and zero thresholds. The 0.02 test value is fixture data only and is not an approved production default.
+- Updated Unit 11 documentation to state that production defaults and configurable bounds remain `OWNER_DECISION_REQUIRED`.
+- Source correction commits: `13e1553904473c6b569649ad6d38af461ee3150e`, `e29f5aa037f6be1dc7e40e837336ed367483c823`, `dfdc9bbff47819f990860f18ba88ccdc3ef66c8c`, `e3bf4ac67e802e5d4ead931953c020f26c70f38b`.
+- The previous head `fd5a712e64a1b0b89c5b1d7408561ae7e89ae6bd` had all five required workflow families running at last observation; those results cannot validate this correction. Fresh exact-head A0a/A0b/A0c/Unit 04/B02 verification is required after this append-only ledger commit.
+- Unit 11 remains NOT ACCEPTED; no adapter count or acceptance scope is expanded by this governance correction.
+
+
+## 2026-12-31 — Unit 11 evidence-gate bypass hardening
+
+- Cross-file review found both public school evaluator entry points defaulted `input_status` to `READY`. Although documentation required callers to run the evidence gate first, omitting the status argument could accidentally produce a READY categorical finding without that gate result.
+- Changed both `evaluate_school_signal` and `evaluate_indicator_school` defaults to `UNVERIFIED`; omitted gate status now returns `BLOCKED/UNAVAILABLE`.
+- Updated fixture tests to pass `input_status="READY"` explicitly as a test precondition and added negative tests proving both APIs fail closed when the caller omits the gate result.
+- Added documentation requiring production integrations to pass the actual upstream `evaluate_school_inputs` result; hard-coded READY is not an acceptable production substitute.
+- Source/test commits: `91681ce5b16021a15fa248bcb7632ae1edfd4046`, `2987a8db748ed4fe2687c58df99347e5c96af71f`, `9c3e1e1b8e9ef6143163e556ec52aa0eeb58272e`, `88eaf0852ac225fa49a0a2a8965c131c8ebd4524`, `14c2185a006d28bff25ccd84438aec6e781ee231`.
+- This is a safety/integration-boundary correction; it does not add adapters or change the 23/51 bridge count. Fresh exact-head A0a/A0b/A0c/Unit 04/B02 verification is required on the new final ledger head.
+- Unit 11 remains NOT ACCEPTED pending adapter coverage, complete integration evidence, independent technical review and explicit owner acceptance.
+
+
+## 2026-12-31 — Unit 11 acceptance-matrix synchronization
+
+- Appended the Unit 11 implementation status to `docs/ACCEPTANCE-MATRIX.md` without rewriting historical acceptance records.
+- The matrix records Unit 11 as **IN PROGRESS — NOT ACCEPTED**, 51 registered rules, 23/51 Unit 10 bridges, 28 adapter-required rules, prior exact-head CI evidence and the current verification boundary.
+- Matrix synchronization commit: `858f45c246885a1b818c8eb5cc6c607efb9a37dd`.
+- The matrix append changes the candidate tree. The resulting final ledger commit requires a fresh exact-head A0a/A0b/A0c/Unit 04/B02 workflow set; prior runs do not transfer.
+
+
+## 2026-12-31 — Exact-head CI failure, fail-closed correction, and BSAM ALARYQY strategy definition
+
+- Exact candidate `746a4ba0683fef8a4ce62fd8d070e54dae7e6834` produced:
+  - B02 Analytics Tests run `52984254395`: SUCCESS; Unit 10 and Unit 13 jobs SUCCESS.
+  - A0a `52984254431`, A0b `52984254384`, A0c `52984254357`, Unit 04 `52984254365`: FAILURE.
+  - Four failures shared the same deterministic regression defect: `evaluate_indicator_school` still defaulted to `input_status="READY"`; two new negative tests correctly exposed that the previous default-hardening edit had changed only `evaluate_school_signal`, not the indicator bridge.
+  - Regression output: 1,111 passed, 2 failed, 27 skipped, 1 warning. A0a D6 guard and its 14 isolated self-tests passed. Unit 04 point-in-time live-connectivity probe succeeded; its overall workflow failed because the shared backend regression failed. The 27 optional-live tests remain skipped/unverified.
+- Corrected the actual public `evaluate_indicator_school` default to `UNVERIFIED` in commit `9647db0bf32c7ba5a12521bd0e65deed200bd77b`. No test was weakened; the failing negative tests remain as regression protection.
+- Added the owner's approved proprietary name **BSAM ALARYQY** to the Unit 11 school specification, while retaining `owner.integrated_radar` as the compatibility code ID until a safe additive ID migration is tested.
+- Added a distinct Unit 12 strategy definition `bsam.alaryqy.strategy`, version `1.0.0`, lifecycle `RESEARCH_ONLY`. It preserves 12 evidence families, contradiction handling, multi-timeframe and challenge checks, forecast outcome tracking and a pre-registered fair comparative-validation plan.
+- Explicitly recorded the aspiration to outperform other schools as a research objective only. No superiority, probability, accuracy or profit claim is made without Unit 14 validation, Unit 19 calibration where applicable, out-of-sample comparative evidence and independent reproducibility review.
+- Updated `docs/ACCEPTANCE-MATRIX.md` to record the school/strategy naming and non-acceptance boundaries. Matrix commit: `29ed4aed605da877ef5e55cf58b216c9cb4fb509`.
+- Current final ledger append changes the candidate tree; rerun A0a/A0b/A0c/Unit 04/B02 on the new exact head. The previous failing runs and B02 success do not validate later commits.
+- No merge, no acceptance of Unit 11/12, no paid services, no new dependency, no deletions, and no execution capability added.
+
+
+## 2026-12-31 — B04 master-map synchronization and final-head verification
+
+- Updated `docs/units/README.md` with dated cross-links and status for the BSAM ALARYQY school/strategy, preserving the historical plan text and clarifying the current limited implementation status.
+- README synchronization commit: `37941e80b3920677dd8e02da580812933f773330`.
+- The final ledger commit itself changes the tested tree; exact-head CI must complete on the resulting HEAD. No earlier workflow result transfers.
+- Current scope remains additive and documentation/code focused across Units 10, 11 and 12. Unit 11 is not accepted; Unit 12 remains research/specification only; no predictive superiority claim is established.
+
+
+## 2026-12-31 — PR #118 exact-head CI completion
+
+- Tested PR head: `1e1c54f6b3915442a189e83a4627deecbbd464c7` (the exact current PR head at verification time).
+- Required workflow families all completed SUCCESS on this SHA:
+  - A0a Governance Gate — run `52985319143`; D6 guard, isolated positive/negative fixtures, governance ledger/map/exception validation, exact-main retrospective regression and candidate deterministic regression all completed successfully.
+  - A0b HTTP Status Policy — run `52985319106`; focused HTTP policy tests and complete deterministic backend regression completed successfully.
+  - A0c Source Provenance Gate — run `52985319104`; stream provenance tests and complete deterministic backend regression completed successfully.
+  - Unit 04 Connector Tests — run `52985319093`; complete backend suite and point-in-time public REST/WebSocket connectivity probes completed successfully. This is a point-in-time probe, not proof of continuous LIVE service.
+  - B02 Analytics Tests — run `52985319141`; Unit 10 indicator-engine and Unit 13 timeframe-engine deterministic test jobs completed successfully.
+- Every job and step returned SUCCESS in the five runs above. These results apply only to SHA `1e1c54f6b3915442a189e83a4627deecbbd464c7`; they do not transfer to later commits.
+- The workflow set does not by itself accept Unit 11 or Unit 12, prove the 28 adapter-required rules, establish calibrated probabilities, predictive superiority, profitability, or continuous LIVE coverage. Unit 11 remains IN PROGRESS / NOT ACCEPTED; Unit 12 remains RESEARCH_ONLY / NOT ACCEPTED.
+- PR #118 remains DRAFT / OPEN / UNMERGED. No merge or unit acceptance is inferred.
+
+
+## 2026-12-31 — PR #118 exact-head verification after ledger/matrix synchronization
+
+- Exact tested PR head: `1c8899278fb3b88c1a7fabae13d51ed5d7135630`.
+- A0a Governance Gate run `52987097855`: SUCCESS; governance-and-regression job completed all reported steps, including D6, isolated fixtures, governance validation, exact-main retrospective regression, candidate regression, report uploads and final integrity evidence.
+- A0b HTTP Status Policy run `52987097930`: SUCCESS; focused HTTP policy and complete deterministic regression steps completed.
+- A0c Source Provenance Gate run `52987097950`: SUCCESS; stream provenance and complete deterministic regression steps completed.
+- Unit 04 Connector Tests run `52987097880`: SUCCESS; full backend suite and point-in-time public REST/WebSocket probes completed. This is not continuous LIVE evidence.
+- B02 Analytics Tests run `52987097921`: SUCCESS; Unit 10 and Unit 13 deterministic jobs completed.
+- All five required workflow families and their reported jobs/steps completed SUCCESS on this exact SHA. No test-count claim is made because raw pytest totals were not extracted in this verification step.
+- These checks do not accept Unit 11/12, prove all 51 school rules are bridged (28 remain adapter-required), establish Unit 12 operational readiness, calibrated probabilities, predictive superiority, profitability or continuous LIVE coverage. Unit 11 remains IN PROGRESS / NOT ACCEPTED; Unit 12 remains RESEARCH_ONLY / NOT ACCEPTED.
+- This append changes the candidate tree; rerun exact-head CI before treating the updated documentation tree as verified. PR #118 remains draft/open/unmerged.
+
+## 2026-12-31 — PR #118 BSAM ALARYQY code identity and exact-head CI
+
+- Added code-level school display name `BSAM ALARYQY`, strategy ID `bsam.alaryqy.strategy`, version `1.0.0`, status `RESEARCH_ONLY`; retained compatibility ID `owner.integrated_radar`.
+- Added regression assertions for these identifiers. Code commit sequence: `30ba59d94275a2d7d3b160ea4c64785467098a03` (school constants), `d18653fd2b96eab0d19190c5e1edca90442bcb4c` (identity test; tested code head).
+- Exact-head CI on `d18653fd2b96eab0d19190c5e1edca90442bcb4c`:
+  - A0a run `52990752113` SUCCESS.
+  - A0b run `52990752209` SUCCESS.
+  - A0c run `52990752090` SUCCESS.
+  - Unit04 run `52990752155` SUCCESS (full backend suite plus point-in-time public REST/WebSocket probes; not continuous LIVE).
+  - B02 run `52990752089` SUCCESS (Unit10 and Unit13 deterministic test jobs).
+- All reported jobs and steps completed SUCCESS. No test-count assertion is made because raw pytest totals were not extracted here.
+- Scope remains limited: Unit11 IN PROGRESS / NOT ACCEPTED; 23/51 Unit10 bridges, 28 adapter-required; Unit12 RESEARCH_ONLY / NOT ACCEPTED. No superiority, calibrated probability, profitability, execution, or continuous LIVE claim.
+- Documentation synchronization commits following the tested SHA require another exact-head CI pass; earlier evidence does not transfer. No merge or unit acceptance is inferred.
+
+
+## 2026-12-31 — Final exact-head CI completion record for PR #118 (8ebc9e15)
+
+- Exact tested SHA: `8ebc9e15b63228991f21010e1d9233bd9c42a222`.
+- A0a Governance Gate `52991780042`: SUCCESS; every reported step completed successfully, including D6, governance validation, exact-main and candidate regressions, artifact upload and final integrity.
+- A0b HTTP Status Policy `52991780045`: SUCCESS; focused policy tests and complete deterministic backend regression succeeded.
+- A0c Source Provenance Gate `52991780163`: SUCCESS; stream provenance tests and complete deterministic backend regression succeeded.
+- Unit 04 Connector Tests `52991780058`: SUCCESS; complete backend suite and point-in-time public REST/WebSocket and StreamEngine ticker-adapter probes succeeded. Continuity remains NOT PROVEN.
+- B02 Analytics Tests `52991780127`: SUCCESS; Unit 10 and Unit 13 deterministic jobs succeeded.
+- All five workflow families and all reported jobs/steps were SUCCESS on this exact SHA. Raw pytest totals are intentionally omitted because they were not extracted from the available result payloads.
+- These runs do not accept Unit 11/12, do not prove 51/51 rule adapters, and do not establish calibrated probability, predictive superiority, profitability, execution or continuous LIVE coverage. Unit 11 remains IN PROGRESS / NOT ACCEPTED; Unit 12 remains RESEARCH_ONLY / NOT ACCEPTED.
+- Subsequent docs synchronization commits `1b78dcfc5f10685c8a557d12a07127f1eb319ede` and `bd0d124df23382ed910220fa55f61fc5d81d9319` change the tree; the final resulting head must receive a fresh exact-head workflow set before it is described as fully verified. PR #118 remains draft/open/unmerged.

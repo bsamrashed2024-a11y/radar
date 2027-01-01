@@ -71,3 +71,50 @@ Cover positive and negative entry transitions, invalidation, exits, gap/reset, d
 ## 8. Owner decisions
 
 Risk budgets, stop/target defaults, allowed market types, default fees/slippage, signal expiry, alert thresholds and retention are `OWNER_DECISION_REQUIRED` unless already specified in an approved decision record. No defaults are invented in code.
+
+
+## 9. Owner strategy — BSAM ALARYQY
+
+**Strategy name:** `BSAM ALARYQY`  
+**Stable strategy ID:** `bsam.alaryqy.strategy`  
+**Initial version:** `1.0.0`  
+**Lifecycle:** `RESEARCH_ONLY` until the acceptance gates below pass.  
+**Primary analytical dependency:** the proprietary `BSAM ALARYQY` school defined in Unit 11 (`owner.integrated_radar` compatibility ID).
+
+This is the owner's distinct, multi-evidence strategy, not a cosmetic alias for another strategy and not a parameter variant counted toward the 12-strategy minimum. It must preserve all 12 Unit 11 evidence families and the individual school findings, and it must not hide contradictory evidence to manufacture a bullish or bearish consensus.
+
+### Strategy pipeline
+
+1. **Instrument identity and eligibility:** verify asset identity, market, venue, listing state, instrument type and available history. Unknown identity or unsupported market blocks evaluation.
+2. **Market regime:** determine trend/range/transition/high-volatility state using only validated historical observations.
+3. **Multi-timeframe structure:** evaluate closed-candle structure and alignment; disagreements remain explicit.
+4. **Participation and liquidity:** examine volume semantics, spread/depth/market impact and liquidity quality; thin or suspect markets can block a setup.
+5. **Derivatives and positioning:** use open interest, funding, basis, liquidations and long/short data only when source semantics and freshness are verified; never infer missing values.
+6. **On-chain, supply and token risk:** consider holder concentration, unlocks, contract and network evidence only when independently sourced and identity-matched.
+7. **News, sentiment, macro and events:** include timestamped, source-attributed evidence; unverified headlines cannot independently trigger a directional forecast.
+8. **Challenge and contradiction pass:** detect stale data, source disagreement, manipulation indicators, correlation breakdown and event risk. Preserve each finding and block when required.
+9. **Setup state machine:** emit a versioned research setup with trigger, confirmation, invalidation, expiry and exit conditions. All risk/position boundaries require an accepted owner risk policy.
+10. **Outcome tracking:** record the forecast before the outcome window, then resolve it against the predeclared reference and scoring rules without retroactive edits.
+
+### Output contract
+
+Each evaluation records strategy/rule versions, instrument identity, `as_of`, forecast horizon, expected direction or `NO_DIRECTIONAL_EDGE`, evidence and source IDs, family-level findings, data quality, conflicts, trigger, invalidation, expiry, assumptions and a reproducible explanation. If required evidence is missing, stale, conflicted or unverified, the output is `BLOCKED` or `أدلة غير كافية`, not a fabricated forecast.
+
+Probability fields remain absent until Unit 19 calibration has passed. A data-quality confidence indicator must never be presented as probability of price movement. No order execution, personalized financial instruction, guaranteed return or guaranteed superiority is permitted.
+
+### Comparative validation and superiority claim
+
+The owner's ambition is to make this strategy outperform other analytical schools. That is a research target, not an established result. Any claim of superiority must be earned by a pre-registered comparison:
+- identical asset universe, timestamps, horizons, candle availability and test periods for every comparator;
+- time-ordered walk-forward and untouched out-of-sample evaluation, with leakage and survivorship controls;
+- simple baselines and the relevant Unit 11 schools/strategies included, not selected only after seeing results;
+- fees, spread, slippage, liquidity and unavailable fills included under identical assumptions;
+- directional metrics, calibration metrics when probabilities are eventually permitted, coverage/abstention rate, drawdown and risk-adjusted results reported together;
+- confidence intervals, sample counts, regime-by-regime breakdowns and failure cases published;
+- versioned forecasts stored before outcomes, with no retrospective rule tuning on the final test set.
+
+The strategy may be described as outperforming a comparator only when the predeclared out-of-sample evidence supports that specific comparison and independent review confirms reproducibility. If results are inconclusive, the correct label is `NO_PROVEN_SUPERIORITY`.
+
+### Implementation gates
+
+The named strategy remains `RESEARCH_ONLY` until Unit 11 is accepted for its defined evidence scope, Unit 10/13 dependencies are accepted for the consumed contracts, Unit 14 historical validation and Unit 19 calibration gates are satisfied where applicable, risk-policy decisions are approved, and exact-head integration/regression evidence plus owner acceptance are recorded. The name is approved; performance and operational readiness are not.

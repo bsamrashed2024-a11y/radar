@@ -295,3 +295,72 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 - B01 Acceptance Evidence run `52902988255`: SUCCESS; Unit 07 167 passed; Unit 08 157 passed.
 - All six required workflow families completed SUCCESS for this exact PR head. The 27 optional-live checks remain SKIPPED / UNVERIFIED. No continuous LIVE status is established.
 - Unit 17 remains NOT ACCEPTED / partial. This CI confirms the implementation candidate only; it does not satisfy complete source ingestion, automated entity resolution, semantic safety classification, downstream API/AI/alert/export integration, independent review or owner acceptance.
+
+
+## 2026-12-31 — Unit 11 implementation status synchronization (PR #118)
+
+| Unit | Status | Current implementation candidate | Verified scope | Remaining acceptance gates |
+|---|---|---|---|---|
+| 11 Analysis Schools | **IN PROGRESS — NOT ACCEPTED** | PR #118; current candidate head at synchronization: `a88218c7980909b34e9b07b5febd0bbccf271ac0` | 51 unique versioned rule IDs; immutable evidence contract; categorical explainable evaluators; 23/51 Unit 10 bridges; DEMA/TEMA/WMA/Donchian additions; explicit owner-defined 12-family Radar school foundation. | 28 adapters remain; evidence gate and evaluator orchestration integration; complete per-rule fixtures/negative tests; final exact-head CI; independent technical review; explicit owner acceptance. |
+
+- Exact prior source head `016c237848388a43e65542b9d4e2899c31b02ad3`: A0a/A0b/A0c/Unit04/B02 all SUCCESS; PR regression 1,109 passed / 27 skipped / 1 warning; Unit 10 137 passed; Unit 13 30 passed; A0a D6 PASS. Run IDs: A0a `52983050343`, A0b `52983050360`, A0c `52983050244`, Unit 04 `52983050317`, B02 `52983050235`.
+- The above evidence applies only to `016c237`; it does not validate later threshold-governance or fail-closed default changes.
+- Threshold correction: `volatility.stddev_regime` now requires an explicit positive `relative_threshold`; no 2% production default is embedded. Evaluator correction: both school evaluation entry points default to UNVERIFIED and require explicit upstream readiness.
+- Current candidate `a88218c7980909b34e9b07b5febd0bbccf271ac0` is **pending exact-head CI**. The 27 optional-live tests remain SKIPPED / UNVERIFIED; point-in-time connectivity is not continuous LIVE evidence.
+- This entry records implementation progress only. It is not owner approval and does not change Unit 11 acceptance status.
+
+
+## 2026-12-31 — BSAM ALARYQY naming and strategy authorization
+
+| Item | Approved name / ID | Status | Boundary |
+|---|---|---|---|
+| Proprietary analysis school | **BSAM ALARYQY** / proposed ID `bsam.alaryqy.school` | DESIGN DEFINED — NOT ACCEPTED | 12 evidence families; distinct from the 51-rule catalogue. Existing `owner.integrated_radar` code ID retained for compatibility until an additive migration is implemented. |
+| Owner strategy | **BSAM ALARYQY** / `bsam.alaryqy.strategy` | RESEARCH_ONLY | Distinct multi-evidence strategy, versioned forecast tracking and pre-registered comparative validation. No proven predictive superiority or operational readiness is claimed. |
+
+- The owner's aspiration that the strategy become more predictive than all other schools is recorded as a research objective, not a result. Superiority claims require fair out-of-sample comparative evidence, uncertainty reporting and independent reproducibility review.
+- Probability output remains gated by Unit 19 calibration; historical validation remains gated by Unit 14. Missing/conflicted evidence yields BLOCKED / `أدلة غير كافية`.
+- Naming is approved by the owner. Unit 11 and Unit 12 implementation/acceptance states are not changed by naming approval.
+
+
+## 2026-12-31 — Unit 11/12 candidate exact-head CI (PR #118)
+
+| Gate | Run ID | Result | Scope |
+|---|---:|---|---|
+| A0a Governance Gate | 52985319143 | SUCCESS | D6, governance/ledger/map validation, exact-main retrospective regression and candidate deterministic regression jobs all passed. |
+| A0b HTTP Status Policy | 52985319106 | SUCCESS | Focused HTTP policy tests and full deterministic backend regression jobs passed. |
+| A0c Source Provenance Gate | 52985319104 | SUCCESS | Stream provenance tests and full deterministic backend regression jobs passed. |
+| Unit 04 Connector Tests | 52985319093 | SUCCESS | Complete backend suite and point-in-time public REST/WebSocket probes passed; not continuous LIVE evidence. |
+| B02 Analytics Tests | 52985319141 | SUCCESS | Unit 10 and Unit 13 deterministic test jobs passed. |
+
+All five workflow families above ran against exact PR #118 head `1e1c54f6b3915442a189e83a4627deecbbd464c7`; all jobs/steps completed SUCCESS. This evidence does not transfer to subsequent commits. It does not establish Unit 11/12 acceptance, full adapter coverage, predictive superiority, calibrated probability or continuous LIVE coverage. PR #118 remains draft/open/unmerged; both units remain NOT ACCEPTED.
+
+
+## 2026-12-31 — PR #118 exact-head verification after evidence synchronization
+
+| Gate | Run ID | Result | Evidence scope |
+|---|---:|---|---|
+| A0a Governance Gate | 52987097855 | SUCCESS | D6, governance validation, exact-main retrospective and candidate regression, artifacts and final integrity steps. |
+| A0b HTTP Status Policy | 52987097930 | SUCCESS | Focused HTTP policy and complete deterministic regression. |
+| A0c Source Provenance Gate | 52987097950 | SUCCESS | Stream provenance and complete deterministic regression. |
+| Unit 04 Connector Tests | 52987097880 | SUCCESS | Full backend suite and point-in-time REST/WebSocket probes; no continuity claim. |
+| B02 Analytics Tests | 52987097921 | SUCCESS | Unit 10 and Unit 13 deterministic test jobs. |
+
+All five workflow families completed SUCCESS on exact PR #118 head `1c8899278fb3b88c1a7fabae13d51ed5d7135630`. The new evidence-sync commit itself requires fresh exact-head CI. Unit 11/12 remain NOT ACCEPTED; 28 Unit 11 adapters remain adapter-required; no superiority or calibration claim is established.
+
+## 2026-12-31 — BSAM ALARYQY code identity and exact-head CI (PR #118)
+
+- Code-level display name `BSAM ALARYQY`; strategy ID `bsam.alaryqy.strategy`, v1.0.0, `RESEARCH_ONLY`; compatibility ID `owner.integrated_radar` retained.
+- Regression test asserts the identity constants. Tested code SHA: `d18653fd2b96eab0d19190c5e1edca90442bcb4c`.
+- Exact-head CI: A0a `52990752113`, A0b `52990752209`, A0c `52990752090`, Unit04 `52990752155`, B02 `52990752089` — all SUCCESS, all reported jobs/steps successful.
+- Unit04 includes point-in-time public REST/WebSocket probes only; it does not prove continuous LIVE. These runs do not constitute Unit11/12 acceptance or establish strategy performance.
+- This matrix append changes the tree; fresh exact-head CI is required after the remaining documentation sync. No merge or unit acceptance is implied.
+
+
+## 2026-12-31 — PR #118 exact-head CI completion
+
+- Exact tested SHA: `8ebc9e15b63228991f21010e1d9233bd9c42a222`.
+- A0a `52991780042`, A0b `52991780045`, A0c `52991780163`, Unit 04 `52991780058`, and B02 `52991780127`: all workflow families SUCCESS; every reported job and step completed SUCCESS.
+- Unit 04 includes the full backend suite and point-in-time public REST/WebSocket and StreamEngine ticker-adapter probes only; continuous LIVE remains NOT PROVEN.
+- Unit 10 and Unit 13 deterministic jobs in B02 passed. This does not expand their previously accepted limited scope.
+- Unit 11 remains IN PROGRESS — NOT ACCEPTED; 28/51 school rules remain adapter-required. Unit 12 remains RESEARCH_ONLY — NOT ACCEPTED. No predictive superiority, probability, profitability, or execution claim.
+- This evidence applies only to `8ebc9e15...`; subsequent documentation commits require new exact-head CI.

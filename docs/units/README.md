@@ -310,3 +310,55 @@ The 27 optional-live market checks remain SKIPPED / UNVERIFIED. These runs valid
 - Unit 11 remains specification-only: 50+ genuinely distinct, versioned schools are a target, not an implemented catalogue.
 - Unit 12 remains specification-only: 12+ genuinely distinct, versioned strategies are a target, not implemented strategies.
 - Implementation and acceptance remain blocked until the B04 specification is reviewed and owner-approved. No trade execution or probability claim is authorized.
+
+
+### Unit 11 — PR #118 evidence-contract foundation (2026-12-31)
+
+- Added immutable school definition/evidence/result contracts and fail-closed eligibility validation for required evidence, timestamps, freshness, closed candles, market/timeframe identity, duplicate evidence and unverified inputs.
+- Eight deterministic tests added; exact-head A0a candidate regression: 919 passed / 27 skipped / 1 warning (baseline 911 passed / 27 skipped / 1 warning); D6 PASS.
+- This is a foundation slice only. The 50+ distinct-school catalogue and full Unit 11 acceptance remain outstanding. No directional analysis, forecast, score, probability, trade execution, API/UI integration or LIVE claim is introduced.
+
+
+### Unit 11 — additive catalogue expansion (2026-12-31)
+
+- Expanded the deterministic registry to 51 unique versioned rule IDs (18 existing + 33 new), covering trend, structure, momentum, volatility, volume and breadth.
+- Added direct-value categorical evaluators and parameterized tests for the 33 new methods.
+- The 33 new methods are not yet connected to Unit 10 indicator outputs; the bridge explicitly fails closed for them pending adapters. This is a registry/evaluator milestone, not full Unit 11 acceptance or proof of 51 integrated predictive models.
+- PR #118 remains draft and unmerged. Unit 11 remains NOT ACCEPTED pending adapter coverage, evidence contracts, complete tests, independent review and owner acceptance.
+
+
+### Historical baseline wording retained verbatim
+
+The following original baseline line is retained verbatim for additive-only audit traceability; the dated catalogue expansion notes above clarify its superseding status:
+
+- Unit 11 remains specification-only: 50+ genuinely distinct, versioned schools are a target, not an implemented catalogue.
+
+
+### Current Unit 11 implementation clarification — 2026-12-31
+
+PR #118 has since added a 51-ID deterministic rule registry. Three of the 33 additional rules are now connected to existing Unit 10 outputs (SMA alignment, Bollinger bandwidth and relative volume); thirty remain adapter-required. The full unit remains NOT ACCEPTED, and the historical baseline wording above is preserved verbatim.
+
+### Unit 11 — DEMA/TEMA bridge increment (2026-12-31)
+
+- Unit 10 adds Decimal DEMA/TEMA with explicit recursive warm-up, full-segment lineage and gap/open-candle reset semantics.
+- Unit 11 connects `trend.dema_alignment` and `trend.tema_alignment` to real Unit 10 period-9/period-21 outputs.
+- Current documented bridge coverage: 23/51 rule IDs; 28 expansion rules remain adapter-required. This is a limited increment, not Unit 11 acceptance.
+
+
+## 2026-12-31 — B04 owner strategy synchronization
+
+The owner's proprietary analysis school and strategy are named **BSAM ALARYQY**:
+- Unit 11 school definition: `docs/units/11-analysis-schools.md`.
+- Unit 12 strategy definition: `docs/units/12-strategy-engine.md`.
+- School evidence orchestration currently uses compatibility ID `owner.integrated_radar`; a new public identifier is not activated until an additive compatibility change is tested.
+- Strategy ID: `bsam.alaryqy.strategy`, version `1.0.0`, lifecycle `RESEARCH_ONLY`.
+- The aspiration to outperform other schools is a research objective only. No predictive superiority, accuracy, probability or profitability is claimed without fair out-of-sample validation and independent review.
+- Unit 11 remains IN PROGRESS / NOT ACCEPTED. Unit 12 remains specification/design only / NOT ACCEPTED. Unit 14 validation and Unit 19 calibration gates remain mandatory before performance claims or probability output.
+- This dated note supersedes the earlier B04 specification-only status only to the extent of the implementation/design increments explicitly listed in the current ledger; it does not accept either unit.
+
+
+## 2026-12-31 — B04 exact-head CI reconciliation
+
+- PR #118 exact candidate `1c8899278fb3b88c1a7fabae13d51ed5d7135630` passed A0a `52987097855`, A0b `52987097930`, A0c `52987097950`, Unit 04 `52987097880` and B02 `52987097921`.
+- These are exact-head workflow results for the candidate only. They do not accept Unit 11/12 or establish live continuity, complete school adapter coverage, calibrated probabilities or predictive superiority.
+- The following documentation-only synchronization commit requires its own exact-head CI. No PR merge is inferred.
