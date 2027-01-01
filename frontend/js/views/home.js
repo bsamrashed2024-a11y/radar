@@ -8,7 +8,7 @@ export function renderHome() {
           <div class="brand-icon">📡</div>
           <div class="brand-text">
             <h1>Radar</h1>
-            <div class="ver">Bsam Rashd ALAreeqi · v0.1.0</div>
+            <div class="ver">${t('brandName')} · v0.1.0</div>
           </div>
         </div>
         <span class="status-badge offline">${t('sourcePending')}</span>
