@@ -108,6 +108,36 @@ SCHOOL_CATALOGUE: tuple[SchoolDefinition, ...] = (
         ("adx",), "school.adx_strength.v1",
         _COMMON_LIMITATIONS + ("strength_is_not_direction",),
     ),
+    SchoolDefinition(
+        "trend.ema_alignment", "Exponential moving-average alignment", "trend", "1.0.0",
+        ("ema",), "school.ema_alignment.v1",
+        _COMMON_LIMITATIONS + ("requires_ema_period_20_and_50",),
+    ),
+    SchoolDefinition(
+        "momentum.stochastic_zone", "Stochastic oscillator zone and line relation", "momentum", "1.0.0",
+        ("stochastic",), "school.stochastic_zone.v1",
+        _COMMON_LIMITATIONS + ("80_20_zones_are_research_defaults",),
+    ),
+    SchoolDefinition(
+        "momentum.williams_r_zone", "Williams percent R zone", "momentum", "1.0.0",
+        ("williams_r",), "school.williams_r_zone.v1",
+        _COMMON_LIMITATIONS + ("minus_20_minus_80_zones_are_research_defaults",),
+    ),
+    SchoolDefinition(
+        "momentum.cci_zone", "Commodity channel index zone", "momentum", "1.0.0",
+        ("cci",), "school.cci_zone.v1",
+        _COMMON_LIMITATIONS + ("plus_minus_100_zones_are_research_defaults",),
+    ),
+    SchoolDefinition(
+        "volume.mfi_zone", "Money flow index zone", "volume", "1.0.0",
+        ("mfi",), "school.mfi_zone.v1",
+        _COMMON_LIMITATIONS + ("80_20_zones_require_verified_volume_semantics",),
+    ),
+    SchoolDefinition(
+        "volume.cmf_flow", "Chaikin money-flow direction", "volume", "1.0.0",
+        ("cmf",), "school.cmf_flow.v1",
+        _COMMON_LIMITATIONS + ("volume_semantics_must_be_verified_upstream",),
+    ),
 )
 
 
@@ -125,6 +155,7 @@ def _select(
     points: Iterable[Any], indicator_id: str, *, as_of: datetime,
     market_id: str | None, timeframe: str | None, candle_id: str | None,
     period: int | None = None,
+    required_parameters: dict[str, Any] | None = None,
 ) -> Any | None:
     candidates = []
     for point in points:
@@ -172,6 +203,8 @@ def _select(
             continue
         params = getattr(point, "parameters", {}) or {}
         if period is not None and params.get("period") != period:
+            continue
+        if required_parameters is not None and any(params.get(key) != value for key, value in required_parameters.items()):
             continue
         candidates.append(point)
     if len(candidates) > 1:
@@ -228,28 +261,42 @@ def evaluate_school(
     definition = definitions[school_id]
     points = list(indicator_points)
 
-    if school_id == "trend.sma_alignment":
-        fast = _select(points, "sma", as_of=instant, market_id=market_id,
+    if school_id in {"trend.sma_alignment", "trend.ema_alignment"}:
+        indicator_id = "sma" if school_id == "trend.sma_alignment" else "ema"
+        prefix = "sma" if indicator_id == "sma" else "ema"
+        fast = _select(points, indicator_id, as_of=instant, market_id=market_id,
                        timeframe=timeframe, candle_id=candle_id, period=20)
-        slow = _select(points, "sma", as_of=instant, market_id=market_id,
+        slow = _select(points, indicator_id, as_of=instant, market_id=market_id,
                        timeframe=timeframe, candle_id=candle_id, period=50)
         if fast is None or slow is None:
-            missing = tuple(name for name, point in (("sma:20", fast), ("sma:50", slow)) if point is None)
+            missing = tuple(name for name, point in ((f"{prefix}:20", fast), (f"{prefix}:50", slow)) if point is None)
             return _result(definition, as_of=instant, points=[p for p in (fast, slow) if p],
-                           interpretation=None, findings=(), required=("sma:20", "sma:50"), missing=missing)
+                           interpretation=None, findings=(), required=(f"{prefix}:20", f"{prefix}:50"), missing=missing)
         if _point_key(fast) != _point_key(slow):
             raise SchoolInputError("mixed_candle_identity")
         a, b = fast.values.get("value"), slow.values.get("value")
         if not isinstance(a, Decimal) or not isinstance(b, Decimal) or not a.is_finite() or not b.is_finite():
-            raise SchoolInputError("sma_value_invalid")
+            raise SchoolInputError(f"{prefix}_value_invalid")
         interpretation = "FAST_ABOVE_SLOW" if a > b else "FAST_BELOW_SLOW" if a < b else "ALIGNED"
         return _result(definition, as_of=instant, points=[fast, slow], interpretation=interpretation,
-                       findings=({"rule":"sma20_vs_sma50","observed_fast":str(a),"observed_slow":str(b),
-                                  "result":interpretation},), required=("sma:20","sma:50"))
+                       findings=({"rule":f"{prefix}20_vs_{prefix}50","observed_fast":str(a),"observed_slow":str(b),
+                                  "result":interpretation},), required=(f"{prefix}:20",f"{prefix}:50"))
 
     indicator = definition.required_indicators[0]
+    expected_params = {
+        "momentum.rsi_zone": {"period": 14},
+        "momentum.roc_direction": {"period": 12},
+        "momentum.macd_state": {"fast": 12, "slow": 26, "signal": 9},
+        "trend.adx_strength": {"period": 14},
+        "momentum.stochastic_zone": {"period": 14, "smooth_k": 3, "smooth_d": 3},
+        "momentum.williams_r_zone": {"period": 14},
+        "momentum.cci_zone": {"period": 20},
+        "volume.mfi_zone": {"period": 14},
+        "volume.cmf_flow": {"period": 20},
+    }
     point = _select(points, indicator, as_of=instant, market_id=market_id,
-                    timeframe=timeframe, candle_id=candle_id)
+                    timeframe=timeframe, candle_id=candle_id,
+                    required_parameters=expected_params.get(school_id))
     if point is None:
         return _result(definition, as_of=instant, points=[], interpretation=None,
                        findings=(), required=(indicator,), missing=(indicator,))
@@ -277,13 +324,45 @@ def evaluate_school(
                      "observed_signal":str(signal),"observed_histogram":str(histogram),
                      "result":interpretation},)
     elif school_id == "trend.adx_strength":
-        # Unit 10 emits ADX under the explicit "adx" key alongside +DI/-DI.
         value = values.get("adx")
         if not isinstance(value, Decimal) or not value.is_finite() or value < 0 or value > 100:
             raise SchoolInputError("adx_value_invalid")
         interpretation = "TREND_STRENGTH_THRESHOLD_MET" if value >= 25 else "TREND_STRENGTH_THRESHOLD_NOT_MET"
         findings = ({"rule":"adx_25_strength_threshold","observed":str(value),"threshold":"25",
                      "result":interpretation},)
+    elif school_id == "momentum.stochastic_zone":
+        k, d = values.get("percent_k"), values.get("percent_d")
+        if any(not isinstance(v, Decimal) or not v.is_finite() or v < 0 or v > 100 for v in (k, d)):
+            raise SchoolInputError("stochastic_values_invalid")
+        zone = "OVERBOUGHT_ZONE" if k >= 80 else "OVERSOLD_ZONE" if k <= 20 else "MID_RANGE"
+        relation = "K_ABOVE_D" if k > d else "K_BELOW_D" if k < d else "K_EQUALS_D"
+        interpretation = f"{zone}:{relation}"
+        findings = ({"rule":"stochastic_80_20_zone_and_k_d_relation","percent_k":str(k),
+                     "percent_d":str(d),"result":interpretation},)
+    elif school_id == "momentum.williams_r_zone":
+        value = values.get("value")
+        if not isinstance(value, Decimal) or not value.is_finite() or value < -100 or value > 0:
+            raise SchoolInputError("williams_r_value_invalid")
+        interpretation = "OVERBOUGHT_ZONE" if value >= -20 else "OVERSOLD_ZONE" if value <= -80 else "MID_RANGE"
+        findings = ({"rule":"williams_r_minus20_minus80_zone","observed":str(value),"result":interpretation},)
+    elif school_id == "momentum.cci_zone":
+        value = values.get("value")
+        if not isinstance(value, Decimal) or not value.is_finite():
+            raise SchoolInputError("cci_value_invalid")
+        interpretation = "POSITIVE_EXTREME" if value >= 100 else "NEGATIVE_EXTREME" if value <= -100 else "CENTRAL_RANGE"
+        findings = ({"rule":"cci_plus_minus100_zone","observed":str(value),"result":interpretation},)
+    elif school_id == "volume.mfi_zone":
+        value = values.get("value")
+        if not isinstance(value, Decimal) or not value.is_finite() or value < 0 or value > 100:
+            raise SchoolInputError("mfi_value_invalid")
+        interpretation = "OVERBOUGHT_ZONE" if value >= 80 else "OVERSOLD_ZONE" if value <= 20 else "MID_RANGE"
+        findings = ({"rule":"mfi_80_20_zone","observed":str(value),"result":interpretation},)
+    elif school_id == "volume.cmf_flow":
+        value = values.get("value")
+        if not isinstance(value, Decimal) or not value.is_finite() or value < -1 or value > 1:
+            raise SchoolInputError("cmf_value_invalid")
+        interpretation = "POSITIVE_FLOW" if value > 0 else "NEGATIVE_FLOW" if value < 0 else "NEUTRAL_FLOW"
+        findings = ({"rule":"cmf_sign","observed":str(value),"result":interpretation},)
     else:
         raise SchoolInputError("school_evaluator_missing")
     return _result(definition, as_of=instant, points=[point], interpretation=interpretation,
