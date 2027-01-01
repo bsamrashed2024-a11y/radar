@@ -162,3 +162,8 @@ Interpretation: these CI results prove deterministic test and bounded point-in-t
 ## 2027-01-01 — latest exact-head point-in-time probe
 
 On code head `47281bb4a76f16a0b86452cc7b278742fac6f87d`, B04 run `53195240393` succeeded: Ethereum chain 1 sample blocks 26759788–26759792 returned 720 observations. This is a bounded point-in-time sample only; continuous operation, multi-network coverage and reorg/finality replay remain NOT_PROVEN. Unit09 remains PARTIAL / NOT ACCEPTED.
+
+
+## 2027-01-01 — latest bounded RPC sample
+
+B04 run `53196347288` on code head `9b2147449ef2e241bc13720b27ecd6478a67f4d2` passed 182 focused cross-unit tests. Ethereum chain 1 sample blocks 26759833–26759837 returned 668 observations. The sample is point-in-time and does not prove continuity, multi-network support or reorg/finality replay acceptance. Unit09 remains PARTIAL / NOT ACCEPTED.
