@@ -237,3 +237,8 @@ This is explicit owner acceptance for the stated limited scope only; it does not
 ## 2027-01-01 — Aroon indicator extension (technical evidence only)
 
 Added `aroon` to the deterministic Unit10 indicator engine. Contract: configurable rolling period (default 25), outputs `aroon_up` and `aroon_down` in 0–100, most-recent equal extreme wins, rolling-window lineage, closed-candle input, and gap resets. Unit11 `trend.aroon_state` now consumes the real Unit10 Aroon point. Exact-head B02 `53195240532`: Unit10 **141 passed**, Unit11 **184 passed**. This extends the previously owner-accepted provider-neutral computation scope but is not a new owner acceptance of the wider integration or missing school adapters.
+
+
+## 2027-01-01 — Vortex indicator extension
+
+Added `vortex` to Unit10 and connected it to Unit11 `trend.vortex_state`. The indicator uses a period+1 candle window to calculate period directional movement values normalized by the summed true range; default period 14. It preserves exact window lineage, resets after gaps, excludes open candles through the shared engine, and reports `NO_VARIATION` rather than fabricating a ratio when the denominator is zero. Combined Unit10/11 focused B02 tests on code head `9b2147449ef2e241bc13720b27ecd6478a67f4d2`: Unit10 **145 passed**, Unit11 **185 passed**. This is additional deterministic provider-neutral scope only, not live data or complete Unit11 acceptance.
