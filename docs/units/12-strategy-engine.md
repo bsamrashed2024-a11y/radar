@@ -2,7 +2,7 @@
 
 **Batch:** B04 (paired with Unit 11 — Analysis Schools)  
 **Specification status:** DRAFT — OWNER / TECHNICAL REVIEW REQUIRED  
-**Implementation status:** NOT STARTED — NO ACCEPTANCE  
+**Implementation status:** PARTIAL RUNTIME — INTEGRATED BRANCH PR #127 — NOT ACCEPTED  
 **Dependencies:** Unit 11 plus Units 10 and 13 ACCEPTED — LIMITED SCOPE; consume only their documented deterministic contracts. Source quality from Units 03–08 remains mandatory.  
 **Governance:** BASELINE-MASTER-LOCKED + ADDITIVE ONLY; FREE-FIRST STUDENT MODE.
 
@@ -76,3 +76,22 @@ Risk budgets, stop/target defaults, allowed market types, default fees/slippage,
 ## Unit 09 evidence input — BSAM ALARYQY
 
 BSAM ALARYQY may consume public on-chain observations only as a separately identified evidence family. A large transfer is not proof of accumulation, distribution or intent. Every on-chain finding must include chain/block identity, source and adapter version, observed quantity/unit, confirmation/finality, as-of time, coverage, label provenance, alternative explanations and invalidation. Missing wallet-label coverage, stale indexer data, reorg uncertainty or unavailable valuation must block or downgrade the relevant finding; never substitute zero or a bullish/bearish default. Unit 09 is specification-only / NOT ACCEPTED, so production strategy output must mark this family ADAPTER_REQUIRED until its gates pass.
+
+
+## 8. Integrated runtime increment — 2027-01-01
+
+The integrated branch `integration/units-09-26` adds `backend/radar/analytics/strategies.py` and `backend/tests/test_unit_12_strategies.py`.
+
+Implemented in this slice:
+- Versioned registry of 12 meaningfully distinct strategy templates (trend, breakout, pullback, mean reversion, momentum, volatility squeeze, range, multi-timeframe, volume continuation, structure reversal, event avoidance, regime-filtered).
+- Evaluator consumes the Unit 11 `OwnerSchoolResult` and explicit, lineage-bearing condition evidence; it does not recalculate upstream indicators or infer conditions from prose.
+- Rejects unknown/duplicate conditions, duplicate evidence, future timestamps, invalid timeframes, missing lineage and malformed freshness limits.
+- Preserves school status and family availability; PARTIAL/BLOCKED/CONFLICTED school results cannot become a ready strategy.
+- Explicit entry, invalidation and exit findings are returned with evidence/source lineage.
+- No probabilities, returns, fills, position sizes, leverage, fee assumptions or orders are generated.
+
+Important fail-closed boundary:
+- Every otherwise-qualified entry remains `BLOCKED_POLICY_REQUIRED` because an independently verifiable owner-approved risk-policy contract is not yet integrated. A caller-supplied string is deliberately not accepted as proof of approval.
+- This registry is a research/runtime foundation, not evidence that all 12 strategies have validated live signal adapters, historical performance or calibrated confidence.
+
+Remaining Unit 12 work: wire each strategy to validated school/indicator outputs; add explicit owner-approved risk-policy registry and versioned cost/slippage assumptions; implement deterministic strategy lifecycle/replay/cooldown semantics; test point-in-time invariants against Units 14 and 19; complete independent review and owner acceptance.
