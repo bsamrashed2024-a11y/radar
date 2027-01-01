@@ -78,6 +78,8 @@ _COMMON_LIMITATIONS = (
     "not_a_calibrated_probability_or_prediction",
     "closed_candle_indicator_evidence_only",
     "does_not_establish_live_source_availability",
+    "school_thresholds_are_research_defaults_owner_approval_required",
+    "freshness_not_assessed_by_this_evaluator",
 )
 
 SCHOOL_CATALOGUE: tuple[SchoolDefinition, ...] = (
