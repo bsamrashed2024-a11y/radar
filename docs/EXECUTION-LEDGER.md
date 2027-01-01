@@ -1144,3 +1144,20 @@ All eight required workflows completed on this exact PR head; all required jobs 
 - B01 Acceptance Evidence run `53193568307`: Unit07 and Unit08 limited-scope evidence jobs SUCCESS; this does not expand their accepted scope.
 
 Unit22 record added at `docs/units/22-ACCEPTANCE-RECORD.md`: PARTIAL / NOT ACCEPTED. Three concrete read-only handlers (market snapshot, source status, alert history) are covered, but indicator/school persisted read services, production composition/authentication, model/provider orchestration, and full UI remain open. Unit09 remains PARTIAL (single-chain point-in-time RPC, no continuity/reorg replay acceptance); Unit11 remains PARTIAL (canonical adapter coverage gaps). Units21–25 remain partial where documented; Unit26 APK/device acceptance remains deferred. These CI results are deterministic and bounded evidence only, not system acceptance.
+
+
+## 2027-01-01 — Aroon cross-unit extension and exact-head CI (`47281bb4a76f16a0b86452cc7b278742fac6f87d`)
+
+Implemented Unit10 Aroon (period configurable; closed-candle only; bounded 0–100 output; latest-equal-extreme tie rule; rolling lineage; gap reset) and connected its values to Unit11 canonical school `trend.aroon_state`. Added dedicated Unit10 warm-up/tie/gap/parameter tests and a Unit11 real-engine bridge test.
+
+Exact-head workflows: A0a `53195240369`, A0b `53195240734`, A0c `53195240376`, Unit04 `53195240341`, Unit06 `53195240421`, B02 `53195240532`, B04 `53195240393`, B01 `53195240375` — all completed SUCCESS. Unit06 optional-live job was SKIPPED, not passed.
+- A0a: D6 PASS; exact main baseline 911 passed / 27 skipped / 1 warning; PR deterministic regression 1313 passed / 27 skipped / 1 warning.
+- A0b: focused HTTP policy 157 passed; deterministic regression 1313 passed / 27 skipped / 1 warning.
+- A0c: stream provenance regression 18 passed; deterministic regression 1313 passed / 27 skipped / 1 warning.
+- Unit06: component, frontend/browser, package, integration and full regression SUCCESS; full regression 1313 passed / 27 skipped / 1 warning. Gold API point-in-time proof SUCCESS; optional-live SKIPPED.
+- B02: Unit10 **141 passed**; Unit11 canonical + integration suite **184 passed**; Unit18 **6 passed**; Unit12/13/14/19/20 jobs SUCCESS.
+- B04: **182 passed**; Ethereum chain 1 bounded sample blocks 26759788–26759792, 720 observations; continuity remains `NOT_PROVEN`.
+- B01: Unit07 and Unit08 limited-scope evidence jobs SUCCESS.
+- Unit04: complete backend suite and live-connectivity probe jobs SUCCESS. Point-in-time exchange probe details: OKX, Coinbase, KuCoin, Gate.io, Bitget, MEXC and HTX REST+WS responded; Bybit REST 403 while WS responded; Kraken REST returned HTTP 200 with invalid payload while WS responded; Binance REST and WS were geo-blocked (HTTP 451). StreamEngine ticker probe received 9/10; Binance timed out, other nine received a ticker. These are one-time environment-specific probes, not continuous availability or full adapter acceptance.
+
+Unit11 remains PARTIAL / NOT ACCEPTED: Aroon now has a real Unit10 adapter, but other canonical rules still require valid Unit10 adapters and full multi-timeframe/persistence/invalidation acceptance. Unit09 remains PARTIAL / NOT ACCEPTED (bounded Ethereum point-in-time sample only). Unit22 remains PARTIAL / NOT ACCEPTED. No merge, APK, release or continuous-LIVE claim.
