@@ -42,10 +42,12 @@ def test_legal_route_is_registered_and_service_worker_caches_legal_view():
     router = (ROOT / "frontend" / "js" / "router.js").read_text(encoding="utf-8")
     service_worker = (ROOT / "frontend" / "service-worker.js").read_text(encoding="utf-8")
     legal = (ROOT / "frontend" / "js" / "views" / "legal.js").read_text(encoding="utf-8")
+    i18n = (ROOT / "frontend" / "js" / "i18n.js").read_text(encoding="utf-8")
     assert "renderLegal" in router
     assert "'/legal'" in router
     assert "'./js/views/legal.js'" in service_worker
-    assert "ليست نصيحة مالية أو استثمارية" in legal
+    assert "disclaimer1" in legal
+    assert "ليست نصيحة مالية أو استثمارية" in i18n
     assert "الخصوصية" in legal
 
 
