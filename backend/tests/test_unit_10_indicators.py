@@ -44,7 +44,7 @@ def candles(count=70):
     ("stoch_rsi", 31), ("cci", 19), ("williams_r", 13),
     ("roc", 12), ("bollinger", 19), ("atr", 13),
     ("keltner", 19), ("obv", 0), ("vwap", 0),
-    ("mfi", 14), ("cmf", 19), ("volume_sma", 19), ("aroon", 24),
+    ("mfi", 14), ("cmf", 19), ("volume_sma", 19), ("aroon", 24), ("vortex", 14),
 ])
 def test_all_registered_indicators_emit_after_warmup(indicator, first_ready):
     points = calculate_indicator(indicator, candles())
@@ -665,3 +665,37 @@ def test_aroon_resets_after_candle_gap_and_rejects_invalid_period():
     assert points[30 + 9].status == "READY"
     with pytest.raises(IndicatorInputError, match="out_of_bounds"):
         calculate_indicator("aroon", source, {"period": 1})
+
+
+def test_vortex_outputs_use_period_plus_one_candles_and_are_nonnegative():
+    source = candles(40)
+    point = calculate_indicator("vortex", source, {"period": 14})[-1]
+    assert point.status == "READY"
+    assert point.values["vortex_plus"] >= 0
+    assert point.values["vortex_minus"] >= 0
+    assert point.input_count == 15
+    assert len(point.input_candle_ids) == 15
+
+
+def test_vortex_gap_resets_window_and_invalid_period_fails_closed():
+    source = candles(60)
+    gapped = source[:20] + source[21:]
+    points = calculate_indicator("vortex", gapped, {"period": 5})
+    assert points[24].status == "INSUFFICIENT_HISTORY"
+    assert points[25].status == "READY"
+    with pytest.raises(IndicatorInputError, match="out_of_bounds"):
+        calculate_indicator("vortex", source, {"period": 1})
+
+
+def test_vortex_reports_no_variation_for_flat_candles():
+    source = candles(20)
+    flat = [
+        replace(
+            item, open=Decimal("100"), high=Decimal("100"),
+            low=Decimal("100"), close=Decimal("100"),
+        )
+        for item in source
+    ]
+    points = calculate_indicator("vortex", flat, {"period": 5})
+    assert points[-1].status == "NO_VARIATION"
+    assert points[-1].values == {}
