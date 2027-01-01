@@ -920,3 +920,10 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - No provider polling, candidate ranking, probabilities, order execution or LIVE claim. All otherwise-qualified entries remain blocked by Unit 12 risk-policy gate; eligible_count is zero until verified owner policy integration.
 - Dedicated B04 CI workflow added for Units 09/11/12/18/22/23 cross-unit tests. Exact-head validation pending.
 - Unit 18 status: PARTIAL RUNTIME — NOT ACCEPTED. Remaining source universe/adapters, scheduling, persistence, UI/alerts, rate limits, observability, independent review and owner acceptance.
+
+
+## 2027-01-01 — Unit 18 integrated CI wiring
+
+- Extended the existing B02 Analytics workflow to include scanner/AI/alerts/on-chain code paths and an explicit Unit 18 integration job running `test_unit_18_scanner.py` plus `test_integrated_09_11_22_23_pipeline.py`.
+- This avoids depending on a brand-new workflow file that may not execute until merged. Exact latest-head CI evidence is pending.
+- Unit 12 dedicated tests had previously passed on SHA `8fa9a679379c7e6bf44190afe4103aa912d93b02`: **17 passed**; Unit 10 **137 passed**, Unit 13 **30 passed**, Unit 07 **167 passed**, Unit 08 **157 passed**. These are historical component results, not validation of subsequent scanner code.
