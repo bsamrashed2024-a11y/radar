@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   integrated-scanner:
-    name: Units 09/11/12/18/22/23 integration
+    name: Units 09–25 cross-unit integration
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
