@@ -13,7 +13,7 @@ _REDACTED = "[REDACTED]"
 _MAX_DEPTH = 8
 
 _SECRET_KEY = re.compile(
-    r"(?:api[_-]?key|access[_-]?token|refresh[_-]?token|auth(?:orization)?|"
+    r"(?:api[_-]?key|access[_-]?token|refresh[_-]?token|token|auth(?:orization)?|"
     r"client[_-]?secret|password|passwd|private[_-]?key|secret|credential)",
     re.IGNORECASE,
 )
