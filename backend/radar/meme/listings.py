@@ -79,6 +79,12 @@ def validate_listing(item: ListingObservation) -> ListingObservation:
         raise ListingContractError("listing_status_invalid")
     if item.origin not in _ALLOWED_ORIGIN or item.data_state not in _ALLOWED_DATA_STATE:
         raise ListingContractError("listing_data_state_invalid")
+    expected_data_state = {
+        "LIVE": "LIVE", "DELAYED": "DELAYED", "MOCK": "MOCK",
+        "TEST_FIXTURE": "TEST_FIXTURE", "UNKNOWN": "UNVERIFIED",
+    }[item.origin]
+    if item.data_state != expected_data_state:
+        raise ListingContractError("listing_origin_data_state_mismatch")
     if item.capability_status not in _ALLOWED_CAPABILITY:
         raise ListingContractError("listing_capability_status_invalid")
     if not isinstance(item.payload_sha256, str) or len(item.payload_sha256) != 64 or any(ch not in "0123456789abcdef" for ch in item.payload_sha256.lower()):
