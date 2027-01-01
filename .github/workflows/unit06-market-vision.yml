@@ -144,7 +144,7 @@ jobs:
               page.locator(".locale-toggle").click()
               assert page.locator("html").get_attribute("lang") == "en"
               assert page.locator("html").get_attribute("dir") == "ltr"
-              assert page.locator(".nav-item").first.inner_text().strip() == "Home"
+              assert page.locator(".nav-item").first.locator("span").last.inner_text().strip() == "Home"
               page.locator(".locale-toggle").click()
               assert page.locator("html").get_attribute("lang") == "ar"
               assert page.locator("html").get_attribute("dir") == "rtl"
