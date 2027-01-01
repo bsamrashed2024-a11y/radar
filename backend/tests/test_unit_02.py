@@ -142,7 +142,7 @@ def test_migrations_apply_in_order(tmp_path):
     rows = conn.execute(
         "SELECT version FROM schema_version ORDER BY version"
     ).fetchall()
-    assert [r[0] for r in rows] == list(range(1, 14))
+    assert [r[0] for r in rows] == list(range(1, 15))
     assert apply_migrations(conn) == []
     conn.close()
 
@@ -912,7 +912,7 @@ def test_migration_006_defaults_preexisting_external_quotes_to_adapter_required(
            VALUES('old_quote','gold_spot','metalcharts','2026-01-01T00:00:00Z',
                   '2026-01-01T00:00:02Z',2000.0)"""
     )
-    assert apply_migrations(conn) == [6, 7, 8, 9, 10, 11, 12, 13]
+    assert apply_migrations(conn) == [6, 7, 8, 9, 10, 11, 12, 13, 14]
     row = conn.execute(
         "SELECT origin FROM external_quotes WHERE id='old_quote'"
     ).fetchone()
@@ -958,5 +958,5 @@ def test_migration_010_is_idempotent_and_forward_only(tmp_path):
     versions = [row[0] for row in conn.execute(
         "SELECT version FROM schema_version ORDER BY version"
     ).fetchall()]
-    assert versions == list(range(1, 14))
+    assert versions == list(range(1, 15))
     conn.close()
