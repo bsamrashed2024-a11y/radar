@@ -25,3 +25,10 @@ Baseline inspected: `main @ b4ead64ba4615a46846111388c09605f89a3c053`. Existing 
 - Security defaults: cleartext disabled, mixed content blocked, file-to-file and universal file access disabled; only INTERNET permission.
 - Build/install/device evidence pending. This is not a release artifact or completed Unit26.
 - Unit26 remains EXPERIMENTAL BUILD SCAFFOLD / NOT ACCEPTED pending exact-head APK build, APK inspection, emulator/device tests, WebView/PWA localization/offline validation, upgrade tests, Units21–25 acceptance and owner-controlled signing.
+
+
+## Secure asset origin and emulator gate — 2027-01-01
+
+- Replaced direct file:// loading with AndroidX WebViewAssetLoader (HTTPS-like appassets origin), enabling ES modules and service-worker-compatible secure local assets while keeping file access disabled.
+- External HTTPS links are opened outside the app; non-HTTPS external navigation is blocked.
+- Added APK metadata/permission inspection and an Android emulator install/launch/UI dump smoke gate. Exact latest-head build and emulator results pending.
