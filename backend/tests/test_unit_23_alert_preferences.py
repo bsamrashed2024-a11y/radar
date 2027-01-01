@@ -80,3 +80,32 @@ def test_evaluation_requires_timezone_aware_instant():
         evaluate_alert_preferences(
             decision(), AlertPreferences(True, "UTC"), at=datetime(2027, 1, 1, 12)
         )
+
+
+def test_alert_type_allowlist_requires_explicit_matching_type():
+    preferences = AlertPreferences(True, "UTC", allowed_alert_types=("PRICE_MOVE",))
+    missing = evaluate_alert_preferences(
+        decision(), preferences, at=datetime(2027, 1, 1, 12, tzinfo=timezone.utc)
+    )
+    denied = evaluate_alert_preferences(
+        decision(), preferences, at=datetime(2027, 1, 1, 12, tzinfo=timezone.utc),
+        alert_type="ONCHAIN_TRANSFER",
+    )
+    allowed = evaluate_alert_preferences(
+        decision(), preferences, at=datetime(2027, 1, 1, 12, tzinfo=timezone.utc),
+        alert_type="PRICE_MOVE",
+    )
+    assert missing.reasons == ("alert_type_required_for_allowlist",)
+    assert denied.reasons == ("alert_type_not_allowed",)
+    assert allowed.eligible
+
+
+def test_valid_quiet_hours_are_accepted_and_timezone_is_applied():
+    preferences = AlertPreferences(
+        True, "Asia/Aden", quiet_start="22:00", quiet_end="07:00"
+    )
+    result = evaluate_alert_preferences(
+        decision(), preferences, at=datetime(2027, 1, 1, 20, tzinfo=timezone.utc)
+    )
+    assert result.local_time.startswith("2027-01-01T23:00:00")
+    assert result.reasons == ("user_quiet_hours",)
