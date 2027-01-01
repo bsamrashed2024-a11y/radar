@@ -83,3 +83,17 @@ No wallet owner identity inference, no complete exchange wallet coverage, no liv
 - No other chain/network support, full backfill, wallet identity attribution, exchange labels/flows, whale threshold detector, USD valuation, API/UI, or continuous-live feed is claimed.
 - Next: exact-head CI, then separate opt-in point-in-time public RPC probe (no archive scan), reorg/replay tests and independent review.
 - **Status: PARTIAL IMPLEMENTATION — NOT ACCEPTED.**
+
+
+## 2027-01-01 — PR #126 exact-head CI (candidate validation only)
+
+- Exact PR source head: `ffa7fc6aa200244f7c5d80c108f1f3b12adfb561`; PR #126 is draft/open/unmerged.
+- A0a Governance `53134204597`: SUCCESS; D6 PASS; exact-main baseline 911 passed / 27 skipped / 1 warning; candidate 950 passed / 27 skipped / 1 warning.
+- A0b HTTP Status `53134204584`: SUCCESS; 950 passed / 27 skipped / 1 warning.
+- A0c Source Provenance `53134204577`: SUCCESS; 950 passed / 27 skipped / 1 warning.
+- Unit 04 `53134204519`: SUCCESS; full backend regression and point-in-time REST/WebSocket connectivity checks passed.
+- Unit 06 `53134204561`: SUCCESS; full regression 950 passed / 27 skipped / 1 warning; component/frontend/browser/PWA/Gold API/package checks passed. Optional-live job SKIPPED.
+- B01 `53134204635`: SUCCESS; Unit 07 167 passed; Unit 08 157 passed.
+- The 27 optional-live checks remain SKIPPED / UNVERIFIED. Unit 09 PublicNode adapter tests are fixture-backed; no external RPC probe or continuous on-chain feed has been established.
+- The exact-head CI validates deterministic implementation and cross-unit regression only. It does not establish complete chain coverage, exchange-wallet attribution, whale classification, reorg recovery policy, USD valuation or live continuity.
+- **Status remains PARTIAL IMPLEMENTATION — NOT ACCEPTED.** Remaining gates: controlled point-in-time public RPC probe, stronger reorg/finality persistence replay, independent review and explicit owner acceptance. No merge authorized.
