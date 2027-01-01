@@ -117,5 +117,4 @@ def test_duplicate_and_future_condition_evidence_fail_closed():
     with pytest.raises(StrategyContractError, match="future"):
         evaluate_strategy(
             "trend.following", ready_school(), (future,), as_of=AS_OF,
-            risk_policy_id="risk-policy-approved-v1",
         )
