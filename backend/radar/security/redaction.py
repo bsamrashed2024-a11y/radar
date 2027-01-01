@@ -37,8 +37,8 @@ def redact_text(value: str) -> str:
     if not isinstance(value, str):
         raise TypeError("redact_text_requires_string")
     result = _PEM_PRIVATE_KEY.sub(_REDACTED, value)
-    result = _KEY_VALUE.sub(lambda match: match.group(1) + _REDACTED, result)
     result = _BEARER.sub(lambda match: match.group(1) + _REDACTED, result)
+    result = _KEY_VALUE.sub(lambda match: match.group(1) + _REDACTED, result)
     result = _QUERY_SECRET.sub(lambda match: match.group(1) + _REDACTED, result)
     return result
 
