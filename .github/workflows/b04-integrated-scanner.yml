@@ -16,6 +16,10 @@ on:
       - "backend/tests/test_unit_12_strategies.py"
       - "backend/tests/test_integrated_09_11_22_23_pipeline.py"
       - "backend/tests/test_integrated_09_11_12_14_18_19_20_22_23.py"
+      - "backend/tests/test_unit_22_ai_context.py"
+      - "backend/tests/test_unit_23_alert_candidates.py"
+      - "backend/tests/test_unit_23_alert_store.py"
+      - "backend/tests/test_unit_23_alert_preferences.py"
       - "backend/tests/test_unit_15_17.py"
       - "backend/tests/test_unit_25_security_redaction.py"
       - "backend/requirements.txt"
@@ -80,6 +84,10 @@ jobs:
           tests/test_unit_12_strategies.py
           tests/test_integrated_09_11_22_23_pipeline.py
           tests/test_integrated_09_11_12_14_18_19_20_22_23.py
+          tests/test_unit_22_ai_context.py
+          tests/test_unit_23_alert_candidates.py
+          tests/test_unit_23_alert_store.py
+          tests/test_unit_23_alert_preferences.py
           tests/test_unit_15_17.py
           tests/test_unit_25_security_redaction.py
           -ra --tb=short --html=b04-integration-report.html --self-contained-html
