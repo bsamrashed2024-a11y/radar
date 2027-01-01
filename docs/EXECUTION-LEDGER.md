@@ -1015,3 +1015,13 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Extended B04 path filters and test command to run Unit22 context tests and Unit23 candidate, store and preference tests together with the integrated pipeline.
 - This is a policy foundation only. It is not persistent user preference storage, delivery infrastructure, notification permission/consent UI, retry logic or end-to-end notification acceptance. Unit23 remains PARTIAL / NOT ACCEPTED.
 - Follow-up commits: `d0b7230`, `3c42afa`, `cb185a8`, `968dd49`, `e5ec373`, `7caf802`. Exact-head CI for the final follow-up head is pending.
+
+
+## 2027-01-01 — Unit22 concrete read-only handler integration
+
+- Added `backend/radar/ai/handlers.py` with an explicit registration adapter for the existing B01 `latest_orderbook` read service under the allowlisted `market.snapshot.read` tool name.
+- Handler requires exact `market_id` and `source_id` arguments; rejects extra/missing arguments; delegates market/source validation to B01; projects a bounded response rather than exposing arbitrary database columns.
+- Response explicitly preserves integrity state and always reports `freshness=UNASSESSED` and `production_eligible=false`. Depth is withheld unless B01 reports verified integrity. Missing observations return UNAVAILABLE, never fabricated market data.
+- Added `backend/tests/test_unit_22_ai_handlers.py` for registration, invalid arguments, domain rejection, unavailable records, unverified-depth suppression and verified-integrity/freshness separation.
+- B04 now includes these handler tests in the Unit22/23 integrated gate. This registers one concrete handler only; indicator/school/source/alert-history handlers, production composition, authentication/authorization and AI UI/provider integration remain outstanding. Unit22 remains PARTIAL / NOT ACCEPTED.
+- Follow-up commits: `96a8dc0`, `7930840`, `a7e3fb2`, `fddf802`. Exact-head CI pending.
