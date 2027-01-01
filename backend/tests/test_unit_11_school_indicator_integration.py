@@ -162,3 +162,13 @@ def test_indicator_school_bridge_is_unverified_by_default():
     result = _evaluate_indicator_school("momentum.rsi_regime", [point], candles[-1])
     assert result.status == "BLOCKED"
     assert result.finding == "UNAVAILABLE"
+
+
+def test_aroon_school_consumes_real_unit10_aroon_output():
+    candles = candle_series(80)
+    point = calculate_indicator("aroon", candles, {"period": 25})[-1]
+    result = evaluate_indicator_school("trend.aroon_state", [point], candles[-1])
+    assert result.status == "READY"
+    assert result.school_id == "trend.aroon_state"
+    assert result.finding in {"POSITIVE_RELATION", "NEGATIVE_RELATION", "BALANCED_RELATION"}
+    assert dict(result.observed_values).keys() == {"aroon_up", "aroon_down"}
