@@ -12,6 +12,10 @@ on:
       - "backend/radar/ai/**"
       - "backend/radar/alerts/**"
       - "backend/radar/onchain/**"
+      - "backend/radar/db/schema/sqlite/015_unit09_onchain_observations.sql"
+      - "backend/tests/test_unit_09_onchain_observations.py"
+      - "backend/tests/test_unit_09_onchain_store.py"
+      - "backend/tests/test_unit_09_public_rpc.py"
       - "backend/tests/test_unit_18_scanner.py"
       - "backend/tests/test_unit_12_strategies.py"
       - "backend/tests/test_integrated_09_11_22_23_pipeline.py"
@@ -81,6 +85,9 @@ jobs:
         run: >
           pytest
           -o asyncio_default_fixture_loop_scope=function
+          tests/test_unit_09_onchain_observations.py
+          tests/test_unit_09_onchain_store.py
+          tests/test_unit_09_public_rpc.py
           tests/test_unit_18_scanner.py
           tests/test_unit_12_strategies.py
           tests/test_integrated_09_11_22_23_pipeline.py
