@@ -32,3 +32,9 @@ Baseline inspected: `main @ b4ead64ba4615a46846111388c09605f89a3c053`. Existing 
 - Replaced direct file:// loading with AndroidX WebViewAssetLoader (HTTPS-like appassets origin), enabling ES modules and service-worker-compatible secure local assets while keeping file access disabled.
 - External HTTPS links are opened outside the app; non-HTTPS external navigation is blocked.
 - Added APK metadata/permission inspection and an Android emulator install/launch/UI dump smoke gate. Exact latest-head build and emulator results pending.
+
+
+## Emulator runner constraint — 2027-01-01
+
+- Hardened WebViewAssetLoader APK built successfully on exact prior code head; aapt confirmed package com.bsamrashed.radar.debug, min SDK 23, target SDK 35 and INTERNET as the only declared permission. SHA-256: 0c9e6cdebbc23ca29aafd432ce3f6894366077c8d9623f61be1c16e1111ccc91.
+- Emulator smoke could not boot because the runner lacks hardware CPU acceleration/KVM; emulator reported software CPU emulation disabled. Updated the runner to explicitly permit Android emulator TCG software fallback. Rerun pending; no device acceptance is claimed yet.
