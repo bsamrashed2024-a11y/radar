@@ -831,3 +831,44 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Scope is specification-only. No Unit 11/12 runtime implementation or acceptance is claimed. Unit 10 and Unit 13 are limited-scope dependencies; their excluded LIVE/API/UI capability remains excluded.
 - Unit 11 catalogue target: 50+ genuinely distinct versioned methods; Unit 12 target: 12+ distinct versioned strategies. These are design targets, not implemented catalogues. Risk/fee/slippage/stop/target defaults remain owner-decision-gated where not already approved.
 - No trade execution, numeric forecast probability, performance claim, or paid dependency is authorized.
+
+
+## 2026-12-31 — Unit 18 specification port and readiness audit (documentation only)
+
+- Created dedicated branch `docs/unit18-opportunity-scanner-current-main` from current main `b4ead64ba4615a46846111388c09605f89a3c053`.
+- Ported `docs/units/18-opportunity-scanner.md` and `docs/units/18-ACCEPTANCE-RECORD.md` from the B06 specification branch onto the current-main baseline; preserved all existing main history and files.
+- Added operational requirements for fail-closed dependency states, candidate lifecycle, cursor/pagination integrity, universe reconciliation, market/contract identity, owner-approved thresholds, risk gates, correlated evidence, scan scheduling provenance and immutable candidate output lineage.
+- Added negative-test requirements for pagination loops/caps, identity collisions, missing/stale/future/conflicting evidence, unapproved risk thresholds, Unit 19 disabled ranking, Unit 14 absent calibration, correlated evidence, expiry/withdrawal and deterministic replay.
+- Dependency audit: Units 07/08/10/13/16/17 are accepted only within documented limited scopes; Unit 09 pending; Units 11/12 pending; Unit 14 not started; Unit 15 partial; Unit 19 not accepted; Unit 20 not accepted. The full Unit 18 implementation gate therefore remains CLOSED.
+- No runtime code, database migration, adapter, API/UI, ranking, scoring, probability, alert, trading behavior, paid service or new dependency was introduced.
+- Unit 18 remains NOT STARTED / NOT ACCEPTED. This branch contains a completed specification/readiness docket only, not a completed scanner.
+
+## 2026-12-31 — PR #119 exact-head governance verification
+
+- PR #119 source head `b7cb710a0b1590eab02fc04f467eefc0e1064fd5`: A0a Governance Gate run `52954341012` completed **SUCCESS**; job `governance-and-regression` completed **SUCCESS**.
+- The workflow result is governance verification for the documentation-only PR. It is not Unit 18 runtime evidence and does not satisfy scanner implementation, upstream dependency acceptance or owner acceptance.
+- This evidence was appended to Unit 18's acceptance record and execution ledger in follow-up documentation commits. PR #119 remains draft and unmerged; Unit 18 remains NOT STARTED / NOT ACCEPTED.
+
+
+## 2026-12-31 — PR #119 final documentation-head A0a verification
+
+- Exact final PR head tested: `d6644e21a52855d2be1a981be7fb1220a970af44`.
+- A0a Governance Gate run `52954906768`: workflow SUCCESS; job `governance-and-regression` SUCCESS. All 29 reported job steps completed successfully, including exact-base resolution, D6 guard, isolated positive/negative fixtures, governance ledger/map/exception validation, exact-main retrospective regression, candidate deterministic regression, artifact uploads and final repository-integrity evidence.
+- This verifies the documentation-only Unit 18 specification/readiness candidate. It is not scanner runtime evidence and does not satisfy upstream acceptance, Unit 19 scoring, Unit 14 validation or owner acceptance.
+- PR #119 remains DRAFT / OPEN / UNMERGED. Unit 18 remains NOT STARTED / NOT ACCEPTED; implementation readiness remains CLOSED.
+
+
+## 2026-12-31 — Unit 18 dependency aligned with Unit 09 specification
+
+- Updated Unit 18 scanner specification and acceptance record to reference Unit 09 public on-chain/whale evidence contract (draft PR #120).
+- Added fail-closed consumer rules: no assumed wallet identity, no exchange-flow classification without accepted label coverage, no transfer-to-buy/sell inference, and no silent candidate ranking/exclusion when Unit 09 is unavailable.
+- Synchronized Unit 18 master index and acceptance matrix. No runtime code or migration changed.
+- Unit 09 remains draft/specification-only; Unit 18 remains NOT STARTED / NOT ACCEPTED and implementation gate CLOSED.
+- New exact PR #119 head requires its own governance/regression verification; prior SHA evidence does not transfer.
+
+
+## 2026-12-31 — PR #119 current documentation head governance verification
+
+- Exact source head `57f79d799c509eed97d8bc3bff135d081fa04898`: A0a run `52988177470` completed SUCCESS; governance-and-regression job and all 17 reported steps SUCCESS.
+- D6 guard, governance validation, retrospective main regression, full deterministic backend regression, artifact uploads and final repository-integrity evidence all completed successfully.
+- This verifies only the documentation candidate and deterministic regression; Unit 18 remains NOT STARTED / NOT ACCEPTED and implementation gate CLOSED. No runtime scanner, ranking, score, probability or LIVE coverage is proven.

@@ -295,3 +295,25 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 - B01 Acceptance Evidence run `52902988255`: SUCCESS; Unit 07 167 passed; Unit 08 157 passed.
 - All six required workflow families completed SUCCESS for this exact PR head. The 27 optional-live checks remain SKIPPED / UNVERIFIED. No continuous LIVE status is established.
 - Unit 17 remains NOT ACCEPTED / partial. This CI confirms the implementation candidate only; it does not satisfy complete source ingestion, automated entity resolution, semantic safety classification, downstream API/AI/alert/export integration, independent review or owner acceptance.
+
+
+## 2026-12-31 — Unit 18 acceptance-matrix clarification
+
+- Unit 18 remains **PENDING / NOT STARTED**. Its scanner acceptance row is unchanged until runtime implementation and exact-head evidence exist.
+- Readiness requires full-universe pagination/reconciliation, versioned eligibility, deterministic candidate lifecycle, explicit partial/unknown coverage, evidence lineage, critical risk visibility, stale-candidate withdrawal, and score-disabled behavior before Unit 19 acceptance.
+- Implementation is blocked by the unaccepted Unit 19 scoring contract and other consumed upstream gaps. Limited-scope acceptance of individual inputs is not full capability acceptance.
+- No ranking, score, probability, forecast, trade instruction, alert, API/UI or live coverage is claimed.
+
+
+## 2026-12-31 — Unit 18 final documentation-head governance check
+
+- Exact PR #119 head `d6644e21a52855d2be1a981be7fb1220a970af44`: A0a Governance Gate run `52954906768` SUCCESS; governance-and-regression job and all reported steps SUCCESS.
+- Scope: governance validation and deterministic regression for the documentation-only specification/readiness branch. No runtime scanner tests or upstream acceptance are implied.
+- Unit 18 remains NOT STARTED / NOT ACCEPTED; readiness CLOSED pending dependencies and Unit 19. PR #119 remains draft/unmerged.
+
+
+## 2026-12-31 — Unit 18 / Unit 09 dependency alignment
+
+- Unit 18 may consume Unit 09 public on-chain evidence only after Unit 09 source/adapter, provenance, reorg/finality and historical as-of gates are accepted.
+- Unit 09 PR #120 is documentation-only, draft and unmerged. Until acceptance, Unit 18 on-chain fields remain ADAPTER_REQUIRED/unavailable; no ranking or eligibility inference may be based on them.
+- Unit 18 remains NOT STARTED / NOT ACCEPTED; this documentation alignment does not open its implementation gate.
