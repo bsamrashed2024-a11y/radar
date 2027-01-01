@@ -45,6 +45,7 @@ class StrategyConditionEvidence:
     source_ids: tuple[str, ...]
     observed_at: datetime
     explanation: str
+    max_age_seconds: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,7 +136,6 @@ def evaluate_strategy(
     conditions: tuple[StrategyConditionEvidence, ...] | list[StrategyConditionEvidence],
     *,
     as_of: datetime,
-    risk_policy_id: str | None = None,
 ) -> StrategyEvaluation:
     """Evaluate supplied condition evidence; never manufacture a signal or risk policy."""
     definition = get_strategy(strategy_id)
@@ -168,6 +168,8 @@ def evaluate_strategy(
             raise StrategyContractError("strategy_condition_lineage_required")
         if not isinstance(item.observed_at, datetime) or item.observed_at.tzinfo is None or item.observed_at.utcoffset() is None:
             raise StrategyContractError("strategy_condition_timestamp_invalid")
+        if isinstance(item.max_age_seconds, bool) or not isinstance(item.max_age_seconds, int) or item.max_age_seconds <= 0:
+            raise StrategyContractError("strategy_condition_max_age_invalid")
         stamp = item.observed_at.astimezone(timezone.utc)
         if stamp > instant:
             raise StrategyContractError("strategy_condition_from_future")
@@ -198,19 +200,21 @@ def evaluate_strategy(
         state = "BLOCKED_INPUT" if school.status == "BLOCKED" else "ERROR"
     elif school.status != "READY" or missing or any(v.state == "UNKNOWN" for v in by_id.values()):
         state = "BLOCKED_INPUT"
+    elif any((instant - by_id[key].observed_at.astimezone(timezone.utc)).total_seconds() > by_id[key].max_age_seconds for key in by_id):
+        state = "STALE"
     elif any(by_id[key].state == "SATISFIED" for key in definition.invalidation_condition_ids):
         state = "NO_SETUP"
     elif not all(by_id[key].state == "SATISFIED" for key in definition.entry_condition_ids):
         state = "NO_SETUP"
-    elif not risk_policy_id or not risk_policy_id.strip():
-        state = "BLOCKED_POLICY_REQUIRED"
-        limitations.append("approved_risk_policy_missing")
     else:
-        state = "READY"
+        # A policy reference string is not proof of owner approval; no strategy may
+        # become READY until a separately verified risk-policy contract is wired.
+        state = "BLOCKED_POLICY_REQUIRED"
+        limitations.append("owner_approved_risk_policy_not_integrated")
     return StrategyEvaluation(
         definition.strategy_id, definition.version, school.market_id, school.timeframe,
         instant, state, entries, invalidations, exits,
         tuple(dict.fromkeys(evidence_ids)), tuple(dict.fromkeys(source_ids)),
-        risk_policy_id if risk_policy_id and risk_policy_id.strip() else None,
+        None,
         tuple(limitations),
     )
