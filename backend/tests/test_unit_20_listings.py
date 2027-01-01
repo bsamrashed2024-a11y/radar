@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from dataclasses import replace
 
 import pytest
 
@@ -68,8 +69,6 @@ def test_invalid_symbol_or_non_monotonic_timestamps_are_rejected():
     with pytest.raises(ListingContractError, match="uppercase"):
         listings_as_of([bad_symbol], as_of=AS_OF)
     bad_time = listing(first_seen=AS_OF-timedelta(seconds=1))
-    bad_time = ListingObservation(
-        **{**bad_time.__dict__, "received_at": AS_OF-timedelta(seconds=5)}
-    )
+    bad_time = replace(bad_time, received_at=AS_OF-timedelta(seconds=5))
     with pytest.raises(ListingContractError, match="monotonic"):
         listings_as_of([bad_time], as_of=AS_OF)
