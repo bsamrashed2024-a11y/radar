@@ -30,3 +30,8 @@ Code head: `47281bb4a76f16a0b86452cc7b278742fac6f87d`.
 - A passing deterministic suite does not establish live data, production eligibility, predictive edge or continuous operation.
 - Strategy status remains RESEARCH_ONLY; no superiority claim is made.
 - This record does not claim full Unit11 acceptance. Explicit owner acceptance is still required for the complete scope.
+
+
+## 2027-01-01 — second real Unit10 adapter
+
+Added Unit10 Vortex calculation and connected it to canonical school `trend.vortex_state`; together with the earlier Aroon adapter, two more canonical rules now consume real indicator-engine output. B02 run `53196347332` on code head `9b2147449ef2e241bc13720b27ecd6478a67f4d2`: Unit10 **145 passed**, Unit11 **185 passed**. Remaining canonical adapter gaps, multi-timeframe evaluation, persistence/invalidation/replay, full 12-family upstream integration and owner review remain open. Unit11 stays PARTIAL / NOT ACCEPTED.
