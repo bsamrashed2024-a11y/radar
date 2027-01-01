@@ -235,6 +235,9 @@ def test_school_engine_accepts_actual_unit10_indicator_points():
     assert set(result.formula_ids) == {"radar.indicator.sma"}
     assert result.evidence_ids
     assert result.input_count > 0
+    assert result.data_states == ("TEST_FIXTURE",)
+    assert result.capability_statuses == ("UNTESTED",)
+    assert result.origin_states == ("TEST_FIXTURE",)
     assert result.freshness == "UNASSESSED"
     assert result.production_eligible is False
 
