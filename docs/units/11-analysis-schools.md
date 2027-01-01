@@ -86,3 +86,8 @@ Required cases include: missing input, stale/future timestamp, open candle, mism
 ## 8. Unresolved owner decisions
 
 Any school-specific thresholds, default timeframes, alert severity, retention, catalogue prioritization and user-configurable parameter bounds not already approved remain `OWNER_DECISION_REQUIRED`. Use conservative disabled/unverified defaults rather than inventing values.
+
+
+## Unit 09 on-chain evidence dependency
+
+The school catalogue may consume Unit 09 only through its versioned, read-only evidence contract. Whale/transfer observations are not direct buy/sell signals; exchange-flow and wallet labels require explicit coverage, provenance, as-of and counter-evidence. Correlated on-chain features must not be double-counted. Unit 09 is currently specification-only / NOT ACCEPTED; rules requiring it remain ADAPTER_REQUIRED or BLOCKED until an accepted adapter exists.

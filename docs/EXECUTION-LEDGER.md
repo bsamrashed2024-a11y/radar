@@ -831,3 +831,73 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Scope is specification-only. No Unit 11/12 runtime implementation or acceptance is claimed. Unit 10 and Unit 13 are limited-scope dependencies; their excluded LIVE/API/UI capability remains excluded.
 - Unit 11 catalogue target: 50+ genuinely distinct versioned methods; Unit 12 target: 12+ distinct versioned strategies. These are design targets, not implemented catalogues. Risk/fee/slippage/stop/target defaults remain owner-decision-gated where not already approved.
 - No trade execution, numeric forecast probability, performance claim, or paid dependency is authorized.
+
+
+## 2026-12-31 — Unit 09 specification foundation created
+
+- Created branch `spec/unit09-whales-onchain-foundation` from exact current-main SHA `b4ead64ba4615a46846111388c09605f89a3c053`.
+- Added `docs/units/09-whales-onchain.md` and `docs/units/09-ACCEPTANCE-RECORD.md` as a documentation-only foundation for public on-chain and whale intelligence.
+- Additively referenced Unit 09 in Unit 11 and Unit 12 specifications; synchronized the unit index, acceptance matrix and this append-only ledger.
+- Reviewed existing `backend/radar/db/schema/sqlite/009_b03_intelligence.sql`, `backend/radar/connectors/smart_connection.py` and its tests. These are not a Unit 09 blockchain implementation; none were modified. Existing migrations remain untouched.
+- No runtime adapter, schema migration, dependency, paid service, API/UI, alert, trade instruction or execution path was added.
+- Unit 09 remains SPECIFICATION BASELINE ONLY — NOT STARTED / NOT ACCEPTED. Exact-head CI and owner review are pending.
+
+
+## 2026-12-31 — PR #120 exact-head governance verification
+
+- Exact source head `ca29d63a1d8ff418f56e2aaf7a7b003bf6117668`: A0a run `52988085399` completed SUCCESS; governance-and-regression job and all 17 reported steps SUCCESS.
+- D6 guard, governance validation, retrospective main regression, full deterministic backend regression, artifact uploads and final repository-integrity evidence all completed successfully.
+- This verifies only the documentation candidate and deterministic regression; Unit 09 remains specification-only, NOT STARTED / NOT ACCEPTED. No chain adapter, network support, live feed or wallet attribution is proven.
+
+
+## 2026-12-31 — Unit 09 first runtime foundation (PR #123; acceptance pending)
+
+- Implementation branch: `feat/unit09-onchain-observation-contract`; base main: `b4ead64ba4615a46846111388c09605f89a3c053`.
+- Added pure domain package `backend/radar/onchain/` and immutable `OnchainObservation` contract.
+- Preserves raw token quantities as integers and normalizes only with explicit decimals using Decimal; no float conversion or USD valuation.
+- Separates block, first-seen, received, ingested and evaluated timestamps; rejects naive/non-monotonic timestamps.
+- Adds chain/block/transaction/event identity, source and adapter provenance, payload digest, finality, completeness, freshness and explicit data state.
+- Adds deterministic chain-scoped idempotency/observation identity and point-in-time availability based on first-seen + ingestion time.
+- Explicitly prevents wallet identity and buy/sell intent inference; no transfer-direction interpretation.
+- Added `backend/tests/test_unit_09_onchain_observations.py` with deterministic and negative cases (raw precision, identity, malformed hashes/numbers, timestamp validity, fixture/live isolation, reorg status, as-of availability).
+- Exact implementation head before this documentation synchronization: `7ea4d9aa72d56cb3a80a0beb47d071fe68597ae5`.
+- CI on that pre-synchronization head was still running at ledger append time: A0a `52994741179`, A0b `52994741342`, A0c `52994741155`, Unit04 `52994741211`. These runs do **not** verify the subsequent ledger/matrix/acceptance-record commit; rerun all required gates on the final exact head.
+- No provider adapter, RPC access, migration, persistence, API/UI, paid service, USD valuation, wallet attribution, whale threshold, exchange-flow classification or LIVE claim is included in this increment.
+- Unit 09 status: DOMAIN FOUNDATION IMPLEMENTED — CI PENDING / NOT ACCEPTED. Owner network/source scope, adapter, reorg replay, finality policy, downstream integration, review and explicit owner acceptance remain open.
+
+
+## 2026-12-31 — Unit 09 implementation-head CI results (PR #123)
+
+- Exact tested SHA: `0c56b6bf4f200220b648524b6fc27d9ef77a6bb2`.
+- A0a run `52994861041`: SUCCESS; D6 PASS; exact-main retrospective regression **911 passed / 27 skipped / 1 warning**; candidate deterministic regression **930 passed / 27 skipped / 1 warning**; final repository clean.
+- A0b run `52994861246`: SUCCESS; candidate deterministic regression **930 passed / 27 skipped / 1 warning**.
+- A0c run `52994861058`: SUCCESS; candidate deterministic regression **930 passed / 27 skipped / 1 warning**.
+- Unit04 run `52994861129`: both `unit04` full backend suite and `live-connectivity` point-in-time probe jobs SUCCESS. Connectivity is not continuous on-chain adapter proof.
+- All four required workflow families completed SUCCESS on the exact implementation SHA. The 27 optional live-market skips remain UNVERIFIED, not passes; the one Python warning remains recorded.
+- This verifies the domain contract/tests and regression only. Unit 09 remains NOT ACCEPTED; no blockchain adapter, network coverage, persistent storage, LIVE feed or wallet attribution is established.
+
+
+## 2027-01-01 — PR #126 exact-head CI reconciliation (Unit 09 persistence + Ethereum ERC-20 adapter)
+
+- Exact PR source head tested: `ffa7fc6aa200244f7c5d80c108f1f3b12adfb561`; PR #126 remains draft/open/unmerged.
+- A0a Governance run `53134204597`: SUCCESS; D6 PASS; positive/negative governance fixtures and repository-integrity checks passed; exact-main baseline **911 passed / 27 skipped / 1 warning**; candidate regression **950 passed / 27 skipped / 1 warning**.
+- A0b HTTP Status run `53134204584`: SUCCESS; complete deterministic regression **950 passed / 27 skipped / 1 warning**.
+- A0c Source Provenance run `53134204577`: SUCCESS; complete deterministic regression **950 passed / 27 skipped / 1 warning**.
+- Unit 04 run `53134204519`: SUCCESS; full backend suite and REST/WebSocket point-in-time connectivity jobs succeeded.
+- Unit 06 run `53134204561`: SUCCESS; component, frontend/browser PWA, Gold API point-in-time proof, package and full-regression jobs succeeded; full regression **950 passed / 27 skipped / 1 warning**. Optional-live job was **SKIPPED**, not passed.
+- B01 run `53134204635`: SUCCESS; Unit 07 **167 passed**, Unit 08 **157 passed**.
+- The 27 optional-live market checks remain SKIPPED / UNVERIFIED. Public RPC adapter tests in the deterministic regression use fixtures; no external Ethereum RPC probe or continuous feed is claimed.
+- These six workflow families validate the candidate head and its regression compatibility. Unit 09 remains **PARTIAL IMPLEMENTATION — NOT ACCEPTED** pending a separately controlled public RPC probe, deeper persistence/reorg/finality replay semantics, independent source/code review and explicit owner acceptance. No merge or scope expansion is authorized by CI.
+
+
+## 2027-01-01 — Docs-synchronized head exact CI completed
+
+- Exact PR #126 head validated: `b86038d86edab4a0954633ebd390cff7c940b2d1`.
+- A0a Governance `53135528879`: SUCCESS; D6 PASS; candidate regression **950 passed / 27 skipped / 1 warning**.
+- A0b HTTP Status `53135528884`: SUCCESS; **950 passed / 27 skipped / 1 warning**.
+- A0c Source Provenance `53135528839`: SUCCESS; focused source/provenance suite **18 passed**; complete regression **950 passed / 27 skipped / 1 warning**.
+- Unit 04 `53135528887`: SUCCESS; full backend job and REST/WebSocket connectivity job succeeded.
+- Unit 06 `53135528901`: SUCCESS; component, frontend/browser PWA, Gold API point-in-time proof, integration job, package tests and full regression succeeded; full regression **950 passed / 27 skipped / 1 warning**. Optional-live job was **SKIPPED**.
+- B01 `53135528795`: SUCCESS; Unit 07 **167 passed**; Unit 08 **157 passed**.
+- The 27 optional-live market checks remain SKIPPED / UNVERIFIED. The Ethereum RPC adapter remains fixture-tested only; no external Ethereum RPC probe or continuous-feed claim.
+- This confirms the docs-synchronized PR head did not introduce regression. It does not change Unit 09 acceptance: **PARTIAL IMPLEMENTATION — NOT ACCEPTED** pending controlled RPC probe, reorg/finality persistence replay, independent review and owner acceptance.

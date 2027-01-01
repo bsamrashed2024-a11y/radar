@@ -14,7 +14,7 @@ This is a gate template, not a declaration that any unit is complete. Every row 
 | 06 Market Vision | Instrument/unit contract, source tier, point-in-time data, external gate, macro vintage | Spot/futures confusion, naive timestamps, clock skew, stale source, provider 403/404 | PARTIAL REVALIDATION — EXACT MAIN REGRESSION 861 PASSED; PR CANDIDATE COMPONENT 140 PASSED / 27 INTEGRATION SKIPPED; NOT RE-ACCEPTED |
 | 07 Liquidity | Owner-approved limited scope: Binance/Bybit/OKX SPOT `FIXTURE_VERIFIED`; evidence job on exact head | Spoofed/crossed/locked, malformed levels, gap/reset, stale/unverified, unsupported venue fail-closed; heuristic/freshness/live/API/AI excluded or unproven | **ACCEPTED — LIMITED SCOPE (2026-12-30); 167 selected-suite passed; NO LIVE/SUPPORTED** |
 | 08 Derivatives | Owner-approved limited scope: Binance USD-M only; evidence job on exact head | Spot/futures mismatch, unknown units, stale inputs, duplicate replay, mixed populations/contracts; dated/inverse/leverage/API/AI/live excluded or unproven | **ACCEPTED — LIMITED SCOPE (2026-12-30); 157 selected-suite passed; NO LIVE/SUPPORTED** |
-| 09 Whales | Wallet/entity attribution confidence, flow provenance, chain coverage | False attribution, duplicate flows, incomplete chain data | Pending |
+| 09 Whales | Wallet/entity attribution confidence, flow provenance, chain coverage | False attribution, duplicate flows, incomplete chain data | DOMAIN FOUNDATION IMPLEMENTED — EXACT-HEAD CI PASS (930 PASSED / 27 SKIPPED / 1 WARNING); NOT ACCEPTED; NO ADAPTER/LIVE CLAIM |
 | 10 Indicators | Deterministic provider-neutral calculations over validated CLOSED candles | Insufficient history, NaN/zero division, timeframe leakage | **ACCEPTED — LIMITED SCOPE (2026-12-30); 127 focused tests passed; NO LIVE/API/UI** |
 | 11 Schools | Reproducible rule definitions and evidence links | Contradictory signals and missing inputs | Pending |
 | 12 Strategies | Explicit entry/exit/risk rules and versioning | Look-ahead bias, overfit, missing stop/fees | Pending |
@@ -295,3 +295,35 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 - B01 Acceptance Evidence run `52902988255`: SUCCESS; Unit 07 167 passed; Unit 08 157 passed.
 - All six required workflow families completed SUCCESS for this exact PR head. The 27 optional-live checks remain SKIPPED / UNVERIFIED. No continuous LIVE status is established.
 - Unit 17 remains NOT ACCEPTED / partial. This CI confirms the implementation candidate only; it does not satisfy complete source ingestion, automated entity resolution, semantic safety classification, downstream API/AI/alert/export integration, independent review or owner acceptance.
+
+
+## 2026-12-31 — Unit 09 specification baseline (not acceptance)
+
+| Unit | Candidate scope | Status | Missing acceptance evidence |
+|---|---|---|---|
+| 09 — Whale / On-Chain / Smart Money | Public-chain observation contracts, whale transfer classification, provenance-backed labels, exchange flows, holder/supply metrics, reorg/finality and point-in-time replay | SPECIFICATION BASELINE ONLY — NOT STARTED / NOT ACCEPTED | Owner-approved network/source scope, reviewed additive schema, adapter(s), deterministic fixtures, reorg/as-of tests, full regression, exact-head CI and owner acceptance |
+
+No blockchain adapter, exchange-wallet coverage, LIVE feed, accumulation/distribution claim or predictive result is implied by this specification.
+
+
+## 2027-01-01 — PR #126 exact-head evidence (Unit 09 remains partial)
+
+- Exact PR head: `ffa7fc6aa200244f7c5d80c108f1f3b12adfb561`; PR #126 draft/open/unmerged.
+- A0a `53134204597`, A0b `53134204584`, A0c `53134204577`, Unit 04 `53134204519`, Unit 06 `53134204561`, and B01 `53134204635`: all workflow families SUCCESS.
+- Candidate full deterministic regression: **950 passed / 27 skipped / 1 warning** (A0a/A0b/A0c/Unit06); A0a exact-main baseline: **911 passed / 27 skipped / 1 warning**.
+- Unit 07: **167 passed**; Unit 08: **157 passed**. Unit 04 point-in-time REST/WebSocket connectivity succeeded. Unit 06 frontend/browser PWA, Gold API point-in-time proof, component/package/full regression succeeded.
+- Unit 06 optional-live job and 27 optional-live checks are **SKIPPED / UNVERIFIED**. Fixture-backed adapter tests are not a live Ethereum RPC probe.
+- Unit 09 status: **PARTIAL IMPLEMENTATION — NOT ACCEPTED**. Remaining: controlled public RPC probe, deeper reorg/finality persistence replay, independent review, explicit owner acceptance. No merge or continuous-live claim.
+
+
+## 2027-01-01 — Docs-synchronized head exact CI completed
+
+- Exact PR #126 head validated: `b86038d86edab4a0954633ebd390cff7c940b2d1`.
+- A0a Governance `53135528879`: SUCCESS; D6 PASS; candidate regression **950 passed / 27 skipped / 1 warning**.
+- A0b HTTP Status `53135528884`: SUCCESS; **950 passed / 27 skipped / 1 warning**.
+- A0c Source Provenance `53135528839`: SUCCESS; focused source/provenance suite **18 passed**; complete regression **950 passed / 27 skipped / 1 warning**.
+- Unit 04 `53135528887`: SUCCESS; full backend job and REST/WebSocket connectivity job succeeded.
+- Unit 06 `53135528901`: SUCCESS; component, frontend/browser PWA, Gold API point-in-time proof, integration job, package tests and full regression succeeded; full regression **950 passed / 27 skipped / 1 warning**. Optional-live job was **SKIPPED**.
+- B01 `53135528795`: SUCCESS; Unit 07 **167 passed**; Unit 08 **157 passed**.
+- The 27 optional-live market checks remain SKIPPED / UNVERIFIED. The Ethereum RPC adapter remains fixture-tested only; no external Ethereum RPC probe or continuous-feed claim.
+- This confirms the docs-synchronized PR head did not introduce regression. It does not change Unit 09 acceptance: **PARTIAL IMPLEMENTATION — NOT ACCEPTED** pending controlled RPC probe, reorg/finality persistence replay, independent review and owner acceptance.
