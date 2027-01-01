@@ -7,6 +7,10 @@ on:
       - "backend/radar/analytics/**"
       - "backend/radar/schools/**"
       - "backend/tests/test_unit_11_school_engine.py"
+      - "backend/tests/test_unit_11_school_expansion.py"
+      - "backend/tests/test_unit_11_school_indicator_integration.py"
+      - "backend/tests/test_unit_11_schools.py"
+      - "backend/tests/test_unit_11_owner_school.py"
       - "backend/radar/scanner/**"
       - "backend/radar/backtesting/**"
       - "backend/radar/analytics/scoring.py"
@@ -264,7 +268,7 @@ jobs:
 
 
   unit11-school-engine:
-    name: Unit 11 deterministic school engine
+    name: Unit 11 canonical school registry and contracts
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -286,6 +290,10 @@ jobs:
           pytest
           -o asyncio_default_fixture_loop_scope=function
           tests/test_unit_11_school_engine.py
+          tests/test_unit_11_school_expansion.py
+          tests/test_unit_11_school_indicator_integration.py
+          tests/test_unit_11_schools.py
+          tests/test_unit_11_owner_school.py
           -ra --tb=short --html=u11-report.html --self-contained-html
       - uses: actions/upload-artifact@v4
         if: always()
