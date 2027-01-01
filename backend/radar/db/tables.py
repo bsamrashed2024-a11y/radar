@@ -1,4 +1,4 @@
-"""قائمة أسماء الجداول — 49 جدولًا أساسيًا + 9 جداول للأسواق الخارجية + 7 جداول B03."""
+"""Registered schema inventory: 49 core + 9 external + 9 B01 + 10 B03 + 1 B08 tables."""
 
 TABLES: tuple[str, ...] = (
     # أ) التأسيس (3) — schema_version تُنشأ في migrations.py
