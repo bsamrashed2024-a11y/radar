@@ -1,3 +1,5 @@
+import { getLocale, t } from './i18n.js';
+
 const API_BASE = document.querySelector('meta[name="radar-api-base"]')?.content?.trim()
   || '/api/v1/markets/metals/spot/';
 const SNAPSHOT_URL = new URL('../data/metals.json', import.meta.url);
@@ -6,11 +8,11 @@ const API_MAX_AGE_MS = 90_000;
 const API_TIMEOUT_MS = 3_000;
 const SNAPSHOT_MAX_AGE_MS = 360_000;
 const METALS = [
-  { symbol: 'XAU', name: 'الذهب', unit: 'دولار / أونصة تروي' },
-  { symbol: 'XAG', name: 'الفضة', unit: 'دولار / أونصة تروي' },
-  { symbol: 'XPT', name: 'البلاتين', unit: 'دولار / أونصة تروي' },
-  { symbol: 'XPD', name: 'البلاديوم', unit: 'دولار / أونصة تروي' },
-  { symbol: 'HG', name: 'النحاس', unit: 'دولار / رطل' },
+  { symbol: 'XAU', nameKey: 'gold', unitKey: 'ounce' },
+  { symbol: 'XAG', nameKey: 'silver', unitKey: 'ounce' },
+  { symbol: 'XPT', nameKey: 'platinum', unitKey: 'ounce' },
+  { symbol: 'XPD', nameKey: 'palladium', unitKey: 'ounce' },
+  { symbol: 'HG', nameKey: 'copper', unitKey: 'pound' },
 ];
 
 let timer = null;
@@ -19,7 +21,7 @@ let visibilityHandler = null;
 let activeRequest = false;
 
 function formatTime(value) {
-  return new Intl.DateTimeFormat('ar', {
+  return new Intl.DateTimeFormat(getLocale() === 'ar' ? 'ar-YE' : 'en-US', {
     dateStyle: 'short', timeStyle: 'medium', timeZone: 'Asia/Aden',
   }).format(new Date(value));
 }
@@ -102,7 +104,7 @@ function scheduleFreshnessCheck(root, rows) {
         const price = tile.querySelector('.metal-price');
         const unit = tile.querySelector('.metal-unit');
         if (price) price.textContent = '—';
-        if (unit) unit.textContent = 'السعر قديم — مخفي';
+        if (unit) unit.textContent = t('staleHidden');
       }
     });
     // Do not lose the expiry check when another refresh is still in flight.
@@ -118,25 +120,25 @@ function scheduleFreshnessCheck(root, rows) {
 function renderCard(metal, quote, error) {
   if (!quote) {
     const message = error === 'stale_quote' || error === 'stale_snapshot'
-      ? 'السعر قديم — مخفي'
-      : 'السعر غير متاح أو تجاوز حد الحداثة';
+      ? t('staleHidden')
+      : t('priceUnavailable');
     return `<article class="metal-tile unavailable">
-      <div class="metal-name">${metal.name}</div>
+      <div class="metal-name">${t(metal.nameKey)}</div>
       <div class="metal-price">—</div><div class="metal-unit">${message}</div>
     </article>`;
   }
   const price = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 2, maximumFractionDigits: 4,
   }).format(quote.price);
-  const delivery = quote.delivery === 'snapshot' ? 'لقطة مجدولة' : 'من المصدر';
+  const delivery = quote.delivery === 'snapshot' ? t('scheduledSnapshot') : t('fromSource');
   const ageSeconds = Math.max(0, Math.floor((Date.now() - quote.updatedAt) / 1000));
-  const ageLabel = ageSeconds < 60 ? `${ageSeconds} ثانية`
-    : `${Math.floor(ageSeconds / 60)} دقيقة`;
+  const ageLabel = ageSeconds < 60 ? `${ageSeconds} ${t('seconds')}`
+    : `${Math.floor(ageSeconds / 60)} ${t('minutes')}`;
   return `<article class="metal-tile ${quote.delivery === 'snapshot' ? 'snapshot-delivery' : 'api-delivery'}" data-expires-at="${quote.expiresAt}">
     <div class="metal-name">${metal.name}</div>
     <div class="metal-price" dir="ltr">${price} <small>USD</small></div>
-    <div class="metal-unit">${metal.unit} · ${delivery}</div>
-    <div class="metal-time"><strong class="metal-age-badge" title="عمر السعر منذ تحديث المصدر">${ageLabel} · عمر البيانات</strong><br>تحديث المصدر: ${formatTime(quote.updatedAt)}</div>
+    <div class="metal-unit">${t(metal.unitKey)} · ${delivery}</div>
+    <div class="metal-time"><strong class="metal-age-badge" title="${t("dataAge")}">${ageLabel} · عمر البيانات</strong><br>${t('sourceUpdated')}: ${formatTime(quote.updatedAt)}</div>
   </article>`;
 }
 
@@ -148,7 +150,7 @@ async function refresh(root) {
   const updated = root.querySelector('#metals-updated');
   if (status) {
     status.className = 'status-badge pending';
-    status.textContent = 'جارٍ التحقق من الأسعار';
+    status.textContent = t('checkingPrices');
   }
   try {
     // Start the local snapshot and API requests together so a slow/unavailable
@@ -175,25 +177,25 @@ async function refresh(root) {
     const snapshotCount = rows.filter(row => row.quote?.delivery === 'snapshot').length;
     if (status) {
       status.className = `status-badge ${count === 5 && !snapshotCount ? 'online' : count ? 'pending' : 'offline'}`;
-      status.textContent = !count ? 'الأسعار غير متاحة'
-        : snapshotCount ? `تحديث مجدول عبر GitHub · ${count} من 5`
-          : 'الأسعار محدثة من المصدر';
+      status.textContent = !count ? t('pricesUnavailable')
+        : snapshotCount ? `${t('scheduledViaGitHub')} · ${count} / 5`
+          : t('pricesUpdated');
     }
     const newest = rows.filter(row => row.quote)
       .reduce((max, row) => Math.max(max, row.quote.updatedAt), 0);
     if (updated) {
-      const sourceTime = newest ? formatTime(newest) : 'لا توجد بيانات';
+      const sourceTime = newest ? formatTime(newest) : t('noData');
       const snapshotTime = snapshotCount && snapshot?.generatedAt
-        ? ` · إنشاء اللقطة: ${formatTime(snapshot.generatedAt)}` : '';
+        ? ` · ${t('snapshotCreated')}: ${formatTime(snapshot.generatedAt)}` : '';
       updated.textContent = `آخر تحديث من المصدر: ${sourceTime}${snapshotTime}`;
     }
   } catch {
     if (root.isConnected) {
       if (status) {
         status.className = 'status-badge offline';
-        status.textContent = 'تعذر تحديث الأسعار';
+        status.textContent = t('updateFailed');
       }
-      if (updated) updated.textContent = 'تعذر جلب بيانات حديثة';
+      if (updated) updated.textContent = t('fetchFailed');
     }
   } finally {
     activeRequest = false;
