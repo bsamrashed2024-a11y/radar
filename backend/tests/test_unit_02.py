@@ -958,5 +958,5 @@ def test_migration_010_is_idempotent_and_forward_only(tmp_path):
     versions = [row[0] for row in conn.execute(
         "SELECT version FROM schema_version ORDER BY version"
     ).fetchall()]
-    assert versions == list(range(1, 14))
+    assert versions == [*range(1, 14), 15]
     conn.close()
