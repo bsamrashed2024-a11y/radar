@@ -157,3 +157,8 @@ All eight required workflows completed successfully on this exact documentation-
 - B01 Acceptance Evidence run 53192416135: SUCCESS; Unit07 and Unit08 limited-scope evidence jobs SUCCESS.
 
 Interpretation: these CI results prove deterministic test and bounded point-in-time behavior only. They do not close the documented coverage gaps, establish continuous LIVE feeds, validate all 51 school adapters, grant production eligibility, or constitute owner acceptance. Unit 09 remains PARTIAL; Unit 11 remains PARTIAL; Units 21–25 remain partial; Unit 26 packaging/device acceptance remains deferred. No APK was built.
+
+
+## 2027-01-01 — latest exact-head point-in-time probe
+
+On code head `47281bb4a76f16a0b86452cc7b278742fac6f87d`, B04 run `53195240393` succeeded: Ethereum chain 1 sample blocks 26759788–26759792 returned 720 observations. This is a bounded point-in-time sample only; continuous operation, multi-network coverage and reorg/finality replay remain NOT_PROVEN. Unit09 remains PARTIAL / NOT ACCEPTED.
