@@ -634,3 +634,9 @@ def test_dema_tema_reset_recursive_warmup_after_gap_and_open_candle(indicator, f
         f"c{i}" for i in range(13, int(first_ready_after_gap[1:]) + 1)
     )
 
+
+
+def test_indicator_input_provenance_preserves_candle_origin():
+    point = calculate_indicator("sma", candles(25), {"period": 5})[-1]
+    assert point.input_provenance
+    assert all(item["origin"] == "TEST_FIXTURE" for item in point.input_provenance)
