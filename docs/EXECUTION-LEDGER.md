@@ -911,3 +911,12 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Existing integrated path covers Unit 09 observation -> Unit 11 owner school -> Unit 22 read-only evidence context -> Unit 23 alert suppression; migration 014+015 reconciled without changing 001–013.
 - Initial integrated CI identified stale migration expectations for additive migration 014 in `test_b01_writer.py` and `test_unit_02.py`; both expectations were corrected without production-schema rollback. Re-run exact-head gates required.
 - Current Unit 12 runtime is PARTIAL / NOT ACCEPTED pending exact-head CI, strategy-to-signal adapter wiring, verified risk-policy contract, lifecycle/replay and integration with Units 14/19. Units 09–26 remain one integrated delivery target.
+
+
+## 2027-01-01 — PR #127 integrated scanner runtime slice
+
+- Added bounded read-only scanner orchestration in `backend/radar/scanner/opportunities.py`; test file `backend/tests/test_unit_18_scanner.py`.
+- Scanner consumes Unit 11 owner-school evidence and Unit 12 strategy conditions, enforces maximum 500 targets, rejects duplicate targets and market mismatches, preserves all states, sorts deterministically, and builds scan identity from as-of + school/condition evidence lineage and states.
+- No provider polling, candidate ranking, probabilities, order execution or LIVE claim. All otherwise-qualified entries remain blocked by Unit 12 risk-policy gate; eligible_count is zero until verified owner policy integration.
+- Dedicated B04 CI workflow added for Units 09/11/12/18/22/23 cross-unit tests. Exact-head validation pending.
+- Unit 18 status: PARTIAL RUNTIME — NOT ACCEPTED. Remaining source universe/adapters, scheduling, persistence, UI/alerts, rate limits, observability, independent review and owner acceptance.
