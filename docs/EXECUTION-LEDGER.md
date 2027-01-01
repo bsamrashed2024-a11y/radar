@@ -1161,3 +1161,20 @@ Exact-head workflows: A0a `53195240369`, A0b `53195240734`, A0c `53195240376`, U
 - Unit04: complete backend suite and live-connectivity probe jobs SUCCESS. Point-in-time exchange probe details: OKX, Coinbase, KuCoin, Gate.io, Bitget, MEXC and HTX REST+WS responded; Bybit REST 403 while WS responded; Kraken REST returned HTTP 200 with invalid payload while WS responded; Binance REST and WS were geo-blocked (HTTP 451). StreamEngine ticker probe received 9/10; Binance timed out, other nine received a ticker. These are one-time environment-specific probes, not continuous availability or full adapter acceptance.
 
 Unit11 remains PARTIAL / NOT ACCEPTED: Aroon now has a real Unit10 adapter, but other canonical rules still require valid Unit10 adapters and full multi-timeframe/persistence/invalidation acceptance. Unit09 remains PARTIAL / NOT ACCEPTED (bounded Ethereum point-in-time sample only). Unit22 remains PARTIAL / NOT ACCEPTED. No merge, APK, release or continuous-LIVE claim.
+
+
+## 2027-01-01 — Vortex cross-unit extension and exact-head CI (`9b2147449ef2e241bc13720b27ecd6478a67f4d2`)
+
+Added deterministic Unit10 Vortex with configurable period (default 14), period+1 CLOSED-candle window, directional movement normalized by true-range sum, exact rolling lineage, gap reset and explicit `NO_VARIATION` on zero denominator. Connected its actual `vortex_plus`/`vortex_minus` values to Unit11 canonical `trend.vortex_state`. Combined with the prior Aroon extension, two additional canonical school rules now have real Unit10 adapters.
+
+Exact-head workflows: A0a `53196347350`, A0b `53196347330`, A0c `53196347391`, Unit04 `53196347331`, Unit06 `53196347307`, B02 `53196347332`, B04 `53196347288`, B01 `53196347328` — all required jobs SUCCESS. Unit06 optional-live SKIPPED.
+- A0a: D6 PASS; main baseline 911 passed / 27 skipped / 1 warning; PR regression 1318 passed / 27 skipped / 1 warning.
+- A0b: HTTP policy 157 passed; regression 1318 passed / 27 skipped / 1 warning.
+- A0c: stream provenance 18 passed; regression 1318 passed / 27 skipped / 1 warning.
+- Unit06: browser/frontend, components, package, integration and full regression SUCCESS; 1318 passed / 27 skipped / 1 warning. Optional-live SKIPPED.
+- B02: Unit10 **145 passed**; Unit11 **185 passed**; Unit12/13/14/18/19/20 jobs SUCCESS.
+- B04: **182 passed**; Ethereum chain 1 bounded sample blocks 26759833–26759837, 668 observations; continuity `NOT_PROVEN`.
+- B01 Unit07/08 limited-scope jobs SUCCESS.
+- Unit04 full backend suite and point-in-time connectivity jobs SUCCESS. Probe remains environment-specific: Binance REST/WS HTTP 451 geo-block; Bybit REST 403 but WS responded; Kraken REST HTTP 200 invalid payload but WS responded; OKX/Coinbase/KuCoin/Gate.io/Bitget/MEXC/HTX REST+WS responded. StreamEngine received 9/10 tickers; Binance timed out and other nine responded. No uptime/continuity claim.
+
+Unit11 remains PARTIAL / NOT ACCEPTED; many other canonical rules still lack real Unit10 adapters. Unit09 and Unit22 remain PARTIAL / NOT ACCEPTED. No APK, merge, release or continuous-LIVE claim.
