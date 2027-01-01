@@ -95,3 +95,15 @@ def test_duplicate_evidence_and_future_observations_fail_closed():
             profile(), [family("price_trend", 80), family("momentum", 60, observed=AS_OF+timedelta(seconds=1))],
             market_id="BTC-USDT", timeframe="5m", as_of=AS_OF,
         )
+
+
+def test_cross_market_or_timeframe_evidence_is_rejected():
+    wrong_market = FamilyScoreEvidence(
+        "price_trend", Decimal("80"), "READY", AS_OF, 60,
+        ("evidence:wrong-market",), ("source:wrong-market",), (), "ETH-USDT", "5m",
+    )
+    with pytest.raises(ScoringContractError, match="market_or_timeframe"):
+        score_research_evidence(
+            profile(), [wrong_market, family("momentum", 60)],
+            market_id="BTC-USDT", timeframe="5m", as_of=AS_OF,
+        )
