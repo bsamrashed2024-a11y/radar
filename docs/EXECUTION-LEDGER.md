@@ -996,3 +996,11 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Unit21 shell test failed in A0b/A0c/Unit04 because it expected the Arabic disclaimer literal in legal.js after text was moved into i18n.js. Updated the test to assert the disclaimer key is used by the route and Arabic translation exists in the dictionary. Latest exact-head regression pending.
 - Unit06 real-browser frontend validation succeeded on preceding head, including Arabic→English→Arabic switch, lang/dir, nav label, metals fallback and freshness checks. Localized numeric formatting/missing-key fallback then tightened.
 - Unit26 secure WebViewAssetLoader APK build succeeded; aapt verified package, SDK 23/35 and INTERNET-only permission. Emulator runner lacked KVM and refused software emulation; added ANDROID_I_WANT_MY_TCG=yes for a controlled software fallback. Emulator validation remains pending.
+
+
+## 2027-01-01 — Unit09 controlled live Ethereum RPC probe
+
+- Exact code head `5796088d899c502e82f8bca08f97b6a6f576a888`; B04 run `53142019277`, job `164561721360`: SUCCESS.
+- Actual Unit09 Ethereum ERC-20 adapter queried PublicNode Ethereum mainnet with an explicit USDC contract allowlist, bounded five-block recent range and one confirmation.
+- Result: `ONCHAIN_RPC_POINT_IN_TIME=PASS chain=1 range=26757569-26757573 observations=240 continuity=NOT_PROVEN`.
+- B04 deterministic integrated suite: 75 passed. This is point-in-time external RPC evidence only; no continuity, archive, multi-chain, wallet attribution or whale-classification claims.
