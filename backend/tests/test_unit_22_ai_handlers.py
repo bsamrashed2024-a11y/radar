@@ -7,13 +7,17 @@ from radar.ai.context import (
     RadarAIContextError, ReadOnlyToolRegistry, ReadToolRequest,
 )
 from radar.ai.handlers import register_b01_market_snapshot_handler
-from radar.b01.read_service import B01ReadService
+from radar.b01.read_service import B01ReadRejected, B01ReadService
 
 
 def test_b01_market_snapshot_handler_is_registered_and_fail_closed_when_empty():
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
-    service = B01ReadService(conn)
+    class RejectingService(B01ReadService):
+        def latest_orderbook(self, *, market_id, source_id):
+            raise B01ReadRejected("unknown_market")
+
+    service = RejectingService(conn)
     registry = ReadOnlyToolRegistry()
     register_b01_market_snapshot_handler(registry, service)
     assert registry.registered_names == frozenset({"market.snapshot.read"})
