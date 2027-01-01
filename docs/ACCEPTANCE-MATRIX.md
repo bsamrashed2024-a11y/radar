@@ -564,3 +564,8 @@ All eight required workflows completed successfully on this exact documentation-
 - B01 Acceptance Evidence run 53192416135: SUCCESS; Unit07 and Unit08 limited-scope evidence jobs SUCCESS.
 
 Interpretation: these CI results prove deterministic test and bounded point-in-time behavior only. They do not close the documented coverage gaps, establish continuous LIVE feeds, validate all 51 school adapters, grant production eligibility, or constitute owner acceptance. Unit 09 remains PARTIAL; Unit 11 remains PARTIAL; Units 21–25 remain partial; Unit 26 packaging/device acceptance remains deferred. No APK was built.
+
+
+## 2027-01-01 — Exact-head evidence update (`b5a56359924430eaaa506686f1a3af9a522c63c2`)
+
+All eight required workflows completed successfully on this exact head. B04 cross-unit suite: 182 passed; B02 Unit11: 183 passed and Unit10/12/13/14/18/19/20 jobs SUCCESS; Unit06 full regression: 1309 passed / 27 skipped / 1 warning, with optional-live SKIPPED; A0a/A0b/A0c, Unit04 and B01 jobs SUCCESS. Ethereum RPC sampled one bounded range on chain 1 (26759719–26759723; 642 observations), continuity NOT_PROVEN. Unit07/08 remain limited-scope. Unit09 and Unit11 remain PARTIAL. Unit22 now has an explicit acceptance record and remains PARTIAL / NOT ACCEPTED. No APK build, merge, or owner acceptance is implied.
