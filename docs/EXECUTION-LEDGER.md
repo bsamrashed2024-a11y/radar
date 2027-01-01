@@ -831,3 +831,38 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Scope is specification-only. No Unit 11/12 runtime implementation or acceptance is claimed. Unit 10 and Unit 13 are limited-scope dependencies; their excluded LIVE/API/UI capability remains excluded.
 - Unit 11 catalogue target: 50+ genuinely distinct versioned methods; Unit 12 target: 12+ distinct versioned strategies. These are design targets, not implemented catalogues. Risk/fee/slippage/stop/target defaults remain owner-decision-gated where not already approved.
 - No trade execution, numeric forecast probability, performance claim, or paid dependency is authorized.
+
+
+## 2026-12-31 — B06/B07/B08 current-main specification port
+
+- Created a clean additive current-main documentation batch for Units 14, 19 and 20–26, reusing reviewed draft specifications from prior PR branches and adding a distinct Unit 20 meme/new-listing evidence contract.
+- Added separate acceptance records and unit index links. Updated acceptance matrix and this append-only ledger.
+- Unit 14: point-in-time backtesting, survivorship/no-look-ahead, conservative fills and explicit cost assumptions.
+- Unit 19: evidence-family deduplication, conflict preservation and owner-gated weights/calibration.
+- Unit 20: canonical meme/new-listing identity, low-history handling, source provenance and risk-hypothesis separation.
+- Units 21–23: mobile-first bilingual PWA, read-only context-aware Radar AI and truthful idempotent alert lifecycle.
+- Units 24–25: continuous deterministic testing and security/privacy/supply-chain controls.
+- Unit 26: reproducible PWA/APK delivery, with signing keys owner-controlled and no public release implied.
+- Specification-only. No runtime implementation, migrations, dependencies, provider integration, paid service, live claim or unit acceptance is introduced.
+- Existing draft PRs #98–#100 contain overlapping earlier versions. This clean branch is based directly on current main to avoid stale/conflicting branch history; no existing PR is closed or merged by this action.
+
+
+## 2026-12-31 — PR #121 exact-head governance verification
+
+- Exact documentation candidate: `a57a8327f31f9e16c9a01bc35bcd87ba3b468abf`.
+- A0a Governance Gate run `52988871209`: workflow **SUCCESS**; job `governance-and-regression` **SUCCESS**. All 17 reported steps completed SUCCESS, including exact-base resolution, D6 change-control guard, isolated positive/negative fixtures, governance ledger/map/exception validation, retrospective regression on exact main, complete deterministic backend regression, report uploads and final repository-integrity evidence.
+- Scope: documentation-only Units 14, 19 and 20–26 specification port. This is governance/regression evidence, not unit runtime tests or unit acceptance. All nine units remain NOT STARTED / NOT ACCEPTED as recorded in their separate acceptance records.
+- No performance, probability, live data, provider integration, PWA bilingual completion, AI service, alert delivery, security certification, APK signing or public release is proven by this workflow.
+- The ledger append creates a newer PR head; exact-head CI must be rechecked on the resulting SHA before this PR is considered verified for merge.
+
+
+## 2026-12-31 — B07/B08 current-main implementation inventory reconciliation
+
+- Inspected the exact current-main frontend shell and existing PWA tests rather than treating placeholder views as completed units.
+- Unit 21: a limited Arabic-first PWA shell exists (manifest, service worker, router, home/coin views and seven shell/fallback checks). Full bilingual localization, immediate language switching, broad accessibility/device validation and crypto-universe integration remain open.
+- Unit 22: Radar AI view is a static placeholder; no conversational model/tool integration or evidence-linked read-only assistant is claimed.
+- Unit 23: alerts view is a static list of planned categories; no detection, persistence, deduplication or delivery pipeline is claimed.
+- Unit 24: pytest/backend and PWA test foundations exist, but cross-unit acceptance coverage and artifact/evidence policy remain incomplete.
+- Unit 25: partial provenance/data-quality controls exist, but complete threat model, privacy, dependency/supply-chain and AI security acceptance remain open.
+- Unit 26: PWA manifest/service worker exist; reproducible Android APK, native wrapper, signing/release pipeline and device acceptance are not present.
+- Appended this inventory to the separate acceptance records for Units 21–26. These clarifications are not acceptance decisions; the units remain NOT ACCEPTED.

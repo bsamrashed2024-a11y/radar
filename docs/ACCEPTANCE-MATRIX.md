@@ -295,3 +295,14 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 - B01 Acceptance Evidence run `52902988255`: SUCCESS; Unit 07 167 passed; Unit 08 157 passed.
 - All six required workflow families completed SUCCESS for this exact PR head. The 27 optional-live checks remain SKIPPED / UNVERIFIED. No continuous LIVE status is established.
 - Unit 17 remains NOT ACCEPTED / partial. This CI confirms the implementation candidate only; it does not satisfy complete source ingestion, automated entity resolution, semantic safety classification, downstream API/AI/alert/export integration, independent review or owner acceptance.
+
+
+## 2026-12-31 — B06/B07/B08 current-main specification port
+
+- Ported draft specifications and separate acceptance records for Units 14, 19 and 20–26 onto current main.
+- Unit 14 requires point-in-time datasets, no-look-ahead/survivorship controls, explicit costs and conservative fill assumptions.
+- Unit 19 requires evidence-family correlation/deduplication; numeric weights require owner approval; probability requires Unit 14 out-of-sample calibration.
+- Unit 20 defines meme/new-listing identity, low-history and risk evidence boundaries; no unverified wallet intent or contract-safety claims.
+- Units 21–23 define PWA/localization, read-only Radar AI and truthful alert lifecycle/delivery.
+- Units 24–25 apply continuous testing/security gates. Unit 26 requires reproducible builds and owner-controlled signing.
+- All units remain NOT STARTED / NOT ACCEPTED; this is a documentation port, not runtime implementation or acceptance.
