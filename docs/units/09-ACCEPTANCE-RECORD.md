@@ -110,3 +110,13 @@ No wallet owner identity inference, no complete exchange wallet coverage, no liv
 - B01 `53135528795`: SUCCESS; Unit 07 **167 passed**; Unit 08 **157 passed**.
 - The 27 optional-live market checks remain SKIPPED / UNVERIFIED. The Ethereum RPC adapter remains fixture-tested only; no external Ethereum RPC probe or continuous-feed claim.
 - This confirms the docs-synchronized PR head did not introduce regression. It does not change Unit 09 acceptance: **PARTIAL IMPLEMENTATION — NOT ACCEPTED** pending controlled RPC probe, reorg/finality persistence replay, independent review and owner acceptance.
+
+
+## Controlled live Ethereum RPC probe — 2027-01-01
+
+- Exact PR #127 head: `5796088d899c502e82f8bca08f97b6a6f576a888`.
+- B04 Integrated Scanner run `53142019277`, job `164561721360`: SUCCESS. The new controlled PublicNode point-in-time probe called the actual Unit09 `EthereumErc20TransferAdapter` against Ethereum mainnet chain ID 1, with explicit USDC contract/decimals allowlist and a five-block recent range.
+- Probe result: `ONCHAIN_RPC_POINT_IN_TIME=PASS chain=1 range=26757569-26757573 observations=240 continuity=NOT_PROVEN`.
+- This establishes one successful bounded external RPC + eth_getLogs + block metadata parsing point-in-time sample. It does not establish continuous availability, historical/archive coverage, all tokens/chains, wallet identity, exchange attribution, whale classification, USD valuation or trade intent.
+- Deterministic B04 cross-unit suite on the same head: **75 passed**.
+- Unit09 remains PARTIAL / NOT ACCEPTED pending reorg persistence replay, broader adapter coverage, independent review and owner acceptance.
