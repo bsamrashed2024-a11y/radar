@@ -158,3 +158,43 @@ def untrusted_retrieval_record(content: str, *, source_id: str) -> dict[str, Any
         "tool_authority": False,
         "system_policy_override_allowed": False,
     }
+
+
+class ReadOnlyToolRegistry:
+    """Explicit registry for concrete read handlers; empty until handlers exist.
+
+    Registration is opt-in and limited to policy allowlisted names. The registry
+    does not discover handlers by name and never accepts arbitrary callables at
+    invocation time. A handler must be explicitly declared read-only by its
+    owner; this contract cannot prove that external handler implementations are
+    side-effect-free, so each production handler still requires review/tests.
+    """
+
+    def __init__(self) -> None:
+        self._handlers: dict[str, Any] = {}
+
+    @property
+    def registered_names(self) -> frozenset[str]:
+        return frozenset(self._handlers)
+
+    def register(self, tool_name: str, handler: Any, *, read_only: bool) -> None:
+        name = _text(tool_name, "tool_name")
+        if name not in READ_ONLY_TOOL_ALLOWLIST:
+            raise RadarAIContextError("tool_not_allowlisted")
+        if read_only is not True:
+            raise RadarAIContextError("handler_not_declared_read_only")
+        if not callable(handler):
+            raise RadarAIContextError("handler_not_callable")
+        if name in self._handlers:
+            raise RadarAIContextError("handler_already_registered")
+        self._handlers[name] = handler
+
+    def invoke(self, request: ReadToolRequest) -> Any:
+        validate_read_tool_request(
+            request, registered_handlers=self.registered_names
+        )
+        handler = self._handlers[request.tool_name]
+        # Pass a fresh shallow copy so a handler cannot mutate the request
+        # object's argument dictionary. Deep domain validation belongs to each
+        # registered handler's own schema.
+        return handler(dict(request.arguments))
