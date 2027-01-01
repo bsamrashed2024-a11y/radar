@@ -40,6 +40,9 @@ def point(indicator_id, values, *, candle_id="c-1", status="READY",
         input_provenance=tuple({
             "source_ts": evaluated_at, "received_at": evaluated_at,
             "evaluated_at": evaluated_at, "interval_end": evaluated_at,
+            "state": "CLOSED", "market_id": market_id, "source_id": "fixture-source",
+            "data_state": "TEST_FIXTURE", "capability_status": "UNTESTED",
+            "origin": "TEST_FIXTURE",
         } for _ in evidence),
     )
 
@@ -323,3 +326,34 @@ def test_ichimoku_reports_line_and_projected_cloud_separately():
     ], as_of=AS_OF, candle_id="c-1")
     assert result.interpretation == "TENKAN_ABOVE_KIJUN:BULLISH_CLOUD"
     assert "cloud_is_forward_projected_not_current_price_position" in result.limitations
+
+
+def test_school_result_preserves_fixture_and_unverified_capability_labels():
+    result = evaluate_school("momentum.rsi_zone",
+        [point("rsi", {"value": Decimal("55")})], as_of=AS_OF, candle_id="c-1")
+    assert result.data_states == ("TEST_FIXTURE",)
+    assert result.capability_statuses == ("UNTESTED",)
+    assert result.origin_states == ("TEST_FIXTURE",)
+    assert result.production_eligible is False
+
+
+def test_open_or_cross_market_provenance_fails_closed():
+    open_point = point("rsi", {"value": Decimal("55")})
+    open_point.input_provenance = ({
+        "source_ts": AS_OF, "received_at": AS_OF, "evaluated_at": AS_OF,
+        "interval_end": AS_OF, "state": "OPEN", "market_id": "BTC-USDT",
+        "source_id": "fixture-source", "data_state": "TEST_FIXTURE",
+        "capability_status": "UNTESTED", "origin": "TEST_FIXTURE",
+    },)
+    result = evaluate_school("momentum.rsi_zone", [open_point], as_of=AS_OF, candle_id="c-1")
+    assert result.status == "INSUFFICIENT_HISTORY"
+
+    mixed = point("rsi", {"value": Decimal("55")})
+    mixed.input_provenance = ({
+        "source_ts": AS_OF, "received_at": AS_OF, "evaluated_at": AS_OF,
+        "interval_end": AS_OF, "state": "CLOSED", "market_id": "ETH-USDT",
+        "source_id": "fixture-source", "data_state": "TEST_FIXTURE",
+        "capability_status": "UNTESTED", "origin": "TEST_FIXTURE",
+    },)
+    result = evaluate_school("momentum.rsi_zone", [mixed], as_of=AS_OF, candle_id="c-1")
+    assert result.status == "INSUFFICIENT_HISTORY"
