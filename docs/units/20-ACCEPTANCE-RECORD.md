@@ -17,3 +17,9 @@ Acceptance requires identity/migration tests, point-in-time provenance, duplicat
 - Added point-in-time reader, exact replay dedupe, payload conflict rejection, lifecycle conflict reporting and same-symbol/different-chain separation.
 - Unit20 remains PARTIAL / NOT ACCEPTED; no provider adapter, token-risk model, social/news integration, legitimacy claim, score, ranking or trade intent inference.
 - Dedicated Unit20 B02 test job added; exact-head CI pending.
+
+
+## Lifecycle reconciliation refinement — 2027-01-01
+
+- Corrected conflict detection: different listing states at different source timestamps are valid lifecycle observations, not conflicts. A conflict is surfaced only when the same exchange/market/asset identity has contradictory states at the same source timestamp.
+- Added a test for both same-time conflict and later ACTIVE→SUSPENDED lifecycle transition. Origin/data_state consistency is enforced (e.g. TEST_FIXTURE cannot be labelled LIVE).
