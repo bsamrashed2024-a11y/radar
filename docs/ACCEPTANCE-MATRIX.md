@@ -295,3 +295,13 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 - B01 Acceptance Evidence run `52902988255`: SUCCESS; Unit 07 167 passed; Unit 08 157 passed.
 - All six required workflow families completed SUCCESS for this exact PR head. The 27 optional-live checks remain SKIPPED / UNVERIFIED. No continuous LIVE status is established.
 - Unit 17 remains NOT ACCEPTED / partial. This CI confirms the implementation candidate only; it does not satisfy complete source ingestion, automated entity resolution, semantic safety classification, downstream API/AI/alert/export integration, independent review or owner acceptance.
+
+
+## 2027-01-01 — Unit 23 persistence increment (PR #124)
+
+- Status: **IMPLEMENTATION IN PROGRESS — NOT ACCEPTED**.
+- Candidate: `70e898a2645d3ec3daf6ef2826191b7ff04c179c`.
+- Migration 014 adds SQLite `alert_records`; schema inventory 77 → 78; migration sequence 001–014. Previous migrations untouched.
+- Persistence supports idempotent CREATED/SUPPRESSED decisions, provenance snapshot, expiry and NOT_ATTEMPTED delivery state. Exact replay is UNCHANGED; key/payload conflict fails closed.
+- Exact-head CI is PENDING / NOT VERIFIED. Earlier green CI on SHA `1d5c9c3b5595d4936f010b875e46101e60d5a48a` predates this increment and is not evidence for it.
+- Preferences/opt-in, quiet hours, delivery providers, retries, UI/API, PostgreSQL parity and independent review remain open. No unit closure or owner acceptance.
