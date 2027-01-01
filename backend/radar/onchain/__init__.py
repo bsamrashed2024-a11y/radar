@@ -1,5 +1,5 @@
-"""Unit 09 on-chain evidence domain contracts.
+"""Unit 09 on-chain evidence domain, bounded RPC adapter and persistence.
 
-Pure domain layer only: no RPC, network access, persistence, identity inference,
-USD valuation, or trading interpretation is performed here.
+Network access is opt-in through an explicitly configured adapter instance.
+No wallet identity, trade intent, USD valuation or trading action is inferred.
 """
