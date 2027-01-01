@@ -841,3 +841,11 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - PR #124 current candidate SHA: `70e898a2645d3ec3daf6ef2826191b7ff04c179c`. Actions run listing for push and pull_request and combined commit status returned no runs/statuses at update time. Exact-head CI is PENDING / NOT VERIFIED; no local test execution is claimed.
 - Previous candidate `1d5c9c3b5595d4936f010b875e46101e60d5a48a` had A0a/A0b/A0c/Unit04 SUCCESS (runs 52995712583, 52995712532, 52995712527, 52995712526); those results do not validate migration 014 or the persistence code.
 - Unit 23 remains NOT ACCEPTED. User preferences, opt-in, quiet hours, channel delivery, retry lifecycle, UI/API integration and PostgreSQL parity remain open. Delivery remains NOT_ATTEMPTED.
+
+
+## 2027-01-01 — PR #124 migration-014 regression finding and correction
+
+- First full workflow batch on candidate `f0a96e05064e29a58ba8c058bf97d8a10bf5b764` exposed one missed migration-sequence assertion in Unit 08: `test_b01_contracts.py::test_migration_008_preserves_legacy_funding_kind_as_unclassified` still expected versions 1–13 after migration 014 was correctly applied.
+- Unit 08 result: **156 passed / 1 failed**. The failure was a stale test expectation, not a migration execution/schema error.
+- Corrected the remaining assertion to expect migrations 1–14 in commit `1b6ae14a6b1d6c19b0bad3e5409d945efad43944`.
+- Fresh exact-head CI required after the correction. The prior run is retained as a failure and is not counted as a pass.
