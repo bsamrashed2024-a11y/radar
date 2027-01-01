@@ -989,3 +989,10 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Unit25 redactor extended to generic token fields. A0a D6 flagged a synthetic credential-shaped URL literal in a test; fixture now constructs query key/value at runtime. Exact latest-head D6 pending.
 - Unit21 metals count wording is locale-aware; Unit06 real-browser smoke now toggles Arabic→English→Arabic and verifies lang/dir and localized navigation. Exact latest-head browser result pending.
 - Unit26 moved from direct file URL loading to AndroidX WebViewAssetLoader (HTTPS-like local asset origin) with file access disabled; added APK metadata/permission inspection and emulator install/launch smoke. Prior unsigned APK build succeeded before this hardening, but the current secure-asset build and emulator validation are pending.
+
+
+## 2027-01-01 — Unit21 regression and Unit26 emulator runner correction
+
+- Unit21 shell test failed in A0b/A0c/Unit04 because it expected the Arabic disclaimer literal in legal.js after text was moved into i18n.js. Updated the test to assert the disclaimer key is used by the route and Arabic translation exists in the dictionary. Latest exact-head regression pending.
+- Unit06 real-browser frontend validation succeeded on preceding head, including Arabic→English→Arabic switch, lang/dir, nav label, metals fallback and freshness checks. Localized numeric formatting/missing-key fallback then tightened.
+- Unit26 secure WebViewAssetLoader APK build succeeded; aapt verified package, SDK 23/35 and INTERNET-only permission. Emulator runner lacked KVM and refused software emulation; added ANDROID_I_WANT_MY_TCG=yes for a controlled software fallback. Emulator validation remains pending.
