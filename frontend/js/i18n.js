@@ -83,7 +83,7 @@ let locale = (() => {
 })();
 
 export function t(key) {
-  return messages[locale][key] ?? messages.ar[key] ?? key;
+  return messages[locale][key] ?? key;
 }
 
 export function getLocale() { return locale; }
