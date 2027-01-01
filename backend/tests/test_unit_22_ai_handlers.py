@@ -195,6 +195,7 @@ def test_alert_history_handler_reads_persisted_records_without_delivery_claim():
     from datetime import timedelta
     from radar.alerts.candidates import AlertCandidate, evaluate_alert
     from radar.alerts.read_service import AlertHistoryReadService
+    from radar.ai.handlers import register_alert_history_handler
     from radar.alerts.store import persist_alert_decision
     from radar.db.migrations import apply_migrations
 
