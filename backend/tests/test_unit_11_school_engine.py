@@ -20,9 +20,16 @@ def point(indicator_id, values, *, candle_id="c-1", status="READY",
         indicator_id=indicator_id, values=values, candle_id=candle_id,
         market_id=market_id, timeframe=timeframe, status=status,
         evaluated_at=evaluated_at, parameters=parameters or {},
+        formula_id=f"radar.indicator.{indicator_id}",
         formula_version=formula_version, input_candle_ids=evidence,
+        source_id="fixture-source", source_ts=evaluated_at,
+        received_at=evaluated_at, interval_end=evaluated_at,
+        input_count=len(evidence),
+        input_provenance=tuple({
+            "source_ts": evaluated_at, "received_at": evaluated_at,
+            "evaluated_at": evaluated_at, "interval_end": evaluated_at,
+        } for _ in evidence),
     )
-
 
 def test_catalogue_has_five_explicit_versioned_foundation_schools():
     assert len(SCHOOL_CATALOGUE) == 5
