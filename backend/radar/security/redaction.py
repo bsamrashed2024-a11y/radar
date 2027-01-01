@@ -18,7 +18,7 @@ _SECRET_KEY = re.compile(
     re.IGNORECASE,
 )
 _KEY_VALUE = re.compile(
-    r"""(?i)(\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|"
+    r"""(?i)(\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|token|authorization|"
     r"client[_-]?secret|password|passwd|private[_-]?key|secret|credential)\b"""
     r"""\s*[:=]\s*)(["']?)[^\s,;&"']+"""
 )
