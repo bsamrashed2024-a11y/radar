@@ -132,3 +132,15 @@ def test_malformed_transfer_topic_fails_closed():
     fake.logs = [dict(LOG, topics=[None, topic_address(SENDER), topic_address(RECIPIENT)])]
     with pytest.raises(EvmRpcError, match="erc20_transfer_topics_invalid"):
         adapter(fake).fetch_transfers(from_block=100, to_block=100)
+
+
+def test_removed_reorg_log_is_never_ingested_as_live_transfer():
+    fake = FakeRpc(logs=[dict(LOG, removed=True)])
+    with pytest.raises(EvmRpcError, match="provider_returned_removed_reorg_log"):
+        adapter(fake).fetch_transfers(from_block=100, to_block=100)
+
+
+def test_block_metadata_height_must_match_requested_log_height():
+    fake = FakeRpc(block={"number": hex(99), "hash": BLOCK_HASH, "timestamp": hex(1767225600)})
+    with pytest.raises(EvmRpcError, match="block_metadata_number_mismatch"):
+        adapter(fake).fetch_transfers(from_block=100, to_block=100)
