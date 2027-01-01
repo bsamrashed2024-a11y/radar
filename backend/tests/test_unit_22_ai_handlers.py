@@ -189,3 +189,102 @@ def test_source_status_handler_rejects_extra_arguments():
         registry.invoke(ReadToolRequest(
             "source.status.read", {"source_id": "exchange-x", "unexpected": "value"}
         ))
+
+
+def test_alert_history_handler_reads_persisted_records_without_delivery_claim():
+    from datetime import timedelta
+    from radar.alerts.candidates import AlertCandidate, evaluate_alert
+    from radar.alerts.read_service import AlertHistoryReadService
+    from radar.alerts.store import persist_alert_decision
+    from radar.db.migrations import apply_migrations
+
+    base = datetime(2027, 1, 1, tzinfo=timezone.utc)
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    apply_migrations(conn)
+    candidate = AlertCandidate(
+        alert_type="INDICATOR_CROSS", instrument_id="BTC-USDT",
+        rule_id="ema.cross", rule_version="1",
+        evidence_ids=("ev-1",), source_ids=("source-a",),
+        event_window_id="5m:2027-01-01T00:00Z",
+        observed_at=base, received_at=base + timedelta(seconds=1),
+        created_at=base + timedelta(seconds=2), expires_at=base + timedelta(minutes=5),
+        origin="LIVE", data_state="LIVE", capability_status="SUPPORTED",
+        freshness="FRESH", completeness="COMPLETE", units_verified=True,
+    )
+    decision = evaluate_alert(candidate)
+    persist_alert_decision(conn, candidate, decision)
+    before = conn.execute("SELECT COUNT(*) FROM alert_records").fetchone()[0]
+
+    registry = ReadOnlyToolRegistry()
+    register_alert_history_handler(registry, AlertHistoryReadService(conn))
+    result = registry.invoke(ReadToolRequest(
+        "alert.history.read", {"as_of": "2027-01-01T00:01:00Z"}
+    ))
+    after = conn.execute("SELECT COUNT(*) FROM alert_records").fetchone()[0]
+    assert registry.registered_names == frozenset({"alert.history.read"})
+    assert result["status"] == "AVAILABLE"
+    assert result["record_count"] == 1
+    assert result["records"][0]["instrument_id"] == "BTC-USDT"
+    assert result["records"][0]["delivery_status"] == "NOT_ATTEMPTED"
+    assert result["delivery_claim"] == "NONE"
+    assert result["freshness"] == "AS_OF_QUERY_ONLY"
+    assert result["production_eligible"] is False
+    assert before == after == 1
+    conn.close()
+
+
+def test_alert_history_handler_filters_expired_and_suppressed_records():
+    from datetime import timedelta
+    from radar.alerts.candidates import AlertCandidate, evaluate_alert
+    from radar.alerts.read_service import AlertHistoryReadService
+    from radar.alerts.store import persist_alert_decision
+    from radar.db.migrations import apply_migrations
+
+    base = datetime(2027, 1, 1, tzinfo=timezone.utc)
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    apply_migrations(conn)
+    candidate = AlertCandidate(
+        alert_type="TEST", instrument_id="ETH-USDT", rule_id="test",
+        rule_version="1", evidence_ids=("ev-test",), source_ids=("source-test",),
+        event_window_id="1m:window", observed_at=base,
+        received_at=base + timedelta(seconds=1), created_at=base + timedelta(seconds=2),
+        expires_at=base + timedelta(minutes=1), origin="TEST_FIXTURE",
+        data_state="TEST_FIXTURE", capability_status="NOT_ASSESSED",
+        freshness="UNASSESSED", completeness="PARTIAL", units_verified=False,
+    )
+    persist_alert_decision(conn, candidate, evaluate_alert(candidate))
+    registry = ReadOnlyToolRegistry()
+    register_alert_history_handler(registry, AlertHistoryReadService(conn))
+    args = {"as_of": "2027-01-01T00:00:30Z"}
+    active = registry.invoke(ReadToolRequest("alert.history.read", args))
+    all_records = registry.invoke(ReadToolRequest(
+        "alert.history.read", {**args, "include_suppressed": True}
+    ))
+    expired = registry.invoke(ReadToolRequest(
+        "alert.history.read", {"as_of": "2027-01-01T00:02:00Z", "include_suppressed": True}
+    ))
+    assert active["record_count"] == 0
+    assert all_records["record_count"] == 1
+    assert all_records["records"][0]["state"] == "SUPPRESSED"
+    assert expired["record_count"] == 0
+    conn.close()
+
+
+def test_alert_history_handler_rejects_unsafe_arguments_and_naive_time():
+    from radar.alerts.read_service import AlertHistoryReadService
+    from radar.ai.handlers import register_alert_history_handler
+
+    conn = sqlite3.connect(":memory:")
+    registry = ReadOnlyToolRegistry()
+    register_alert_history_handler(registry, AlertHistoryReadService(conn))
+    for args in (
+        {"as_of": "2027-01-01T00:00:00"},
+        {"as_of": "not-a-time"},
+        {"as_of": "2027-01-01T00:00:00Z", "sql": "SELECT 1"},
+        {"as_of": "2027-01-01T00:00:00Z", "include_suppressed": "yes"},
+    ):
+        with pytest.raises(RadarAIContextError):
+            registry.invoke(ReadToolRequest("alert.history.read", args))
+    conn.close()
