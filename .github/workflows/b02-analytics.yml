@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "backend/radar/analytics/**"
+      - "backend/radar/schools/**"
+      - "backend/tests/test_unit_11_school_engine.py"
       - "backend/radar/scanner/**"
       - "backend/radar/backtesting/**"
       - "backend/radar/analytics/scoring.py"
@@ -257,5 +259,38 @@ jobs:
         with:
           name: unit20-listing-report
           path: backend/u20-report.html
+          if-no-files-found: warn
+          retention-days: 14
+
+
+  unit11-school-engine:
+    name: Unit 11 deterministic school engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+      - name: Run Unit 11 deterministic school tests
+        working-directory: backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
+          PYTEST_ASYNCIO_DEFAULT_FIXTURE_LOOP_SCOPE: function
+        run: >
+          pytest
+          -o asyncio_default_fixture_loop_scope=function
+          tests/test_unit_11_school_engine.py
+          -ra --tb=short --html=u11-report.html --self-contained-html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit11-school-engine-report
+          path: backend/u11-report.html
           if-no-files-found: warn
           retention-days: 14
