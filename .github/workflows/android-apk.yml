@@ -38,13 +38,48 @@ jobs:
           gradle-version: "8.9"
       - name: Build WebView asset bundle and debug APK
         run: bash scripts/build-android-debug.sh
-      - name: Verify APK package
+      - name: Verify APK package metadata and permissions
         run: |
-          test -s android/app/build/outputs/apk/debug/app-debug.apk
-          sha256sum android/app/build/outputs/apk/debug/app-debug.apk
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/radar-apk-badging.txt
+          grep -q "package: name='com.bsamrashed.radar.debug'" /tmp/radar-apk-badging.txt
+          grep -q "versionName='0.1.0-debug'" /tmp/radar-apk-badging.txt
+          grep -q "sdkVersion:'23'" /tmp/radar-apk-badging.txt
+          grep -q "targetSdkVersion:'35'" /tmp/radar-apk-badging.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$APK" | tee /tmp/radar-apk-permissions.txt
+          grep -q "android.permission.INTERNET" /tmp/radar-apk-permissions.txt
+          sha256sum "$APK"
       - uses: actions/upload-artifact@v4
         with:
           name: radar-android-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+  emulator-smoke:
+    name: Install and launch on Android emulator
+    needs: build-debug-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: radar-android-debug-apk
+          path: build/apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            adb install build/apk/app-debug.apk
+            adb shell am start -n com.bsamrashed.radar.debug/com.bsamrashed.radar.MainActivity
+            sleep 15
+            adb shell dumpsys activity activities | grep -q "com.bsamrashed.radar.debug"
+            adb shell uiautomator dump /sdcard/radar-window.xml
+            adb pull /sdcard/radar-window.xml build/radar-window.xml
+            grep -q "Radar" build/radar-window.xml
