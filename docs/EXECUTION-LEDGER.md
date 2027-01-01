@@ -981,3 +981,11 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Historical focused tests on prior code head: Unit12 17 passed; Unit18 scanner 5 passed; B04 cross-unit 22 passed (earlier suite); Unit14 4 passed; Unit19 6 passed; Unit20 6 passed; Unit10 137 passed; Unit13 30 passed; Unit07 167 passed; Unit08 157 passed. These component results do not replace latest-head full regression.
 - Unit 09 remains fixture-tested for RPC adapter; no live Ethereum probe/continuous feed. Unit06 optional-live market checks remain skipped/unverified.
 - Units 24/25/26 and Unit21 remain partial/not accepted pending exact-head workflows, device/security/full integration evidence and owner acceptance.
+
+
+## 2027-01-01 — Security, UI, listing and Android refinements
+
+- Unit20 lifecycle conflict semantics corrected to distinguish different-time status transitions from same-time contradictory states; origin/data_state alignment enforced.
+- Unit25 redactor extended to generic token fields. A0a D6 flagged a synthetic credential-shaped URL literal in a test; fixture now constructs query key/value at runtime. Exact latest-head D6 pending.
+- Unit21 metals count wording is locale-aware; Unit06 real-browser smoke now toggles Arabic→English→Arabic and verifies lang/dir and localized navigation. Exact latest-head browser result pending.
+- Unit26 moved from direct file URL loading to AndroidX WebViewAssetLoader (HTTPS-like local asset origin) with file access disabled; added APK metadata/permission inspection and emulator install/launch smoke. Prior unsigned APK build succeeded before this hardening, but the current secure-asset build and emulator validation are pending.
