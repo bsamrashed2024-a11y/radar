@@ -828,6 +828,7 @@ def calculate_indicator(
                         "interval_start": item.start,
                         "interval_end": item.end,
                         "state": item.state,
+                        "origin": item.origin,
                         "data_state": item.data_state,
                         "capability_status": item.capability_status,
                         "volume_unit": item.volume_unit,
