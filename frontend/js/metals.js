@@ -127,7 +127,7 @@ function renderCard(metal, quote, error) {
       <div class="metal-price">—</div><div class="metal-unit">${message}</div>
     </article>`;
   }
-  const price = new Intl.NumberFormat('en-US', {
+  const price = new Intl.NumberFormat(getLocale() === 'ar' ? 'ar-YE' : 'en-US', {
     minimumFractionDigits: 2, maximumFractionDigits: 4,
   }).format(quote.price);
   const delivery = quote.delivery === 'snapshot' ? t('scheduledSnapshot') : t('fromSource');
