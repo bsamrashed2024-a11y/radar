@@ -110,3 +110,82 @@ def test_handler_exposes_verified_integrity_without_claiming_freshness():
     assert result["freshness"] == "UNASSESSED"
     assert result["production_eligible"] is False
     conn.close()
+
+
+def test_source_status_handler_projects_safe_telemetry_without_live_claim():
+    import sqlite3
+    from radar.ai.context import ReadOnlyToolRegistry, ReadToolRequest
+    from radar.ai.handlers import register_source_status_handler
+    from radar.quality.repositories.source_status_repo import SourceStatusRepo
+
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("""
+        CREATE TABLE source_status (
+            source_id TEXT PRIMARY KEY, last_success_at TEXT, last_error_at TEXT,
+            last_error TEXT, status TEXT, latency_ms INTEGER, updated_at TEXT
+        )
+    """)
+    conn.execute(
+        "INSERT INTO source_status VALUES (?,?,?,?,?,?,?)",
+        ("exchange-x", "2027-01-01T10:00:00Z", None,
+         "secret-bearing-provider-error", "ok", 42, "2027-01-01T10:00:01Z"),
+    )
+    registry = ReadOnlyToolRegistry()
+    register_source_status_handler(registry, SourceStatusRepo(conn))
+    result = registry.invoke(ReadToolRequest(
+        "source.status.read", {"source_id": "exchange-x"}
+    ))
+    assert result["status"] == "ok"
+    assert result["latency_ms"] == 42
+    assert result["capability_status"] == "NOT_ASSESSED"
+    assert result["freshness"] == "UNASSESSED"
+    assert result["production_eligible"] is False
+    assert "last_error" not in result
+    assert "secret-bearing-provider-error" not in str(result)
+
+
+def test_source_status_handler_returns_unavailable_for_unknown_source():
+    import sqlite3
+    from radar.ai.context import ReadOnlyToolRegistry, ReadToolRequest
+    from radar.ai.handlers import register_source_status_handler
+    from radar.quality.repositories.source_status_repo import SourceStatusRepo
+
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("""
+        CREATE TABLE source_status (
+            source_id TEXT PRIMARY KEY, last_success_at TEXT, last_error_at TEXT,
+            last_error TEXT, status TEXT, latency_ms INTEGER, updated_at TEXT
+        )
+    """)
+    registry = ReadOnlyToolRegistry()
+    register_source_status_handler(registry, SourceStatusRepo(conn))
+    result = registry.invoke(ReadToolRequest(
+        "source.status.read", {"source_id": "missing-source"}
+    ))
+    assert result["status"] == "UNAVAILABLE"
+    assert result["capability_status"] == "NOT_ASSESSED"
+    assert result["production_eligible"] is False
+
+
+def test_source_status_handler_rejects_extra_arguments():
+    import sqlite3
+    from radar.ai.context import RadarAIContextError, ReadOnlyToolRegistry, ReadToolRequest
+    from radar.ai.handlers import register_source_status_handler
+    from radar.quality.repositories.source_status_repo import SourceStatusRepo
+
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("""
+        CREATE TABLE source_status (
+            source_id TEXT PRIMARY KEY, last_success_at TEXT, last_error_at TEXT,
+            last_error TEXT, status TEXT, latency_ms INTEGER, updated_at TEXT
+        )
+    """)
+    registry = ReadOnlyToolRegistry()
+    register_source_status_handler(registry, SourceStatusRepo(conn))
+    with pytest.raises(RadarAIContextError, match="source_status_arguments_invalid"):
+        registry.invoke(ReadToolRequest(
+            "source.status.read", {"source_id": "exchange-x", "sql": "SELECT 1"}
+        ))
