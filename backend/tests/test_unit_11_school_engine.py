@@ -22,7 +22,13 @@ def point(indicator_id, values, *, candle_id="c-1", status="READY",
     return SimpleNamespace(
         indicator_id=indicator_id, values=values, candle_id=candle_id,
         market_id=market_id, timeframe=timeframe, status=status,
-        evaluated_at=evaluated_at, parameters=parameters or {},
+        evaluated_at=evaluated_at, parameters=parameters if parameters is not None else {
+            "sma": {"period": 20}, "ema": {"period": 20}, "rsi": {"period": 14},
+            "roc": {"period": 12}, "macd": {"fast": 12, "slow": 26, "signal": 9},
+            "adx": {"period": 14}, "stochastic": {"period": 14, "smooth_k": 3, "smooth_d": 3},
+            "williams_r": {"period": 14}, "cci": {"period": 20},
+            "mfi": {"period": 14}, "cmf": {"period": 20},
+        }.get(indicator_id, {}),
         formula_id=f"radar.indicator.{indicator_id}",
         formula_version=formula_version, input_candle_ids=evidence,
         source_id="fixture-source", source_ts=evaluated_at,
@@ -35,7 +41,7 @@ def point(indicator_id, values, *, candle_id="c-1", status="READY",
     )
 
 def test_catalogue_has_five_explicit_versioned_foundation_schools():
-    assert len(SCHOOL_CATALOGUE) == 5
+    assert len(SCHOOL_CATALOGUE) == 11
     assert len({item.school_id for item in SCHOOL_CATALOGUE}) == 5
     assert all(item.version == "1.0.0" and item.evaluator_id for item in SCHOOL_CATALOGUE)
 
@@ -225,3 +231,60 @@ def test_school_engine_accepts_actual_unit10_indicator_points():
     assert result.input_count > 0
     assert result.freshness == "UNASSESSED"
     assert result.production_eligible is False
+
+
+def test_ema_alignment_is_a_distinct_trend_method():
+    evidence = [
+        point("ema", {"value": Decimal("105")}, parameters={"period": 20}),
+        point("ema", {"value": Decimal("100")}, parameters={"period": 50}),
+    ]
+    result = evaluate_school("trend.ema_alignment", evidence, as_of=AS_OF, candle_id="c-1")
+    assert result.interpretation == "FAST_ABOVE_SLOW"
+    assert result.school_id == "trend.ema_alignment"
+
+
+def test_stochastic_zone_preserves_line_relation():
+    result = evaluate_school("momentum.stochastic_zone", [
+        point("stochastic", {"percent_k": Decimal("85"), "percent_d": Decimal("80")})
+    ], as_of=AS_OF, candle_id="c-1")
+    assert result.interpretation == "OVERBOUGHT_ZONE:K_ABOVE_D"
+
+
+@pytest.mark.parametrize("value,expected", [
+    ("-90", "OVERSOLD_ZONE"), ("-10", "OVERBOUGHT_ZONE"), ("-50", "MID_RANGE"),
+])
+def test_williams_r_zones(value, expected):
+    result = evaluate_school("momentum.williams_r_zone",
+        [point("williams_r", {"value": Decimal(value)})], as_of=AS_OF, candle_id="c-1")
+    assert result.interpretation == expected
+
+
+@pytest.mark.parametrize("value,expected", [
+    ("120", "POSITIVE_EXTREME"), ("-120", "NEGATIVE_EXTREME"), ("0", "CENTRAL_RANGE"),
+])
+def test_cci_zones(value, expected):
+    result = evaluate_school("momentum.cci_zone",
+        [point("cci", {"value": Decimal(value)})], as_of=AS_OF, candle_id="c-1")
+    assert result.interpretation == expected
+
+
+def test_mfi_zones_use_verified_volume_contract_but_remain_research_only():
+    result = evaluate_school("volume.mfi_zone",
+        [point("mfi", {"value": Decimal("85")})], as_of=AS_OF, candle_id="c-1")
+    assert result.interpretation == "OVERBOUGHT_ZONE"
+    assert "80_20_zones_require_verified_volume_semantics" in result.limitations
+
+
+@pytest.mark.parametrize("value,expected", [
+    ("0.25", "POSITIVE_FLOW"), ("-0.25", "NEGATIVE_FLOW"), ("0", "NEUTRAL_FLOW"),
+])
+def test_cmf_flow_sign(value, expected):
+    result = evaluate_school("volume.cmf_flow",
+        [point("cmf", {"value": Decimal(value)})], as_of=AS_OF, candle_id="c-1")
+    assert result.interpretation == expected
+
+
+def test_school_rejects_non_default_parameter_variants_for_versioned_rule():
+    item = point("rsi", {"value": Decimal("75")}, parameters={"period": 21})
+    result = evaluate_school("momentum.rsi_zone", [item], as_of=AS_OF, candle_id="c-1")
+    assert result.status == "INSUFFICIENT_HISTORY"
