@@ -353,3 +353,9 @@ No blockchain adapter, exchange-wallet coverage, LIVE feed, accumulation/distrib
 - Extended the existing B02 Analytics workflow to include scanner/AI/alerts/on-chain code paths and an explicit Unit 18 integration job running `test_unit_18_scanner.py` plus `test_integrated_09_11_22_23_pipeline.py`.
 - This avoids depending on a brand-new workflow file that may not execute until merged. Exact latest-head CI evidence is pending.
 - Unit 12 dedicated tests had previously passed on SHA `8fa9a679379c7e6bf44190afe4103aa912d93b02`: **17 passed**; Unit 10 **137 passed**, Unit 13 **30 passed**, Unit 07 **167 passed**, Unit 08 **157 passed**. These are historical component results, not validation of subsequent scanner code.
+
+
+## 2027-01-01 — Unit 18 scanner fixture correction
+
+- First B02 Unit 18 integrated scanner job on the prior head reported **4 passed / 1 failed**. Failure was in the test fixture: the expected partial-school target had accidentally been constructed with the default `partial=False`, so both targets correctly remained BLOCKED_POLICY_REQUIRED.
+- Corrected only the test setup to pass `partial=True` for the ETH target; production scanner/strategy code unchanged. Re-run exact-head B02 required.
