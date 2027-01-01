@@ -73,6 +73,7 @@ def evaluate_alert_preferences(
     preferences: AlertPreferences,
     *,
     at: datetime,
+    alert_type: str | None = None,
 ) -> AlertPreferenceResult:
     """Apply opt-in, alert-type and local quiet-hour policy to a CREATED decision."""
     if not isinstance(decision, AlertDecision):
@@ -88,9 +89,11 @@ def evaluate_alert_preferences(
         reasons.append("alert_decision_not_created")
     if not preferences.opted_in:
         reasons.append("user_not_opted_in")
-    # AlertDecision intentionally carries no alert_type. The allowlist is
-    # enforced by the caller against the originating candidate before this
-    # function is used; this guard is retained as a separate policy input.
+    if preferences.allowed_alert_types is not None:
+        if not isinstance(alert_type, str) or not alert_type.strip():
+            reasons.append("alert_type_required_for_allowlist")
+        elif alert_type not in preferences.allowed_alert_types:
+            reasons.append("alert_type_not_allowed")
     if preferences.quiet_start is not None:
         current = local.timetz().replace(tzinfo=None)
         start, end = _clock(preferences.quiet_start), _clock(preferences.quiet_end)
