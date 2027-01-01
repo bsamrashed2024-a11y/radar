@@ -473,3 +473,12 @@ No blockchain adapter, exchange-wallet coverage, LIVE feed, accumulation/distrib
 - Unit06 run `53185759743`: frontend validation, gold API proof job, component tests, integration tests and package tests SUCCESS. Targeted Unit06 suite: 140 passed, 27 skipped, 1 warning. Browser checks confirmed quote expiry at 90s, snapshot-envelope expiry independently, and fallback matrix for HTTP 500/502/503/504/429, timeout and invalid JSON. Full-regression job remained in progress at the time of this ledger update.
 - A0a governance/full-regression job also remained in progress; no A0a acceptance is claimed until its final result and logs are inspected.
 - Skipped tests remain skipped, not passes; optional live checks and continuous data remain unproven. Unit22/23 and the overall project remain partial/not accepted. No merge and no APK build.
+
+
+## 2027-01-01 — A0a rerun closure (code head 13c9afec)
+
+- A0a run `53185759786`, job `164700894298`: SUCCESS on exact code head `13c9afec7b5aa6f598b58770a480c6e83e79e687`.
+- D6 guard, isolated fixtures, governance validation, repository-state measurement, exact-main retrospective regression step, full deterministic backend regression step, and final integrity steps completed successfully.
+- PR-head regression report artifact: `18420995663`; exact-main baseline report artifacts: `18420341415` and `18419953156`.
+- Raw pass/skip totals are not asserted without extracting the report. No skipped test is counted as a pass. Later documentation-only branch commits are not covered by this exact-code-head run.
+- Overall units remain partial/not accepted; no merge, no APK.
