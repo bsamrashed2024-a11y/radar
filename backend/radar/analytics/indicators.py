@@ -46,6 +46,7 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "mfi": {"period": 14},
     "cmf": {"period": 20},
     "volume_sma": {"period": 20},
+    "aroon": {"period": 25},
 }
 PERIOD_KEYS = {
     "period", "fast", "slow", "signal", "smooth_k", "smooth_d",
@@ -654,6 +655,19 @@ def _calculate_segment(
                     "span_b": senkou_b[i],
                 }
 
+    elif indicator_id == "aroon":
+        period = params["period"]
+        for i in range(period - 1, count):
+            window_highs = highs[i - period + 1:i + 1]
+            window_lows = lows[i - period + 1:i + 1]
+            # Most recent equal extreme wins, making the tie rule explicit.
+            high_index = max(range(period), key=lambda offset: (window_highs[offset], offset))
+            low_index = min(range(period), key=lambda offset: (window_lows[offset], -offset))
+            rows[i] = {
+                "aroon_up": D(high_index + 1) * D(100) / D(period),
+                "aroon_down": D(low_index + 1) * D(100) / D(period),
+            }
+
     return rows, reasons
 
 
@@ -733,6 +747,8 @@ def _lineage_indices(
         # Money-flow direction for the first candle in the rolling window
         # compares against the immediately preceding candle.
         lookback = params["period"] + 1
+    elif indicator_id == "aroon":
+        lookback = params["period"]
     if lookback is None:
         # EMA, MACD, ADX, RSI, Stoch RSI, ATR, Keltner and OBV
         # carry recursive state from the start of the contiguous segment.
@@ -768,6 +784,7 @@ def calculate_indicator(
     output_units["tema"] = "PRICE"
     output_units["wma"] = "PRICE"
     output_units["donchian"] = "PRICE"
+    output_units["aroon"] = "INDEX_0_100"
     with localcontext() as ctx:
         ctx.prec = COMPUTE_PRECISION
         for segment_index, segment in enumerate(segments):
