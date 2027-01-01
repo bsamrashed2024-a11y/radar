@@ -43,6 +43,11 @@ class SchoolEvaluation:
     missing_inputs: tuple[str, ...]
     confidence_state: str
     limitations: tuple[str, ...]
+    freshness: str = "UNASSESSED"
+    production_eligible: bool = False
+    source_ids: tuple[str, ...] = ()
+    formula_ids: tuple[str, ...] = ()
+    input_count: int = 0
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -60,6 +65,11 @@ class SchoolEvaluation:
             "missing_inputs": list(self.missing_inputs),
             "confidence_state": self.confidence_state,
             "limitations": list(self.limitations),
+            "freshness": self.freshness,
+            "production_eligible": self.production_eligible,
+            "source_ids": list(self.source_ids),
+            "formula_ids": list(self.formula_ids),
+            "input_count": self.input_count,
         }
 
 
