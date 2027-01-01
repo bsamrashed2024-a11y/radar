@@ -91,3 +91,14 @@ Any school-specific thresholds, default timeframes, alert severity, retention, c
 ## Unit 09 on-chain evidence dependency
 
 The school catalogue may consume Unit 09 only through its versioned, read-only evidence contract. Whale/transfer observations are not direct buy/sell signals; exchange-flow and wallet labels require explicit coverage, provenance, as-of and counter-evidence. Correlated on-chain features must not be double-counted. Unit 09 is currently specification-only / NOT ACCEPTED; rules requiring it remain ADAPTER_REQUIRED or BLOCKED until an accepted adapter exists.
+
+
+## Implementation progress — 2027-01-01 (append-only)
+
+**Current implementation status:** PARTIAL — NOT ACCEPTED. This entry supersedes the earlier NOT STARTED status above without deleting the original specification history.
+
+Added backend/radar/schools/engine.py and package exports, with five explicitly versioned research-only definitions: SMA alignment, RSI zones, ROC direction, MACD state and ADX strength. The evaluator consumes Unit 10 IndicatorPoint contracts, requires READY outputs, formula ID/version, non-empty input candle lineage and source/evaluation/received/interval-end timestamps no later than as_of. It exports source IDs, formula IDs and input count; ADX reads Unit 10's actual adx value field. Freshness remains UNASSESSED and production_eligible=false.
+
+Tests added in backend/tests/test_unit_11_school_engine.py cover core interpretations, missing inputs, duplicate evidence, future evidence, non-ready/unversioned inputs, invalid numbers, contradictory findings, ADX field semantics and audit lineage. B02 includes a dedicated Unit 11 job. The exact-head CI result is pending at the time of this entry.
+
+**Remaining acceptance gaps:** only 5 of at least 50 genuinely distinct schools exist; no approved catalogue breadth/owner thresholds, no stable persisted evaluation ID, no complete state taxonomy (STALE/CONFLICTED/NOT_APPLICABLE/ERROR), no direct Candle/Unit 13 multi-timeframe adapter, no gap-crossing integration acceptance, and no Unit 12 production composition. Do not mark accepted or production-ready.
