@@ -1004,3 +1004,14 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Actual Unit09 Ethereum ERC-20 adapter queried PublicNode Ethereum mainnet with an explicit USDC contract allowlist, bounded five-block recent range and one confirmation.
 - Result: `ONCHAIN_RPC_POINT_IN_TIME=PASS chain=1 range=26757569-26757573 observations=240 continuity=NOT_PROVEN`.
 - B04 deterministic integrated suite: 75 passed. This is point-in-time external RPC evidence only; no continuity, archive, multi-chain, wallet attribution or whale-classification claims.
+
+
+## 2027-01-01 — Unit23 opt-in and quiet-hours policy foundation
+
+- Added `backend/radar/alerts/preferences.py` with an immutable preference contract and deterministic eligibility evaluator.
+- Enforces explicit user opt-in, optional alert-type allowlist, valid IANA timezone, and quiet-hour windows including windows that cross midnight. Invalid/missing allowlist input fails closed.
+- Evaluator accepts only a CREATED alert decision; SUPPRESSED decisions remain ineligible. The policy has no delivery, queue, retry, push, email, or external messaging side effects.
+- Added `backend/tests/test_unit_23_alert_preferences.py` covering opt-in denial, allowlist missing/denied/allowed cases, same-day and midnight-crossing quiet hours, timezone conversion, invalid preferences and naive timestamps.
+- Extended B04 path filters and test command to run Unit22 context tests and Unit23 candidate, store and preference tests together with the integrated pipeline.
+- This is a policy foundation only. It is not persistent user preference storage, delivery infrastructure, notification permission/consent UI, retry logic or end-to-end notification acceptance. Unit23 remains PARTIAL / NOT ACCEPTED.
+- Follow-up commits: `d0b7230`, `3c42afa`, `cb185a8`, `968dd49`, `e5ec373`, `7caf802`. Exact-head CI for the final follow-up head is pending.
