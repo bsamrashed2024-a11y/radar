@@ -187,5 +187,5 @@ def test_source_status_handler_rejects_extra_arguments():
     register_source_status_handler(registry, SourceStatusRepo(conn))
     with pytest.raises(RadarAIContextError, match="source_status_arguments_invalid"):
         registry.invoke(ReadToolRequest(
-            "source.status.read", {"source_id": "exchange-x", "sql": "SELECT 1"}
+            "source.status.read", {"source_id": "exchange-x", "unexpected": "value"}
         ))
