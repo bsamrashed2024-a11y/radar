@@ -232,3 +232,8 @@ Provider-neutral, deterministic, read-only Decimal indicator calculations over v
 **Schema coordination:** PR #87 introduces no migration and does not consume or renumber migration 009 reserved by B03/PR #97.
 
 This is explicit owner acceptance for the stated limited scope only; it does not accept any future integration/live behavior or mark either unit complete beyond this boundary.
+
+
+## 2027-01-01 — Aroon indicator extension (technical evidence only)
+
+Added `aroon` to the deterministic Unit10 indicator engine. Contract: configurable rolling period (default 25), outputs `aroon_up` and `aroon_down` in 0–100, most-recent equal extreme wins, rolling-window lineage, closed-candle input, and gap resets. Unit11 `trend.aroon_state` now consumes the real Unit10 Aroon point. Exact-head B02 `53195240532`: Unit10 **141 passed**, Unit11 **184 passed**. This extends the previously owner-accepted provider-neutral computation scope but is not a new owner acceptance of the wider integration or missing school adapters.
