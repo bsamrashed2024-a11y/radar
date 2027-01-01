@@ -84,3 +84,11 @@ No ranking weights, probability, buy/sell instruction, paid source or live cover
 
 - First B02 Unit 18 integrated scanner job on the prior head reported **4 passed / 1 failed**. Failure was in the test fixture: the expected partial-school target had accidentally been constructed with the default `partial=False`, so both targets correctly remained BLOCKED_POLICY_REQUIRED.
 - Corrected only the test setup to pass `partial=True` for the ETH target; production scanner/strategy code unchanged. Re-run exact-head B02 required.
+
+
+## Unit19 scoring integration — 2027-01-01
+
+- Scanner now optionally consumes an explicit Unit19 research-only scoring profile and same-market/timeframe family evidence, returning an aligned score result with each strategy evaluation.
+- Scan identity includes scoring profile version/weights and score evidence lineage/state. Score output remains RESEARCH_ONLY / UNCALIBRATED with probability null and does not promote strategy status or eligible_count.
+- Added a scanner test proving a 72.00 research score remains uncalibrated and the strategy remains BLOCKED_POLICY_REQUIRED.
+- Exact-head B02/B04 validation pending.
