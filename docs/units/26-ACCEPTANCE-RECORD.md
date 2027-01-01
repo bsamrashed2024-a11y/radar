@@ -21,7 +21,7 @@ Baseline inspected: `main @ b4ead64ba4615a46846111388c09605f89a3c053`. Existing 
 ## 2027-01-01 — PR #127 experimental Android build scaffold
 
 - Added minimal Java WebView Android project using JDK17, AGP8.7.3, Gradle8.9 and Android SDK35; no Android Studio or Flutter plugin required.
-- Added asset-copy/debug build script and GitHub Actions workflow producing an unsigned debug APK artifact. No signing keys, paid build service or store publication.
+- Added asset-copy/debug build script and GitHub Actions workflow producing an debug-signed APK (not release-signed) artifact. No signing keys, paid build service or store publication.
 - Security defaults: cleartext disabled, mixed content blocked, file-to-file and universal file access disabled; only INTERNET permission.
 - Build/install/device evidence pending. This is not a release artifact or completed Unit26.
 - Unit26 remains EXPERIMENTAL BUILD SCAFFOLD / NOT ACCEPTED pending exact-head APK build, APK inspection, emulator/device tests, WebView/PWA localization/offline validation, upgrade tests, Units21–25 acceptance and owner-controlled signing.
@@ -38,3 +38,8 @@ Baseline inspected: `main @ b4ead64ba4615a46846111388c09605f89a3c053`. Existing 
 
 - Hardened WebViewAssetLoader APK built successfully on exact prior code head; aapt confirmed package com.bsamrashed.radar.debug, min SDK 23, target SDK 35 and INTERNET as the only declared permission. SHA-256: 0c9e6cdebbc23ca29aafd432ce3f6894366077c8d9623f61be1c16e1111ccc91.
 - Emulator smoke could not boot because the runner lacks hardware CPU acceleration/KVM; emulator reported software CPU emulation disabled. Updated the runner to explicitly permit Android emulator TCG software fallback. Rerun pending; no device acceptance is claimed yet.
+
+
+## Signing terminology correction — 2027-01-01
+
+Gradle assembleDebug uses the generated Android debug signing identity. The APK is therefore debug-signed, not unsigned and not release-signed. The artifact must not be represented or distributed as a production release; owner-controlled release signing remains outside the repository and CI.
