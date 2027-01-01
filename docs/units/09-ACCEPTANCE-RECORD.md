@@ -71,3 +71,15 @@ No wallet owner identity inference, no complete exchange wallet coverage, no liv
 - Candidate SHA: `faa3f10e3e0b0311440ba3cbd3a160497c052265`.
 - A0a run 52995781327 SUCCESS; A0b 52995781362 SUCCESS; A0c 52995781427 SUCCESS; Unit04 52995781356 SUCCESS (full backend suite and point-in-time connectivity probes).
 - Evidence validates the observation contract only. No blockchain provider adapter, persistent observation store, chain coverage or whale detector is implemented; Unit09 remains NOT ACCEPTED.
+
+
+## 2027-01-01 — Additive persistence and first public RPC adapter (PR #126)
+
+- Candidate branch: `feat/unit09-onchain-persistence`; implementation is still draft and unmerged.
+- Added SQLite migration `015_unit09_onchain_observations.sql`, immutable append-only persistence, exact idempotent replay, conflict rejection, Decimal-safe raw amount storage, and as-of reads.
+- Added `backend/radar/onchain/public_rpc.py`: a narrow read-only Ethereum mainnet ERC-20 Transfer adapter using PublicNode's free keyless shared HTTPS RPC endpoint. It requires a token allowlist, checks chain ID, bounds block range, verifies log/block hashes, records source and timestamps, and labels confirmation depth conservatively.
+- Provider evidence is point-in-time only. PublicNode states its shared endpoint is rate-limited and archive requests require a token; no paid/archive access is configured. Provider errors fail closed.
+- Adapter test fixtures are deterministic and do not call the public network. Live provider validation remains a separate, not-yet-run proof for this adapter.
+- No other chain/network support, full backfill, wallet identity attribution, exchange labels/flows, whale threshold detector, USD valuation, API/UI, or continuous-live feed is claimed.
+- Next: exact-head CI, then separate opt-in point-in-time public RPC probe (no archive scan), reorg/replay tests and independent review.
+- **Status: PARTIAL IMPLEMENTATION — NOT ACCEPTED.**
