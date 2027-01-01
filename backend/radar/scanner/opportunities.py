@@ -14,6 +14,10 @@ from radar.analytics.owner_school import OwnerSchoolResult
 from radar.analytics.strategies import (
     StrategyConditionEvidence, StrategyEvaluation, evaluate_strategy,
 )
+from radar.analytics.scoring import (
+    FamilyScoreEvidence, ResearchScoreResult, ResearchScoringProfile,
+    score_research_evidence,
+)
 
 MAX_SCAN_TARGETS = 500
 
@@ -28,6 +32,8 @@ class ScanTarget:
     strategy_id: str
     school: OwnerSchoolResult
     conditions: tuple[StrategyConditionEvidence, ...]
+    score_profile: ResearchScoringProfile | None = None
+    score_evidence: tuple[FamilyScoreEvidence, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +43,7 @@ class ScanResult:
     status: str
     target_count: int
     evaluations: tuple[StrategyEvaluation, ...]
+    research_scores: tuple[ResearchScoreResult | None, ...]
     state_counts: tuple[tuple[str, int], ...]
     eligible_count: int
     limitations: tuple[str, ...]
@@ -79,12 +86,25 @@ def scan_opportunities(
         ordered.append(target)
 
     ordered.sort(key=lambda item: (item.market_id, item.strategy_id))
-    evaluations = tuple(
-        evaluate_strategy(
-            target.strategy_id, target.school, target.conditions, as_of=instant
+    evaluation_rows: list[StrategyEvaluation] = []
+    score_rows: list[ResearchScoreResult | None] = []
+    for target in ordered:
+        evaluation_rows.append(
+            evaluate_strategy(
+                target.strategy_id, target.school, target.conditions, as_of=instant
+            )
         )
-        for target in ordered
-    )
+        if target.score_profile is None:
+            if target.score_evidence:
+                raise ScannerContractError("score_evidence_requires_profile")
+            score_rows.append(None)
+        else:
+            score_rows.append(score_research_evidence(
+                target.score_profile, target.score_evidence,
+                market_id=target.market_id, timeframe=target.school.timeframe, as_of=instant,
+            ))
+    evaluations = tuple(evaluation_rows)
+    research_scores = tuple(score_rows)
     counts: dict[str, int] = {}
     for result in evaluations:
         counts[result.state] = counts.get(result.state, 0) + 1
@@ -102,6 +122,24 @@ def scan_opportunities(
                 "school_as_of": target.school.as_of.isoformat(),
                 "evidence_ids": list(target.school.evidence_ids),
                 "source_ids": list(target.school.source_ids),
+                "score_profile": (
+                    None if target.score_profile is None else {
+                        "profile_id": target.score_profile.profile_id,
+                        "version": target.score_profile.version,
+                        "weights": [(family, str(weight)) for family, weight in target.score_profile.weights],
+                    }
+                ),
+                "score_evidence": [
+                    {
+                        "family_id": item.family_id,
+                        "score": str(item.score),
+                        "status": item.status,
+                        "observed_at": item.observed_at.isoformat(),
+                        "evidence_ids": list(item.evidence_ids),
+                        "source_ids": list(item.source_ids),
+                    }
+                    for item in sorted(target.score_evidence, key=lambda value: value.family_id)
+                ],
                 "conditions": [
                     {
                         "condition_id": item.condition_id,
@@ -129,5 +167,5 @@ def scan_opportunities(
     status = "EMPTY" if not evaluations else "COMPLETED_WITH_BLOCKED_OR_NO_SETUP"
     return ScanResult(
         scan_id, instant, status, len(ordered), evaluations,
-        tuple(sorted(counts.items())), eligible, limitations,
+        research_scores, tuple(sorted(counts.items())), eligible, limitations,
     )
