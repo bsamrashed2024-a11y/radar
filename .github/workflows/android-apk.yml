@@ -1,13 +1,6 @@
 name: Unit 26 Android Debug APK
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "android/**"
-      - "frontend/**"
-      - "scripts/build-android-debug.sh"
-      - ".github/workflows/android-apk.yml"
   workflow_dispatch:
 
 permissions:
