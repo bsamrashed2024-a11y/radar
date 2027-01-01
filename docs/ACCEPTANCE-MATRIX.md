@@ -451,3 +451,11 @@ No blockchain adapter, exchange-wallet coverage, LIVE feed, accumulation/distrib
 - Added `backend/tests/test_unit_22_ai_handlers.py` for registration, invalid arguments, domain rejection, unavailable records, unverified-depth suppression and verified-integrity/freshness separation.
 - B04 now includes these handler tests in the Unit22/23 integrated gate. This registers one concrete handler only; indicator/school/source/alert-history handlers, production composition, authentication/authorization and AI UI/provider integration remain outstanding. Unit22 remains PARTIAL / NOT ACCEPTED.
 - Follow-up commits: `96a8dc0`, `7930840`, `a7e3fb2`, `fddf802`. Exact-head CI pending.
+
+
+## 2027-01-01 — Unit22 handler validation correction and exact-head B04 pass
+
+- On preceding head `d8a4427d110d06f7ae594b7b25c7a96f644fd159`, B04 run `53185509567` exposed one test-contract mismatch: the test used the globally forbidden `sql` argument, so the read-only policy correctly rejected it before the handler's exact-argument schema. The implementation's fail-closed behavior was correct; the test was narrowed to an unknown non-forbidden argument so it exercises the handler boundary itself.
+- Corrective commit: `255d32d468815af92e4b4b61798d78be94cc4e40` (`test(ai): assert handler rejects unknown arguments after policy validation`). No production authorization or policy was weakened.
+- Exact-head B04 run `53185678151`, job `164699257658`: SUCCESS; integrated Unit09–25 test command reports **129 passed in 0.96s**. HTML report uploaded as artifact `18419952251`.
+- This confirms the targeted integrated deterministic suite only. It does not accept Units22/23 as complete and does not prove continuous/live data, production AI composition, alert delivery, or end-to-end app behavior. Remaining exact-head governance/regression and other workflow results are tracked separately.
