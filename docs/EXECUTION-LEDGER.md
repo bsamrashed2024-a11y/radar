@@ -1129,3 +1129,18 @@ All eight required workflows completed successfully on this exact documentation-
 - B01 Acceptance Evidence run 53192416135: SUCCESS; Unit07 and Unit08 limited-scope evidence jobs SUCCESS.
 
 Interpretation: these CI results prove deterministic test and bounded point-in-time behavior only. They do not close the documented coverage gaps, establish continuous LIVE feeds, validate all 51 school adapters, grant production eligibility, or constitute owner acceptance. Unit 09 remains PARTIAL; Unit 11 remains PARTIAL; Units 21–25 remain partial; Unit 26 packaging/device acceptance remains deferred. No APK was built.
+
+
+## 2027-01-01 — Exact-head CI completion and Unit22 disposition (`b5a56359924430eaaa506686f1a3af9a522c63c2`)
+
+All eight required workflows completed on this exact PR head; all required jobs concluded SUCCESS. The Unit06 optional-live job concluded SKIPPED (not passed). No merge or APK build was performed.
+- A0a Governance Gate run `53193568270`: SUCCESS; D6 PASS, protected migrations 001–004 unchanged, no matching hard-coded credentials in added lines, dependency manifests unchanged. Full regression in the parallel Unit06 run: 1309 passed / 27 skipped / 1 warning.
+- A0b HTTP Status Policy run `53193568367`: SUCCESS.
+- A0c Source Provenance Gate run `53193568389`: SUCCESS.
+- Unit04 Connector Tests run `53193568267`: SUCCESS for test suite and point-in-time REST/WS connectivity probes. Provider outcomes remain point-in-time only; they do not establish uptime or continuous availability.
+- Unit06 Market Vision run `53193568336`: frontend/browser, component, package, integration and full-regression jobs SUCCESS; browser freshness boundaries and fallback matrix passed; 1309 passed / 27 skipped / 1 warning. Optional-live job SKIPPED.
+- B02 Analytics run `53193568255`: all component jobs SUCCESS; Unit11 canonical school suite 183 passed; Unit10/12/13/14/18/19/20 jobs SUCCESS.
+- B04 Integrated Scanner run `53193568361`: **182 passed**. Ethereum chain 1 point-in-time RPC probe covered blocks 26759719–26759723 and returned 642 observations; continuity remains `NOT_PROVEN`.
+- B01 Acceptance Evidence run `53193568307`: Unit07 and Unit08 limited-scope evidence jobs SUCCESS; this does not expand their accepted scope.
+
+Unit22 record added at `docs/units/22-ACCEPTANCE-RECORD.md`: PARTIAL / NOT ACCEPTED. Three concrete read-only handlers (market snapshot, source status, alert history) are covered, but indicator/school persisted read services, production composition/authentication, model/provider orchestration, and full UI remain open. Unit09 remains PARTIAL (single-chain point-in-time RPC, no continuity/reorg replay acceptance); Unit11 remains PARTIAL (canonical adapter coverage gaps). Units21–25 remain partial where documented; Unit26 APK/device acceptance remains deferred. These CI results are deterministic and bounded evidence only, not system acceptance.
