@@ -19,7 +19,7 @@ LOG = {
     "data": hex(123456789), "blockNumber": hex(100), "transactionIndex": hex(2),
     "logIndex": hex(3), "transactionHash": TX, "blockHash": BLOCK_HASH,
 }
-BLOCK = {"hash": BLOCK_HASH, "timestamp": hex(1767225600)}
+BLOCK = {"number": hex(100), "hash": BLOCK_HASH, "timestamp": hex(1767225600)}
 
 
 class FakeRpc:
@@ -100,7 +100,7 @@ def test_unrequested_contract_fails_closed():
 
 
 def test_block_hash_mismatch_fails_closed():
-    fake = FakeRpc(block={"hash": "0x" + "c" * 64, "timestamp": hex(1767225600)})
+    fake = FakeRpc(block={"number": hex(100), "hash": "0x" + "c" * 64, "timestamp": hex(1767225600)})
     with pytest.raises(EvmRpcError, match="log_block_hash_mismatch"):
         adapter(fake).fetch_transfers(from_block=100, to_block=100)
 
