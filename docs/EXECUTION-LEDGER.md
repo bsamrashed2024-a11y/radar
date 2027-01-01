@@ -1047,3 +1047,12 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Unit06 run `53185759743`: frontend validation, gold API proof job, component tests, integration tests and package tests SUCCESS. Targeted Unit06 suite: 140 passed, 27 skipped, 1 warning. Browser checks confirmed quote expiry at 90s, snapshot-envelope expiry independently, and fallback matrix for HTTP 500/502/503/504/429, timeout and invalid JSON. Full-regression job remained in progress at the time of this ledger update.
 - A0a governance/full-regression job also remained in progress; no A0a acceptance is claimed until its final result and logs are inspected.
 - Skipped tests remain skipped, not passes; optional live checks and continuous data remain unproven. Unit22/23 and the overall project remain partial/not accepted. No merge and no APK build.
+
+
+## 2027-01-01 — A0a governance rerun completed
+
+- Exact tested code head: `13c9afec7b5aa6f598b58770a480c6e83e79e687` (the later branch-head changes recorded below were documentation-only).
+- A0a Governance Gate run `53185759786`, job `164700894298`: **SUCCESS**. The D6 change-control guard, isolated positive/negative fixtures, governance ledger/maps/exception validation, measured repository-state step, exact-main retrospective regression step, and complete deterministic backend regression step all completed successfully; final job conclusion is success.
+- Reports uploaded: PR-head regression artifact `18420995663`; exact-main baseline artifacts `18420341415` and `18419953156`. The run also uploaded a PR-head report artifact `18419909539` in an earlier attempt before the rerun completed; the completed-run artifact is `18420995663`.
+- No raw pytest total is asserted here because the job summary available in this check did not expose the report's pass/skip counts. The artifact is retained for independent inspection.
+- This closes the previously pending A0a status for the tested code head only. It does not validate documentation commits made after that code head, does not prove live continuity, and does not accept Units 09–26 as complete. No merge or APK build.
