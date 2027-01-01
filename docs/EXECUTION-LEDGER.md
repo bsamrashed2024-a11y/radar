@@ -831,3 +831,13 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Scope is specification-only. No Unit 11/12 runtime implementation or acceptance is claimed. Unit 10 and Unit 13 are limited-scope dependencies; their excluded LIVE/API/UI capability remains excluded.
 - Unit 11 catalogue target: 50+ genuinely distinct versioned methods; Unit 12 target: 12+ distinct versioned strategies. These are design targets, not implemented catalogues. Risk/fee/slippage/stop/target defaults remain owner-decision-gated where not already approved.
 - No trade execution, numeric forecast probability, performance claim, or paid dependency is authorized.
+
+
+## 2027-01-01 — PR #124 Unit 23 SQLite alert persistence increment
+
+- Added additive migration 014 `backend/radar/db/schema/sqlite/014_b08_alert_records.sql`; new `alert_records` table stores CREATED/SUPPRESSED decisions, idempotency key, evidence/source IDs, candidate provenance snapshot, timestamps, expiry and a hard `NOT_ATTEMPTED` delivery status. Migrations 001–013 were not modified.
+- Added `backend/radar/alerts/store.py`: idempotent insert (exact replay → UNCHANGED; conflicting key payload → fail closed) and as-of reader (expired decisions excluded; suppressed records excluded by default).
+- Added six focused persistence/migration tests. Updated schema inventory and existing migration regression expectations to versions 1–14 / 78 tables in Unit 02, Unit 06 and B01 suites.
+- PR #124 current candidate SHA: `70e898a2645d3ec3daf6ef2826191b7ff04c179c`. Actions run listing for push and pull_request and combined commit status returned no runs/statuses at update time. Exact-head CI is PENDING / NOT VERIFIED; no local test execution is claimed.
+- Previous candidate `1d5c9c3b5595d4936f010b875e46101e60d5a48a` had A0a/A0b/A0c/Unit04 SUCCESS (runs 52995712583, 52995712532, 52995712527, 52995712526); those results do not validate migration 014 or the persistence code.
+- Unit 23 remains NOT ACCEPTED. User preferences, opt-in, quiet hours, channel delivery, retry lifecycle, UI/API integration and PostgreSQL parity remain open. Delivery remains NOT_ATTEMPTED.
