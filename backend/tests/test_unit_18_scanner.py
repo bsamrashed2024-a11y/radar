@@ -12,7 +12,7 @@ AS_OF = datetime(2026, 1, 1, 0, 10, tzinfo=timezone.utc)
 def school_for(market="BTC-USDT", partial=False):
     evidence = [
         SchoolFamilyEvidence(
-            family_id=family, market_id=market, timeframe="5m", status="READY",
+            family_id=family, market_id=market, timeframe="5m", status=("UNVERIFIED" if partial and family == "momentum" else "READY"),
             evidence_ids=(f"evidence:{market}:{family}",), source_ids=(f"source:{market}:{family}",),
             correlation_group=f"group:{family}", observed_at=AS_OF-timedelta(seconds=5),
             max_age_seconds=60, finding="deterministic fixture",
