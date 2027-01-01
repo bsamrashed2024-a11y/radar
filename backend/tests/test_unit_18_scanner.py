@@ -42,7 +42,7 @@ def target(market, strategy_id="trend.following", partial=False):
 
 
 def test_scanner_preserves_strategy_policy_gate_and_deterministic_order():
-    result = scan_opportunities([target("ETH-USDT"), target("BTC-USDT")], as_of=AS_OF)
+    result = scan_opportunities([target("ETH-USDT", partial=True), target("BTC-USDT")], as_of=AS_OF)
     assert result.status == "COMPLETED_WITH_BLOCKED_OR_NO_SETUP"
     assert result.target_count == 2
     assert [item.market_id for item in result.evaluations] == ["BTC-USDT", "ETH-USDT"]
