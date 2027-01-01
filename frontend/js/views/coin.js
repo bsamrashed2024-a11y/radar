@@ -1,22 +1,19 @@
+import { t } from '../i18n.js';
+
 export function renderCoin() {
   return `
     <div class="app-shell">
       <header class="topbar">
-        <div class="brand"><div class="brand-text"><h1>تحليل عملة</h1></div></div>
+        <div class="brand"><div class="brand-text"><h1>${t('coinAnalysis')}</h1></div></div>
       </header>
-
       <section class="card">
         <div class="empty">
-          <strong>صفحة تحليل العملة</strong>
-          اختر عملة من قائمة الفرص عند تفعيل <code>الوحدة 18</code>.
-          <br>ستظهر: السعر، درجة الرادار، الرسم البياني، المؤشرات،
-          الحيتان، الأخبار، الأهداف، ومستوى الإبطال.
+          <strong>${t('coinPage')}</strong>
+          ${t('chooseCoin')}
+          <br>${t('coinFields')}
         </div>
       </section>
-
-      <div class="note">
-        لن تُعرض أرقام أو نسب تقديرية قبل أن تُختبر وتُعاير — حسب المواصفات المقفلة.
-      </div>
+      <div class="note">${t('noEstimatedNumbers')}</div>
     </div>
   `;
 }
