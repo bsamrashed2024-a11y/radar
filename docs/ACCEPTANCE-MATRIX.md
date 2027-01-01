@@ -295,3 +295,12 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 - B01 Acceptance Evidence run `52902988255`: SUCCESS; Unit 07 167 passed; Unit 08 157 passed.
 - All six required workflow families completed SUCCESS for this exact PR head. The 27 optional-live checks remain SKIPPED / UNVERIFIED. No continuous LIVE status is established.
 - Unit 17 remains NOT ACCEPTED / partial. This CI confirms the implementation candidate only; it does not satisfy complete source ingestion, automated entity resolution, semantic safety classification, downstream API/AI/alert/export integration, independent review or owner acceptance.
+
+
+## 2026-12-31 — Unit 09 specification baseline (not acceptance)
+
+| Unit | Candidate scope | Status | Missing acceptance evidence |
+|---|---|---|---|
+| 09 — Whale / On-Chain / Smart Money | Public-chain observation contracts, whale transfer classification, provenance-backed labels, exchange flows, holder/supply metrics, reorg/finality and point-in-time replay | SPECIFICATION BASELINE ONLY — NOT STARTED / NOT ACCEPTED | Owner-approved network/source scope, reviewed additive schema, adapter(s), deterministic fixtures, reorg/as-of tests, full regression, exact-head CI and owner acceptance |
+
+No blockchain adapter, exchange-wallet coverage, LIVE feed, accumulation/distribution claim or predictive result is implied by this specification.
