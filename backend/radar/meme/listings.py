@@ -124,11 +124,17 @@ def listings_as_of(
         and _utc(item.ingested_at, "ingested_at") <= instant
         and _utc(item.evaluated_at, "evaluated_at") <= instant
     ]
-    groups: dict[tuple[str, str, str, str], set[str]] = {}
+    groups: dict[tuple[str, str, str, str], dict[datetime, set[str]]] = {}
     for item in visible:
         key = (item.exchange_id, item.market_id, item.base_asset_id, item.quote_asset_id)
-        groups.setdefault(key, set()).add(item.listing_status)
-    conflicts = tuple(sorted(key for key, statuses in groups.items() if len(statuses) > 1))
+        source_instant = _utc(item.source_ts, "source_ts")
+        groups.setdefault(key, {}).setdefault(source_instant, set()).add(item.listing_status)
+    # Different states at different source times are lifecycle observations,
+    # not contradictions. Conflict only when the same source instant disagrees.
+    conflicts = tuple(sorted(
+        key for key, versions in groups.items()
+        if any(len(statuses) > 1 for statuses in versions.values())
+    ))
     visible.sort(key=lambda item: (
         item.exchange_id, item.market_id, item.first_seen_at, item.observation_id
     ))
