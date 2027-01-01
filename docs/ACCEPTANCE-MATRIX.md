@@ -327,3 +327,13 @@ No blockchain adapter, exchange-wallet coverage, LIVE feed, accumulation/distrib
 - B01 `53135528795`: SUCCESS; Unit 07 **167 passed**; Unit 08 **157 passed**.
 - The 27 optional-live market checks remain SKIPPED / UNVERIFIED. The Ethereum RPC adapter remains fixture-tested only; no external Ethereum RPC probe or continuous-feed claim.
 - This confirms the docs-synchronized PR head did not introduce regression. It does not change Unit 09 acceptance: **PARTIAL IMPLEMENTATION — NOT ACCEPTED** pending controlled RPC probe, reorg/finality persistence replay, independent review and owner acceptance.
+
+
+## 2027-01-01 — Integrated Units 09–12/22/23 runtime increment (PR #127)
+
+- Cross-unit branch `integration/units-09-26`; latest strategy runtime adds Unit 12 `backend/radar/analytics/strategies.py` and tests `backend/tests/test_unit_12_strategies.py`.
+- Unit 12 registry defines 12 distinct versioned strategy templates and evaluates explicit lineage-bearing conditions against Unit 11 OwnerSchoolResult. It rejects missing/duplicate/future/malformed evidence and blocks partial/conflicted school evidence.
+- All otherwise-qualified strategy entries remain `BLOCKED_POLICY_REQUIRED`: an independently verifiable owner-approved risk-policy contract is not yet integrated. No caller-supplied string can authorize READY. No probabilities, returns, positions, leverage or order execution.
+- Existing integrated path covers Unit 09 observation -> Unit 11 owner school -> Unit 22 read-only evidence context -> Unit 23 alert suppression; migration 014+015 reconciled without changing 001–013.
+- Initial integrated CI identified stale migration expectations for additive migration 014 in `test_b01_writer.py` and `test_unit_02.py`; both expectations were corrected without production-schema rollback. Re-run exact-head gates required.
+- Current Unit 12 runtime is PARTIAL / NOT ACCEPTED pending exact-head CI, strategy-to-signal adapter wiring, verified risk-policy contract, lifecycle/replay and integration with Units 14/19. Units 09–26 remain one integrated delivery target.
