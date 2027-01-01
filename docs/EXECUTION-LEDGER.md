@@ -1095,3 +1095,11 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - The newly added backend/radar/schools/engine.py is supplementary only, now namespaced prototype.* to avoid colliding with canonical IDs. Its 16 entries are not counted toward the 50.
 - B02 Unit11 job now runs canonical expansion, indicator integration, evidence gate, owner-school tests, plus prototype regression. Exact-head result pending.
 - Prior notes that described 5/50 or 16/50 as the canonical catalogue are superseded. Unit11 remains PARTIAL / NOT ACCEPTED because some canonical rules have no Unit10 adapter and multi-timeframe/invalidation/persistence gates remain open.
+
+
+## 2027-01-01 — Unit09 B04 exact-head evidence (append-only)
+- Exact PR #127 SHA: 83c76bfde851582a4ce40d443a642a3579b72818.
+- B04 run 53190174765 / job 164713479292 SUCCESS: 174 passed in 1.05s, including Unit09 observations/store/PublicNode RPC fixtures and integrated cross-unit tests.
+- Controlled Ethereum mainnet point-in-time probe PASS: blocks 26759577–26759581, 492 observations, continuity NOT_PROVEN.
+- B02 Unit11 canonical registry/contracts job on the same SHA: 183 passed in 0.45s.
+- These are scoped tests and one bounded point-in-time RPC sample, not continuous service or product acceptance. Other governance/connector/market gates were still running at ledger time. No merge, no APK.
