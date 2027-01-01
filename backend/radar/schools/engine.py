@@ -138,6 +138,31 @@ SCHOOL_CATALOGUE: tuple[SchoolDefinition, ...] = (
         ("cmf",), "school.cmf_flow.v1",
         _COMMON_LIMITATIONS + ("volume_semantics_must_be_verified_upstream",),
     ),
+    SchoolDefinition(
+        "trend.dema_alignment", "Double exponential moving-average alignment", "trend", "1.0.0",
+        ("dema",), "school.dema_alignment.v1",
+        _COMMON_LIMITATIONS + ("requires_dema_period_20_and_50",),
+    ),
+    SchoolDefinition(
+        "trend.tema_alignment", "Triple exponential moving-average alignment", "trend", "1.0.0",
+        ("tema",), "school.tema_alignment.v1",
+        _COMMON_LIMITATIONS + ("requires_tema_period_20_and_50",),
+    ),
+    SchoolDefinition(
+        "trend.wma_alignment", "Weighted moving-average alignment", "trend", "1.0.0",
+        ("wma",), "school.wma_alignment.v1",
+        _COMMON_LIMITATIONS + ("requires_wma_period_20_and_50",),
+    ),
+    SchoolDefinition(
+        "momentum.stoch_rsi_state", "Stochastic RSI zone and line relation", "momentum", "1.0.0",
+        ("stoch_rsi",), "school.stoch_rsi_state.v1",
+        _COMMON_LIMITATIONS + ("80_20_zones_are_research_defaults",),
+    ),
+    SchoolDefinition(
+        "trend.ichimoku_structure", "Ichimoku conversion-base and cloud structure", "trend", "1.0.0",
+        ("ichimoku",), "school.ichimoku_structure.v1",
+        _COMMON_LIMITATIONS + ("cloud_is_forward_projected_not_current_price_position",),
+    ),
 )
 
 
@@ -261,9 +286,14 @@ def evaluate_school(
     definition = definitions[school_id]
     points = list(indicator_points)
 
-    if school_id in {"trend.sma_alignment", "trend.ema_alignment"}:
-        indicator_id = "sma" if school_id == "trend.sma_alignment" else "ema"
-        prefix = "sma" if indicator_id == "sma" else "ema"
+    alignment_indicators = {
+        "trend.sma_alignment": "sma", "trend.ema_alignment": "ema",
+        "trend.dema_alignment": "dema", "trend.tema_alignment": "tema",
+        "trend.wma_alignment": "wma",
+    }
+    if school_id in alignment_indicators:
+        indicator_id = alignment_indicators[school_id]
+        prefix = indicator_id
         fast = _select(points, indicator_id, as_of=instant, market_id=market_id,
                        timeframe=timeframe, candle_id=candle_id, period=20)
         slow = _select(points, indicator_id, as_of=instant, market_id=market_id,
@@ -293,6 +323,8 @@ def evaluate_school(
         "momentum.cci_zone": {"period": 20},
         "volume.mfi_zone": {"period": 14},
         "volume.cmf_flow": {"period": 20},
+        "momentum.stoch_rsi_state": {"rsi_period": 14, "period": 14, "smooth_k": 3, "smooth_d": 3},
+        "trend.ichimoku_structure": {"conversion": 9, "base": 26, "span_b": 52},
     }
     point = _select(points, indicator, as_of=instant, market_id=market_id,
                     timeframe=timeframe, candle_id=candle_id,
@@ -363,6 +395,25 @@ def evaluate_school(
             raise SchoolInputError("cmf_value_invalid")
         interpretation = "POSITIVE_FLOW" if value > 0 else "NEGATIVE_FLOW" if value < 0 else "NEUTRAL_FLOW"
         findings = ({"rule":"cmf_sign","observed":str(value),"result":interpretation},)
+    elif school_id == "momentum.stoch_rsi_state":
+        k, d = values.get("percent_k"), values.get("percent_d")
+        if any(not isinstance(v, Decimal) or not v.is_finite() or v < 0 or v > 100 for v in (k, d)):
+            raise SchoolInputError("stoch_rsi_values_invalid")
+        zone = "OVERBOUGHT_ZONE" if k >= 80 else "OVERSOLD_ZONE" if k <= 20 else "MID_RANGE"
+        relation = "K_ABOVE_D" if k > d else "K_BELOW_D" if k < d else "K_EQUALS_D"
+        interpretation = f"{zone}:{relation}"
+        findings = ({"rule":"stoch_rsi_80_20_zone_and_k_d_relation","percent_k":str(k),
+                     "percent_d":str(d),"result":interpretation},)
+    elif school_id == "trend.ichimoku_structure":
+        tenkan, kijun, span_a, span_b = (values.get(key) for key in ("tenkan","kijun","span_a","span_b"))
+        if any(not isinstance(v, Decimal) or not v.is_finite() for v in (tenkan,kijun,span_a,span_b)):
+            raise SchoolInputError("ichimoku_values_invalid")
+        line_state = "TENKAN_ABOVE_KIJUN" if tenkan > kijun else "TENKAN_BELOW_KIJUN" if tenkan < kijun else "TENKAN_EQUALS_KIJUN"
+        cloud_state = "BULLISH_CLOUD" if span_a > span_b else "BEARISH_CLOUD" if span_a < span_b else "FLAT_CLOUD"
+        interpretation = f"{line_state}:{cloud_state}"
+        findings = ({"rule":"ichimoku_conversion_base_and_projected_cloud","tenkan":str(tenkan),
+                     "kijun":str(kijun),"span_a":str(span_a),"span_b":str(span_b),
+                     "result":interpretation},)
     else:
         raise SchoolInputError("school_evaluator_missing")
     return _result(definition, as_of=instant, points=[point], interpretation=interpretation,
