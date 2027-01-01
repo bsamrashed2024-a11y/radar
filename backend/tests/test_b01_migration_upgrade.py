@@ -114,6 +114,6 @@ def test_migration_007_preserves_legacy_rows_and_primary_keys():
         assert apply_migrations(conn) == []
         assert [row["version"] for row in conn.execute(
             "SELECT version FROM schema_version ORDER BY version"
-        )] == list(range(1, 14))
+        )] == [*range(1, 14), 15]
     finally:
         conn.close()
