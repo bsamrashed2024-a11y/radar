@@ -137,12 +137,12 @@ def test_audit_chain_valid_after_5_inserts(db):
 def test_migrations_apply_in_order(tmp_path):
     p = tmp_path / "m.db"
     applied = reset_and_apply(str(p))
-    assert applied == list(range(1, 14))
+    assert applied == [*range(1, 14), 15]
     conn = open_connection(str(p))
     rows = conn.execute(
         "SELECT version FROM schema_version ORDER BY version"
     ).fetchall()
-    assert [r[0] for r in rows] == list(range(1, 14))
+    assert [r[0] for r in rows] == [*range(1, 14), 15]
     assert apply_migrations(conn) == []
     conn.close()
 
@@ -172,7 +172,7 @@ def test_migration_005_preserves_existing_source_status_rows():
         ("existing_source", "degraded", "2026-01-01T00:00:00Z",
          "2026-01-02T00:00:00Z", "previous provider issue", "2026-01-02T00:00:00Z"),
     )
-    assert apply_migrations(conn) == [5, 6, 7, 8, 9, 10, 11, 12, 13]
+    assert apply_migrations(conn) == [5, 6, 7, 8, 9, 10, 11, 12, 13, 15]
     preserved = conn.execute(
         """SELECT status,last_success_at,last_error_at,last_error,checked_at
            FROM market_source_status WHERE source_id='existing_source'"""
