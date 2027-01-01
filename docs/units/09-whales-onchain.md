@@ -1,8 +1,8 @@
 # Unit 09 — Whale, On-Chain and Smart-Money Intelligence
 
 **Batch:** B05 — Whale / on-chain intelligence foundation  
-**Specification status:** DRAFT IMPLEMENTATION CONTRACT — REVIEW REQUIRED  
-**Implementation status:** NOT STARTED / NOT ACCEPTED  
+**Specification status:** IMPLEMENTATION CONTRACT — PARTIAL RUNTIME EVIDENCE  
+**Implementation status:** PARTIAL — OBSERVATION CONTRACT + SQLITE PERSISTENCE + ONE BOUNDED ETHEREUM ERC-20 RPC ADAPTER; NOT ACCEPTED  
 **Governance:** FREE-FIRST; BASELINE-MASTER-LOCKED + ADDITIVE ONLY  
 **Consumers:** Units 11 (analysis schools), 12 (BSAM ALARYQY strategy), 18 (opportunity scanner), 19 (scoring/calibration), and 14 (historical validation).
 
@@ -27,6 +27,22 @@ The source registry must be versioned and identify, per network/provider:
 - source schema/version, ingestion adapter version and last successful observation.
 
 Candidate networks are not presumed supported merely because they are named. Each network/endpoint requires its own adapter, test fixtures and provenance evidence. A public explorer page is not proof of a complete historical dataset.
+
+
+## 2A. Implemented narrow public-source slice (PR #126)
+
+The current candidate adds one explicitly bounded, read-only Ethereum mainnet ERC-20 Transfer adapter using PublicNode's keyless HTTPS RPC endpoint (`https://ethereum-rpc.publicnode.com`). PublicNode documents the endpoint as free without an account, shared and rate-limited; archive requests require a token. The adapter therefore:
+- defaults to Ethereum chain ID 1 only and refuses a provider chain mismatch;
+- requires an explicit token-contract allowlist and configured decimals;
+- reads only `eth_chainId`, `eth_blockNumber`, bounded `eth_getLogs`, and block metadata via `eth_getBlockByNumber`;
+- caps each query to a configured block span (default 100; hard maximum 1,000), and rejects future ranges;
+- verifies returned contract, Transfer topic, indexed address shape, transaction/block hashes and log/block hash agreement;
+- stores exact raw integer quantities and uses the existing Decimal normalization;
+- classifies observations as PROVISIONAL or CONFIRMED using a configurable confirmation depth; CONFIRMED is not a universal chain-finality claim;
+- records a point-in-time LIVE result only for the successful request batch, with shared-provider/rate-limit/allowlist limitations;
+- fails closed on provider errors, malformed responses, schema drift, or block mismatch; it does not translate errors or empty data into inferred flow.
+
+This is not a complete historical indexer. PublicNode documents shared rate limits and token requirements for archive requests. No archive access, complete backfill, other chain, native-asset event coverage, wallet attribution, exchange-label registry, whale threshold detector, USD valuation, continuous stream, or uptime guarantee is claimed. Endpoint: https://ethereum-rpc.publicnode.com. Source documentation: https://ethereum.publicnode.com/.
 
 ## 3. Canonical observation contract
 
