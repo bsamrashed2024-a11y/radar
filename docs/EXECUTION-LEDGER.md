@@ -952,3 +952,11 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Output is RESEARCH_ONLY; confidence is UNCALIBRATED; probability is null. No predictive performance is claimed.
 - Existing B02 workflow extended with Unit19 deterministic test job. Exact-head CI pending.
 - Unit19 remains PARTIAL / NOT ACCEPTED pending verified owner policy, correlation/dependence controls, calibration and Unit14 out-of-sample linkage, reporting and owner acceptance.
+
+
+## 2027-01-01 — Unit 21 bilingual core-view runtime slice
+
+- Added Arabic/English dictionary, persistent locale, immediate switch, `document.lang` and `document.dir` handling, and accessible language toggle.
+- Localized home, coin, alerts, Radar AI, legal/privacy and metals views including dynamic source/freshness/status labels. Navigation now fits five routes and adds visible keyboard focus styles.
+- Unit21 remains PARTIAL / NOT ACCEPTED: dynamic-string audit, all-route no-mixed-language verification, accessibility/screen-reader, crypto detail screens, offline and device/PWA install acceptance remain pending.
+- Exact-head frontend/browser CI is pending.
