@@ -304,3 +304,13 @@ Owner approval is recorded in PR #97 comment `8230496354`. The 27 optional-live 
 | 09 — Whale / On-Chain / Smart Money | Public-chain observation contracts, whale transfer classification, provenance-backed labels, exchange flows, holder/supply metrics, reorg/finality and point-in-time replay | SPECIFICATION BASELINE ONLY — NOT STARTED / NOT ACCEPTED | Owner-approved network/source scope, reviewed additive schema, adapter(s), deterministic fixtures, reorg/as-of tests, full regression, exact-head CI and owner acceptance |
 
 No blockchain adapter, exchange-wallet coverage, LIVE feed, accumulation/distribution claim or predictive result is implied by this specification.
+
+
+## 2027-01-01 — PR #126 exact-head evidence (Unit 09 remains partial)
+
+- Exact PR head: `ffa7fc6aa200244f7c5d80c108f1f3b12adfb561`; PR #126 draft/open/unmerged.
+- A0a `53134204597`, A0b `53134204584`, A0c `53134204577`, Unit 04 `53134204519`, Unit 06 `53134204561`, and B01 `53134204635`: all workflow families SUCCESS.
+- Candidate full deterministic regression: **950 passed / 27 skipped / 1 warning** (A0a/A0b/A0c/Unit06); A0a exact-main baseline: **911 passed / 27 skipped / 1 warning**.
+- Unit 07: **167 passed**; Unit 08: **157 passed**. Unit 04 point-in-time REST/WebSocket connectivity succeeded. Unit 06 frontend/browser PWA, Gold API point-in-time proof, component/package/full regression succeeded.
+- Unit 06 optional-live job and 27 optional-live checks are **SKIPPED / UNVERIFIED**. Fixture-backed adapter tests are not a live Ethereum RPC probe.
+- Unit 09 status: **PARTIAL IMPLEMENTATION — NOT ACCEPTED**. Remaining: controlled public RPC probe, deeper reorg/finality persistence replay, independent review, explicit owner acceptance. No merge or continuous-live claim.
