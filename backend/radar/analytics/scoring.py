@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation, ROUND_HALF_EVEN
 from typing import Literal
 
-from radar.analytics.owner_school import BLOCKING_CHALLENGES, FAMILY_IDS
+from radar.analytics.owner_school import BLOCKING_CHALLENGES, CHALLENGE_FLAGS, FAMILY_IDS
 
 D = Decimal
 
@@ -38,6 +38,8 @@ class FamilyScoreEvidence:
     evidence_ids: tuple[str, ...]
     source_ids: tuple[str, ...]
     challenge_flags: tuple[str, ...] = ()
+    market_id: str = ""
+    timeframe: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -129,6 +131,8 @@ def score_research_evidence(
             raise ScoringContractError("family_score_evidence_invalid")
         if item.family_id not in FAMILY_IDS or item.family_id in by_family:
             raise ScoringContractError("family_score_identity_invalid_or_duplicate")
+        if item.market_id != market_id or item.timeframe != timeframe:
+            raise ScoringContractError("family_score_market_or_timeframe_mismatch")
         score = _decimal(item.score, "family_score")
         if score < 0 or score > 100:
             raise ScoringContractError("family_score_out_of_range")
@@ -136,12 +140,14 @@ def score_research_evidence(
             raise ScoringContractError("family_score_status_invalid")
         if isinstance(item.max_age_seconds, bool) or not isinstance(item.max_age_seconds, int) or item.max_age_seconds <= 0:
             raise ScoringContractError("family_score_max_age_invalid")
-        if not item.evidence_ids or not item.source_ids:
+        if not isinstance(item.evidence_ids, tuple) or not isinstance(item.source_ids, tuple) or not item.evidence_ids or not item.source_ids:
             raise ScoringContractError("family_score_lineage_required")
         if any(not isinstance(value, str) or not value.strip() for value in (*item.evidence_ids, *item.source_ids)):
             raise ScoringContractError("family_score_lineage_invalid")
         if not isinstance(item.challenge_flags, tuple):
             raise ScoringContractError("family_score_challenges_invalid")
+        if any(not isinstance(flag, str) or flag not in CHALLENGE_FLAGS for flag in item.challenge_flags):
+            raise ScoringContractError("family_score_challenge_unknown")
         stamp = _utc(item.observed_at, "family_score_observed_at")
         if stamp > instant:
             raise ScoringContractError("future_family_score")
