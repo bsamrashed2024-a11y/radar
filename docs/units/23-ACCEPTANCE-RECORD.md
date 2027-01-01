@@ -48,3 +48,11 @@
 - Corrected expected sequences in `backend/tests/test_unit_02.py`, commit `cf04791b54fdd76cfb400d1056dee9fa5b35cc39`.
 - Unit07/08 B01 jobs passed; Unit06 component/integration/package/frontend/Gold API proof jobs passed; Unit04 live-connectivity passed. Broad regression workflows failed on the three stale assertions.
 - Fresh exact-head CI is required for the correction. Unit 23 remains NOT ACCEPTED.
+
+
+## Exact-head CI recovery — 2027-01-01
+- Corrected candidate SHA: `664f11f4cba36c77fd71c4c259e3f8b632459506`.
+- A0a 53131231276 SUCCESS; A0b 53131231250 SUCCESS; A0c 53131231243 SUCCESS; Unit04 53131231221 SUCCESS; Unit06 53131231278 SUCCESS; B01 53131231211 SUCCESS.
+- Unit06 full regression and all listed required jobs passed. Unit06 optional-live job was SKIPPED and is not represented as a pass.
+- The previous three stale migration assertions are now cleared on this exact SHA.
+- This is CI recovery evidence, not Unit23 acceptance. Unit23-specific integration, preferences/opt-in, quiet hours, delivery adapter, retry lifecycle, PostgreSQL parity, UI/API wiring and security review remain outstanding.
