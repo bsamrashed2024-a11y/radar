@@ -47,6 +47,7 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "cmf": {"period": 20},
     "volume_sma": {"period": 20},
     "aroon": {"period": 25},
+    "vortex": {"period": 14},
 }
 PERIOD_KEYS = {
     "period", "fast", "slow", "signal", "smooth_k", "smooth_d",
@@ -655,6 +656,26 @@ def _calculate_segment(
                     "span_b": senkou_b[i],
                 }
 
+    elif indicator_id == "vortex":
+        period = params["period"]
+        true_ranges = _true_ranges(candles)
+        for i in range(period, count):
+            positive_movement = D(0)
+            negative_movement = D(0)
+            true_range_total = D(0)
+            for current in range(i - period + 1, i + 1):
+                previous = current - 1
+                positive_movement += abs(highs[current] - lows[previous])
+                negative_movement += abs(lows[current] - highs[previous])
+                true_range_total += true_ranges[current]
+            if true_range_total == 0:
+                reasons[i] = "NO_VARIATION"
+                continue
+            rows[i] = {
+                "vortex_plus": positive_movement / true_range_total,
+                "vortex_minus": negative_movement / true_range_total,
+            }
+
     elif indicator_id == "aroon":
         period = params["period"]
         for i in range(period - 1, count):
@@ -749,6 +770,8 @@ def _lineage_indices(
         lookback = params["period"] + 1
     elif indicator_id == "aroon":
         lookback = params["period"]
+    elif indicator_id == "vortex":
+        lookback = params["period"] + 1
     if lookback is None:
         # EMA, MACD, ADX, RSI, Stoch RSI, ATR, Keltner and OBV
         # carry recursive state from the start of the contiguous segment.
@@ -785,6 +808,7 @@ def calculate_indicator(
     output_units["wma"] = "PRICE"
     output_units["donchian"] = "PRICE"
     output_units["aroon"] = "INDEX_0_100"
+    output_units["vortex"] = "DIMENSIONLESS"
     with localcontext() as ctx:
         ctx.prec = COMPUTE_PRECISION
         for segment_index, segment in enumerate(segments):
