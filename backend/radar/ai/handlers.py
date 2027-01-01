@@ -127,3 +127,81 @@ def register_source_status_handler(registry: ReadOnlyToolRegistry, repository: A
         }
 
     registry.register("source.status.read", read_source_status, read_only=True)
+
+
+def register_alert_history_handler(registry: ReadOnlyToolRegistry, service: Any) -> None:
+    """Register a bounded read-only reader for persisted Unit 23 alert history.
+
+    The handler requires an explicit AlertHistoryReadService and returns a
+    deliberately small projection. It never reports delivery as completed.
+    """
+    from datetime import datetime
+    from radar.alerts.read_service import AlertHistoryReadService
+
+    if not isinstance(registry, ReadOnlyToolRegistry):
+        raise RadarAIContextError("read_tool_registry_invalid")
+    if not isinstance(service, AlertHistoryReadService):
+        raise RadarAIContextError("alert_history_read_service_required")
+
+    def read_alert_history(arguments: dict[str, Any]) -> dict[str, Any]:
+        allowed = {"as_of", "instrument_id", "include_suppressed"}
+        if not {"as_of"} <= set(arguments) or set(arguments) - allowed:
+            raise RadarAIContextError("alert_history_arguments_invalid")
+        raw_as_of = arguments["as_of"]
+        if not isinstance(raw_as_of, str) or not raw_as_of.strip():
+            raise RadarAIContextError("alert_history_as_of_invalid")
+        try:
+            instant = datetime.fromisoformat(raw_as_of.strip().replace("Z", "+00:00"))
+        except ValueError:
+            raise RadarAIContextError("alert_history_as_of_invalid") from None
+        if instant.tzinfo is None or instant.utcoffset() is None:
+            raise RadarAIContextError("alert_history_as_of_must_be_timezone_aware")
+        instrument_id = arguments.get("instrument_id")
+        if instrument_id is not None and (
+            not isinstance(instrument_id, str) or not instrument_id.strip()
+        ):
+            raise RadarAIContextError("alert_history_instrument_id_invalid")
+        include_suppressed = arguments.get("include_suppressed", False)
+        if not isinstance(include_suppressed, bool):
+            raise RadarAIContextError("alert_history_include_suppressed_invalid")
+        try:
+            rows = service.list_decisions(
+                as_of=instant,
+                instrument_id=instrument_id.strip() if instrument_id else None,
+                include_suppressed=include_suppressed,
+            )
+        except (ValueError, TypeError) as exc:
+            raise RadarAIContextError(f"alert_history_read_rejected:{exc}") from None
+        projected = []
+        for row in rows:
+            projected.append({
+                "idempotency_key": row["idempotency_key"],
+                "alert_type": row["alert_type"],
+                "instrument_id": row["instrument_id"],
+                "rule_id": row["rule_id"],
+                "rule_version": row["rule_version"],
+                "state": row["state"],
+                "reasons": row["reasons"],
+                "evidence_ids": row["evidence_ids"],
+                "source_ids": row["source_ids"],
+                "created_at": row["created_at"],
+                "expires_at": row["expires_at"],
+                "delivery_status": "NOT_ATTEMPTED",
+            })
+        return {
+            "status": "AVAILABLE" if projected else "UNAVAILABLE",
+            "as_of": instant.isoformat(),
+            "records": projected,
+            "record_count": len(projected),
+            "delivery_claim": "NONE",
+            "freshness": "AS_OF_QUERY_ONLY",
+            "production_eligible": False,
+            "limitations": [
+                "persisted_alert_decisions_only",
+                "no_notification_delivery_or_retry",
+                "delivery_status_not_attempted",
+                "as_of_query_does_not_prove_continuous_feed",
+            ],
+        }
+
+    registry.register("alert.history.read", read_alert_history, read_only=True)
