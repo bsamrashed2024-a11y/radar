@@ -141,6 +141,13 @@ jobs:
               assert page.get_by_text("تحديث مجدول عبر GitHub · 5 من 5").count() == 1
               assert "لقطة مجدولة" in page.locator("#metals-grid .metal-tile").first.inner_text()
               assert "عمر البيانات" in page.locator("#metals-grid .metal-tile").first.inner_text()
+              page.locator(".locale-toggle").click()
+              assert page.locator("html").get_attribute("lang") == "en"
+              assert page.locator("html").get_attribute("dir") == "ltr"
+              assert page.locator(".nav-item").first.inner_text().strip() == "Home"
+              page.locator(".locale-toggle").click()
+              assert page.locator("html").get_attribute("lang") == "ar"
+              assert page.locator("html").get_attribute("dir") == "rtl"
               assert not errors, errors
               browser.close()
           PY
