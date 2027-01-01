@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Any, Callable, Iterable
+from typing import Any, Iterable
 
 
 class SchoolInputError(ValueError):
@@ -128,13 +128,38 @@ def _select(
             continue
         if getattr(point, "formula_version", None) != "1":
             continue
-        evaluated_at = _utc(getattr(point, "evaluated_at", None))
-        if evaluated_at > as_of:
+        if getattr(point, "formula_id", None) != f"radar.indicator.{indicator_id}":
+            continue
+        # Unit 10's canonical output is a closed candle. Check the full
+        # availability boundary, not only the calculation timestamp.
+        timestamps = (
+            getattr(point, "evaluated_at", None),
+            getattr(point, "source_ts", None),
+            getattr(point, "received_at", None),
+            getattr(point, "interval_end", None),
+        )
+        try:
+            if any(_utc(value) > as_of for value in timestamps):
+                continue
+        except SchoolInputError:
+            continue
+        provenance = getattr(point, "input_provenance", None)
+        if not provenance or not getattr(point, "input_candle_ids", None):
+            continue
+        temporal_ok = True
+        for item in provenance:
+            try:
+                if any(_utc(item.get(key)) > as_of for key in
+                       ("source_ts", "received_at", "evaluated_at", "interval_end")):
+                    temporal_ok = False
+                    break
+            except (AttributeError, SchoolInputError):
+                temporal_ok = False
+                break
+        if not temporal_ok:
             continue
         params = getattr(point, "parameters", {}) or {}
         if period is not None and params.get("period") != period:
-            continue
-        if getattr(point, "input_candle_ids", None) is None:
             continue
         candidates.append(point)
     if len(candidates) > 1:
@@ -170,6 +195,11 @@ def _result(
         missing_inputs=missing,
         confidence_state="EVIDENCE_PRESENT_UNCALIBRATED" if status == "READY" else "INSUFFICIENT_EVIDENCE",
         limitations=definition.limitations,
+        freshness="UNASSESSED",
+        production_eligible=False,
+        source_ids=tuple(dict.fromkeys(str(getattr(point, "source_id", "")) for point in points if getattr(point, "source_id", None))),
+        formula_ids=tuple(dict.fromkeys(str(getattr(point, "formula_id", "")) for point in points if getattr(point, "formula_id", None))),
+        input_count=sum(int(getattr(point, "input_count", 0)) for point in points),
     )
 
 
