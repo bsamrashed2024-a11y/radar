@@ -6,7 +6,7 @@ import pytest
 from radar.ai.context import (
     RadarAIContextError, ReadOnlyToolRegistry, ReadToolRequest,
 )
-from radar.ai.handlers import register_b01_market_snapshot_handler
+from radar.ai.handlers import register_alert_history_handler, register_b01_market_snapshot_handler
 from radar.b01.read_service import B01ReadRejected, B01ReadService
 
 
