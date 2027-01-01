@@ -482,3 +482,12 @@ No blockchain adapter, exchange-wallet coverage, LIVE feed, accumulation/distrib
 - PR-head regression report artifact: `18420995663`; exact-main baseline report artifacts: `18420341415` and `18419953156`.
 - Raw pass/skip totals are not asserted without extracting the report. No skipped test is counted as a pass. Later documentation-only branch commits are not covered by this exact-code-head run.
 - Overall units remain partial/not accepted; no merge, no APK.
+
+
+## 2027-01-01 — Unit22 source-status adapter validation
+
+- Corrected code head `52806a7a798caaf0a50652c51e5ab65e5c509953`; B04 run `53187008257`, job `164703459762`: SUCCESS, **132 passed in 1.07s**.
+- `source.status.read` is now concretely registered against the existing source-status repository. Output is a bounded operational telemetry projection; raw error text is withheld and `ok` is not treated as LIVE/SUPPORTED. Freshness/capability/production eligibility remain unassessed/false.
+- Earlier B04 run `53186923980` failed 1 test because the test used globally forbidden `sql`; corrected the fixture only. The shared fail-closed policy remains unchanged.
+- Point-in-time Ethereum RPC probe passed for range `26759446-26759450` (607 observations); continuity remains NOT_PROVEN.
+- Remaining Unit22 handlers and production composition/auth/UI/provider integration are not implemented. Unit22 remains PARTIAL / NOT ACCEPTED. Other exact-head gates remain in progress; no merge or APK.
