@@ -73,3 +73,8 @@ No ranking weights, probability, buy/sell instruction, paid source or live cover
 - No provider polling, candidate ranking, probabilities, order execution or LIVE claim. All otherwise-qualified entries remain blocked by Unit 12 risk-policy gate; eligible_count is zero until verified owner policy integration.
 - Dedicated B04 CI workflow added for Units 09/11/12/18/22/23 cross-unit tests. Exact-head validation pending.
 - Unit 18 status: PARTIAL RUNTIME — NOT ACCEPTED. Remaining source universe/adapters, scheduling, persistence, UI/alerts, rate limits, observability, independent review and owner acceptance.
+
+
+## CI wiring update — 2027-01-01
+
+- Existing B02 workflow was extended (rather than relying only on a new workflow file in this PR) to execute Unit 18 scanner and cross-unit pipeline tests. The dedicated job runs `test_unit_18_scanner.py` and `test_integrated_09_11_22_23_pipeline.py`; it will provide exact-head evidence when the workflow run completes.
