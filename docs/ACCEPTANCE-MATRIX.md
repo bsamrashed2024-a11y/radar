@@ -396,3 +396,14 @@ No blockchain adapter, exchange-wallet coverage, LIVE feed, accumulation/distrib
 - No listing providers, token legitimacy/contract safety/holder/liquidity scoring, social integration, probability, ranking or buy/sell intent.
 - Existing B02 workflow extended with Unit20 listing-contract job; exact-head CI pending.
 - Unit20 remains PARTIAL / NOT ACCEPTED pending adapters, token risk evidence, cross-source corroboration, scanner integration, security review and owner acceptance.
+
+
+## 2027-01-01 — Integrated batch expansion through Units 24–26
+
+- Unit 24: added backend/tests/test_integrated_09_11_12_14_18_19_20_22_23.py, one vertical pipeline test across on-chain evidence, owner school, strategy, scanner, research score, AI context, alert suppression, listing evidence and backtest no-lookahead split.
+- Unit 25: added backend/radar/security/redaction.py and focused tests for key/value credentials, bearer tokens, secret query parameters, PEM private-key blocks, nested sensitive keys and bounded recursion. This is a helper, not a complete security audit.
+- Unit 26: added minimal Java WebView Android wrapper, Gradle build scaffold (AGP 8.7.3 / Gradle 8.9 / JDK17 / SDK35), asset-copy script and unsigned debug APK workflow. No signing key or paid build service. APK/device validation pending.
+- Unit 21: Arabic/English locale infrastructure and core views now have persisted switching, RTL/LTR document attributes and translated metals statuses. First frontend validation failed because old workflow greps expected an Arabic title in home.js and a self-matching optional-live guard; corrected the title assertion to i18n.js and rewrote the guard to exclude its own check line. Exact-head rerun pending.
+- Historical focused tests on prior code head: Unit12 17 passed; Unit18 scanner 5 passed; B04 cross-unit 22 passed (earlier suite); Unit14 4 passed; Unit19 6 passed; Unit20 6 passed; Unit10 137 passed; Unit13 30 passed; Unit07 167 passed; Unit08 157 passed. These component results do not replace latest-head full regression.
+- Unit 09 remains fixture-tested for RPC adapter; no live Ethereum probe/continuous feed. Unit06 optional-live market checks remain skipped/unverified.
+- Units 24/25/26 and Unit21 remain partial/not accepted pending exact-head workflows, device/security/full integration evidence and owner acceptance.
