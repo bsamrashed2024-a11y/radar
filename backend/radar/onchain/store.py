@@ -34,7 +34,7 @@ def persist_observation(conn: sqlite3.Connection, item: OnchainObservation) -> s
         (item.idempotency_key,),
     ).fetchone()
     if existing is not None:
-        if existing["observation_id"] != item.observation_id or existing["canonical_payload_json"] != canonical:
+        if existing[0] != item.observation_id or existing[1] != canonical:
             raise OnchainPersistenceError("onchain_idempotency_payload_conflict")
         return "UNCHANGED"
 
@@ -107,4 +107,4 @@ def list_observations_as_of(
         + " ORDER BY block_time DESC, chain_id, transaction_index, event_index LIMIT ?",
         params,
     ).fetchall()
-    return [json.loads(row["canonical_payload_json"]) for row in rows]
+    return [json.loads(row[0]) for row in rows]
