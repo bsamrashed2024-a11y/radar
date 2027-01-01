@@ -189,3 +189,14 @@ def test_finality_event_rejects_unknown_observation_and_block_hash_mismatch():
             observation, block_hash="0x" + "f" * 64,
         ))
     conn.close()
+
+
+def test_finality_event_cannot_predate_observation_ingestion():
+    conn = database()
+    observation = item()
+    persist_observation(conn, observation)
+    with pytest.raises(OnchainPersistenceError, match="finality_event_before_observation_ingested"):
+        record_finality_event(conn, **finality_event(
+            observation, observed_at=BASE + timedelta(seconds=2),
+        ))
+    conn.close()
