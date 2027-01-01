@@ -73,3 +73,57 @@ def register_b01_market_snapshot_handler(
     registry.register(
         "market.snapshot.read", read_market_snapshot, read_only=True
     )
+
+
+def register_source_status_handler(registry: ReadOnlyToolRegistry, repository: Any) -> None:
+    """Register a bounded read-only view of persisted source health.
+
+    The legacy source_status row is operational telemetry, not a capability
+    certification. The response therefore never maps status='ok' to LIVE or
+    SUPPORTED and never exposes raw last_error text.
+    """
+    from radar.quality.repositories.source_status_repo import SourceStatusRepo
+
+    if not isinstance(registry, ReadOnlyToolRegistry):
+        raise RadarAIContextError("read_tool_registry_invalid")
+    if not isinstance(repository, SourceStatusRepo):
+        raise RadarAIContextError("source_status_repository_required")
+
+    def read_source_status(arguments: dict[str, Any]) -> dict[str, Any]:
+        if set(arguments) != {"source_id"}:
+            raise RadarAIContextError("source_status_arguments_invalid")
+        source_id = arguments["source_id"]
+        if not isinstance(source_id, str) or not source_id.strip():
+            raise RadarAIContextError("source_status_identity_invalid")
+        source_id = source_id.strip()
+        row = repository.get(source_id)
+        if row is None:
+            return {
+                "status": "UNAVAILABLE",
+                "source_id": source_id,
+                "reason": "no_persisted_source_status",
+                "capability_status": "NOT_ASSESSED",
+                "freshness": "UNASSESSED",
+                "production_eligible": False,
+            }
+        # Only project known, non-sensitive telemetry fields. In particular,
+        # do not return last_error, arbitrary row columns, or infer capability.
+        return {
+            "status": str(row["status"]),
+            "source_id": source_id,
+            "last_success_at": row["last_success_at"],
+            "last_error_at": row["last_error_at"],
+            "latency_ms": row["latency_ms"],
+            "updated_at": row["updated_at"],
+            "capability_status": "NOT_ASSESSED",
+            "freshness": "UNASSESSED",
+            "production_eligible": False,
+            "limitations": [
+                "legacy_operational_status_only",
+                "capability_not_assessed",
+                "freshness_not_assessed",
+                "raw_error_details_withheld",
+            ],
+        }
+
+    registry.register("source.status.read", read_source_status, read_only=True)
