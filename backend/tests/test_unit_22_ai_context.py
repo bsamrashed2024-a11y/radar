@@ -91,3 +91,49 @@ def test_fixture_evidence_state_is_preserved_not_relabelled():
     ).as_context(as_of=BASE + timedelta(seconds=3))
     assert result["data_state"] == "TEST_FIXTURE"
     assert result["origin"] == "TEST_FIXTURE"
+
+
+def test_registry_invokes_only_explicitly_registered_read_handler():
+    from radar.ai.context import ReadOnlyToolRegistry
+
+    calls = []
+    registry = ReadOnlyToolRegistry()
+    registry.register(
+        "market.snapshot.read",
+        lambda arguments: calls.append(arguments["instrument_id"]) or {"price": "100"},
+        read_only=True,
+    )
+    result = registry.invoke(
+        ReadToolRequest("market.snapshot.read", {"instrument_id": "BTC-USDT"})
+    )
+    assert result == {"price": "100"}
+    assert calls == ["BTC-USDT"]
+
+
+def test_registry_is_empty_until_concrete_handler_is_registered():
+    from radar.ai.context import ReadOnlyToolRegistry
+
+    registry = ReadOnlyToolRegistry()
+    assert registry.registered_names == frozenset()
+    with pytest.raises(RadarAIContextError, match="read_tool_handler_not_registered"):
+        registry.invoke(
+            ReadToolRequest("market.snapshot.read", {"instrument_id": "BTC-USDT"})
+        )
+
+
+def test_registry_rejects_handler_without_read_only_declaration():
+    from radar.ai.context import ReadOnlyToolRegistry
+
+    registry = ReadOnlyToolRegistry()
+    with pytest.raises(RadarAIContextError, match="handler_not_declared_read_only"):
+        registry.register("market.snapshot.read", lambda arguments: {}, read_only=False)
+
+
+def test_registry_rejects_duplicate_handler_registration():
+    from radar.ai.context import ReadOnlyToolRegistry
+
+    registry = ReadOnlyToolRegistry()
+    handler = lambda arguments: {}
+    registry.register("market.snapshot.read", handler, read_only=True)
+    with pytest.raises(RadarAIContextError, match="handler_already_registered"):
+        registry.register("market.snapshot.read", handler, read_only=True)
