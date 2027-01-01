@@ -849,3 +849,12 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Unit 08 result: **156 passed / 1 failed**. The failure was a stale test expectation, not a migration execution/schema error.
 - Corrected the remaining assertion to expect migrations 1–14 in commit `1b6ae14a6b1d6c19b0bad3e5409d945efad43944`.
 - Fresh exact-head CI required after the correction. The prior run is retained as a failure and is not counted as a pass.
+
+
+## 2027-01-01 — PR #124 full-regression follow-up and correction
+
+- Exact-head CI for candidate `695338df9d710cf1098b76ad84baed2f5fa0a697` completed with broad regressions failing in A0a (run 53130256666), A0b (53130256657), A0c (53130256627), Unit04 (53130256637) and Unit06 full-regression (53130256941).
+- Root cause identified in the shared legacy test file `backend/tests/test_unit_02.py`: three migration assertions still stopped at version 13 although additive migration 014 is present. Failures were `test_migrations_apply_in_order`, `test_migration_006_defaults_preexisting_external_quotes_to_adapter_required`, and `test_migration_010_is_idempotent_and_forward_only`. The Unit06 full suite reported **929 passed / 3 failed / 27 skipped**; skipped live-market tests were not counted as passes.
+- Corrected only the stale expected migration lists to 1–14 / 6–14 in commit `cf04791b54fdd76cfb400d1056dee9fa5b35cc39`. No migration or production behavior changed.
+- On the same candidate, Unit07 and Unit08 B01 evidence jobs succeeded (run 53130256613); Unit06 component, integration, package, frontend validation and Gold API live-proof jobs succeeded, while full regression failed only on the three stale assertions. Unit04 live-connectivity job succeeded but its full backend suite failed on the same stale assertions.
+- New commit requires fresh exact-head CI; this correction is NOT VERIFIED yet. Unit23 remains NOT ACCEPTED.
