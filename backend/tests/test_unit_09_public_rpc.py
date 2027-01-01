@@ -113,8 +113,8 @@ def test_empty_result_is_explicit_empty_batch_not_synthetic_zero_flow():
 
 
 def test_endpoint_and_token_allowlist_are_validated():
-    with pytest.raises(ValueError, match="https_endpoint_required"):
-        EvmRpcConfig(endpoint="http://localhost")
+    with pytest.raises(ValueError, match="only_reviewed_publicnode_ethereum_endpoint_supported"):
+        EvmRpcConfig(endpoint="https://example.invalid")
     with pytest.raises(ValueError, match="explicit_token_allowlist_required"):
         EthereumErc20TransferAdapter(tokens={}, transport=FakeRpc())
 
@@ -143,4 +143,10 @@ def test_removed_reorg_log_is_never_ingested_as_live_transfer():
 def test_block_metadata_height_must_match_requested_log_height():
     fake = FakeRpc(block={"number": hex(99), "hash": BLOCK_HASH, "timestamp": hex(1767225600)})
     with pytest.raises(EvmRpcError, match="block_metadata_number_mismatch"):
+        adapter(fake).fetch_transfers(from_block=100, to_block=100)
+
+
+def test_rpc_result_size_limit_fails_closed():
+    fake = FakeRpc(logs=[LOG] * 10001)
+    with pytest.raises(EvmRpcError, match="eth_getLogs_result_exceeds_safety_limit"):
         adapter(fake).fetch_transfers(from_block=100, to_block=100)
