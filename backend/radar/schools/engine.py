@@ -277,7 +277,8 @@ def evaluate_school(
                      "observed_signal":str(signal),"observed_histogram":str(histogram),
                      "result":interpretation},)
     elif school_id == "trend.adx_strength":
-        value = values.get("value")
+        # Unit 10 emits ADX under the explicit "adx" key alongside +DI/-DI.
+        value = values.get("adx")
         if not isinstance(value, Decimal) or not value.is_finite() or value < 0 or value > 100:
             raise SchoolInputError("adx_value_invalid")
         interpretation = "TREND_STRENGTH_THRESHOLD_MET" if value >= 25 else "TREND_STRENGTH_THRESHOLD_NOT_MET"
