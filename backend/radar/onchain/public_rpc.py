@@ -160,9 +160,12 @@ class EthereumErc20TransferAdapter:
             topics = log.get("topics")
             if not isinstance(address, str) or address.lower() not in self.tokens:
                 raise EvmRpcError("provider_returned_unrequested_contract")
-            if not isinstance(topics, list) or len(topics) != 3 or topics[0].lower() != _TRANSFER_TOPIC:
+            if (not isinstance(topics, list) or len(topics) != 3
+                    or not isinstance(topics[0], str) or topics[0].lower() != _TRANSFER_TOPIC):
                 raise EvmRpcError("erc20_transfer_topics_invalid")
             block = self._quantity(log.get("blockNumber"), "block_number")
+            if not from_block <= block <= to_block:
+                raise EvmRpcError("provider_returned_log_outside_requested_range")
             tx_index = self._quantity(log.get("transactionIndex"), "transaction_index")
             event_index = self._quantity(log.get("logIndex"), "log_index")
             raw = self._quantity(log.get("data"), "transfer_amount")
