@@ -21,7 +21,7 @@ def profile():
 def family(family_id, score, status="READY", observed=AS_OF, flags=()):
     return FamilyScoreEvidence(
         family_id, Decimal(str(score)), status, observed, 60,
-        (f"evidence:{family_id}",), (f"source:{family_id}",), tuple(flags),
+        (f"evidence:{family_id}",), (f"source:{family_id}",), tuple(flags), "BTC-USDT", "5m",
     )
 
 
@@ -86,7 +86,7 @@ def test_duplicate_evidence_and_future_observations_fail_closed():
         score_research_evidence(
             profile(), [family("price_trend", 80), FamilyScoreEvidence(
                 "momentum", Decimal("60"), "READY", AS_OF, 60,
-                ("evidence:price_trend",), ("source:momentum",),
+                ("evidence:price_trend",), ("source:momentum",), (), "BTC-USDT", "5m",
             )],
             market_id="BTC-USDT", timeframe="5m", as_of=AS_OF,
         )
