@@ -933,3 +933,12 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 
 - First B02 Unit 18 integrated scanner job on the prior head reported **4 passed / 1 failed**. Failure was in the test fixture: the expected partial-school target had accidentally been constructed with the default `partial=False`, so both targets correctly remained BLOCKED_POLICY_REQUIRED.
 - Corrected only the test setup to pass `partial=True` for the ETH target; production scanner/strategy code unchanged. Re-run exact-head B02 required.
+
+
+## 2027-01-01 — Unit 14 temporal validation foundation
+
+- Added `backend/radar/backtesting/splits.py` and tests `backend/tests/test_unit_14_backtesting_splits.py`.
+- Chronological UTC train/validation/test partitions, embargo enforcement, observed/available timestamp controls, late-arriving evidence exclusion, lineage preservation, deterministic order and duplicate record/evidence rejection.
+- This is dataset-splitting infrastructure only; no trade simulator, fill model, fees/slippage/funding/borrow, benchmark or performance metrics are implemented.
+- Existing B02 workflow extended with a Unit14 temporal split job. Exact latest-head CI pending.
+- Unit14 remains PARTIAL TEMPORAL FOUNDATION / NOT ACCEPTED pending accepted strategy/cost contracts, fill simulator, survivorship controls, replay and owner acceptance.
