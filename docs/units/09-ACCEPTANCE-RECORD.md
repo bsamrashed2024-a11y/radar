@@ -120,3 +120,14 @@ No wallet owner identity inference, no complete exchange wallet coverage, no liv
 - This establishes one successful bounded external RPC + eth_getLogs + block metadata parsing point-in-time sample. It does not establish continuous availability, historical/archive coverage, all tokens/chains, wallet identity, exchange attribution, whale classification, USD valuation or trade intent.
 - Deterministic B04 cross-unit suite on the same head: **75 passed**.
 - Unit09 remains PARTIAL / NOT ACCEPTED pending reorg persistence replay, broader adapter coverage, independent review and owner acceptance.
+
+
+## 2027-01-01 — PR #127 integrated Unit09 contract and adapter tests
+
+- Exact PR #127 source head: 83c76bfde851582a4ce40d443a642a3579b72818.
+- B04 Integrated Scanner run 53190174765, job 164713479292: SUCCESS.
+- The B04 job now runs Unit09 observation validation, append-only store, PublicNode Ethereum RPC adapter tests, plus integrated scanner/strategy/AI/alerts/security tests.
+- Deterministic test suite: 174 passed in 1.05s.
+- Controlled external Ethereum mainnet point-in-time probe: ONCHAIN_RPC_POINT_IN_TIME=PASS, chain=1, range=26759577-26759581, 492 observations; continuity=NOT_PROVEN.
+- This is bounded point-in-time provider evidence only. It does not establish continuous operation, all-token coverage, other networks, historical archive access, wallet identity, exchange labels, whale detection quality, USD valuation or trading intent.
+- Unit09 remains PARTIAL IMPLEMENTATION — NOT ACCEPTED pending broader lawful network coverage, reorg/finality replay acceptance, independent review and explicit owner acceptance. PR #127 remains open/unmerged.
