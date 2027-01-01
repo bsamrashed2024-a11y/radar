@@ -501,3 +501,16 @@ No blockchain adapter, exchange-wallet coverage, LIVE feed, accumulation/distrib
 - Unit 10/12/13/14/18/19/20 selected evidence jobs passed on the candidate head; this is not blanket acceptance of their full product scope.
 - A0a, A0b, A0c, Unit 04 and Unit 06 gates were still pending/running at the time of this entry. Exact-head completion is required before revalidation.
 - No merge to main and no Android APK build.
+
+
+## Unit 11 — update 2027-01-01 (append-only)
+| Gate | Current evidence | Status |
+|---|---|---|
+| Foundational deterministic school evaluator | 5 versioned research-only definitions; Unit 10 IndicatorPoint contract; as-of and provenance cutoffs | PARTIAL |
+| School unit tests | Dedicated test_unit_11_school_engine.py and B02 workflow job added; exact-head job queued | PENDING |
+| Catalogue breadth | 5 / 50 distinct schools | NOT MET |
+| Full input/output, invalidation and multi-timeframe contract | Partial; Unit 13 alignment and full state taxonomy not yet implemented | NOT MET |
+| Unit 12 composition and acceptance | Not yet wired/accepted | NOT MET |
+| Production/live eligibility | freshness UNASSESSED; production_eligible=false | BLOCKED |
+
+Current branch head: 9a0ec6b535854600af61404df45ce71952afb0de. Unit 11 remains PARTIAL / NOT ACCEPTED. No merge or APK.
