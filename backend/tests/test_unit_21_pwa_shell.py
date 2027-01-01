@@ -64,13 +64,13 @@ def test_arabic_and_english_translation_dictionaries_have_identical_keys():
     import re
 
     source = (ROOT / "frontend" / "js" / "i18n.js").read_text(encoding="utf-8")
-    ar_match = re.search(r"\\bar:\\s*\\{([\\s\\S]*?)\\n\\s*\\},\\s*en:", source)
-    en_match = re.search(r"\\ben:\\s*\\{([\\s\\S]*?)\\n\\s*\\}\\s*\\};", source)
+    ar_match = re.search(r"\bar:\s*\{([\s\S]*?)\n\s*\},\s*en:", source)
+    en_match = re.search(r"\ben:\s*\{([\s\S]*?)\n\s*\}\s*\};", source)
     assert ar_match is not None, "Arabic translation dictionary is missing"
     assert en_match is not None, "English translation dictionary is missing"
 
     def keys(body):
-        return set(re.findall(r"(?:^|,)\\s*([A-Za-z_$][\\w$]*)\\s*:", body))
+        return set(re.findall(r"(?:^|,)\s*([A-Za-z_$][\w$]*)\s*:", body))
 
     assert keys(ar_match.group(1)) == keys(en_match.group(1))
 
@@ -79,17 +79,17 @@ def test_every_view_translation_reference_exists_in_both_locales():
     import re
 
     source = (ROOT / "frontend" / "js" / "i18n.js").read_text(encoding="utf-8")
-    ar_match = re.search(r"\\bar:\\s*\\{([\\s\\S]*?)\\n\\s*\\},\\s*en:", source)
-    en_match = re.search(r"\\ben:\\s*\\{([\\s\\S]*?)\\n\\s*\\}\\s*\\};", source)
+    ar_match = re.search(r"\bar:\s*\{([\s\S]*?)\n\s*\},\s*en:", source)
+    en_match = re.search(r"\ben:\s*\{([\s\S]*?)\n\s*\}\s*\};", source)
     assert ar_match is not None and en_match is not None
 
     def keys(body):
-        return set(re.findall(r"(?:^|,)\\s*([A-Za-z_$][\\w$]*)\\s*:", body))
+        return set(re.findall(r"(?:^|,)\s*([A-Za-z_$][\w$]*)\s*:", body))
 
     available = keys(ar_match.group(1)) & keys(en_match.group(1))
     referenced = set()
     for path in (ROOT / "frontend" / "js").rglob("*.js"):
         if path.name == "i18n.js":
             continue
-        referenced.update(re.findall(r"\\bt\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)", path.read_text(encoding="utf-8")))
+        referenced.update(re.findall(r"\bt\(\s*['\"]([^'\"]+)['\"]\s*\)", path.read_text(encoding="utf-8")))
     assert referenced <= available, f"Missing translations: {sorted(referenced - available)}"
