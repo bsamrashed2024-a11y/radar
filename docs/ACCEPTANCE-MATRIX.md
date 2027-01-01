@@ -491,3 +491,13 @@ No blockchain adapter, exchange-wallet coverage, LIVE feed, accumulation/distrib
 - Earlier B04 run `53186923980` failed 1 test because the test used globally forbidden `sql`; corrected the fixture only. The shared fail-closed policy remains unchanged.
 - Point-in-time Ethereum RPC probe passed for range `26759446-26759450` (607 observations); continuity remains NOT_PROVEN.
 - Remaining Unit22 handlers and production composition/auth/UI/provider integration are not implemented. Unit22 remains PARTIAL / NOT ACCEPTED. Other exact-head gates remain in progress; no merge or APK.
+
+
+## 2027-01-01 incremental evidence — exact candidate head before this documentation commit
+
+- Unit 22: **PARTIAL / NOT ACCEPTED**. Added a bounded, read-only `alert.history.read` adapter over persisted Unit 23 decisions; exact B04 run `53187702380` passed **135 tests**. Delivery remains NOT_ATTEMPTED; no send/retry or production eligibility is claimed.
+- Unit 23: **PARTIAL / NOT ACCEPTED**. Candidate creation, immutable SQLite decision persistence, deduplication, expiry-aware reads, and opt-in/quiet-hour policy primitives exist. Durable preference storage, consent UI, notification delivery/retry and end-to-end acceptance remain outstanding.
+- Units 07/08 evidence jobs passed on the candidate head, retaining their previously approved limited scopes only.
+- Unit 10/12/13/14/18/19/20 selected evidence jobs passed on the candidate head; this is not blanket acceptance of their full product scope.
+- A0a, A0b, A0c, Unit 04 and Unit 06 gates were still pending/running at the time of this entry. Exact-head completion is required before revalidation.
+- No merge to main and no Android APK build.
