@@ -207,13 +207,15 @@ def record_finality_event(
         return "UNCHANGED"
 
     base = conn.execute(
-        "SELECT block_hash,finality FROM onchain_observations WHERE observation_id=?",
+        "SELECT block_hash,finality,ingested_at FROM onchain_observations WHERE observation_id=?",
         (observation_id,),
     ).fetchone()
     if base is None:
         raise OnchainPersistenceError("observation_not_found")
     if str(base[0]).lower() != block_hash:
         raise OnchainPersistenceError("finality_event_block_hash_mismatch")
+    if observed < base[2]:
+        raise OnchainPersistenceError("finality_event_before_observation_ingested")
     latest = conn.execute(
         """SELECT new_finality, observed_at FROM onchain_finality_events
            WHERE observation_id=? ORDER BY observed_at DESC, created_at DESC LIMIT 1""",
