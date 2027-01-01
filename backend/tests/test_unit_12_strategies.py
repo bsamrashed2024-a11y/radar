@@ -51,11 +51,11 @@ def conditions_for(strategy_id, entry="SATISFIED", invalidation="NOT_SATISFIED")
     definition = get_strategy(strategy_id)
     result = []
     for key in definition.entry_condition_ids:
-        result.append(StrategyConditionEvidence(key, entry, (f"evidence:{key}",), (f"source:{key}",), AS_OF, "fixture condition"))
+        result.append(StrategyConditionEvidence(key, entry, (f"evidence:{key}",), (f"source:{key}",), AS_OF, "fixture condition", 60))
     for key in definition.invalidation_condition_ids:
-        result.append(StrategyConditionEvidence(key, invalidation, (f"evidence:{key}",), (f"source:{key}",), AS_OF, "fixture invalidation"))
+        result.append(StrategyConditionEvidence(key, invalidation, (f"evidence:{key}",), (f"source:{key}",), AS_OF, "fixture invalidation", 60))
     for key in definition.exit_condition_ids:
-        result.append(StrategyConditionEvidence(key, "NOT_SATISFIED", (f"evidence:{key}",), (f"source:{key}",), AS_OF, "fixture exit"))
+        result.append(StrategyConditionEvidence(key, "NOT_SATISFIED", (f"evidence:{key}",), (f"source:{key}",), AS_OF, "fixture exit", 60))
     return tuple(result)
 
 
@@ -70,13 +70,13 @@ def test_entry_without_approved_risk_policy_is_blocked(strategy_id):
     result = evaluate_strategy(strategy_id, ready_school(), conditions_for(strategy_id), as_of=AS_OF)
     assert result.state == "BLOCKED_POLICY_REQUIRED"
     assert result.risk_policy_id is None
-    assert "approved_risk_policy_missing" in result.limitations
+    assert "owner_approved_risk_policy_not_integrated" in result.limitations
 
 
 def test_unsatisfied_entry_is_no_setup_not_a_trade_signal():
     result = evaluate_strategy(
         "trend.following", ready_school(), conditions_for("trend.following", entry="NOT_SATISFIED"),
-        as_of=AS_OF, risk_policy_id="risk-policy-approved-v1",
+        as_of=AS_OF,
     )
     assert result.state == "NO_SETUP"
 
@@ -84,7 +84,7 @@ def test_unsatisfied_entry_is_no_setup_not_a_trade_signal():
 def test_satisfied_invalidation_blocks_setup():
     result = evaluate_strategy(
         "trend.following", ready_school(), conditions_for("trend.following", invalidation="SATISFIED"),
-        as_of=AS_OF, risk_policy_id="risk-policy-approved-v1",
+        as_of=AS_OF,
     )
     assert result.state == "NO_SETUP"
 
@@ -98,7 +98,7 @@ def test_partial_school_never_becomes_ready_strategy():
     )
     result = evaluate_strategy(
         "trend.following", partial, conditions_for("trend.following"),
-        as_of=AS_OF, risk_policy_id="risk-policy-approved-v1",
+        as_of=AS_OF,
     )
     assert result.state == "BLOCKED_INPUT"
 
@@ -108,11 +108,11 @@ def test_duplicate_and_future_condition_evidence_fail_closed():
     with pytest.raises(StrategyContractError, match="duplicate"):
         evaluate_strategy(
             "trend.following", ready_school(), (condition, condition),
-            as_of=AS_OF, risk_policy_id="risk-policy-approved-v1",
+            as_of=AS_OF,
         )
     future = StrategyConditionEvidence(
         condition.condition_id, condition.state, condition.evidence_ids, condition.source_ids,
-        AS_OF+timedelta(seconds=1), condition.explanation,
+        AS_OF+timedelta(seconds=1), condition.explanation, 60,
     )
     with pytest.raises(StrategyContractError, match="future"):
         evaluate_strategy(
