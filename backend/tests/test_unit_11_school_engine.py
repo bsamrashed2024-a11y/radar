@@ -46,9 +46,9 @@ def point(indicator_id, values, *, candle_id="c-1", status="READY",
         } for _ in evidence),
     )
 
-def test_catalogue_has_five_explicit_versioned_foundation_schools():
+def test_catalogue_has_sixteen_explicit_versioned_foundation_schools():
     assert len(SCHOOL_CATALOGUE) == 16
-    assert len({item.school_id for item in SCHOOL_CATALOGUE}) == 5
+    assert len({item.school_id for item in SCHOOL_CATALOGUE}) == 16
     assert all(item.version == "1.0.0" and item.evaluator_id for item in SCHOOL_CATALOGUE)
 
 
