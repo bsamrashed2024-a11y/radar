@@ -1087,3 +1087,11 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - B04 on prior exact head 2b17177d940e6a496ee79a6454218be534d65794: 135 passed in 1.10s; point-in-time RPC probe 625 observations; continuity NOT_PROVEN. This is not the current code head.
 - Current code head at this append: 9a0ec6b535854600af61404df45ce71952afb0de. B04 passed on this head. B02 Unit 11 job queued; no Unit11 pass claim yet. Other exact-head gates remain pending/in progress.
 - Scope remains PARTIAL / NOT ACCEPTED (5/50 schools). No merge, no APK.
+
+
+## 2027-01-01 — Unit 11 canonical registry reconciliation (append-only)
+- Confirmed the authoritative registry is backend/radar/analytics/school_signals.py: SCHOOL_RULES has at least 50 unique versioned rule IDs, asserted by test_unit_11_school_expansion.py.
+- Canonical layers: analytics.schools.py evidence eligibility; analytics.school_signals.py deterministic findings and Unit10/Candle bridge; analytics.owner_school.py integrated BSAM ALARYQY 12-family evidence orchestration.
+- The newly added backend/radar/schools/engine.py is supplementary only, now namespaced prototype.* to avoid colliding with canonical IDs. Its 16 entries are not counted toward the 50.
+- B02 Unit11 job now runs canonical expansion, indicator integration, evidence gate, owner-school tests, plus prototype regression. Exact-head result pending.
+- Prior notes that described 5/50 or 16/50 as the canonical catalogue are superseded. Unit11 remains PARTIAL / NOT ACCEPTED because some canonical rules have no Unit10 adapter and multi-timeframe/invalidation/persistence gates remain open.
