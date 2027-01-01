@@ -1,8 +1,11 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
+
+from radar.analytics.indicators import calculate_indicator
+from radar.analytics.timeframes import Candle
 
 from radar.schools.engine import (
     SCHOOL_CATALOGUE, SchoolInputError, evaluate_school,
@@ -180,3 +183,45 @@ def test_school_result_exports_auditable_source_and_formula_lineage():
     assert payload["formula_ids"] == ["radar.indicator.rsi"]
     assert payload["freshness"] == "UNASSESSED"
     assert payload["production_eligible"] is False
+
+
+def unit10_closed_candles(count=70):
+    base = datetime(2026, 1, 1, tzinfo=UTC)
+    result = []
+    for index in range(count):
+        start = base + timedelta(minutes=5 * index)
+        close = Decimal("100") + Decimal(index) / Decimal("5") + Decimal(index % 4) * Decimal("0.7")
+        open_price = close - Decimal("0.3")
+        result.append(Candle(
+            candle_id=f"real-contract-{index}", market_id="BTC-USDT",
+            source_id="fixture-source", market_type="SPOT", contract_id=None,
+            quote_currency="USDT", timeframe="5m", start=start,
+            end=start + timedelta(minutes=5), open=open_price,
+            high=max(open_price, close) + Decimal("1.1"),
+            low=min(open_price, close) - Decimal("0.9"), close=close,
+            volume=Decimal(index + 1), volume_unit="BTC",
+            volume_semantics="BASE_ASSET", state="CLOSED", kind="NATIVE",
+            origin="TEST_FIXTURE", data_state="TEST_FIXTURE",
+            capability_status="UNTESTED", source_ts=start + timedelta(minutes=4),
+            received_at=start + timedelta(minutes=4),
+            evaluated_at=start + timedelta(minutes=5),
+        ))
+    return result
+
+
+def test_school_engine_accepts_actual_unit10_indicator_points():
+    candles = unit10_closed_candles()
+    sma20 = calculate_indicator("sma", candles, {"period": 20})[-1]
+    sma50 = calculate_indicator("sma", candles, {"period": 50})[-1]
+    as_of = candles[-1].end
+    result = evaluate_school(
+        "trend.sma_alignment", [sma20, sma50], as_of=as_of,
+        market_id="BTC-USDT", timeframe="5m", candle_id=candles[-1].candle_id,
+    )
+    assert result.status == "READY"
+    assert result.source_ids == ("fixture-source",)
+    assert set(result.formula_ids) == {"radar.indicator.sma"}
+    assert result.evidence_ids
+    assert result.input_count > 0
+    assert result.freshness == "UNASSESSED"
+    assert result.production_eligible is False
