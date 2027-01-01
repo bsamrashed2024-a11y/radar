@@ -1114,3 +1114,18 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Unit 06 Market Vision run `53191180179`: component, Gold API point-in-time proof, browser/PWA validation, integration, package and full-regression jobs SUCCESS. Full deterministic regression: **1309 passed / 27 skipped**. Browser freshness-boundary and fallback matrix checks passed. The 27 optional live market tests remain SKIPPED / UNVERIFIED; optional-live job was skipped.
 - Unit 11 canonical school suite: **183 passed** in B02 run `53191180177`. Unit 09/strategy/scanner cross-unit B04 run `53191180183`: **182 passed**; Ethereum RPC point-in-time sample returned 380 observations, with continuity **NOT_PROVEN**.
 - All results above belong only to the exact SHA stated in this entry. They do not grant owner acceptance or imply production readiness. Unit 09 remains PARTIAL; Unit 11 remains PARTIAL due missing adapters. Provider gaps and optional-live skips remain explicit.
+
+
+## 2027-01-01 — Exact-head CI revalidation (6f02add5c0d0441c33fc119b6ed271ac4f979c4d)
+
+All eight required workflows completed successfully on this exact documentation-updated head; no merge was performed:
+- A0a Governance Gate run 53192416186: SUCCESS. D6 change-control, positive/negative fixtures, governance ledger/maps, integrity evidence passed; baseline regression 911 passed / 27 skipped; full PR deterministic regression 1309 passed / 27 skipped (1 warning).
+- A0b HTTP Status Policy run 53192416122: SUCCESS. Focused HTTP policy suite 157 passed; complete deterministic regression 1309 passed / 27 skipped (1 warning).
+- A0c Source Provenance Gate run 53192416115: SUCCESS. Stream provenance regression 18 passed; complete deterministic regression 1309 passed / 27 skipped (1 warning).
+- Unit04 Connector Tests run 53192416117: SUCCESS. Live-connectivity probe completed. Point-in-time REST+WS succeeded for OKX, Coinbase, KuCoin, Gate.io, Bitget, MEXC and HTX; Bybit REST HTTP 403 with WS success; Kraken REST HTTP 200 but invalid payload with WS success; Binance stream ticker timed out. These are point-in-time results, not uptime or production certification.
+- Unit06 Market Vision run 53192416100: SUCCESS. Component tests 140 passed; full regression 1309 passed / 27 skipped; browser checks confirmed 90-second quote expiry, independent snapshot-envelope expiry and fallback matrix (500/502/503/504/429, timeout, invalid JSON). Gold API proof is point-in-time only. Optional-live job was SKIPPED, not passed.
+- B02 Analytics run 53192416107: SUCCESS. Unit11 canonical suite 183 passed; Unit12 strategy suite 17 passed; Unit13 timeframe suite 30 passed; Unit18 scanner 6 passed; Unit10, Unit14, Unit19 and Unit20 jobs SUCCESS.
+- B04 integrated scanner run 53192416120: SUCCESS. 182 passed; Ethereum RPC point-in-time range 26759672–26759676 returned 890 observations; continuity NOT_PROVEN.
+- B01 Acceptance Evidence run 53192416135: SUCCESS; Unit07 and Unit08 limited-scope evidence jobs SUCCESS.
+
+Interpretation: these CI results prove deterministic test and bounded point-in-time behavior only. They do not close the documented coverage gaps, establish continuous LIVE feeds, validate all 51 school adapters, grant production eligibility, or constitute owner acceptance. Unit 09 remains PARTIAL; Unit 11 remains PARTIAL; Units 21–25 remain partial; Unit 26 packaging/device acceptance remains deferred. No APK was built.
