@@ -31,3 +31,9 @@ This is a limited Arabic-first PWA shell, not completed Unit 21. The router and 
 - Added language toggle and keyboard-visible focus styles; five-column mobile navigation.
 - Unit21 remains PARTIAL / NOT ACCEPTED. Full dynamic-string audit, all-route RTL/LTR/accessibility, crypto detail coverage, offline/device/PWA install validation remain pending.
 - Exact-head frontend/browser CI pending.
+
+
+## Browser localization verification refinement — 2027-01-01
+
+- Updated the metals snapshot count to retain localized Arabic wording (5 من 5) and English wording (5 / 5).
+- Extended the Unit06 real-browser smoke to toggle Arabic→English→Arabic and assert document lang/dir plus localized navigation. Exact latest-head browser result pending.
