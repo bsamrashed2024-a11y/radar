@@ -156,6 +156,10 @@ class EthereumErc20TransferAdapter:
         for log in logs:
             if not isinstance(log, dict):
                 raise EvmRpcError("transfer_log_invalid")
+            if log.get("removed") is True:
+                raise EvmRpcError("provider_returned_removed_reorg_log")
+            if log.get("removed") not in (None, False):
+                raise EvmRpcError("transfer_log_removed_flag_invalid")
             address = log.get("address")
             topics = log.get("topics")
             if not isinstance(address, str) or address.lower() not in self.tokens:
@@ -189,6 +193,8 @@ class EthereumErc20TransferAdapter:
             block = self._rpc("eth_getBlockByNumber", [hex(height), False])
             if not isinstance(block, dict) or block.get("hash") is None:
                 raise EvmRpcError("block_metadata_missing")
+            if self._quantity(block.get("number"), "block_metadata_number") != height:
+                raise EvmRpcError("block_metadata_number_mismatch")
             block_hash = block.get("hash")
             if not isinstance(block_hash, str) or not re.fullmatch(r"0x[0-9a-fA-F]{64}", block_hash):
                 raise EvmRpcError("block_metadata_hash_invalid")
