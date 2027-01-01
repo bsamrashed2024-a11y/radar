@@ -7,10 +7,23 @@ from radar.alerts.candidates import AlertState, evaluate_alert
 from radar.alerts.store import list_alert_decisions, persist_alert_decision
 from radar.db.migrations import apply_migrations
 
-from test_unit_23_alert_candidates import candidate
-
-
 BASE = datetime(2026, 1, 1, tzinfo=timezone.utc)
+
+
+def candidate(**overrides):
+    from radar.alerts.candidates import AlertCandidate
+    values = dict(
+        alert_type="INDICATOR_CROSS", instrument_id="BTC-USDT",
+        rule_id="trend.ema_cross", rule_version="1",
+        evidence_ids=("ev-1", "ev-2"), source_ids=("binance",),
+        event_window_id="5m:2026-01-01T00:00Z",
+        observed_at=BASE, received_at=BASE + timedelta(seconds=1),
+        created_at=BASE + timedelta(seconds=2), expires_at=BASE + timedelta(minutes=5),
+        origin="LIVE", data_state="LIVE", capability_status="SUPPORTED",
+        freshness="FRESH", completeness="COMPLETE", units_verified=True,
+    )
+    values.update(overrides)
+    return AlertCandidate(**values)
 
 
 def database():
