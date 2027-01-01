@@ -1033,3 +1033,17 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Corrective commit: `255d32d468815af92e4b4b61798d78be94cc4e40` (`test(ai): assert handler rejects unknown arguments after policy validation`). No production authorization or policy was weakened.
 - Exact-head B04 run `53185678151`, job `164699257658`: SUCCESS; integrated Unit09–25 test command reports **129 passed in 0.96s**. HTML report uploaded as artifact `18419952251`.
 - This confirms the targeted integrated deterministic suite only. It does not accept Units22/23 as complete and does not prove continuous/live data, production AI composition, alert delivery, or end-to-end app behavior. Remaining exact-head governance/regression and other workflow results are tracked separately.
+
+
+## 2027-01-01 — Exact-head regression and connector validation update
+
+- Exact tested head for this batch: `13c9afec7b5aa6f598b58770a480c6e83e79e687`.
+- B04 cross-unit integration run `53185759731`, job `164699510966`: SUCCESS; 129 passed. Its bounded Ethereum RPC check returned `ONCHAIN_RPC_POINT_IN_TIME=PASS chain=1 range=26759395-26759399 observations=501 continuity=NOT_PROVEN` — point-in-time only.
+- B01 run `53185759729`: Unit07 and Unit08 jobs both SUCCESS (limited-scope acceptance only).
+- B02 run `53185759741`: Unit10, Unit12, Unit13, Unit14, Unit18, Unit19 and Unit20 jobs all SUCCESS.
+- A0b run `53185759819`: deterministic regression SUCCESS; focused Unit03/06 tests 157 passed; full regression **1251 passed, 27 skipped, 1 warning**.
+- A0c run `53185759753`: deterministic regression SUCCESS; Unit05 integration tests 18 passed; full regression **1251 passed, 27 skipped, 1 warning**.
+- Unit04 run `53185759773`: backend test job SUCCESS; live-connectivity probe job SUCCESS as a workflow, but provider-level results are mixed and must not be interpreted as all exchanges healthy. Point-in-time probe: OK REST+WS for OKX, Coinbase, KuCoin, Gate.io, Bitget, MEXC and HTX; Binance geo-blocked (HTTP 451); Bybit REST 403 with WS first message OK; Kraken returned invalid REST payload with WS first message OK. Binance StreamEngine ticker timed out. No continuous uptime claim.
+- Unit06 run `53185759743`: frontend validation, gold API proof job, component tests, integration tests and package tests SUCCESS. Targeted Unit06 suite: 140 passed, 27 skipped, 1 warning. Browser checks confirmed quote expiry at 90s, snapshot-envelope expiry independently, and fallback matrix for HTTP 500/502/503/504/429, timeout and invalid JSON. Full-regression job remained in progress at the time of this ledger update.
+- A0a governance/full-regression job also remained in progress; no A0a acceptance is claimed until its final result and logs are inspected.
+- Skipped tests remain skipped, not passes; optional live checks and continuous data remain unproven. Unit22/23 and the overall project remain partial/not accepted. No merge and no APK build.
