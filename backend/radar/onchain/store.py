@@ -157,9 +157,9 @@ def record_finality_event(
     """Append a verifiable finality/reorg observation without rewriting the base record."""
     if not isinstance(observation_id, str) or not observation_id.strip():
         raise OnchainPersistenceError("observation_id_required")
-    if previous_finality not in _ALLOWED_FINALITY_TRANSITIONS:
+    if not isinstance(previous_finality, str) or previous_finality not in _ALLOWED_FINALITY_TRANSITIONS:
         raise OnchainPersistenceError("previous_finality_invalid")
-    if new_finality not in {"PROVISIONAL", "CONFIRMED", "FINALIZED", "ORPHANED"}:
+    if not isinstance(new_finality, str) or new_finality not in {"PROVISIONAL", "CONFIRMED", "FINALIZED", "ORPHANED"}:
         raise OnchainPersistenceError("new_finality_invalid")
     if not isinstance(block_hash, str) or not _HASH_32.fullmatch(block_hash):
         raise OnchainPersistenceError("block_hash_invalid")
