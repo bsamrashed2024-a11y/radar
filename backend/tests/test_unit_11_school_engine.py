@@ -28,6 +28,9 @@ def point(indicator_id, values, *, candle_id="c-1", status="READY",
             "adx": {"period": 14}, "stochastic": {"period": 14, "smooth_k": 3, "smooth_d": 3},
             "williams_r": {"period": 14}, "cci": {"period": 20},
             "mfi": {"period": 14}, "cmf": {"period": 20},
+            "dema": {"period": 20}, "tema": {"period": 20}, "wma": {"period": 20},
+            "stoch_rsi": {"rsi_period": 14, "period": 14, "smooth_k": 3, "smooth_d": 3},
+            "ichimoku": {"conversion": 9, "base": 26, "span_b": 52},
         }.get(indicator_id, {}),
         formula_id=f"radar.indicator.{indicator_id}",
         formula_version=formula_version, input_candle_ids=evidence,
@@ -41,7 +44,7 @@ def point(indicator_id, values, *, candle_id="c-1", status="READY",
     )
 
 def test_catalogue_has_five_explicit_versioned_foundation_schools():
-    assert len(SCHOOL_CATALOGUE) == 11
+    assert len(SCHOOL_CATALOGUE) == 16
     assert len({item.school_id for item in SCHOOL_CATALOGUE}) == 5
     assert all(item.version == "1.0.0" and item.evaluator_id for item in SCHOOL_CATALOGUE)
 
@@ -288,3 +291,35 @@ def test_school_rejects_non_default_parameter_variants_for_versioned_rule():
     item = point("rsi", {"value": Decimal("75")}, parameters={"period": 21})
     result = evaluate_school("momentum.rsi_zone", [item], as_of=AS_OF, candle_id="c-1")
     assert result.status == "INSUFFICIENT_HISTORY"
+
+
+@pytest.mark.parametrize("indicator,school_id", [
+    ("dema", "trend.dema_alignment"),
+    ("tema", "trend.tema_alignment"),
+    ("wma", "trend.wma_alignment"),
+])
+def test_distinct_moving_average_families_require_20_and_50_periods(indicator, school_id):
+    evidence = [
+        point(indicator, {"value": Decimal("105")}, parameters={"period": 20}),
+        point(indicator, {"value": Decimal("100")}, parameters={"period": 50}),
+    ]
+    result = evaluate_school(school_id, evidence, as_of=AS_OF, candle_id="c-1")
+    assert result.interpretation == "FAST_ABOVE_SLOW"
+
+
+def test_stoch_rsi_keeps_its_own_indicator_semantics():
+    result = evaluate_school("momentum.stoch_rsi_state", [
+        point("stoch_rsi", {"percent_k": Decimal("15"), "percent_d": Decimal("20")})
+    ], as_of=AS_OF, candle_id="c-1")
+    assert result.interpretation == "OVERSOLD_ZONE:K_BELOW_D"
+
+
+def test_ichimoku_reports_line_and_projected_cloud_separately():
+    result = evaluate_school("trend.ichimoku_structure", [
+        point("ichimoku", {
+            "tenkan": Decimal("110"), "kijun": Decimal("105"),
+            "span_a": Decimal("108"), "span_b": Decimal("102"),
+        })
+    ], as_of=AS_OF, candle_id="c-1")
+    assert result.interpretation == "TENKAN_ABOVE_KIJUN:BULLISH_CLOUD"
+    assert "cloud_is_forward_projected_not_current_price_position" in result.limitations
