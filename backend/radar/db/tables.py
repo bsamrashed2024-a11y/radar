@@ -1,4 +1,4 @@
-"""قائمة أسماء الجداول — 49 جدولًا أساسيًا + 9 جداول للأسواق الخارجية + 7 جداول B03."""
+"""Registered schema inventory: 49 core + 9 external + 9 B01 + 10 B03 + 1 B08 tables."""
 
 TABLES: tuple[str, ...] = (
     # أ) التأسيس (3) — schema_version تُنشأ في migrations.py
@@ -44,7 +44,9 @@ TABLES: tuple[str, ...] = (
     "event_intelligence", "event_intelligence_revisions",
     "macro_release_events", "macro_release_revisions",
     "macro_series_registry", "macro_series_access_reviews", "event_news_links",
+    # B08 — durable alert decision records (delivery remains separate)
+    "alert_records",
 )
 
 TABLES_SET: frozenset[str] = frozenset(TABLES)
-EXPECTED_TABLE_COUNT: int = 77
+EXPECTED_TABLE_COUNT: int = 78

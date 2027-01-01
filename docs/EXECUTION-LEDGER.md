@@ -831,3 +831,44 @@ The earlier failing candidate and correction remain recorded above. The 27 optio
 - Scope is specification-only. No Unit 11/12 runtime implementation or acceptance is claimed. Unit 10 and Unit 13 are limited-scope dependencies; their excluded LIVE/API/UI capability remains excluded.
 - Unit 11 catalogue target: 50+ genuinely distinct versioned methods; Unit 12 target: 12+ distinct versioned strategies. These are design targets, not implemented catalogues. Risk/fee/slippage/stop/target defaults remain owner-decision-gated where not already approved.
 - No trade execution, numeric forecast probability, performance claim, or paid dependency is authorized.
+
+
+## 2027-01-01 — PR #124 Unit 23 SQLite alert persistence increment
+
+- Added additive migration 014 `backend/radar/db/schema/sqlite/014_b08_alert_records.sql`; new `alert_records` table stores CREATED/SUPPRESSED decisions, idempotency key, evidence/source IDs, candidate provenance snapshot, timestamps, expiry and a hard `NOT_ATTEMPTED` delivery status. Migrations 001–013 were not modified.
+- Added `backend/radar/alerts/store.py`: idempotent insert (exact replay → UNCHANGED; conflicting key payload → fail closed) and as-of reader (expired decisions excluded; suppressed records excluded by default).
+- Added six focused persistence/migration tests. Updated schema inventory and existing migration regression expectations to versions 1–14 / 78 tables in Unit 02, Unit 06 and B01 suites.
+- PR #124 current candidate SHA: `70e898a2645d3ec3daf6ef2826191b7ff04c179c`. Actions run listing for push and pull_request and combined commit status returned no runs/statuses at update time. Exact-head CI is PENDING / NOT VERIFIED; no local test execution is claimed.
+- Previous candidate `1d5c9c3b5595d4936f010b875e46101e60d5a48a` had A0a/A0b/A0c/Unit04 SUCCESS (runs 52995712583, 52995712532, 52995712527, 52995712526); those results do not validate migration 014 or the persistence code.
+- Unit 23 remains NOT ACCEPTED. User preferences, opt-in, quiet hours, channel delivery, retry lifecycle, UI/API integration and PostgreSQL parity remain open. Delivery remains NOT_ATTEMPTED.
+
+
+## 2027-01-01 — PR #124 migration-014 regression finding and correction
+
+- First full workflow batch on candidate `f0a96e05064e29a58ba8c058bf97d8a10bf5b764` exposed one missed migration-sequence assertion in Unit 08: `test_b01_contracts.py::test_migration_008_preserves_legacy_funding_kind_as_unclassified` still expected versions 1–13 after migration 014 was correctly applied.
+- Unit 08 result: **156 passed / 1 failed**. The failure was a stale test expectation, not a migration execution/schema error.
+- Corrected the remaining assertion to expect migrations 1–14 in commit `1b6ae14a6b1d6c19b0bad3e5409d945efad43944`.
+- Fresh exact-head CI required after the correction. The prior run is retained as a failure and is not counted as a pass.
+
+
+## 2027-01-01 — PR #124 full-regression follow-up and correction
+
+- Exact-head CI for candidate `695338df9d710cf1098b76ad84baed2f5fa0a697` completed with broad regressions failing in A0a (run 53130256666), A0b (53130256657), A0c (53130256627), Unit04 (53130256637) and Unit06 full-regression (53130256941).
+- Root cause identified in the shared legacy test file `backend/tests/test_unit_02.py`: three migration assertions still stopped at version 13 although additive migration 014 is present. Failures were `test_migrations_apply_in_order`, `test_migration_006_defaults_preexisting_external_quotes_to_adapter_required`, and `test_migration_010_is_idempotent_and_forward_only`. The Unit06 full suite reported **929 passed / 3 failed / 27 skipped**; skipped live-market tests were not counted as passes.
+- Corrected only the stale expected migration lists to 1–14 / 6–14 in commit `cf04791b54fdd76cfb400d1056dee9fa5b35cc39`. No migration or production behavior changed.
+- On the same candidate, Unit07 and Unit08 B01 evidence jobs succeeded (run 53130256613); Unit06 component, integration, package, frontend validation and Gold API live-proof jobs succeeded, while full regression failed only on the three stale assertions. Unit04 live-connectivity job succeeded but its full backend suite failed on the same stale assertions.
+- New commit requires fresh exact-head CI; this correction is NOT VERIFIED yet. Unit23 remains NOT ACCEPTED.
+
+
+## 2027-01-01 — exact-head CI recovery confirmed (PR #124)
+
+- Corrected candidate SHA: `664f11f4cba36c77fd71c4c259e3f8b632459506`.
+- A0a run 53131231276: SUCCESS (governance + deterministic regression).
+- A0b run 53131231250: SUCCESS.
+- A0c run 53131231243: SUCCESS.
+- Unit04 run 53131231221: SUCCESS (full backend suite and point-in-time public REST/WebSocket probes).
+- Unit06 run 53131231278: SUCCESS (component, integration, frontend/browser smoke, freshness/fallback matrix, package and full regression jobs). Optional-live job was SKIPPED, not passed.
+- B01 run 53131231211: SUCCESS (Unit07 and Unit08 limited-scope evidence jobs).
+- This confirms the stale migration expectation correction on this exact head. It does not by itself accept Unit23; Unit23-specific acceptance and remaining delivery/preferences/security scope remain open.
+- Unit09 PR #123 exact head `faa3f10e3e0b0311440ba3cbd3a160497c052265`: A0a 52995781327, A0b 52995781362, A0c 52995781427, Unit04 52995781356 all SUCCESS.
+- Unit22 PR #125 exact head `03485245451ea9ebd3e5b34c78d0c1b9d5d5bc86`: A0a 53129910099, A0b 53129910080, A0c 53129910088, Unit04 53129910123 all SUCCESS. These runs validate the registry increment, but no production handlers are registered and Unit22 remains NOT ACCEPTED.
