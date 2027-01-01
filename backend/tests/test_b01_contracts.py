@@ -121,7 +121,7 @@ def test_b01_migration_is_additive_and_preserves_legacy_primary_keys(tmp_path):
     from radar.db.migrations import reset_and_apply
     from radar.db.connection import open_connection
     db_path = tmp_path / "b01.db"
-    assert reset_and_apply(str(db_path)) == [*range(1, 14), 15]
+    assert reset_and_apply(str(db_path)) == [*range(1, 16)]
     conn = open_connection(db_path)
     expected_pk = {
         "orderbook_snapshots": ["market_id", "ts_utc"],
@@ -462,7 +462,7 @@ def test_migration_008_preserves_legacy_funding_kind_as_unclassified(tmp_path):
     from radar.db.migrations import reset_and_apply
     from radar.db.connection import open_connection
     path = tmp_path / "migration-008.db"
-    assert reset_and_apply(str(path)) == [*range(1, 14), 15]
+    assert reset_and_apply(str(path)) == [*range(1, 16)]
     conn = open_connection(path)
     columns = {row["name"]: row for row in conn.execute("PRAGMA table_info(funding_observations)")}
     assert columns["rate_kind"]["dflt_value"] == "'UNCLASSIFIED'"
