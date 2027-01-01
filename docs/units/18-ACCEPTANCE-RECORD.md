@@ -78,3 +78,9 @@ No ranking weights, probability, buy/sell instruction, paid source or live cover
 ## CI wiring update — 2027-01-01
 
 - Existing B02 workflow was extended (rather than relying only on a new workflow file in this PR) to execute Unit 18 scanner and cross-unit pipeline tests. The dedicated job runs `test_unit_18_scanner.py` and `test_integrated_09_11_22_23_pipeline.py`; it will provide exact-head evidence when the workflow run completes.
+
+
+## 2027-01-01 — Unit 18 scanner fixture correction
+
+- First B02 Unit 18 integrated scanner job on the prior head reported **4 passed / 1 failed**. Failure was in the test fixture: the expected partial-school target had accidentally been constructed with the default `partial=False`, so both targets correctly remained BLOCKED_POLICY_REQUIRED.
+- Corrected only the test setup to pass `partial=True` for the ETH target; production scanner/strategy code unchanged. Re-run exact-head B02 required.
