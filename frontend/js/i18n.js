@@ -1,6 +1,6 @@
 const messages = {
   ar: {
-    languageButton: "English", navHome: "الرئيسية", navCoin: "عملة", navAlerts: "التنبيهات", navAI: "المساعد", navLegal: "معلومات",
+    languageButton: "English", brandName: "بسّام العريقي", navHome: "الرئيسية", navCoin: "عملة", navAlerts: "التنبيهات", navAI: "المساعد", navLegal: "معلومات",
     loading: "جارٍ التحميل…", brandVersion: "بسّام العريقي · v0.1.0", sourceLink: "المصدر",
     sourcePending: "مصادر التحليل قيد الربط", askAI: "اسأل Radar AI", askAISub: "مساعد تحليلي مرتبط بالأدلة — قيد البناء",
     metalsTitle: "أسعار المعادن — تحديث دوري", connecting: "جارٍ الاتصال", metalsIntro: "أسعار السوق بالدولار الأمريكي بتحديث دوري، وليست أسعار العقود الآجلة.",
@@ -38,7 +38,7 @@ const messages = {
     ounce: "دولار / أونصة تروي", pound: "دولار / رطل"
   },
   en: {
-    languageButton: "العربية", navHome: "Home", navCoin: "Coin", navAlerts: "Alerts", navAI: "Ask AI", navLegal: "Info",
+    languageButton: "العربية", brandName: "Bsam Alaryqy", navHome: "Home", navCoin: "Coin", navAlerts: "Alerts", navAI: "Ask AI", navLegal: "Info",
     loading: "Loading…", brandVersion: "Bsam Alaryqy · v0.1.0", sourceLink: "Source",
     sourcePending: "Analysis sources are being connected", askAI: "Ask Radar AI", askAISub: "Evidence-linked analysis assistant — in development",
     metalsTitle: "Metal prices — periodic updates", connecting: "Connecting", metalsIntro: "Periodic USD market quotes, not futures contract prices.",
