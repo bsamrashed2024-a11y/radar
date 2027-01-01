@@ -527,3 +527,14 @@ Current branch head: 9a0ec6b535854600af61404df45ce71952afb0de. Unit 11 remains P
 | Multi-timeframe confluence, full persistence/invalidation and all 50 adapters | Not yet accepted | NOT MET |
 
 This supersedes earlier entries that treated the 16-entry prototype as the only catalogue. Unit 11 remains PARTIAL / NOT ACCEPTED until all required adapters and exact-head regression pass.
+
+
+## Exact-head scoped evidence — 2027-01-01
+| Area | SHA | Evidence | Status |
+|---|---|---|---|
+| Unit09 + B04 integration | 83c76bfde851582a4ce40d443a642a3579b72818 | 174 passed; Ethereum RPC 5-block point-in-time sample 492 observations; continuity NOT_PROVEN | PASS — LIMITED SCOPE |
+| Unit11 canonical registry/contracts | 83c76bfde851582a4ce40d443a642a3579b72818 | 183 passed across canonical 50-rule registry, school expansion, Unit10 indicator bridge, evidence gate, owner-school and prototype tests | PASS — TEST SCOPE ONLY |
+| Unit11 product acceptance | same | Some rules remain adapter-required; multi-timeframe/persistence/invalidation/owner approval remain open | NOT ACCEPTED |
+| Unit09 product acceptance | same | Single-chain limited adapter; no continuity or broad coverage proof | NOT ACCEPTED |
+
+PR #127 remains open/unmerged. No APK.
