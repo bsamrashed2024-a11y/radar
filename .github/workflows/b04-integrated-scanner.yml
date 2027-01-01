@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "backend/radar/scanner/**"
+      - "backend/radar/intelligence/**"
       - "backend/radar/analytics/owner_school.py"
       - "backend/radar/analytics/strategies.py"
       - "backend/radar/ai/**"
@@ -13,6 +14,8 @@ on:
       - "backend/tests/test_unit_18_scanner.py"
       - "backend/tests/test_unit_12_strategies.py"
       - "backend/tests/test_integrated_09_11_22_23_pipeline.py"
+      - "backend/tests/test_integrated_09_11_12_14_18_19_20_22_23.py"
+      - "backend/tests/test_unit_15_17.py"
       - "backend/requirements.txt"
       - ".github/workflows/b04-integrated-scanner.yml"
   workflow_dispatch:
@@ -50,6 +53,8 @@ jobs:
           tests/test_unit_18_scanner.py
           tests/test_unit_12_strategies.py
           tests/test_integrated_09_11_22_23_pipeline.py
+          tests/test_integrated_09_11_12_14_18_19_20_22_23.py
+          tests/test_unit_15_17.py
           -ra --tb=short --html=b04-integration-report.html --self-contained-html
       - uses: actions/upload-artifact@v4
         if: always()
