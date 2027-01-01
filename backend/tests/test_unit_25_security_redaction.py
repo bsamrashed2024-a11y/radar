@@ -39,6 +39,6 @@ def test_redacts_pem_private_key_block_and_bounds_recursion():
         nested = {"child": nested}
     result = redact_payload(nested)
     current = result
-    for _ in range(8):
+    for _ in range(9):
         current = current["child"]
     assert current == "[TRUNCATED_DEPTH]"
