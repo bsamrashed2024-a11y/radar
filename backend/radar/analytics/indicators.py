@@ -35,6 +35,8 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "dpo": {"period": 20},
     "awesome_oscillator": {"fast": 5, "slow": 34},
     "fisher": {"period": 10},
+    "kst": {"roc1": 10, "roc2": 15, "roc3": 20, "roc4": 30,
+            "sma1": 10, "sma2": 10, "sma3": 10, "sma4": 15, "signal": 9},
     "ultimate_oscillator": {"short": 7, "medium": 14, "long": 28},
     "force_index": {"period": 13},
     "adx": {"period": 14},
@@ -65,6 +67,7 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
 PERIOD_KEYS = {
     "period", "fast", "slow", "signal", "smooth_k", "smooth_d",
     "rsi_period", "ema_period", "atr_period", "conversion", "base", "span_b", "short", "medium", "long",
+    "roc1", "roc2", "roc3", "roc4", "sma1", "sma2", "sma3", "sma4",
 }
 
 
@@ -175,6 +178,8 @@ def _parameters(indicator_id: str, supplied: dict[str, Any] | None) -> dict[str,
             raise IndicatorInputError(f"{key}_out_of_bounds")
     if indicator_id in {"macd", "ppo", "volume_oscillator", "awesome_oscillator"} and params["fast"] >= params["slow"]:
         raise IndicatorInputError(f"{indicator_id}_fast_must_be_less_than_slow")
+    if indicator_id == "kst" and not (params["roc1"] < params["roc2"] < params["roc3"] < params["roc4"]):
+        raise IndicatorInputError("kst_roc_period_order_invalid")
     if indicator_id == "ultimate_oscillator" and not (
         params["short"] < params["medium"] < params["long"]
     ):
@@ -451,6 +456,33 @@ def _calculate_segment(
                 D(4) * short_avg + D(2) * medium_avg + long_avg
             ) / D(7)
             rows[i] = {"uo": value}
+
+    elif indicator_id == "kst":
+        roc_series: list[list[Decimal | None]] = []
+        for roc_period, smooth_period in (
+            (params["roc1"], params["sma1"]),
+            (params["roc2"], params["sma2"]),
+            (params["roc3"], params["sma3"]),
+            (params["roc4"], params["sma4"]),
+        ):
+            roc_values: list[Decimal | None] = [None] * count
+            for i in range(roc_period, count):
+                previous = closes[i - roc_period]
+                if previous != 0:
+                    roc_values[i] = D(100) * (closes[i] - previous) / previous
+            roc_series.append(_sma(roc_values, smooth_period))
+        kst_values: list[Decimal | None] = [None] * count
+        for i in range(count):
+            components = [series[i] for series in roc_series]
+            if all(value is not None for value in components):
+                kst_values[i] = (
+                    components[0] + D(2) * components[1]
+                    + D(3) * components[2] + D(4) * components[3]
+                )
+        signal_values = _sma(kst_values, params["signal"])
+        for i, (kst_value, signal_value) in enumerate(zip(kst_values, signal_values)):
+            if kst_value is not None and signal_value is not None:
+                rows[i] = {"kst": kst_value, "signal": signal_value}
 
     elif indicator_id == "trix":
         period = params["period"]
@@ -1053,6 +1085,14 @@ def _lineage_indices(
         lookback = params["period"] + 1
     elif indicator_id == "ultimate_oscillator":
         lookback = params["long"] + 1
+    elif indicator_id == "kst":
+        component_lookbacks = [
+            params["roc1"] + params["sma1"] - 1,
+            params["roc2"] + params["sma2"] - 1,
+            params["roc3"] + params["sma3"] - 1,
+            params["roc4"] + params["sma4"] - 1,
+        ]
+        lookback = max(component_lookbacks) + params["signal"] - 1
     elif indicator_id == "awesome_oscillator":
         lookback = params["slow"]
     elif indicator_id == "volume_oscillator":
@@ -1084,7 +1124,7 @@ def calculate_indicator(
         "ultimate_oscillator": "INDEX_0_100",
         "force_index": "PRICE_TIMES_SOURCE_VOLUME",
         "trix": "PERCENT", "dpo": "PRICE", "awesome_oscillator": "PRICE",
-        "fisher": "DIMENSIONLESS",
+        "fisher": "DIMENSIONLESS", "kst": "PERCENT",
         "stochastic": "INDEX_0_100", "stoch_rsi": "INDEX_0_100",
         "cci": "DIMENSIONLESS", "williams_r": "INDEX_MINUS_100_0",
         "roc": "PERCENT", "bollinger": "PRICE", "atr": "PRICE",
