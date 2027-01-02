@@ -44,3 +44,20 @@ B04 run `53298364450` on exact head `f1d27fdd4e88915ee9994345137610d52da9508b` c
 ## 2027-01-02 — Evidence-safe context assembly and recursive tool-boundary hardening (CI pending)
 
 Added `assemble_read_only_context` to produce a bounded `radar.ai.read-only.v1` package with the user question separated from persisted evidence and retrieved material. Evidence is projected through `EvidenceEnvelope.as_context(as_of=...)`, future and duplicate evidence are rejected, retrieval is explicitly `UNTRUSTED_DATA`, and context policy forbids retrieval-driven authority, writes, unsupported LIVE/confidence claims, and policy override. User message, evidence count, retrieval count and retrieval text are bounded. Hardened generic read-tool argument validation recursively so nested SQL/command/path/write/tool-authority keys and excessive nesting are rejected; registry passes a deep-copied argument tree to handlers. Added tests for injection isolation, evidence chronology, duplicate IDs, bounds, nested unsafe arguments and copy isolation. Commits: `4239c9b832f1065126382b6b6f1333bed42dace7`, `ee1e7615bc2f9d7b49cef66456b14900f2318f35`, `fe1ea1799f0eec8d0cedecb7bd8fb3b06cea415f`, `63a7cabeca023291524875c42b077553950cc631`. This is deterministic context assembly only; it does not invoke a model or establish authentication/authorization. Exact-head CI pending; Unit22 remains PARTIAL / NOT ACCEPTED.
+
+
+## 2027-01-02 — Exact-head validation after dependency remediation and Unit22 hardening
+
+Exact PR #127 head: `606902ab8663fdd1ff61a864c4bcb0153faffa56`.
+- A0a run `53301979624` SUCCESS: D6 PASS; 16 isolated D6 cases PASS including reviewed dependency-manifest allow/deny; governance validation PASS; baseline regression 911 passed / 27 skipped; PR regression **1401 passed / 27 skipped / 1 warning**; final repository status clean.
+- A0b run `53301979531` SUCCESS: focused HTTP policy 157 passed; full regression **1401 passed / 27 skipped / 1 warning**.
+- A0c run `53301979596` SUCCESS: focused provenance 18 passed; full regression **1401 passed / 27 skipped / 1 warning**.
+- Unit04 run `53301979577` SUCCESS: deterministic Unit04 and live-connectivity jobs SUCCESS; point-in-time/provider-specific evidence only, no continuity claim.
+- B01 run `53301979602` SUCCESS: Unit07 and Unit08 limited-scope evidence jobs SUCCESS.
+- B02 run `53301979567` SUCCESS: Unit10 **187 passed**, Unit11 **211 passed**, Unit12 17 passed, Unit13 30 passed, Unit14 4 passed, Unit18 6 passed, Unit19 6 passed, Unit20 6 passed.
+- Unit06 run `53301979524` SUCCESS: component, frontend, integration and package jobs SUCCESS; full regression **1401 passed / 27 skipped / 1 warning**; optional-live SKIPPED; Gold API evidence remains point-in-time.
+- Unit25 pip-audit run `53301979664` SUCCESS: **No known vulnerabilities found** in pinned backend requirements after the four existing dependency pins were upgraded.
+- Unit25 CodeQL run `53301979510` SUCCESS: Python/JavaScript security-extended analysis completed and SARIF uploaded. Workflow success is not interpreted as zero alerts; findings require review in GitHub Security.
+- B04 run `53301979563` was still pending/no job at inspection. The immediately prior head `a7ef5d59046c786fe37da6249ef48ad87cd8fe34` had B04 run `53301653661` SUCCESS with **197 passed**; Ethereum point-in-time probe returned 616 observations, continuity NOT_PROVEN. Await current-head B04 rerun.
+
+This evidence does not grant owner acceptance, production eligibility, continuous LIVE coverage, complete Unit22 conversational/authenticated product, or Unit26 delivery acceptance. No merge or APK build.
