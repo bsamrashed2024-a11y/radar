@@ -257,3 +257,8 @@ Added Unit10 `ppo` with configurable fast/slow/signal periods (defaults 12/26/9)
 ## 2027-01-02 — TRIX momentum indicator (CI pending)
 
 Added Unit10 `trix` with configurable period (default 15), triple recursive EMA and percentage rate-of-change output. The calculation uses only closed candles, preserves full contiguous-segment lineage, resets on gaps and returns `NO_VARIATION` when the prior triple-EMA denominator is zero. Tests cover default warm-up boundary, independent triple-EMA formula equality, gap reset, recursive lineage and invalid period. The implementation and tests are present on PR #127 head `0f9d91e05b6fc848c9c143e6bf9157b6ce2086b4`; exact-head GitHub Actions runs have not yet appeared, so no test-pass claim is made. This is deterministic provider-neutral scope only, not live-feed or predictive evidence.
+
+
+## 2027-01-02 — TRIX exact-head CI failure and precision-test correction
+
+Exact PR head `4570f6f3037d392ed3cdb83d8180cacb2be55220` exposed a precision-only failure in `test_trix_is_percent_rate_of_change_of_triple_ema`: the engine correctly computes from full-precision recursive EMA state while the test oracle compared against a serialized 28-digit EMA value using strict equality. The observed difference was approximately `5.15e-26`. The assertion was changed to a `1e-25` tolerance, matching the existing PPO serialization contract; the production TRIX calculation was not changed. Corrective test commit: `030812876bd8e098524bac43717d0d9dddba8dbf`. Re-run exact-head CI is required before recording a pass. Unit10 remains pending verification.
