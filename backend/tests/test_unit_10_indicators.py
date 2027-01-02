@@ -953,7 +953,8 @@ def test_awesome_oscillator_uses_median_price_fast_slow_sma_difference():
     fast = sum(median[-5:], Decimal(0)) / Decimal(5)
     slow = sum(median[-34:], Decimal(0)) / Decimal(34)
     assert point.status == "READY"
-    assert point.values["value"] == fast - slow
+    # Engine outputs are rounded to 28 significant digits after a 60-digit calculation.
+    assert abs(point.values["value"] - (fast - slow)) <= Decimal("1e-26")
     assert point.output_unit == "PRICE"
     assert point.input_count == 34
     assert point.input_candle_ids == tuple(item.candle_id for item in source[-34:])
