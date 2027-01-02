@@ -244,3 +244,14 @@ def test_unit10_school_adapter_rejects_same_identity_with_different_interval_end
     other = replace(candles[-1], end=candles[-1].end + timedelta(minutes=5))
     with pytest.raises(SchoolSignalError, match="indicator_candle_identity_mismatch"):
         evaluate_indicator_school("momentum.roc_direction", [point], other)
+
+
+def test_unit10_linear_regression_slope_binds_to_canonical_trend_school():
+    candles = candle_series(100)
+    point = calculate_indicator("linear_regression", candles, {"period": 14})[-1]
+    result = evaluate_indicator_school(
+        "trend.linear_regression_slope", [point], candles[-1]
+    )
+    assert result.status == "READY"
+    assert result.school_id == "trend.linear_regression_slope"
+    assert dict(result.observed_values) == {"slope": point.values["slope"]}
