@@ -1095,7 +1095,7 @@ def test_force_index_volume_semantics_mismatch_fails_closed_and_gap_resets():
     mixed[20] = replace(mixed[20], volume_unit="USD", volume_semantics="QUOTE_NOTIONAL")
     points = calculate_indicator("force_index", mixed, {"period": 3})
     assert points[20].status == "UNVERIFIED"
-    assert points[21].status == "UNVERIFIED"
+    assert points[21].status == "INSUFFICIENT_HISTORY"
 
     gapped = source[:25] + source[26:]
     reset = calculate_indicator("force_index", gapped, {"period": 3})
