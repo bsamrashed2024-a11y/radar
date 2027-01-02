@@ -930,8 +930,8 @@ def test_dpo_uses_displaced_close_minus_current_sma_and_exact_lineage():
     assert point.status == "READY"
     assert point.values["value"] == expected
     assert point.output_unit == "PRICE"
-    assert point.input_count == period + displacement
-    assert point.input_candle_ids == tuple(item.candle_id for item in source[index - period + 1 - displacement:index + 1])
+    assert point.input_count == period
+    assert point.input_candle_ids == tuple(item.candle_id for item in source[index - period + 1:index + 1])
 
 
 def test_dpo_resets_after_gap_and_rejects_invalid_period():
