@@ -85,3 +85,8 @@ Connected the existing canonical `momentum.dpo_regime` rule to the new determini
 ## 2027-01-02 — Awesome Oscillator school adapter (verification pending)
 
 Connected canonical `momentum.awesome_oscillator` to Unit10 `awesome_oscillator` output via the indicator-school adapter. Integration test asserts the observed `ao` equals the actual Unit10 output. Unit11 remains PARTIAL / NOT ACCEPTED pending exact-head CI and remaining adapters/persistence/replay/invalidation/owner review.
+
+
+## 2027-01-02 — DPO bridge correction and AO precision test correction (CI pending)
+
+Exact-head regression on `f1d13de62fca2c8a080b90c41404696ff2f14d9f` exposed two failures across A0b/A0c/Unit04: the Unit10 Awesome Oscillator test compared a 28-significant-digit engine result with a lower-precision default-context oracle using strict equality; and the DPO adapter branch was absent from `evaluate_indicator_school`, so the DPO integration test failed closed with `unit10_adapter_required_for_school`. Corrected the DPO bridge to select the actual `dpo` IndicatorPoint and map its value to canonical `dpo`; changed only the AO test oracle comparison to a bounded `1e-26` Decimal tolerance consistent with engine output rounding. Commits: `39e42778c374dd9c8317ebb9fc66ab899023bb69`, `24d5d006311a502220a77e807263cb18ba433417`. New exact-head Actions are pending; no pass count is claimed. Unit11 remains PARTIAL / NOT ACCEPTED.
