@@ -702,3 +702,8 @@ Added KST weighted smoothed-ROC calculation and signal SMA, 52-candle bounded li
 
 
 KST dependency audit correction: the signal SMA's earliest KST component depends on the first close used by the 30-period ROC. The first fully ready default output is index 52 (53 candles, zero-based), and its lineage now retains all 53 source candles. The independent test oracle was updated to assert this full dependency window. Fix commits: `281fff3dbc42d9bfa8dcc636c8e53266f96bea82`, `ade48ed7ca0800bcf4415f1f4caf9d79677c86a2`. Exact-head CI pending.
+
+
+## 2027-01-02 — Unit22 context assembly and nested tool-boundary hardening
+
+Added bounded `radar.ai.read-only.v1` context assembly: user intent remains separate from evidence and retrieved data; evidence is checked against as-of time and unique IDs; retrieved text is marked inert untrusted material; policy explicitly disallows policy override, write actions, and unsupported LIVE/confidence claims. Added size/count bounds. Generic read-tool validation now recursively rejects nested unsafe keys and excessive nesting, and handlers receive deep-copied arguments. Added targeted Unit22 tests. Commits: `4239c9b832f1065126382b6b6f1333bed42dace7`, `ee1e7615bc2f9d7b49cef66456b14900f2318f35`, `fe1ea1799f0eec8d0cedecb7bd8fb3b06cea415f`, `63a7cabeca023291524875c42b077553950cc631`. No model/provider or authentication integration is claimed; Unit22 remains PARTIAL / NOT ACCEPTED pending exact-head CI and remaining acceptance requirements.
