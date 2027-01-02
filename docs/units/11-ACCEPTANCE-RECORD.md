@@ -105,3 +105,8 @@ Fisher Transform integration is verified on exact head `a4ba82ecd2284f30da763477
 ## 2027-01-02 — Ultimate Oscillator and Force Index school adapters (CI pending)
 
 Connected actual Unit10 `ultimate_oscillator` output to canonical `momentum.ultimate_oscillator`, and actual Unit10 `force_index` output to canonical `momentum.force_index`; integration tests assert observed values equal the source IndicatorPoint outputs. Unit10 calculations include deterministic formulas, explicit units, bounded/recursive lineage, gap handling and fail-closed edge cases. Exact-head CI pending; Unit11 remains PARTIAL / NOT ACCEPTED.
+
+
+## 2027-01-02 — KST canonical school adapter (CI pending)
+
+Connected the actual Unit10 `kst` output (`kst`, `signal`) to canonical Unit11 `momentum.kst_state` and added cross-unit assertions for both values. Commits: `6bf86ee3384b16ba2233a32a043303b0bd8ddebb`, `63f2ebccf3b3ad7b3df275bab415c24353ef74d7`. Exact-head CI pending; Unit11 remains PARTIAL / NOT ACCEPTED.
