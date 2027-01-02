@@ -620,3 +620,6 @@ Unit10 now includes a deterministic OLS linear-regression slope calculation with
 
 
 | Unit11 incremental adapter | Volume oscillator | `volume.volume_oscillator` consumes fast/slow volume oscillator and signal; volume-semantics guard and bounded lineage | Code head `e8c0bd65cb3aa8fdf006a479036de2540d60c094`; B02 Unit10 159 passed; Unit11 202 passed | PARTIAL / NOT ACCEPTED |
+
+
+| Unit11 incremental adapter | Accumulation/distribution slope | `volume.accumulation_distribution` consumes money-flow AD slope; source-volume consistency and recursive lineage | Code head `d6fddd0990933bfaa87ea3ecf914cbd7faec3b27`; B02 Unit10 162 passed; Unit11 203 passed | PARTIAL / NOT ACCEPTED |
