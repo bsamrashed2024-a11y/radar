@@ -44,7 +44,7 @@ def candles(count=70):
     ("stoch_rsi", 31), ("cci", 19), ("williams_r", 13),
     ("roc", 12), ("bollinger", 19), ("atr", 13),
     ("keltner", 19), ("obv", 0), ("vwap", 0),
-    ("mfi", 14), ("cmf", 19), ("volume_sma", 19), ("aroon", 24), ("vortex", 14), ("obv_slope", 14), ("range_expansion", 13), ("atr_expansion", 26),
+    ("mfi", 14), ("cmf", 19), ("volume_sma", 19), ("aroon", 24), ("vortex", 14), ("obv_slope", 14), ("range_expansion", 13), ("atr_expansion", 26), ("volume_oscillator", 23),
 ])
 def test_all_registered_indicators_emit_after_warmup(indicator, first_ready):
     points = calculate_indicator(indicator, candles())
@@ -790,3 +790,30 @@ def test_atr_expansion_requires_two_warmup_windows_and_resets_on_gap():
     gapped = source[:20] + source[21:]
     after_gap = calculate_indicator("atr_expansion", gapped, {"period": 5})
     assert after_gap[20].status == "INSUFFICIENT_HISTORY"
+
+
+def test_volume_oscillator_uses_fast_slow_volume_means_and_signal_lineage():
+    source = candles(40)
+    point = calculate_indicator(
+        "volume_oscillator", source, {"fast": 3, "slow": 5, "signal": 2}
+    )[-1]
+    fast = sum((item.volume for item in source[-3:]), Decimal(0)) / Decimal(3)
+    slow = sum((item.volume for item in source[-5:]), Decimal(0)) / Decimal(5)
+    assert point.status == "READY"
+    assert point.values["volume_osc"] == (fast - slow) / slow * Decimal(100)
+    assert point.values["signal"].is_finite()
+    assert point.output_unit == "PERCENT"
+    assert point.input_count == 6
+    assert point.input_candle_ids == tuple(item.candle_id for item in source[-6:])
+
+
+def test_volume_oscillator_rejects_inconsistent_volume_semantics_and_bad_period_order():
+    source = candles(40)
+    changed = replace(source[-1], volume_semantics="CONTRACTS")
+    points = calculate_indicator(
+        "volume_oscillator", source[:-1] + [changed],
+        {"fast": 3, "slow": 5, "signal": 2},
+    )
+    assert points[-1].status == "INSUFFICIENT_HISTORY"
+    with pytest.raises(IndicatorInputError, match="volume_oscillator_fast_must_be_less_than_slow"):
+        calculate_indicator("volume_oscillator", source, {"fast": 5, "slow": 3, "signal": 2})
