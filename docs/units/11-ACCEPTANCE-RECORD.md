@@ -35,3 +35,8 @@ Code head: `47281bb4a76f16a0b86452cc7b278742fac6f87d`.
 ## 2027-01-01 — second real Unit10 adapter
 
 Added Unit10 Vortex calculation and connected it to canonical school `trend.vortex_state`; together with the earlier Aroon adapter, two more canonical rules now consume real indicator-engine output. B02 run `53196347332` on code head `9b2147449ef2e241bc13720b27ecd6478a67f4d2`: Unit10 **145 passed**, Unit11 **185 passed**. Remaining canonical adapter gaps, multi-timeframe evaluation, persistence/invalidation/replay, full 12-family upstream integration and owner review remain open. Unit11 stays PARTIAL / NOT ACCEPTED.
+
+
+## 2027-01-02 — third real Unit10 school adapter
+
+Added OLS linear-regression slope as a real Unit10 indicator and connected it to canonical `trend.linear_regression_slope`. Tests cover exact OLS arithmetic, output unit, bounded lineage, gap reset, warm-up and invalid period. B02 exact head `a4195dc8479b4e58d735b504bcbfabba9a8f15d8`: Unit10 **147 passed**, Unit11 **198 passed**. Unit11 remains PARTIAL / NOT ACCEPTED: many canonical adapters, multi-timeframe evaluation, persisted evidence/invalidation/replay and owner review are still outstanding.
