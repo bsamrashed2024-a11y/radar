@@ -293,3 +293,14 @@ def test_unit10_volume_oscillator_binds_to_canonical_volume_school():
     assert result.status == "READY"
     assert result.school_id == "volume.volume_oscillator"
     assert Decimal(dict(result.observed_values)["volume_osc"]) == point.values["volume_osc"]
+
+
+def test_unit10_accumulation_distribution_slope_binds_to_canonical_volume_school():
+    candles = candle_series(100)
+    point = calculate_indicator("ad_slope", candles, {"period": 14})[-1]
+    result = evaluate_indicator_school(
+        "volume.accumulation_distribution", [point], candles[-1]
+    )
+    assert result.status == "READY"
+    assert result.school_id == "volume.accumulation_distribution"
+    assert Decimal(dict(result.observed_values)["ad_slope"]) == point.values["ad_slope"]
