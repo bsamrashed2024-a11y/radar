@@ -327,3 +327,13 @@ def test_trix_school_consumes_real_unit10_trix_output():
     assert result.status == "READY"
     assert result.school_id == "momentum.trix_direction"
     assert dict(result.observed_values).keys() == {"trix"}
+
+
+
+def test_dpo_school_consumes_real_unit10_dpo_output():
+    candles = candle_series(100)
+    point = calculate_indicator("dpo", candles, {"period": 20})[-1]
+    result = evaluate_indicator_school("momentum.dpo_regime", [point], candles[-1])
+    assert result.status == "READY"
+    assert result.school_id == "momentum.dpo_regime"
+    assert Decimal(dict(result.observed_values)["dpo"]) == point.values["value"]
