@@ -977,7 +977,22 @@ def test_fisher_transform_emits_recursive_value_and_previous_value_trigger():
     assert points[9].status == "INSUFFICIENT_HISTORY"
     assert points[10].status == "READY"
     assert points[10].output_unit == "DIMENSIONLESS"
-    assert points[10].values["trigger"] == points[9].values["fisher"] if points[9].values else False
+    median = [(item.high + item.low) / Decimal(2) for item in source]
+    smoothed = Decimal(0)
+    previous_fisher = None
+    for index in range(10):
+        window = median[index - 9:index + 1]
+        normalized = Decimal(2) * (
+            (median[index] - min(window)) / (max(window) - min(window)) - Decimal("0.5")
+        )
+        smoothed = Decimal("0.33") * normalized + Decimal("0.67") * smoothed
+        smoothed = min(Decimal("0.999"), max(Decimal("-0.999"), smoothed))
+        fisher_value = (
+            Decimal("0.5") * ((Decimal(1) + smoothed) / (Decimal(1) - smoothed)).ln()
+            + Decimal("0.5") * (previous_fisher or Decimal(0))
+        )
+        previous_fisher = fisher_value
+    assert abs(points[10].values["trigger"] - previous_fisher) <= Decimal("1e-25")
     assert points[-1].input_count == len(source)
     assert points[-1].input_candle_ids == tuple(item.candle_id for item in source)
 
