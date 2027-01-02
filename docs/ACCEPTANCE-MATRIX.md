@@ -633,3 +633,8 @@ All eight required workflow families completed SUCCESS on this exact tested head
 ## 2027-01-02 — PPO exact-head evidence
 
 On PR #127 head `42026cf1cc1b37e1e8c8780cad1a4aa83d80c5b6`, B02 run `53292284603` completed SUCCESS: Unit10 **165 passed**, Unit11 **204 passed**, and Unit12/13/14/18/19/20 jobs SUCCESS. B04 run `53292284619` and B01 run `53292284615` also completed SUCCESS (Unit07/08 limited scope). A0a/A0b/A0c/Unit04/Unit06 were still running at the time of this record. This does not alter Unit11's PARTIAL / NOT ACCEPTED disposition or establish live/continuous operation.
+
+
+## 2027-01-02 — Exact-head CI confirmation (`6eba5c09046ed7bdc74fbba2584427cbc4207e08`)
+
+All eight required workflow families completed successfully on this exact head: A0a `53292498794`, A0b `53292498780`, A0c `53292498844`, Unit04 `53292498851`, Unit06 `53292498843`, B02 `53292498808`, B04 `53292498814`, B01 `53292498849`. A0a/A0b/A0c/Unit06 regression: **1360 passed / 27 skipped / 1 warning**. Unit10 **165 passed**; Unit11 **204 passed**; Unit12 **17 passed**; Unit14 **4 passed**; Unit18 **6 passed**; Unit19 **6 passed**; Unit20 **6 passed**; B04 **185 passed**. Unit07/08 limited-scope tests: **167 / 157 passed**. B04 Ethereum sample: 409 observations in blocks 26764320–26764324; continuity `NOT_PROVEN`. Unit06 optional-live remains **SKIPPED**. All unit acceptance limitations remain in force; this evidence is not continuous-LIVE proof, full acceptance, merge, or APK validation.
