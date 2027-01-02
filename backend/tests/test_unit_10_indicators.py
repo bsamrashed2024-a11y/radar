@@ -38,7 +38,7 @@ def candles(count=70):
 
 
 @pytest.mark.parametrize("indicator,first_ready", [
-    ("sma", 19), ("ema", 19), ("macd", 33), ("adx", 27),
+    ("sma", 19), ("ema", 19), ("macd", 33), ("adx", 27), ("trix", 43),
     ("dema", 38), ("tema", 57),
     ("ichimoku", 51), ("rsi", 14), ("stochastic", 17),
     ("stoch_rsi", 31), ("cci", 19), ("williams_r", 13),
@@ -870,3 +870,28 @@ def test_ppo_signal_requires_full_warmup_and_restarts_after_gap():
 def test_ppo_rejects_invalid_fast_slow_order():
     with pytest.raises(IndicatorInputError, match="ppo_fast_must_be_less_than_slow"):
         calculate_indicator("ppo", candles(60), {"fast": 12, "slow": 5, "signal": 4})
+
+
+
+def test_trix_is_percent_rate_of_change_of_triple_ema():
+    source = candles(55)
+    points = calculate_indicator("trix", source, {"period": 5})
+    assert points[13].status == "INSUFFICIENT_HISTORY"
+    assert points[14].status == "READY"
+    assert points[14].output_unit == "PERCENT"
+    assert points[14].values["value"].is_finite()
+
+
+def test_trix_recursive_lineage_and_gap_reset():
+    source = candles(60)
+    points = calculate_indicator("trix", source, {"period": 5})
+    assert points[-1].input_count == 60
+    gapped = source[:30] + source[31:]
+    reset = calculate_indicator("trix", gapped, {"period": 5})
+    assert reset[30].status == "INSUFFICIENT_HISTORY"
+    assert reset[-1].input_count == 29
+
+
+def test_trix_rejects_invalid_period():
+    with pytest.raises(IndicatorInputError, match="period_out_of_bounds"):
+        calculate_indicator("trix", candles(), {"period": 1})
