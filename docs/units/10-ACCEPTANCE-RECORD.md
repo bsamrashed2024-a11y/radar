@@ -272,3 +272,8 @@ Added deterministic Unit10 `dpo` with default period 20. Contract: displaced clo
 ## 2027-01-02 — Awesome Oscillator implementation (verification pending)
 
 Added Unit10 `awesome_oscillator` with fast/slow periods defaulting to 5/34. Formula: SMA of median price `(high + low) / 2` over fast period minus the corresponding slow-period SMA; PRICE output; readiness at slow-period warm-up; exact slow-window lineage; gap reset; fast<slow validation. Unit10 tests cover formula, lineage, readiness, gap and parameter order. Unit11 canonical `momentum.awesome_oscillator` consumes the actual output; bridge test added. Exact-head CI pending.
+
+
+## 2027-01-02 — AO test-oracle precision correction (verification pending)
+
+Exact-head B02 run `53295602655` reported Unit10 **1 failed / 174 passed**. The only failure was the Awesome Oscillator independent test oracle: its default Decimal precision differed from the engine's 28-significant-digit serialized result by `4.1e-26`; the prior `1e-26` tolerance was too narrow. Updated the test-only tolerance to `1e-25` (commit `5a793cf91fea393e76db06fb2a6c2bb3163c618b`); production formula unchanged. Fresh exact-head CI pending. Unit10 acceptance remains subject to exact-head verification and broader unit contracts.
