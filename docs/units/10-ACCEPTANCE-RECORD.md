@@ -242,3 +242,8 @@ Added `aroon` to the deterministic Unit10 indicator engine. Contract: configurab
 ## 2027-01-01 — Vortex indicator extension
 
 Added `vortex` to Unit10 and connected it to Unit11 `trend.vortex_state`. The indicator uses a period+1 candle window to calculate period directional movement values normalized by the summed true range; default period 14. It preserves exact window lineage, resets after gaps, excludes open candles through the shared engine, and reports `NO_VARIATION` rather than fabricating a ratio when the denominator is zero. Combined Unit10/11 focused B02 tests on code head `9b2147449ef2e241bc13720b27ecd6478a67f4d2`: Unit10 **145 passed**, Unit11 **185 passed**. This is additional deterministic provider-neutral scope only, not live data or complete Unit11 acceptance.
+
+
+## 2027-01-02 — Linear regression slope extension
+
+Added deterministic `linear_regression` to Unit10: configurable rolling period (default 14), ordinary-least-squares slope of close against equally spaced candle indices, explicit `PRICE_PER_CANDLE` unit, bounded rolling lineage and gap reset. Connected the actual `slope` output to canonical Unit11 `trend.linear_regression_slope`; no synthetic values or external data are introduced. Exact-head B02 on `a4195dc8479b4e58d735b504bcbfabba9a8f15d8`: Unit10 **147 passed**; Unit11 **198 passed**. This remains deterministic research computation only; not a new live-data or full-unit acceptance.
