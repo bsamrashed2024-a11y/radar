@@ -544,6 +544,12 @@ def evaluate_indicator_school(
         values = {"ao": select("awesome_oscillator").values["value"]}
     elif school_id == "volatility.bollinger_position":
         values = {**select("bollinger").values, "close": candle.close}
+    elif school_id == "volatility.bollinger_width":
+        bands = select("bollinger").values
+        middle = bands["middle"]
+        if middle <= 0:
+            raise SchoolSignalError("bollinger_width_middle_must_be_positive")
+        values = {"bandwidth": (bands["upper"] - bands["lower"]) / middle}
     elif school_id == "volatility.atr_regime":
         values = {"atr": select("atr").values["value"], "close": candle.close}
     elif school_id == "trend.adx_strength":
