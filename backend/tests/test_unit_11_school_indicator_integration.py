@@ -337,3 +337,15 @@ def test_dpo_school_consumes_real_unit10_dpo_output():
     assert result.status == "READY"
     assert result.school_id == "momentum.dpo_regime"
     assert Decimal(dict(result.observed_values)["dpo"]) == point.values["value"]
+
+
+
+def test_awesome_oscillator_school_consumes_real_unit10_output():
+    candles = candle_series(100)
+    point = calculate_indicator("awesome_oscillator", candles)[-1]
+    result = evaluate_indicator_school(
+        "momentum.awesome_oscillator", [point], candles[-1]
+    )
+    assert result.status == "READY"
+    assert result.school_id == "momentum.awesome_oscillator"
+    assert Decimal(dict(result.observed_values)["ao"]) == point.values["value"]
