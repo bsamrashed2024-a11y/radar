@@ -262,3 +262,8 @@ Added Unit10 `trix` with configurable period (default 15), triple recursive EMA 
 ## 2027-01-02 — TRIX exact-head CI failure and precision-test correction
 
 Exact PR head `4570f6f3037d392ed3cdb83d8180cacb2be55220` exposed a precision-only failure in `test_trix_is_percent_rate_of_change_of_triple_ema`: the engine correctly computes from full-precision recursive EMA state while the test oracle compared against a serialized 28-digit EMA value using strict equality. The observed difference was approximately `5.15e-26`. The assertion was changed to a `1e-25` tolerance, matching the existing PPO serialization contract; the production TRIX calculation was not changed. Corrective test commit: `030812876bd8e098524bac43717d0d9dddba8dbf`. Re-run exact-head CI is required before recording a pass. Unit10 remains pending verification.
+
+
+## 2027-01-02 — DPO momentum indicator (verification pending)
+
+Added deterministic Unit10 `dpo` with default period 20. Contract: displaced close at `period // 2 + 1` candles behind the evaluation candle minus the current period SMA; PRICE output; closed-candle-only input; exact SMA-window lineage (the displaced close is inside that window for the supported v1 period domain); and segment reset after gaps. Unit11 canonical `momentum.dpo_regime` consumes the real Unit10 output. Tests cover readiness, independent formula, bounded lineage, gap reset, invalid period and cross-unit bridge. Code/test commits: `870f22e55f6b71482f2c0e3f0194b6979d7299fe`, `8542b5bdf20713c74cf7e71926b1da85be816dc6`, `7fdccc54e1e86dc35dab24e888d095410dae27d3`, `3866783618344217fe8893a28518ca7113749b3c`, `14b7b23d403a0c995858727fdf071efa0b4df72a`. Exact-head CI pending; no pass claim.
