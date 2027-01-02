@@ -649,3 +649,8 @@ All eight required workflow families completed successfully on this exact head: 
 - Prior exact-head failures: Unit10 one Decimal precision assertion; A0b/A0c inherited the same regression failure. B02 other unit jobs succeeded; B01/B04 succeeded. Unit04 backend failed and Unit06 was pending at inspection time.
 - TRIX test now compares within `1e-25` serialization precision, consistent with PPO test policy. Production formula unchanged.
 - Status pending fresh exact-head Actions evidence; no gate is marked passed from this correction yet.
+
+
+## 2027-01-02 — Unit10/11 DPO increment
+
+DPO calculation and canonical Unit11 school adapter implemented with tests. Status remains pending exact-head CI; Unit11 remains PARTIAL / NOT ACCEPTED.
