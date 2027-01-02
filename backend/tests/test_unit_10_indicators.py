@@ -44,7 +44,7 @@ def candles(count=70):
     ("stoch_rsi", 31), ("cci", 19), ("williams_r", 13),
     ("roc", 12), ("bollinger", 19), ("atr", 13),
     ("keltner", 19), ("obv", 0), ("vwap", 0),
-    ("mfi", 14), ("cmf", 19), ("volume_sma", 19), ("aroon", 24), ("vortex", 14), ("obv_slope", 14),
+    ("mfi", 14), ("cmf", 19), ("volume_sma", 19), ("aroon", 24), ("vortex", 14), ("obv_slope", 14), ("range_expansion", 13),
 ])
 def test_all_registered_indicators_emit_after_warmup(indicator, first_ready):
     points = calculate_indicator(indicator, candles())
@@ -748,3 +748,24 @@ def test_obv_slope_fails_closed_for_inconsistent_volume_semantics():
     points = calculate_indicator("obv_slope", source[:-1] + [changed], {"period": 5})
     assert points[-1].status == "UNVERIFIED"
     assert points[-1].values == {}
+
+
+def test_range_expansion_outputs_true_range_and_rolling_average_with_lineage():
+    source = candles(40)
+    point = calculate_indicator("range_expansion", source, {"period": 5})[-1]
+    assert point.status == "READY"
+    assert point.values["true_range"] > 0
+    assert point.values["tr_sma"] > 0
+    assert point.output_unit == "PRICE"
+    assert point.input_count == 6
+    assert point.input_candle_ids == tuple(item.candle_id for item in source[-6:])
+
+
+def test_range_expansion_resets_after_gap_and_reports_zero_range():
+    source = candles(30)
+    gapped = source[:10] + source[11:]
+    points = calculate_indicator("range_expansion", gapped, {"period": 5})
+    by_id = {point.candle_id: point for point in points}
+    assert by_id["c15"].status == "READY"
+    flat = [replace(item, open=Decimal(100), high=Decimal(100), low=Decimal(100), close=Decimal(100)) for item in source]
+    assert calculate_indicator("range_expansion", flat, {"period": 5})[-1].status == "NO_VARIATION"
