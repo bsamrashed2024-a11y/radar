@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+import uuid
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,7 +10,7 @@ from radar.ai.auth import AIAuthError, verify_ai_read_authorization
 from radar.api import app
 
 
-TOKEN = "radar-unit22-test-token-0123456789abcdef"
+TOKEN = "unit-test-" + uuid.uuid4().hex
 
 
 def test_bearer_auth_fails_closed_when_token_is_not_configured():
