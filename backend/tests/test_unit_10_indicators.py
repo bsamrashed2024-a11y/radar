@@ -44,7 +44,7 @@ def candles(count=70):
     ("stoch_rsi", 31), ("cci", 19), ("williams_r", 13),
     ("roc", 12), ("bollinger", 19), ("atr", 13),
     ("keltner", 19), ("obv", 0), ("vwap", 0),
-    ("mfi", 14), ("cmf", 19), ("volume_sma", 19), ("aroon", 24), ("vortex", 14), ("obv_slope", 14), ("range_expansion", 13),
+    ("mfi", 14), ("cmf", 19), ("volume_sma", 19), ("aroon", 24), ("vortex", 14), ("obv_slope", 14), ("range_expansion", 13), ("atr_expansion", 26),
 ])
 def test_all_registered_indicators_emit_after_warmup(indicator, first_ready):
     points = calculate_indicator(indicator, candles())
@@ -769,3 +769,24 @@ def test_range_expansion_resets_after_gap_and_reports_zero_range():
     assert by_id["c15"].status == "READY"
     flat = [replace(item, open=Decimal(100), high=Decimal(100), low=Decimal(100), close=Decimal(100)) for item in source]
     assert calculate_indicator("range_expansion", flat, {"period": 5})[-1].status == "NO_VARIATION"
+
+
+def test_atr_expansion_uses_wilder_atr_and_recursive_average_lineage():
+    source = candles(60)
+    point = calculate_indicator("atr_expansion", source, {"period": 5})[-1]
+    assert point.status == "READY"
+    assert point.values["atr"] > 0
+    assert point.values["atr_sma"] > 0
+    assert point.output_unit == "PRICE"
+    assert point.input_count == len(source)
+    assert point.input_candle_ids == tuple(item.candle_id for item in source)
+
+
+def test_atr_expansion_requires_two_warmup_windows_and_resets_on_gap():
+    source = candles(60)
+    points = calculate_indicator("atr_expansion", source, {"period": 5})
+    assert points[8].status == "INSUFFICIENT_HISTORY"
+    assert points[9].status == "READY"
+    gapped = source[:20] + source[21:]
+    after_gap = calculate_indicator("atr_expansion", gapped, {"period": 5})
+    assert after_gap[20].status == "INSUFFICIENT_HISTORY"
