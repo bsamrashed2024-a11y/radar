@@ -659,3 +659,8 @@ DPO calculation and canonical Unit11 school adapter implemented with tests. Stat
 ## 2027-01-02 — Awesome Oscillator increment
 
 Unit10 formula and Unit11 canonical school bridge implemented with tests. Exact-head CI pending. No change to unit acceptance status.
+
+
+## 2027-01-02 — DPO/AO cross-unit regression correction (verification pending)
+
+The first exact-head regression (`f1d13de62fca2c8a080b90c41404696ff2f14d9f`) found two failures: missing DPO branch in the Unit11 adapter bridge, and a strict Decimal equality assertion in the AO test oracle despite the engine's 28-digit output rounding. The DPO bridge now consumes the actual Unit10 `dpo` output; the AO test uses a bounded `1e-26` comparison tolerance (test-only). Fix commits: `39e42778c374dd9c8317ebb9fc66ab899023bb69`, `24d5d006311a502220a77e807263cb18ba433417`. Latest exact-head Actions are pending/in progress; this checkpoint does not mark any gate passed. Unit11 remains PARTIAL / NOT ACCEPTED.
