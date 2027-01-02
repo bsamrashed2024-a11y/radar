@@ -927,9 +927,8 @@ def _lineage_indices(
 
     if indicator_id == "dpo":
         period = params["period"]
-        displacement = period // 2 + 1
-        lookback = period + displacement
-        start = max(0, index - lookback + 1)
+        # The displaced close lies inside the current SMA window for v1.
+        start = max(0, index - period + 1)
         return list(range(start, index + 1))
 
     if indicator_id == "roc":
