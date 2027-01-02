@@ -65,3 +65,8 @@ Added Unit10 `volume_oscillator` with configurable fast/slow volume means and si
 ## 2027-01-02 — accumulation/distribution slope adapter
 
 Added Unit10 `ad_slope` using the accumulation/distribution money-flow multiplier and source volume, then calculated a rolling OLS slope over period+1 AD-line values. It enforces volume-unit/semantics consistency and preserves recursive segment lineage; zero-range candles contribute zero money-flow volume. Connected the actual output to canonical Unit11 `volume.accumulation_distribution`. Exact code head `d6fddd0990933bfaa87ea3ecf914cbd7faec3b27`: Unit10 **162 passed**, Unit11 canonical + integration **203 passed**; B02 Unit12/13/14/18/19/20 jobs SUCCESS. Unit11 remains PARTIAL / NOT ACCEPTED; other missing adapters, persistence/replay/invalidation, multi-timeframe orchestration and owner review remain open.
+
+
+## 2027-01-02 — PPO momentum school adapter
+
+Connected Unit10's actual `ppo` output to canonical Unit11 `momentum.ppo_state`. Added bridge coverage for canonical rule binding and observed PPO values. Exact head `42026cf1cc1b37e1e8c8780cad1a4aa83d80c5b6`; B02 run `53292284603`: **204 passed** across the canonical school/integration suite; Unit10 passed **165**. Unit11 remains PARTIAL / NOT ACCEPTED because remaining canonical adapters, multi-timeframe evaluation, persisted evidence/invalidation/replay and owner review remain outstanding.
