@@ -78,7 +78,7 @@ def seed_market(conn, ex="binance", base="BTC", quote="USDT"):
 def test_schema_table_count_includes_b01_observation_tables(db):
     rows = db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
     names = {r["name"] for r in rows if not r["name"].startswith("sqlite_")}
-    assert len(names) == EXPECTED_TABLE_COUNT == 80
+    assert len(names) == EXPECTED_TABLE_COUNT == 83
 
 
 def test_all_tables_created_by_name(db):
