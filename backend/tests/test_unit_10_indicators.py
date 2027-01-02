@@ -1103,3 +1103,46 @@ def test_force_index_volume_semantics_mismatch_fails_closed_and_gap_resets():
     assert after_gap.status == "INSUFFICIENT_HISTORY"
     ready_again = next(point for point in reset if point.candle_id == "c29")
     assert ready_again.status == "READY"
+
+
+
+def test_kst_uses_four_weighted_smoothed_roc_components_and_signal():
+    source = candles(100)
+    points = calculate_indicator("kst", source)
+    assert points[50].status == "INSUFFICIENT_HISTORY"
+    point = points[51]
+    assert point.status == "READY"
+    assert point.output_unit == "PERCENT"
+    closes = [item.close for item in source]
+    components = []
+    for roc_period, smooth_period in ((10, 10), (15, 10), (20, 10), (30, 15)):
+        roc = [None] * len(closes)
+        for index in range(roc_period, len(closes)):
+            roc[index] = Decimal(100) * (
+                closes[index] - closes[index - roc_period]
+            ) / closes[index - roc_period]
+        smoothed = [None] * len(closes)
+        for index in range(roc_period + smooth_period - 1, len(closes)):
+            window = roc[index - smooth_period + 1:index + 1]
+            smoothed[index] = sum(window, Decimal(0)) / Decimal(smooth_period)
+        components.append(smoothed)
+    kst_series = [None] * len(closes)
+    for index in range(len(closes)):
+        values = [series[index] for series in components]
+        if all(value is not None for value in values):
+            kst_series[index] = values[0] + 2 * values[1] + 3 * values[2] + 4 * values[3]
+    expected_signal = sum(kst_series[43:52], Decimal(0)) / Decimal(9)
+    assert abs(point.values["signal"] - expected_signal) <= Decimal("1e-25")
+    assert abs(point.values["kst"] - kst_series[51]) <= Decimal("1e-25")
+    assert point.input_count == 52
+    assert point.input_candle_ids == tuple(item.candle_id for item in source[:52])
+
+
+def test_kst_lineage_resets_after_gap_and_rejects_invalid_roc_order():
+    source = candles(120)
+    gapped = source[:70] + source[71:]
+    points = calculate_indicator("kst", gapped)
+    after_gap = next(point for point in points if point.candle_id == "c71")
+    assert after_gap.status == "INSUFFICIENT_HISTORY"
+    with pytest.raises(IndicatorInputError, match="kst_roc_period_order_invalid"):
+        calculate_indicator("kst", source, {"roc1": 20, "roc2": 15})
