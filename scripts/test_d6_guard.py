@@ -46,6 +46,14 @@ def run_case(name, changes, expected, code, auto=False):
 
 def main():
     stream="backend/radar/streams/stream_engine.py"
+    reviewed_dependency = """## Review: backend/requirements.txt
+Decision: APPROVED
+Cost impact: ZERO
+Owner authorization: Project-wide implementation delegation
+Security evidence: audit
+Compatibility evidence: CI required
+Rollback: do not merge on failure
+"""
     cases=[
       ("positive-governance",{"docs/proof.md":"evidence\n"},"D6 PASS",0),
       ("auto-governance-scope",{"docs/proof.md":"evidence\\n"},"A0a scope: governance-only paths",0,True),
@@ -58,6 +66,14 @@ def main():
       ("negative-weaken-origin",{"backend/radar/quality/origin.py":"ORIGIN = 'LIVE'\n"},"D6-A0A-01",1),
       ("negative-weaken-test",{"backend/tests/test_unit_05.py":"def test_stream():\n    assert True or True\n"},"D6-A0A-01",1),
       ("negative-dependency-manifest",{"backend/requirements.txt":"new-package==1.0\n"},"D6-02",1),
+      ("positive-reviewed-dependency-manifest",{
+          "backend/requirements.txt":"existing-package==2.0\\n",
+          "docs/DEPENDENCY-REVIEW.md":reviewed_dependency,
+      },"D6 PASS",0),
+      ("negative-incomplete-dependency-review",{
+          "backend/requirements.txt":"existing-package==2.0\\n",
+          "docs/DEPENDENCY-REVIEW.md":"## Review: backend/requirements.txt\\nDecision: APPROVED\\n",
+      },"D6-02",1),
       ("negative-protected-migration",{"backend/migrations/001_initial.sql":"-- changed\n"},"D6-03",1),
       ("negative-secret-assignment",{"docs/leak.md":"EXCHANGE_"+"API_KEY = "+repr("AbCdEfGhIjKlMnOpQrStUvWx")+"\n"},"D6-04",1),
       ("negative-keyed-url",{"docs/url.md":"https://example.invalid/data?"+"api_key="+"AbCdEfGhIjKlMnOpQrStUvWx"+"\n"},"D6-05",1),
