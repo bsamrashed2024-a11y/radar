@@ -1109,8 +1109,8 @@ def test_force_index_volume_semantics_mismatch_fails_closed_and_gap_resets():
 def test_kst_uses_four_weighted_smoothed_roc_components_and_signal():
     source = candles(100)
     points = calculate_indicator("kst", source)
-    assert points[50].status == "INSUFFICIENT_HISTORY"
-    point = points[51]
+    assert points[51].status == "INSUFFICIENT_HISTORY"
+    point = points[52]
     assert point.status == "READY"
     assert point.output_unit == "PERCENT"
     closes = [item.close for item in source]
@@ -1131,11 +1131,11 @@ def test_kst_uses_four_weighted_smoothed_roc_components_and_signal():
         values = [series[index] for series in components]
         if all(value is not None for value in values):
             kst_series[index] = values[0] + 2 * values[1] + 3 * values[2] + 4 * values[3]
-    expected_signal = sum(kst_series[43:52], Decimal(0)) / Decimal(9)
+    expected_signal = sum(kst_series[44:53], Decimal(0)) / Decimal(9)
     assert abs(point.values["signal"] - expected_signal) <= Decimal("1e-25")
-    assert abs(point.values["kst"] - kst_series[51]) <= Decimal("1e-25")
-    assert point.input_count == 52
-    assert point.input_candle_ids == tuple(item.candle_id for item in source[:52])
+    assert abs(point.values["kst"] - kst_series[52]) <= Decimal("1e-25")
+    assert point.input_count == 53
+    assert point.input_candle_ids == tuple(item.candle_id for item in source[:53])
 
 
 def test_kst_lineage_resets_after_gap_and_rejects_invalid_roc_order():
