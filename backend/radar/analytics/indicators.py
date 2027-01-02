@@ -30,6 +30,7 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "donchian": {"period": 20},
     "ema": {"period": 20},
     "macd": {"fast": 12, "slow": 26, "signal": 9},
+    "ppo": {"fast": 12, "slow": 26, "signal": 9},
     "adx": {"period": 14},
     "ichimoku": {"conversion": 9, "base": 26, "span_b": 52},
     "rsi": {"period": 14},
@@ -166,7 +167,7 @@ def _parameters(indicator_id: str, supplied: dict[str, Any] | None) -> dict[str,
         low, high = (1, 100) if key in {"smooth_k", "smooth_d"} else (2, 1000)
         if not low <= value <= high:
             raise IndicatorInputError(f"{key}_out_of_bounds")
-    if indicator_id in {"macd", "volume_oscillator"} and params["fast"] >= params["slow"]:
+    if indicator_id in {"macd", "ppo", "volume_oscillator"} and params["fast"] >= params["slow"]:
         raise IndicatorInputError(f"{indicator_id}_fast_must_be_less_than_slow")
     if indicator_id == "ichimoku" and not (
         params["conversion"] < params["base"] < params["span_b"]
@@ -328,6 +329,22 @@ def _calculate_segment(
         for i, value in enumerate(macd):
             if value is not None and signal[i] is not None:
                 rows[i] = {"macd": value, "signal": signal[i], "histogram": value - signal[i]}
+
+    elif indicator_id == "ppo":
+        fast = _ema(closes, params["fast"])
+        slow = _ema(closes, params["slow"])
+        ppo: list[Decimal | None] = [None] * count
+        for i, (fast_value, slow_value) in enumerate(zip(fast, slow)):
+            if fast_value is None or slow_value is None:
+                continue
+            if slow_value == 0:
+                reasons[i] = "NO_VARIATION"
+                continue
+            ppo[i] = D(100) * (fast_value - slow_value) / slow_value
+        signal = _ema(ppo, params["signal"])
+        for i, value in enumerate(ppo):
+            if value is not None and signal[i] is not None:
+                rows[i] = {"ppo": value, "signal": signal[i]}
 
     elif indicator_id == "rsi":
         period = params["period"]
@@ -911,7 +928,7 @@ def _lineage_indices(
     elif indicator_id == "volume_oscillator":
         lookback = params["slow"] + params["signal"] - 1
     if lookback is None:
-        # EMA, MACD, ADX, RSI, Stoch RSI, ATR, Keltner and OBV
+        # EMA, MACD, PPO, ADX, RSI, Stoch RSI, ATR, Keltner and OBV
         # carry recursive state from the start of the contiguous segment.
         return list(range(index + 1))
     start = max(0, index - lookback + 1)
@@ -932,7 +949,7 @@ def calculate_indicator(
     segments = _prepare_segments(candles)
     points: list[IndicatorPoint] = []
     output_units = {
-        "sma": "PRICE", "ema": "PRICE", "macd": "PRICE",
+        "sma": "PRICE", "ema": "PRICE", "macd": "PRICE", "ppo": "PERCENT",
         "adx": "INDEX_0_100", "ichimoku": "PRICE", "rsi": "INDEX_0_100",
         "stochastic": "INDEX_0_100", "stoch_rsi": "INDEX_0_100",
         "cci": "DIMENSIONLESS", "williams_r": "INDEX_MINUS_100_0",
