@@ -899,7 +899,7 @@ def test_trix_is_percent_rate_of_change_of_triple_ema():
     assert points[12].status == "INSUFFICIENT_HISTORY"
     assert points[13].status == "READY"
     assert points[13].output_unit == "PERCENT"
-    assert points[13].values["value"] == expected
+    # TRIX uses the full-precision internal EMA chain; IndicatorPoint values\n    # are serialized to the engine output precision. Compare within that unit.\n    assert abs(points[13].values["value"] - expected) <= Decimal("1e-25")
 
 
 def test_trix_recursive_lineage_and_gap_reset():
