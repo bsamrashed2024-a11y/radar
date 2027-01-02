@@ -55,3 +55,8 @@ Added Unit10 `range_expansion`: current true range plus rolling true-range SMA, 
 ## 2027-01-02 — ATR expansion volatility adapter
 
 Added Unit10 `atr_expansion`, calculating Wilder ATR and its rolling average to provide both `atr` and `atr_sma` to canonical Unit11 `volatility.atr_expansion`. Recursive lineage is preserved from the start of the contiguous candle segment; warm-up requires two periods, and gaps restart the calculation. Tests cover the registered warm-up matrix, exact readiness boundary, recursive lineage, gap reset and school bridge. Exact code head `3cea91b8049ab76e73dcb444b3161059eee1e54d`: Unit10 **156 passed**, Unit11 canonical + integration **201 passed**; B02 Unit12/13/14/18/19/20 jobs SUCCESS. Unit11 remains PARTIAL / NOT ACCEPTED; remaining adapters, multi-timeframe persistence/replay/invalidation and owner review remain open.
+
+
+## 2027-01-02 — volume oscillator school adapter
+
+Added Unit10 `volume_oscillator` with configurable fast/slow volume means and signal period; output is percentage difference plus signal line. Volume unit/semantics are checked for each contributing window, zero slow-volume denominator fails closed, and lineage is bounded to slow+signal−1 candles. Connected actual values to canonical Unit11 `volume.volume_oscillator`. Exact code head `e8c0bd65cb3aa8fdf006a479036de2540d60c094`: Unit10 **159 passed**, Unit11 canonical + integration **202 passed**; B02 Unit12/13/14/18/19/20 jobs SUCCESS. Unit11 remains PARTIAL / NOT ACCEPTED; remaining adapters, persisted multi-timeframe evidence/replay/invalidation and owner review remain open.
