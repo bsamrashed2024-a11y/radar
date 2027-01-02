@@ -252,3 +252,8 @@ Added deterministic `linear_regression` to Unit10: configurable rolling period (
 ## 2027-01-02 — PPO momentum indicator
 
 Added Unit10 `ppo` with configurable fast/slow/signal periods (defaults 12/26/9), percentage price-oscillator output and EMA signal line. Fast must be less than slow; zero slow EMA fails closed as `NO_VARIATION`; recursive lineage follows the contiguous candle segment and resets across gaps. The formula assertion uses a tolerance consistent with serialized Decimal precision. Exact head `42026cf1cc1b37e1e8c8780cad1a4aa83d80c5b6`; B02 run `53292284603`: **165 passed**. Unit10 remains limited to deterministic provider-neutral calculations and is not a live-feed or predictive-edge claim.
+
+
+## 2027-01-02 — TRIX momentum indicator (CI pending)
+
+Added Unit10 `trix` with configurable period (default 15), triple recursive EMA and percentage rate-of-change output. The calculation uses only closed candles, preserves full contiguous-segment lineage, resets on gaps and returns `NO_VARIATION` when the prior triple-EMA denominator is zero. Tests cover default warm-up boundary, independent triple-EMA formula equality, gap reset, recursive lineage and invalid period. The implementation and tests are present on PR #127 head `0f9d91e05b6fc848c9c143e6bf9157b6ce2086b4`; exact-head GitHub Actions runs have not yet appeared, so no test-pass claim is made. This is deterministic provider-neutral scope only, not live-feed or predictive evidence.
