@@ -1188,3 +1188,8 @@ Implemented Unit10 OLS linear-regression slope (default period 14; price-per-can
 ## 2027-01-02 — OBV slope volume-school adapter
 
 Added a rolling OBV-slope indicator (default period 14) using directional volume deltas, explicit source-volume units, period+1 candle lineage, volume-semantics consistency checks and gap-reset behavior. Connected actual Unit10 output to canonical Unit11 `volume.obv_direction`. Tests include the registered-indicator warm-up matrix, bounded lineage, incompatible volume semantics and the canonical bridge. Exact code head `a6f721ce49ced3706cc6763a746f3861c003af2c`: Unit10 **150 passed**, Unit11 canonical + integration **199 passed**; B02 remaining Unit12/13/14/18/19/20 jobs SUCCESS. Unit11 remains PARTIAL / NOT ACCEPTED; other canonical adapters, persistence/replay/invalidation, multi-timeframe orchestration and owner review remain open.
+
+
+## 2027-01-02 — true-range expansion volatility adapter
+
+Added Unit10 `range_expansion`: current true range plus rolling true-range SMA, configurable period (default 14), explicit PRICE output, period+1 source-candle lineage (including prior-close dependency), contiguous-gap reset and `NO_VARIATION` handling. Connected the real outputs to Unit11 canonical `volatility.range_expansion`. Added warm-up, lineage, gap, flat-range and bridge tests. Exact code head `c4f5bdf2c730346c93007d34d8a1d6cc687907a8`: Unit10 **153 passed**, Unit11 canonical + integration **200 passed**; B02 Unit12/13/14/18/19/20 jobs SUCCESS. Unit11 remains PARTIAL / NOT ACCEPTED; other canonical adapters, multi-timeframe/persistence/replay/invalidation and owner review remain open.
