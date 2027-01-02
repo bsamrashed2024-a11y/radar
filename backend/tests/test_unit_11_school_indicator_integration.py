@@ -372,3 +372,13 @@ def test_unit10_ultimate_oscillator_binds_to_canonical_momentum_school():
     assert result.status == "READY"
     assert result.school_id == "momentum.ultimate_oscillator"
     assert Decimal(dict(result.observed_values)["uo"]) == point.values["uo"]
+
+
+
+def test_unit10_force_index_binds_to_canonical_momentum_school():
+    candles = candle_series(100)
+    point = calculate_indicator("force_index", candles)[-1]
+    result = evaluate_indicator_school("momentum.force_index", [point], candles[-1])
+    assert result.status == "READY"
+    assert result.school_id == "momentum.force_index"
+    assert Decimal(dict(result.observed_values)["force"]) == point.values["force"]
