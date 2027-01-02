@@ -45,6 +45,7 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "keltner": {"ema_period": 20, "atr_period": 14, "multiplier": D("2")},
     "obv": {},
     "obv_slope": {"period": 14},
+    "volume_oscillator": {"fast": 5, "slow": 20, "signal": 5},
     "vwap": {},
     "mfi": {"period": 14},
     "cmf": {"period": 20},
@@ -164,8 +165,8 @@ def _parameters(indicator_id: str, supplied: dict[str, Any] | None) -> dict[str,
         low, high = (1, 100) if key in {"smooth_k", "smooth_d"} else (2, 1000)
         if not low <= value <= high:
             raise IndicatorInputError(f"{key}_out_of_bounds")
-    if indicator_id == "macd" and params["fast"] >= params["slow"]:
-        raise IndicatorInputError("macd_fast_must_be_less_than_slow")
+    if indicator_id in {"macd", "volume_oscillator"} and params["fast"] >= params["slow"]:
+        raise IndicatorInputError(f"{indicator_id}_fast_must_be_less_than_slow")
     if indicator_id == "ichimoku" and not (
         params["conversion"] < params["base"] < params["span_b"]
     ):
@@ -555,6 +556,30 @@ def _calculate_segment(
                     running -= candle.volume
             rows[i] = {"value": running}
 
+    elif indicator_id == "volume_oscillator":
+        fast_period, slow_period, signal_period = params["fast"], params["slow"], params["signal"]
+        fast_values: list[Decimal | None] = [None] * count
+        slow_values: list[Decimal | None] = [None] * count
+        for i in range(count):
+            fast_window = candles[max(0, i - fast_period + 1):i + 1]
+            slow_window = candles[max(0, i - slow_period + 1):i + 1]
+            if len(fast_window) == fast_period and _volume_window_ok(fast_window):
+                fast_values[i] = sum((item.volume for item in fast_window), D(0)) / D(fast_period)
+            if len(slow_window) == slow_period and _volume_window_ok(slow_window):
+                slow_values[i] = sum((item.volume for item in slow_window), D(0)) / D(slow_period)
+        oscillator: list[Decimal | None] = [None] * count
+        for i, (fast_value, slow_value) in enumerate(zip(fast_values, slow_values)):
+            if fast_value is None or slow_value is None:
+                continue
+            if slow_value == 0:
+                reasons[i] = "NO_VARIATION"
+                continue
+            oscillator[i] = ((fast_value - slow_value) / slow_value) * D(100)
+        signal_values = _sma(oscillator, signal_period)
+        for i, (value, signal_value) in enumerate(zip(oscillator, signal_values)):
+            if value is not None and signal_value is not None:
+                rows[i] = {"volume_osc": value, "signal": signal_value}
+
     elif indicator_id == "obv_slope":
         period = params["period"]
         obv_values: list[Decimal] = []
@@ -848,6 +873,8 @@ def _lineage_indices(
         lookback = params["period"]
     elif indicator_id in {"vortex", "obv_slope", "range_expansion"}:
         lookback = params["period"] + 1
+    elif indicator_id == "volume_oscillator":
+        lookback = params["slow"] + params["signal"] - 1
     if lookback is None:
         # EMA, MACD, ADX, RSI, Stoch RSI, ATR, Keltner and OBV
         # carry recursive state from the start of the contiguous segment.
@@ -889,6 +916,7 @@ def calculate_indicator(
     output_units["obv_slope"] = "SOURCE_VOLUME_PER_CANDLE"
     output_units["range_expansion"] = "PRICE"
     output_units["atr_expansion"] = "PRICE"
+    output_units["volume_oscillator"] = "PERCENT"
     with localcontext() as ctx:
         ctx.prec = COMPUTE_PRECISION
         for segment_index, segment in enumerate(segments):
