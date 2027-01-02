@@ -699,3 +699,32 @@ def test_vortex_reports_no_variation_for_flat_candles():
     points = calculate_indicator("vortex", flat, {"period": 5})
     assert points[-1].status == "NO_VARIATION"
     assert points[-1].values == {}
+
+
+def test_linear_regression_slope_matches_exact_ols_and_bounded_lineage():
+    source = candles(30)
+    point = calculate_indicator("linear_regression", source, {"period": 5})[-1]
+    window = [item.close for item in source[-5:]]
+    x_mean = Decimal(2)
+    y_mean = sum(window, Decimal(0)) / Decimal(5)
+    numerator = sum(
+        (Decimal(index) - x_mean) * (value - y_mean)
+        for index, value in enumerate(window)
+    )
+    denominator = sum((Decimal(index) - x_mean) ** 2 for index in range(5))
+    assert point.status == "READY"
+    assert point.values == {"slope": numerator / denominator}
+    assert point.output_unit == "PRICE_PER_CANDLE"
+    assert point.input_candle_ids == tuple(item.candle_id for item in source[-5:])
+    assert point.input_count == 5
+
+
+def test_linear_regression_slope_resets_after_gap_and_rejects_invalid_period():
+    source = candles(20)
+    gapped = source[:10] + source[11:]
+    points = calculate_indicator("linear_regression", gapped, {"period": 5})
+    assert points[4].status == "INSUFFICIENT_HISTORY"
+    assert points[5].status == "READY"
+    assert points[6].input_candle_ids == tuple(f"c{i}" for i in range(7, 12))
+    with pytest.raises(IndicatorInputError, match="out_of_bounds"):
+        calculate_indicator("linear_regression", source, {"period": 1})
