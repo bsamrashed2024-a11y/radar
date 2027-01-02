@@ -46,7 +46,9 @@ TABLES: tuple[str, ...] = (
     "macro_series_registry", "macro_series_access_reviews", "event_news_links",
     # Unit 09 — immutable canonical on-chain observation storage
     "onchain_observations", "onchain_finality_events", "alert_records",
+    # Unit 22 — append-only, provenance-aware AI evidence
+    "unit10_indicator_snapshots", "unit11_school_findings", "unit11_school_finding_evidence",
 )
 
 TABLES_SET: frozenset[str] = frozenset(TABLES)
-EXPECTED_TABLE_COUNT: int = 80
+EXPECTED_TABLE_COUNT: int = 83
