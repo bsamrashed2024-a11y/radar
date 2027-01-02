@@ -44,7 +44,7 @@ def candles(count=70):
     ("stoch_rsi", 31), ("cci", 19), ("williams_r", 13),
     ("roc", 12), ("bollinger", 19), ("atr", 13),
     ("keltner", 19), ("obv", 0), ("vwap", 0),
-    ("mfi", 14), ("cmf", 19), ("volume_sma", 19), ("aroon", 24), ("vortex", 14), ("obv_slope", 14), ("range_expansion", 13), ("atr_expansion", 26), ("volume_oscillator", 23),
+    ("mfi", 14), ("cmf", 19), ("volume_sma", 19), ("aroon", 24), ("vortex", 14), ("obv_slope", 14), ("range_expansion", 13), ("atr_expansion", 26), ("volume_oscillator", 23), ("ad_slope", 14),
 ])
 def test_all_registered_indicators_emit_after_warmup(indicator, first_ready):
     points = calculate_indicator(indicator, candles())
@@ -817,3 +817,22 @@ def test_volume_oscillator_rejects_inconsistent_volume_semantics_and_bad_period_
     assert points[-1].status == "INSUFFICIENT_HISTORY"
     with pytest.raises(IndicatorInputError, match="volume_oscillator_fast_must_be_less_than_slow"):
         calculate_indicator("volume_oscillator", source, {"fast": 5, "slow": 3, "signal": 2})
+
+
+def test_accumulation_distribution_slope_uses_money_flow_volume_and_lineage():
+    source = candles(40)
+    point = calculate_indicator("ad_slope", source, {"period": 5})[-1]
+    assert point.status == "READY"
+    assert "ad_slope" in point.values
+    assert point.output_unit == "SOURCE_VOLUME_PER_CANDLE"
+    assert point.input_count == len(source)
+    assert point.input_candle_ids == tuple(item.candle_id for item in source)
+    assert point.values["ad_slope"].is_finite()
+
+
+def test_accumulation_distribution_slope_rejects_inconsistent_volume_units():
+    source = candles(30)
+    changed = replace(source[-1], volume_unit="CONTRACT")
+    points = calculate_indicator("ad_slope", source[:-1] + [changed], {"period": 5})
+    assert points[-1].status == "UNVERIFIED"
+    assert points[-1].values == {}
