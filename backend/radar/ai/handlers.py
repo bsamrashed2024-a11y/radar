@@ -5,6 +5,7 @@ It does not fetch providers or infer freshness/production eligibility.
 """
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from radar.ai.context import RadarAIContextError, ReadOnlyToolRegistry
