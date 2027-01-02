@@ -214,3 +214,33 @@ def test_unit10_school_adapter_rejects_mixed_indicator_candle_outputs():
     macd = calculate_indicator("macd", candles)[-1]
     with pytest.raises(SchoolSignalError, match="indicator_candle_identity_mismatch"):
         evaluate_indicator_school("momentum.rsi_regime", [rsi, replace(macd, candle_id="other")], candles[-1])
+
+@pytest.mark.parametrize(("school_id", "indicator_id"), [
+    ("momentum.cci_regime", "cci"),
+    ("momentum.roc_direction", "roc"),
+    ("momentum.williams_r_regime", "williams_r"),
+])
+def test_unit10_momentum_adapters_cover_cci_roc_and_williams_r(school_id, indicator_id):
+    candles = candle_series(100)
+    point = calculate_indicator(indicator_id, candles)[-1]
+    result = evaluate_indicator_school(school_id, [point], candles[-1])
+    assert result.status == "READY"
+    assert result.school_id == school_id
+    assert result.observed_values
+    assert result.finding != "UNAVAILABLE"
+
+
+def test_unit10_school_adapter_rejects_same_candle_from_different_source():
+    candles = candle_series(100)
+    point = calculate_indicator("cci", candles)[-1]
+    other = replace(candles[-1], source_id="different-source")
+    with pytest.raises(SchoolSignalError, match="indicator_candle_identity_mismatch"):
+        evaluate_indicator_school("momentum.cci_regime", [point], other)
+
+
+def test_unit10_school_adapter_rejects_same_identity_with_different_interval_end():
+    candles = candle_series(100)
+    point = calculate_indicator("roc", candles)[-1]
+    other = replace(candles[-1], end=candles[-1].end + timedelta(minutes=5))
+    with pytest.raises(SchoolSignalError, match="indicator_candle_identity_mismatch"):
+        evaluate_indicator_school("momentum.roc_direction", [point], other)
