@@ -654,3 +654,8 @@ All eight required workflow families completed successfully on this exact head: 
 ## 2027-01-02 — Unit10/11 DPO increment
 
 DPO calculation and canonical Unit11 school adapter implemented with tests. Status remains pending exact-head CI; Unit11 remains PARTIAL / NOT ACCEPTED.
+
+
+## 2027-01-02 — Awesome Oscillator increment
+
+Unit10 formula and Unit11 canonical school bridge implemented with tests. Exact-head CI pending. No change to unit acceptance status.
