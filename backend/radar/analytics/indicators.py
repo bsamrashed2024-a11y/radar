@@ -31,6 +31,7 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "ema": {"period": 20},
     "macd": {"fast": 12, "slow": 26, "signal": 9},
     "ppo": {"fast": 12, "slow": 26, "signal": 9},
+    "trix": {"period": 15},
     "adx": {"period": 14},
     "ichimoku": {"conversion": 9, "base": 26, "span_b": 52},
     "rsi": {"period": 14},
@@ -345,6 +346,20 @@ def _calculate_segment(
         for i, value in enumerate(ppo):
             if value is not None and signal[i] is not None:
                 rows[i] = {"ppo": value, "signal": signal[i]}
+
+    elif indicator_id == "trix":
+        period = params["period"]
+        ema1 = _ema(closes, period)
+        ema2 = _ema(ema1, period)
+        ema3 = _ema(ema2, period)
+        for i in range(1, count):
+            previous, current = ema3[i - 1], ema3[i]
+            if previous is None or current is None:
+                continue
+            if previous == 0:
+                reasons[i] = "NO_VARIATION"
+                continue
+            rows[i] = {"value": D(100) * (current - previous) / previous}
 
     elif indicator_id == "rsi":
         period = params["period"]
@@ -928,7 +943,7 @@ def _lineage_indices(
     elif indicator_id == "volume_oscillator":
         lookback = params["slow"] + params["signal"] - 1
     if lookback is None:
-        # EMA, MACD, PPO, ADX, RSI, Stoch RSI, ATR, Keltner and OBV
+        # EMA, MACD, PPO, TRIX, ADX, RSI, Stoch RSI, ATR, Keltner and OBV
         # carry recursive state from the start of the contiguous segment.
         return list(range(index + 1))
     start = max(0, index - lookback + 1)
@@ -951,6 +966,7 @@ def calculate_indicator(
     output_units = {
         "sma": "PRICE", "ema": "PRICE", "macd": "PRICE", "ppo": "PERCENT",
         "adx": "INDEX_0_100", "ichimoku": "PRICE", "rsi": "INDEX_0_100",
+        "trix": "PERCENT",
         "stochastic": "INDEX_0_100", "stoch_rsi": "INDEX_0_100",
         "cci": "DIMENSIONLESS", "williams_r": "INDEX_MINUS_100_0",
         "roc": "PERCENT", "bollinger": "PRICE", "atr": "PRICE",
