@@ -38,7 +38,7 @@ def candles(count=70):
 
 
 @pytest.mark.parametrize("indicator,first_ready", [
-    ("sma", 19), ("ema", 19), ("macd", 33), ("adx", 27), ("trix", 43),
+    ("sma", 19), ("ema", 19), ("macd", 33), ("adx", 27), ("trix", 43), ("dpo", 30),
     ("dema", 38), ("tema", 57),
     ("ichimoku", 51), ("rsi", 14), ("stochastic", 17),
     ("stoch_rsi", 31), ("cci", 19), ("williams_r", 13),
@@ -915,3 +915,30 @@ def test_trix_recursive_lineage_and_gap_reset():
 def test_trix_rejects_invalid_period():
     with pytest.raises(IndicatorInputError, match="period_out_of_bounds"):
         calculate_indicator("trix", candles(), {"period": 1})
+
+
+
+def test_dpo_uses_displaced_close_minus_current_sma_and_exact_lineage():
+    source = candles(60)
+    period = 20
+    displacement = period // 2 + 1
+    points = calculate_indicator("dpo", source, {"period": period})
+    index = period - 1 + displacement
+    average = sum((item.close for item in source[index - period + 1:index + 1]), Decimal(0)) / Decimal(period)
+    expected = source[index - displacement].close - average
+    point = points[index]
+    assert point.status == "READY"
+    assert point.values["value"] == expected
+    assert point.output_unit == "PRICE"
+    assert point.input_count == period + displacement
+    assert point.input_candle_ids == tuple(item.candle_id for item in source[index - period + 1 - displacement:index + 1])
+
+
+def test_dpo_resets_after_gap_and_rejects_invalid_period():
+    source = candles(70)
+    gapped = source[:35] + source[36:]
+    points = calculate_indicator("dpo", gapped, {"period": 20})
+    after_gap = next(point for point in points if point.candle_id == "c36")
+    assert after_gap.status == "INSUFFICIENT_HISTORY"
+    with pytest.raises(IndicatorInputError, match="period_out_of_bounds"):
+        calculate_indicator("dpo", source, {"period": 1})
