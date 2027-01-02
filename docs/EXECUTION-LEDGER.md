@@ -1225,3 +1225,8 @@ All eight required workflow families completed successfully on the exact head:
 - B01 `53248436910`: Unit07 and Unit08 limited-scope evidence jobs SUCCESS.
 
 This is deterministic regression and bounded probe evidence only. Optional-live remains skipped; on-chain continuous coverage/reorg replay, full Unit11 adapters and acceptance, Unit22 persisted indicator/school readers and production composition, and other unit-specific acceptance gaps remain open. No APK build, merge, release or full-system acceptance.
+
+
+## 2027-01-02 — PPO indicator and school adapter exact-head evidence
+
+Added Unit10 Percentage Price Oscillator (`ppo`, defaults fast=12/slow=26/signal=9), percent output, slow-EMA zero-denominator fail-closed behavior, recursive contiguous-segment lineage and gap reset. Connected the actual PPO output to Unit11 canonical `momentum.ppo_state`. Exact PR head `42026cf1cc1b37e1e8c8780cad1a4aa83d80c5b6`; B02 run `53292284603` SUCCESS: Unit10 **165 passed**, Unit11 canonical/integration **204 passed**; Unit12, Unit13, Unit14, Unit18, Unit19 and Unit20 jobs SUCCESS. B04 `53292284619` SUCCESS; B01 `53292284615` SUCCESS for limited-scope Unit07/08 only. A0a/A0b/A0c, Unit04 and Unit06 full-regression were still in progress when this entry was recorded; no closure claim for those gates. Unit11 remains PARTIAL / NOT ACCEPTED; this is deterministic calculation evidence, not live data, production acceptance or predictive edge.
