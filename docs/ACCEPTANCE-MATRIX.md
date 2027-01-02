@@ -614,3 +614,6 @@ Unit10 now includes a deterministic OLS linear-regression slope calculation with
 
 
 | Unit11 incremental adapter | True-range expansion | `volatility.range_expansion` consumes Unit10 true range + rolling TR mean; period+1 lineage and gap reset | Code head `c4f5bdf2c730346c93007d34d8a1d6cc687907a8`; B02 Unit10 153 passed; Unit11 200 passed | PARTIAL / NOT ACCEPTED |
+
+
+| Unit11 incremental adapter | ATR expansion | `volatility.atr_expansion` consumes Wilder ATR + rolling ATR average; recursive lineage and two-period warm-up | Code head `3cea91b8049ab76e73dcb444b3161059eee1e54d`; B02 Unit10 156 passed; Unit11 201 passed | PARTIAL / NOT ACCEPTED |
