@@ -608,3 +608,6 @@ Unit11 remains PARTIAL / NOT ACCEPTED; many other canonical rules still lack rea
 ## 2027-01-02 — Unit10/11 adapter progress
 
 Unit10 now includes a deterministic OLS linear-regression slope calculation with rolling period, explicit unit and bounded lineage; Unit11 canonical `trend.linear_regression_slope` consumes the actual output. Exact-head B02 `a4195dc8479b4e58d735b504bcbfabba9a8f15d8`: Unit10 147 passed, Unit11 198 passed. Other canonical school adapters and complete Unit11 acceptance remain open. No continuous-LIVE, production or predictive claims.
+
+
+| Unit11 incremental adapter | OBV slope | `volume.obv_direction` consumes real Unit10 output; rolling period+1 lineage and volume-semantics guard | Code head `a6f721ce49ced3706cc6763a746f3861c003af2c`; B02 Unit10 150 passed; Unit11 199 passed | PARTIAL / NOT ACCEPTED |
