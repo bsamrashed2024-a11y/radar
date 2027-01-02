@@ -1092,7 +1092,7 @@ def _lineage_indices(
             params["roc3"] + params["sma3"] - 1,
             params["roc4"] + params["sma4"] - 1,
         ]
-        lookback = max(component_lookbacks) + params["signal"] - 1
+        lookback = max(component_lookbacks) + params["signal"]
     elif indicator_id == "awesome_oscillator":
         lookback = params["slow"]
     elif indicator_id == "volume_oscillator":
