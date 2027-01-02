@@ -38,7 +38,7 @@ def candles(count=70):
 
 
 @pytest.mark.parametrize("indicator,first_ready", [
-    ("sma", 19), ("ema", 19), ("macd", 33), ("adx", 27), ("trix", 43), ("dpo", 30), ("awesome_oscillator", 33), ("fisher", 10), ("ultimate_oscillator", 27),
+    ("sma", 19), ("ema", 19), ("macd", 33), ("adx", 27), ("trix", 43), ("dpo", 30), ("awesome_oscillator", 33), ("fisher", 10), ("ultimate_oscillator", 27), ("force_index", 13),
     ("dema", 38), ("tema", 57),
     ("ichimoku", 51), ("rsi", 14), ("stochastic", 17),
     ("stoch_rsi", 31), ("cci", 19), ("williams_r", 13),
@@ -1070,3 +1070,36 @@ def test_ultimate_oscillator_gap_flat_range_and_period_order():
         calculate_indicator(
             "ultimate_oscillator", source, {"short": 14, "medium": 7, "long": 28}
         )
+
+
+
+def test_force_index_uses_ema_of_close_change_times_source_volume():
+    source = candles(30)
+    period = 3
+    point = calculate_indicator("force_index", source, {"period": period})[3]
+    raw = [
+        (source[i].close - source[i - 1].close) * source[i].volume
+        for i in range(1, 4)
+    ]
+    expected = sum(raw, Decimal(0)) / Decimal(period)
+    assert point.status == "READY"
+    assert point.values["force"] == expected
+    assert point.output_unit == "PRICE_TIMES_SOURCE_VOLUME"
+    assert point.input_count == 4
+    assert point.input_candle_ids == tuple(item.candle_id for item in source[:4])
+
+
+def test_force_index_volume_semantics_mismatch_fails_closed_and_gap_resets():
+    source = candles(50)
+    mixed = list(source)
+    mixed[20] = replace(mixed[20], volume_unit="USD", volume_semantics="QUOTE_NOTIONAL")
+    points = calculate_indicator("force_index", mixed, {"period": 3})
+    assert points[20].status == "UNVERIFIED"
+    assert points[21].status == "UNVERIFIED"
+
+    gapped = source[:25] + source[26:]
+    reset = calculate_indicator("force_index", gapped, {"period": 3})
+    after_gap = next(point for point in reset if point.candle_id == "c26")
+    assert after_gap.status == "INSUFFICIENT_HISTORY"
+    ready_again = next(point for point in reset if point.candle_id == "c29")
+    assert ready_again.status == "READY"
