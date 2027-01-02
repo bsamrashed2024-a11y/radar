@@ -45,6 +45,7 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "keltner": {"ema_period": 20, "atr_period": 14, "multiplier": D("2")},
     "obv": {},
     "obv_slope": {"period": 14},
+    "ad_slope": {"period": 14},
     "volume_oscillator": {"fast": 5, "slow": 20, "signal": 5},
     "vwap": {},
     "mfi": {"period": 14},
@@ -556,6 +557,40 @@ def _calculate_segment(
                     running -= candle.volume
             rows[i] = {"value": running}
 
+    elif indicator_id == "ad_slope":
+        period = params["period"]
+        ad_values: list[Decimal] = []
+        volume_unit = volume_semantics = None
+        valid_prefix = True
+        for i, candle in enumerate(candles):
+            if not _volume_window_ok([candle]):
+                valid_prefix = False
+            elif volume_unit is None:
+                volume_unit, volume_semantics = candle.volume_unit, candle.volume_semantics
+            elif (candle.volume_unit, candle.volume_semantics) != (volume_unit, volume_semantics):
+                valid_prefix = False
+            if not valid_prefix:
+                reasons[i] = "UNVERIFIED"
+                ad_values.append(D(0))
+                continue
+            contribution = D(0)
+            if candle.high != candle.low:
+                multiplier = (
+                    (candle.close - candle.low) - (candle.high - candle.close)
+                ) / (candle.high - candle.low)
+                contribution = multiplier * candle.volume
+            ad_values.append((ad_values[-1] if ad_values else D(0)) + contribution)
+            if i >= period:
+                window = ad_values[i - period:i + 1]
+                x_mean = D(period) / D(2)
+                y_mean = sum(window, D(0)) / D(period + 1)
+                denominator = sum(((D(x) - x_mean) ** 2 for x in range(period + 1)), D(0))
+                numerator = sum(
+                    ((D(x) - x_mean) * (window[x] - y_mean) for x in range(period + 1)),
+                    D(0),
+                )
+                rows[i] = {"ad_slope": numerator / denominator}
+
     elif indicator_id == "volume_oscillator":
         fast_period, slow_period, signal_period = params["fast"], params["slow"], params["signal"]
         fast_values: list[Decimal | None] = [None] * count
@@ -917,6 +952,7 @@ def calculate_indicator(
     output_units["range_expansion"] = "PRICE"
     output_units["atr_expansion"] = "PRICE"
     output_units["volume_oscillator"] = "PERCENT"
+    output_units["ad_slope"] = "SOURCE_VOLUME_PER_CANDLE"
     with localcontext() as ctx:
         ctx.prec = COMPUTE_PRECISION
         for segment_index, segment in enumerate(segments):
