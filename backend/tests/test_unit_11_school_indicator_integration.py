@@ -255,3 +255,12 @@ def test_unit10_linear_regression_slope_binds_to_canonical_trend_school():
     assert result.status == "READY"
     assert result.school_id == "trend.linear_regression_slope"
     assert Decimal(dict(result.observed_values)["slope"]) == point.values["slope"]
+
+
+def test_unit10_obv_slope_binds_to_canonical_volume_school():
+    candles = candle_series(100)
+    point = calculate_indicator("obv_slope", candles, {"period": 14})[-1]
+    result = evaluate_indicator_school("volume.obv_direction", [point], candles[-1])
+    assert result.status == "READY"
+    assert result.school_id == "volume.obv_direction"
+    assert Decimal(dict(result.observed_values)["obv_slope"]) == point.values["obv_slope"]
