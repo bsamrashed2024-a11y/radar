@@ -317,3 +317,13 @@ def test_unit10_ppo_binds_to_canonical_ppo_school_rule():
     assert result.finding in {"POSITIVE_RELATION", "NEGATIVE_RELATION", "BALANCED_RELATION"}
     assert Decimal(dict(result.observed_values)["ppo"]) == point.values["ppo"]
     assert Decimal(dict(result.observed_values)["signal"]) == point.values["signal"]
+
+
+
+def test_trix_school_consumes_real_unit10_trix_output():
+    candles = candle_series(100)
+    point = calculate_indicator("trix", candles, {"period": 15})[-1]
+    result = evaluate_indicator_school("momentum.trix_direction", [point], candles[-1])
+    assert result.status == "READY"
+    assert result.school_id == "momentum.trix_direction"
+    assert dict(result.observed_values).keys() == {"trix"}
