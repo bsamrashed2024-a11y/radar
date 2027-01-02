@@ -230,6 +230,8 @@ def list_school_findings(
     """Read bounded persisted findings with their exact indicator snapshot references."""
     if not isinstance(conn, sqlite3.Connection):
         raise AIEvidenceStoreError("sqlite_connection_required")
+    if conn.row_factory is None:
+        raise AIEvidenceStoreError("sqlite_row_factory_required")
     for value, field in ((market_id, "market_id"), (source_id, "source_id"), (timeframe, "timeframe")):
         if not isinstance(value, str) or not value.strip():
             raise AIEvidenceStoreError(f"{field}_required")
