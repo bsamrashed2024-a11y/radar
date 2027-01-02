@@ -81,7 +81,7 @@ def _primary_key_columns(conn, table):
 def test_migration_007_preserves_legacy_rows_and_primary_keys():
     conn, now = _legacy_database_with_rows()
     try:
-        assert apply_migrations(conn) == [7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        assert apply_migrations(conn) == [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
         assert _primary_key_columns(conn, "orderbook_snapshots") == ["market_id", "ts_utc"]
         assert _primary_key_columns(conn, "funding_rates") == ["market_id", "ts_utc"]
         assert _primary_key_columns(conn, "open_interest") == ["market_id", "ts_utc"]
@@ -114,6 +114,6 @@ def test_migration_007_preserves_legacy_rows_and_primary_keys():
         assert apply_migrations(conn) == []
         assert [row["version"] for row in conn.execute(
             "SELECT version FROM schema_version ORDER BY version"
-        )] == [*range(1, 17)]
+        )] == [*range(1, 18)]
     finally:
         conn.close()
