@@ -679,3 +679,8 @@ Unit10 Fisher Transform added with recursive smoothing, previous-value trigger, 
 ## 2027-01-02 — Fisher verification and Ultimate Oscillator increment
 
 Fisher exact-head B02 `53296921222`: Unit10 **179 passed**, Unit11 **208 passed**; B04 `53296921213`: **185 passed**, Ethereum bounded sample 343 observations (continuity `NOT_PROVEN`); B01 `53296921214`: limited-scope Unit07/08 SUCCESS. Ultimate Oscillator calculation and Unit11 `momentum.ultimate_oscillator` bridge added with formula, readiness, lineage, gap, flat-range and parameter tests. Commits `c1ae47fbc1248a774f27d7c5208c9d0ef4ecb0f7`, `987643097f5c2a9b4ab38a33a3ff2551791452a0`, `e330cb9dd2183e37156ff5452b68d8f044efc9f2`, `29be914dfecbd6faee6102551bac915685625550`. Exact-head CI pending; Unit10/11 remain PARTIAL / NOT ACCEPTED.
+
+
+## 2027-01-02 — Ultimate Oscillator and Force Index increments (verification pending)
+
+Unit10 Ultimate Oscillator and Force Index calculations added with formula/parameter/warm-up/lineage/gap/fail-closed tests; actual outputs connected to Unit11 canonical `momentum.ultimate_oscillator` and `momentum.force_index`. Exact-head CI pending. Commits: `c1ae47fbc1248a774f27d7c5208c9d0ef4ecb0f7`, `987643097f5c2a9b4ab38a33a3ff2551791452a0`, `e330cb9dd2183e37156ff5452b68d8f044efc9f2`, `29be914dfecbd6faee6102551bac915685625550`, `0ae524885fd3df63f91896a92b6937fae76c423f`, `2d8916ebf0d1be32411e29ea509919ecaeb57236`, `8a72bd880fcf2acdedac913dcb86bdaf5031a86a`, `0a03c4a937024fa046990946514657af9244cdec`. Unit10/11 remain PARTIAL / NOT ACCEPTED.
