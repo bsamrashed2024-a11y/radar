@@ -538,6 +538,8 @@ def evaluate_indicator_school(
         values = select("fisher").values
     elif school_id == "momentum.ultimate_oscillator":
         values = {"uo": select("ultimate_oscillator").values["uo"]}
+    elif school_id == "momentum.force_index":
+        values = {"force": select("force_index").values["force"]}
     elif school_id == "momentum.awesome_oscillator":
         values = {"ao": select("awesome_oscillator").values["value"]}
     elif school_id == "volatility.bollinger_position":
