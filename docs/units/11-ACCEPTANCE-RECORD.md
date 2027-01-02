@@ -100,3 +100,8 @@ Added Unit11 `momentum.fisher_state` bridge to the actual Unit10 Fisher Transfor
 ## 2027-01-02 — Fisher verification and Ultimate Oscillator adapter (CI pending)
 
 Fisher Transform integration is verified on exact head `a4ba82ecd2284f30da76347793b740bb55f5864e`: Unit11 canonical/integration suite **208 passed** in B02 run `53296921222`. Added Unit10 `ultimate_oscillator` and connected its actual `uo` output to canonical Unit11 `momentum.ultimate_oscillator`; cross-unit test asserts observed value equality. Implementation/test commits: `c1ae47fbc1248a774f27d7c5208c9d0ef4ecb0f7`, `987643097f5c2a9b4ab38a33a3ff2551791452a0`, `e330cb9dd2183e37156ff5452b68d8f044efc9f2`, `29be914dfecbd6faee6102551bac915685625550`. Exact-head CI pending. Unit11 remains PARTIAL / NOT ACCEPTED.
+
+
+## 2027-01-02 — Ultimate Oscillator and Force Index school adapters (CI pending)
+
+Connected actual Unit10 `ultimate_oscillator` output to canonical `momentum.ultimate_oscillator`, and actual Unit10 `force_index` output to canonical `momentum.force_index`; integration tests assert observed values equal the source IndicatorPoint outputs. Unit10 calculations include deterministic formulas, explicit units, bounded/recursive lineage, gap handling and fail-closed edge cases. Exact-head CI pending; Unit11 remains PARTIAL / NOT ACCEPTED.
