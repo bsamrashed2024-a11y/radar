@@ -558,6 +558,8 @@ def evaluate_indicator_school(
         values = select("range_expansion").values
     elif school_id == "volatility.atr_expansion":
         values = select("atr_expansion").values
+    elif school_id == "volume.volume_oscillator":
+        values = select("volume_oscillator").values
     elif school_id == "trend.ichimoku_conversion_base":
         values = select("ichimoku").values
     elif school_id == "momentum.stoch_rsi_regime":
