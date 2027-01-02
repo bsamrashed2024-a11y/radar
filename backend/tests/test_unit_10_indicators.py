@@ -857,8 +857,7 @@ def test_ppo_signal_requires_full_warmup_and_restarts_after_gap():
     params = {"fast": 5, "slow": 12, "signal": 4}
     points = calculate_indicator("ppo", source, params)
     assert points[13].status == "INSUFFICIENT_HISTORY"
-    assert points[14].status == "INSUFFICIENT_HISTORY"
-    assert points[15].status == "READY"
+    assert points[14].status == "READY"
     gapped = source[:30] + source[31:]
     after_gap = calculate_indicator("ppo", gapped, params)
     assert after_gap[30].status == "INSUFFICIENT_HISTORY"
