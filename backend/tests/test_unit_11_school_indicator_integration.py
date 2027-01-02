@@ -273,3 +273,12 @@ def test_unit10_range_expansion_binds_to_canonical_volatility_school():
     assert result.status == "READY"
     assert result.school_id == "volatility.range_expansion"
     assert Decimal(dict(result.observed_values)["tr_sma"]) == point.values["tr_sma"]
+
+
+def test_unit10_atr_expansion_binds_to_canonical_volatility_school():
+    candles = candle_series(100)
+    point = calculate_indicator("atr_expansion", candles, {"period": 14})[-1]
+    result = evaluate_indicator_school("volatility.atr_expansion", [point], candles[-1])
+    assert result.status == "READY"
+    assert result.school_id == "volatility.atr_expansion"
+    assert Decimal(dict(result.observed_values)["atr_sma"]) == point.values["atr_sma"]
