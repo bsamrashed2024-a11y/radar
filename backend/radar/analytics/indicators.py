@@ -36,6 +36,7 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "awesome_oscillator": {"fast": 5, "slow": 34},
     "fisher": {"period": 10},
     "ultimate_oscillator": {"short": 7, "medium": 14, "long": 28},
+    "force_index": {"period": 13},
     "adx": {"period": 14},
     "ichimoku": {"conversion": 9, "base": 26, "span_b": 52},
     "rsi": {"period": 14},
@@ -394,6 +395,29 @@ def _calculate_segment(
             if previous_fisher is not None:
                 rows[i] = {"fisher": current_fisher, "trigger": previous_fisher}
             previous_fisher = current_fisher
+
+    elif indicator_id == "force_index":
+        period = params["period"]
+        force_values: list[Decimal | None] = [None] * count
+        expected_volume_unit = expected_volume_semantics = None
+        for i, candle in enumerate(candles):
+            if not _volume_window_ok([candle]):
+                reasons[i] = "UNVERIFIED"
+                continue
+            if expected_volume_unit is None:
+                expected_volume_unit = candle.volume_unit
+                expected_volume_semantics = candle.volume_semantics
+            if (candle.volume_unit, candle.volume_semantics) != (
+                expected_volume_unit, expected_volume_semantics
+            ):
+                reasons[i] = "UNVERIFIED"
+                continue
+            if i > 0:
+                force_values[i] = (closes[i] - closes[i - 1]) * candle.volume
+        smoothed_force = _ema(force_values, period)
+        for i, value in enumerate(smoothed_force):
+            if value is not None:
+                rows[i] = {"force": value}
 
     elif indicator_id == "ultimate_oscillator":
         short_period, medium_period, long_period = (
@@ -1058,6 +1082,7 @@ def calculate_indicator(
         "sma": "PRICE", "ema": "PRICE", "macd": "PRICE", "ppo": "PERCENT",
         "adx": "INDEX_0_100", "ichimoku": "PRICE", "rsi": "INDEX_0_100",
         "ultimate_oscillator": "INDEX_0_100",
+        "force_index": "PRICE_TIMES_SOURCE_VOLUME",
         "trix": "PERCENT", "dpo": "PRICE", "awesome_oscillator": "PRICE",
         "fisher": "DIMENSIONLESS",
         "stochastic": "INDEX_0_100", "stoch_rsi": "INDEX_0_100",
