@@ -304,3 +304,16 @@ def test_unit10_accumulation_distribution_slope_binds_to_canonical_volume_school
     assert result.status == "READY"
     assert result.school_id == "volume.accumulation_distribution"
     assert Decimal(dict(result.observed_values)["ad_slope"]) == point.values["ad_slope"]
+
+
+def test_unit10_ppo_binds_to_canonical_ppo_school_rule():
+    candles = candle_series(100)
+    point = calculate_indicator(
+        "ppo", candles, {"fast": 5, "slow": 12, "signal": 4}
+    )[-1]
+    result = evaluate_indicator_school("momentum.ppo_state", [point], candles[-1])
+    assert result.status == "READY"
+    assert result.school_id == "momentum.ppo_state"
+    assert result.finding in {"POSITIVE_RELATION", "NEGATIVE_RELATION", "BALANCED_RELATION"}
+    assert Decimal(dict(result.observed_values)["ppo"]) == point.values["ppo"]
+    assert Decimal(dict(result.observed_values)["signal"]) == point.values["signal"]
