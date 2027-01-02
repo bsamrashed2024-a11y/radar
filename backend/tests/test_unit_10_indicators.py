@@ -38,7 +38,7 @@ def candles(count=70):
 
 
 @pytest.mark.parametrize("indicator,first_ready", [
-    ("sma", 19), ("ema", 19), ("macd", 33), ("adx", 27), ("trix", 43), ("dpo", 30), ("awesome_oscillator", 33), ("fisher", 10),
+    ("sma", 19), ("ema", 19), ("macd", 33), ("adx", 27), ("trix", 43), ("dpo", 30), ("awesome_oscillator", 33), ("fisher", 10), ("ultimate_oscillator", 27),
     ("dema", 38), ("tema", 57),
     ("ichimoku", 51), ("rsi", 14), ("stochastic", 17),
     ("stoch_rsi", 31), ("cci", 19), ("williams_r", 13),
@@ -1016,3 +1016,57 @@ def test_fisher_transform_gap_resets_recursive_state_and_flat_range_fails_closed
 def test_fisher_transform_rejects_invalid_period():
     with pytest.raises(IndicatorInputError, match="period_out_of_bounds"):
         calculate_indicator("fisher", candles(), {"period": 1})
+
+
+
+def test_ultimate_oscillator_matches_weighted_buying_pressure_formula_and_lineage():
+    source = candles(60)
+    params = {"short": 7, "medium": 14, "long": 28}
+    point = calculate_indicator("ultimate_oscillator", source, params)[-1]
+
+    buying_pressure = []
+    true_ranges = []
+    for index, candle in enumerate(source):
+        previous_close = source[index - 1].close if index else candle.close
+        true_low = min(candle.low, previous_close)
+        true_high = max(candle.high, previous_close)
+        buying_pressure.append(candle.close - true_low)
+        true_ranges.append(true_high - true_low)
+
+    index = len(source) - 1
+    averages = []
+    for period in (7, 14, 28):
+        bp = sum(buying_pressure[index - period + 1:index + 1], Decimal(0))
+        tr = sum(true_ranges[index - period + 1:index + 1], Decimal(0))
+        averages.append(bp / tr)
+    expected = Decimal(100) * (
+        Decimal(4) * averages[0] + Decimal(2) * averages[1] + averages[2]
+    ) / Decimal(7)
+
+    assert point.status == "READY"
+    assert abs(point.values["uo"] - expected) <= Decimal("1e-25")
+    assert point.output_unit == "INDEX_0_100"
+    assert Decimal(0) <= point.values["uo"] <= Decimal(100)
+    assert point.input_count == 29
+    assert point.input_candle_ids == tuple(item.candle_id for item in source[-29:])
+
+
+def test_ultimate_oscillator_gap_flat_range_and_period_order():
+    source = candles(70)
+    gapped = source[:35] + source[36:]
+    points = calculate_indicator("ultimate_oscillator", gapped)
+    after_gap = next(point for point in points if point.candle_id == "c36")
+    assert after_gap.status == "INSUFFICIENT_HISTORY"
+
+    flat = [
+        replace(item, open=Decimal("100"), high=Decimal("100"),
+                low=Decimal("100"), close=Decimal("100"))
+        for item in source
+    ]
+    flat_points = calculate_indicator("ultimate_oscillator", flat)
+    assert flat_points[27].status == "NO_VARIATION"
+
+    with pytest.raises(IndicatorInputError, match="ultimate_oscillator_period_order_invalid"):
+        calculate_indicator(
+            "ultimate_oscillator", source, {"short": 14, "medium": 7, "long": 28}
+        )
