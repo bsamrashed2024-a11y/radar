@@ -98,7 +98,7 @@ def test_ai_api_invokes_only_allowlisted_read_tools_and_redacts_raw_errors(monke
     assert "private provider error" not in response.text
 
     # The route rejects unknown/write tool names before any handler is invoked.
-    connection2 = sqlite3.connect(":memory:")
+    connection2 = sqlite3.connect(":memory:", check_same_thread=False)
     connection2.row_factory = sqlite3.Row
     monkeypatch.setattr("radar.api._open_ai_connection", lambda: connection2)
     denied = client.post(
