@@ -32,6 +32,7 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "macd": {"fast": 12, "slow": 26, "signal": 9},
     "ppo": {"fast": 12, "slow": 26, "signal": 9},
     "trix": {"period": 15},
+    "dpo": {"period": 20},
     "adx": {"period": 14},
     "ichimoku": {"conversion": 9, "base": 26, "span_b": 52},
     "rsi": {"period": 14},
@@ -346,6 +347,14 @@ def _calculate_segment(
         for i, value in enumerate(ppo):
             if value is not None and signal[i] is not None:
                 rows[i] = {"ppo": value, "signal": signal[i]}
+
+    elif indicator_id == "dpo":
+        period = params["period"]
+        displacement = period // 2 + 1
+        average = _sma(closes, period)
+        for i in range(period - 1 + displacement, count):
+            if average[i] is not None:
+                rows[i] = {"value": closes[i - displacement] - average[i]}
 
     elif indicator_id == "trix":
         period = params["period"]
@@ -916,6 +925,13 @@ def _lineage_indices(
                 return list(range(candidate + 1, index + 1))
         return list(range(0, index + 1))
 
+    if indicator_id == "dpo":
+        period = params["period"]
+        displacement = period // 2 + 1
+        lookback = period + displacement
+        start = max(0, index - lookback + 1)
+        return list(range(start, index + 1))
+
     if indicator_id == "roc":
         prior_index = index - params["period"]
         return [prior_index, index] if prior_index >= 0 else list(range(index + 1))
@@ -966,7 +982,7 @@ def calculate_indicator(
     output_units = {
         "sma": "PRICE", "ema": "PRICE", "macd": "PRICE", "ppo": "PERCENT",
         "adx": "INDEX_0_100", "ichimoku": "PRICE", "rsi": "INDEX_0_100",
-        "trix": "PERCENT",
+        "trix": "PERCENT", "dpo": "PRICE",
         "stochastic": "INDEX_0_100", "stoch_rsi": "INDEX_0_100",
         "cci": "DIMENSIONLESS", "williams_r": "INDEX_MINUS_100_0",
         "roc": "PERCENT", "bollinger": "PRICE", "atr": "PRICE",
