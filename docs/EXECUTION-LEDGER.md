@@ -1361,3 +1361,8 @@ Exact PR #127 head: a0d517c811ebb9db3ff4e45ed8e3083b658ab79d.
 - Unit25 CodeQL 53302484946 SUCCESS: Python/JavaScript security-extended analysis completed and SARIF uploaded; this does not imply zero findings.
 
 All configured CI workflows for this exact head completed SUCCESS. Skips remain skips; point-in-time provider probes do not prove continuous operation. Units 09/11/22/24/25 remain PARTIAL / NOT ACCEPTED where their broader criteria remain open; Unit26 delivery remains deferred. No APK built and PR remains unmerged.
+
+
+## 2027-01-02 — Unit22 explicit read-only registry composition
+
+Added `radar.ai.registry.build_read_only_registry` as a composition root for the five allowlisted read handlers. It creates no database/provider/model and registers only services explicitly injected by the application; absent services remain unregistered and fail closed. Concrete registration functions validate supplied service types. Added tests for empty-by-default behavior, unregistered invocation, and invalid injected services. Commits: `94df9afbadaf8682ef012560e47d32047f072452`, `b5cc69f7da05ded8efe4d6671c04fdbf296c26ae`, `ce19b6308af6ef8b964c86dba3d8addb0e9e0d9d`. This is not authentication, model/provider integration, or conversational UX; Unit22 remains PARTIAL / NOT ACCEPTED.
