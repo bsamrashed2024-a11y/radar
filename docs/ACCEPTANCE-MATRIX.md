@@ -641,3 +641,11 @@ All eight required workflow families completed successfully on this exact head: 
 
 
 | Unit10/11 incremental adapter | TRIX | Triple-EMA percentage rate-of-change connected to `momentum.trix_direction`; independent formula, warm-up, gap, lineage and bridge tests added | Head `0f9d91e05b6fc848c9c143e6bf9157b6ce2086b4`; exact-head Actions not available | UNVERIFIED / CI PENDING; Unit11 PARTIAL / NOT ACCEPTED |
+
+
+## 2027-01-02 — TRIX regression correction checkpoint
+
+- Corrective test-only commit: `030812876bd8e098524bac43717d0d9dddba8dbf`.
+- Prior exact-head failures: Unit10 one Decimal precision assertion; A0b/A0c inherited the same regression failure. B02 other unit jobs succeeded; B01/B04 succeeded. Unit04 backend failed and Unit06 was pending at inspection time.
+- TRIX test now compares within `1e-25` serialization precision, consistent with PPO test policy. Production formula unchanged.
+- Status pending fresh exact-head Actions evidence; no gate is marked passed from this correction yet.
