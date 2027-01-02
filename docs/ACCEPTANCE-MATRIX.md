@@ -664,3 +664,8 @@ Unit10 formula and Unit11 canonical school bridge implemented with tests. Exact-
 ## 2027-01-02 — DPO/AO cross-unit regression correction (verification pending)
 
 The first exact-head regression (`f1d13de62fca2c8a080b90c41404696ff2f14d9f`) found two failures: missing DPO branch in the Unit11 adapter bridge, and a strict Decimal equality assertion in the AO test oracle despite the engine's 28-digit output rounding. The DPO bridge now consumes the actual Unit10 `dpo` output; the AO test uses a bounded `1e-26` comparison tolerance (test-only). Fix commits: `39e42778c374dd9c8317ebb9fc66ab899023bb69`, `24d5d006311a502220a77e807263cb18ba433417`. Latest exact-head Actions are pending/in progress; this checkpoint does not mark any gate passed. Unit11 remains PARTIAL / NOT ACCEPTED.
+
+
+## 2027-01-02 — AO oracle and bounded RPC probe corrections (CI pending)
+
+The exact-head run at `c572a1d08eb6ac69dd99b67590fd3b90d4f2b02b` exposed one AO test-only Decimal tolerance failure (actual oracle delta `4.1e-26`, prior bound `1e-26`); corrected to `1e-25` in `5a793cf91fea393e76db06fb2a6c2bb3163c618b`. B04 public Ethereum RPC returned HTTP 403; the workflow now records the probe as `UNAVAILABLE` on `EvmRpcError` and continues deterministic integration tests, without converting the failure into LIVE/PASS evidence (commit `39ad74d95ea7ebd7b4a35040829a84946513278a`). Exact-head CI pending; no gate status upgraded.
