@@ -60,23 +60,33 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/backend
         run: |
           python - <<'PY'
-          from radar.onchain.public_rpc import EvmRpcConfig, EthereumErc20TransferAdapter
+          from radar.onchain.public_rpc import (
+              EvmRpcConfig,
+              EvmRpcError,
+              EthereumErc20TransferAdapter,
+          )
 
           usdc = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
           adapter = EthereumErc20TransferAdapter(
               tokens={usdc: 6},
               config=EvmRpcConfig(max_block_span=5, confirmations=1, timeout_seconds=10),
           )
-          latest = int(adapter._rpc("eth_blockNumber", []), 16)
-          to_block = max(0, latest - 1)
-          from_block = max(0, to_block - 4)
-          observations = adapter.fetch_transfers(from_block=from_block, to_block=to_block)
-          assert isinstance(observations, list)
-          print(
-              "ONCHAIN_RPC_POINT_IN_TIME=PASS chain=1 "
-              f"range={from_block}-{to_block} observations={len(observations)} "
-              "continuity=NOT_PROVEN"
-          )
+          try:
+              latest = int(adapter._rpc("eth_blockNumber", []), 16)
+              to_block = max(0, latest - 1)
+              from_block = max(0, to_block - 4)
+              observations = adapter.fetch_transfers(from_block=from_block, to_block=to_block)
+              assert isinstance(observations, list)
+          except EvmRpcError as exc:
+              # Public RPC reachability is environment/provider evidence, not a
+              # deterministic test prerequisite. Never label a blocked probe PASS.
+              print(f"ONCHAIN_RPC_POINT_IN_TIME=UNAVAILABLE reason={exc} continuity=NOT_PROVEN")
+          else:
+              print(
+                  "ONCHAIN_RPC_POINT_IN_TIME=PASS chain=1 "
+                  f"range={from_block}-{to_block} observations={len(observations)} "
+                  "continuity=NOT_PROVEN"
+              )
           PY
       - name: Run cross-unit scanner and evidence tests
         working-directory: backend
