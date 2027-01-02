@@ -603,3 +603,8 @@ Exact-head workflows: A0a `53196347350`, A0b `53196347330`, A0c `53196347391`, U
 - Unit04 full backend suite and point-in-time connectivity jobs SUCCESS. Probe remains environment-specific: Binance REST/WS HTTP 451 geo-block; Bybit REST 403 but WS responded; Kraken REST HTTP 200 invalid payload but WS responded; OKX/Coinbase/KuCoin/Gate.io/Bitget/MEXC/HTX REST+WS responded. StreamEngine received 9/10 tickers; Binance timed out and other nine responded. No uptime/continuity claim.
 
 Unit11 remains PARTIAL / NOT ACCEPTED; many other canonical rules still lack real Unit10 adapters. Unit09 and Unit22 remain PARTIAL / NOT ACCEPTED. No APK, merge, release or continuous-LIVE claim.
+
+
+## 2027-01-02 — Unit10/11 adapter progress
+
+Unit10 now includes a deterministic OLS linear-regression slope calculation with rolling period, explicit unit and bounded lineage; Unit11 canonical `trend.linear_regression_slope` consumes the actual output. Exact-head B02 `a4195dc8479b4e58d735b504bcbfabba9a8f15d8`: Unit10 147 passed, Unit11 198 passed. Other canonical school adapters and complete Unit11 acceptance remain open. No continuous-LIVE, production or predictive claims.
