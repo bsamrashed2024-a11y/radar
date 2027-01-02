@@ -35,6 +35,7 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "dpo": {"period": 20},
     "awesome_oscillator": {"fast": 5, "slow": 34},
     "fisher": {"period": 10},
+    "ultimate_oscillator": {"short": 7, "medium": 14, "long": 28},
     "adx": {"period": 14},
     "ichimoku": {"conversion": 9, "base": 26, "span_b": 52},
     "rsi": {"period": 14},
@@ -62,7 +63,7 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
 }
 PERIOD_KEYS = {
     "period", "fast", "slow", "signal", "smooth_k", "smooth_d",
-    "rsi_period", "ema_period", "atr_period", "conversion", "base", "span_b",
+    "rsi_period", "ema_period", "atr_period", "conversion", "base", "span_b", "short", "medium", "long",
 }
 
 
@@ -173,6 +174,10 @@ def _parameters(indicator_id: str, supplied: dict[str, Any] | None) -> dict[str,
             raise IndicatorInputError(f"{key}_out_of_bounds")
     if indicator_id in {"macd", "ppo", "volume_oscillator", "awesome_oscillator"} and params["fast"] >= params["slow"]:
         raise IndicatorInputError(f"{indicator_id}_fast_must_be_less_than_slow")
+    if indicator_id == "ultimate_oscillator" and not (
+        params["short"] < params["medium"] < params["long"]
+    ):
+        raise IndicatorInputError("ultimate_oscillator_period_order_invalid")
     if indicator_id == "ichimoku" and not (
         params["conversion"] < params["base"] < params["span_b"]
     ):
@@ -389,6 +394,39 @@ def _calculate_segment(
             if previous_fisher is not None:
                 rows[i] = {"fisher": current_fisher, "trigger": previous_fisher}
             previous_fisher = current_fisher
+
+    elif indicator_id == "ultimate_oscillator":
+        short_period, medium_period, long_period = (
+            params["short"], params["medium"], params["long"]
+        )
+        buying_pressure: list[Decimal] = []
+        true_range: list[Decimal] = []
+        for i, candle in enumerate(candles):
+            previous_close = closes[i - 1] if i else closes[i]
+            true_low = min(candle.low, previous_close)
+            true_high = max(candle.high, previous_close)
+            buying_pressure.append(candle.close - true_low)
+            true_range.append(true_high - true_low)
+
+        def rolling_ratio(period: int, index: int) -> Decimal | None:
+            start = index - period + 1
+            bp_sum = sum(buying_pressure[start:index + 1], D(0))
+            tr_sum = sum(true_range[start:index + 1], D(0))
+            if tr_sum == 0:
+                return None
+            return bp_sum / tr_sum
+
+        for i in range(long_period - 1, count):
+            short_avg = rolling_ratio(short_period, i)
+            medium_avg = rolling_ratio(medium_period, i)
+            long_avg = rolling_ratio(long_period, i)
+            if short_avg is None or medium_avg is None or long_avg is None:
+                reasons[i] = "NO_VARIATION"
+                continue
+            value = D(100) * (
+                D(4) * short_avg + D(2) * medium_avg + long_avg
+            ) / D(7)
+            rows[i] = {"uo": value}
 
     elif indicator_id == "trix":
         period = params["period"]
@@ -989,6 +1027,8 @@ def _lineage_indices(
         lookback = params["period"]
     elif indicator_id in {"vortex", "obv_slope", "range_expansion"}:
         lookback = params["period"] + 1
+    elif indicator_id == "ultimate_oscillator":
+        lookback = params["long"] + 1
     elif indicator_id == "awesome_oscillator":
         lookback = params["slow"]
     elif indicator_id == "volume_oscillator":
@@ -1017,6 +1057,7 @@ def calculate_indicator(
     output_units = {
         "sma": "PRICE", "ema": "PRICE", "macd": "PRICE", "ppo": "PERCENT",
         "adx": "INDEX_0_100", "ichimoku": "PRICE", "rsi": "INDEX_0_100",
+        "ultimate_oscillator": "INDEX_0_100",
         "trix": "PERCENT", "dpo": "PRICE", "awesome_oscillator": "PRICE",
         "fisher": "DIMENSIONLESS",
         "stochastic": "INDEX_0_100", "stoch_rsi": "INDEX_0_100",
