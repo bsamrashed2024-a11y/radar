@@ -299,3 +299,6 @@ Added Unit10 `ultimate_oscillator` (7/14/28 default) with buying-pressure/true-r
 ## 2027-01-02 — Know Sure Thing (KST) indicator increment (CI pending)
 
 Added provider-neutral Unit10 `kst` with canonical default ROC periods 10/15/20/30, SMA smoothing 10/10/10/15, weights 1/2/3/4, and 9-period signal SMA. Warm-up requires 52 contiguous candles; output lineage records the exact 52-candle dependency window and resets after gaps. Period ordering is validated. Independent formula, signal, warm-up, lineage, gap and invalid-parameter tests added. Commits: `72dc870edf8ccae8fb1208c1c6c78e5fc643cda9`, `41dbb73fad6ed147a5b7ff0f6cbc45bf170e9df6`. Exact-head CI pending; Unit10 remains PARTIAL / NOT ACCEPTED.
+
+
+KST dependency audit correction: the signal SMA's earliest KST component depends on the first close used by the 30-period ROC. The first fully ready default output is index 52 (53 candles, zero-based), and its lineage now retains all 53 source candles. The independent test oracle was updated to assert this full dependency window. Fix commits: `281fff3dbc42d9bfa8dcc636c8e53266f96bea82`, `ade48ed7ca0800bcf4415f1f4caf9d79677c86a2`. Exact-head CI pending.
