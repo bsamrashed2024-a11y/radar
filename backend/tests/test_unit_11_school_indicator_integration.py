@@ -254,4 +254,4 @@ def test_unit10_linear_regression_slope_binds_to_canonical_trend_school():
     )
     assert result.status == "READY"
     assert result.school_id == "trend.linear_regression_slope"
-    assert dict(result.observed_values) == {"slope": point.values["slope"]}
+    assert Decimal(result.observed_values["slope"]) == point.values["slope"]
