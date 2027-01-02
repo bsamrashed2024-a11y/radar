@@ -40,3 +40,8 @@ Added Unit10 Vortex calculation and connected it to canonical school `trend.vort
 ## 2027-01-02 — third real Unit10 school adapter
 
 Added OLS linear-regression slope as a real Unit10 indicator and connected it to canonical `trend.linear_regression_slope`. Tests cover exact OLS arithmetic, output unit, bounded lineage, gap reset, warm-up and invalid period. B02 exact head `a4195dc8479b4e58d735b504bcbfabba9a8f15d8`: Unit10 **147 passed**, Unit11 **198 passed**. Unit11 remains PARTIAL / NOT ACCEPTED: many canonical adapters, multi-timeframe evaluation, persisted evidence/invalidation/replay and owner review are still outstanding.
+
+
+## 2027-01-02 — OBV slope volume-school adapter
+
+Added a rolling OBV-slope indicator (default period 14) using directional volume deltas, explicit source-volume units, period+1 candle lineage, volume-semantics consistency checks and gap-reset behavior. Connected actual Unit10 output to canonical Unit11 `volume.obv_direction`. Tests include the registered-indicator warm-up matrix, bounded lineage, incompatible volume semantics and the canonical bridge. Exact code head `a6f721ce49ced3706cc6763a746f3861c003af2c`: Unit10 **150 passed**, Unit11 canonical + integration **199 passed**; B02 remaining Unit12/13/14/18/19/20 jobs SUCCESS. Unit11 remains PARTIAL / NOT ACCEPTED; other canonical adapters, persistence/replay/invalidation, multi-timeframe orchestration and owner review remain open.
