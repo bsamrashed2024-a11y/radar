@@ -1250,3 +1250,8 @@ GitHub Actions on PR head `4570f6f3037d392ed3cdb83d8180cacb2be55220` completed w
 ## 2027-01-02 — Unit10 DPO and Unit11 adapter implementation
 
 Implemented DPO with period 20 default and configurable period: `close[i - (period // 2 + 1)] - SMA(close, period)[i]`; output unit PRICE. Readiness starts at `period - 1 + displacement`; dependency lineage is exactly the SMA window because the displaced close is within it. Added gap-reset, invalid-parameter, formula/lineage and school-bridge tests. Connected actual output to `momentum.dpo_regime`. Code/test commits: `870f22e55f6b71482f2c0e3f0194b6979d7299fe`, `8542b5bdf20713c74cf7e71926b1da85be816dc6`, `7fdccc54e1e86dc35dab24e888d095410dae27d3`, `3866783618344217fe8893a28518ca7113749b3c`, `14b7b23d403a0c995858727fdf071efa0b4df72a`. Exact-head Actions verification pending; no pass count is asserted.
+
+
+## 2027-01-02 — Awesome Oscillator Unit10/11 increment
+
+Implemented Awesome Oscillator using fast/slow SMA of median price (defaults 5/34), PRICE output, exact slow-window lineage, warm-up, gap reset and strict fast<slow validation. Connected actual output to canonical `momentum.awesome_oscillator`. Added formula/lineage/gap/parameter and school bridge tests. Commits: `0dc11658f2326e77c915b6c942557189e363b188`, `5dbe35a9911fcbe1eab5b126475fe2c140db0525`, `9fabe8f644cff9a4b2cc5940a78ba0f7f4592cbb`, `4c90656fa2e774d21802bada4fdfaa85da031f83`. Verification pending; no pass count claimed.
