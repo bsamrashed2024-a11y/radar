@@ -46,3 +46,8 @@ Baseline inspected: `main @ b4ead64ba4615a46846111388c09605f89a3c053`. Existing 
 - B01 run 53192416135 SUCCESS: Unit07 and Unit08 limited-scope evidence jobs SUCCESS.
 
 These results apply only to the stated head. They are not owner acceptance, production certification, all-provider support, 51 validated school adapters, or proof of continuous LIVE feeds. Unit 09/11 and Units 21–25 remain partial; Unit 26 remains deferred. No APK built.
+
+
+## 2027-01-02 — Automated static security and dependency review gates (CI pending)
+
+Added a free GitHub Actions CodeQL workflow for Python and JavaScript using `security-extended` queries on pull requests to `main` and pushes to `main`, with least-privilege workflow permissions (`contents:read`, `security-events:write`, `actions:read`). Added a pull-request Dependency Review gate that fails on HIGH or CRITICAL dependency changes and posts a summary. No secrets, paid scanners, signing keys or external credentials are introduced. Workflow commits: `0d7cd38a28d0d02719266f4980b51857179085c5`, `669a23a203b6a9a47bd9cb7ff638238aade36a10`. Scan results pending; these controls do not replace a full threat model, secret/credential review, API abuse assessment, privacy/retention review or owner acceptance. Unit25 remains PARTIAL / NOT ACCEPTED.
