@@ -729,3 +729,22 @@ def test_linear_regression_slope_resets_after_gap_and_rejects_invalid_period():
     assert by_id["c19"].input_candle_ids == tuple(f"c{i}" for i in range(15, 20))
     with pytest.raises(IndicatorInputError, match="out_of_bounds"):
         calculate_indicator("linear_regression", source, {"period": 1})
+
+
+def test_obv_slope_uses_directional_volume_and_period_plus_one_lineage():
+    source = candles(40)
+    point = calculate_indicator("obv_slope", source, {"period": 5})[-1]
+    assert point.status == "READY"
+    assert "obv_slope" in point.values
+    assert point.output_unit == "SOURCE_VOLUME_PER_CANDLE"
+    assert point.input_count == 6
+    assert point.input_candle_ids == tuple(item.candle_id for item in source[-6:])
+    assert point.values["obv_slope"].is_finite()
+
+
+def test_obv_slope_fails_closed_for_inconsistent_volume_semantics():
+    source = candles(30)
+    changed = replace(source[-1], volume_semantics="CONTRACTS")
+    points = calculate_indicator("obv_slope", source[:-1] + [changed], {"period": 5})
+    assert points[-1].status == "UNVERIFIED"
+    assert points[-1].values == {}
