@@ -38,7 +38,7 @@ def candles(count=70):
 
 
 @pytest.mark.parametrize("indicator,first_ready", [
-    ("sma", 19), ("ema", 19), ("macd", 33), ("adx", 27), ("trix", 43), ("dpo", 30), ("awesome_oscillator", 33),
+    ("sma", 19), ("ema", 19), ("macd", 33), ("adx", 27), ("trix", 43), ("dpo", 30), ("awesome_oscillator", 33), ("fisher", 10),
     ("dema", 38), ("tema", 57),
     ("ichimoku", 51), ("rsi", 14), ("stochastic", 17),
     ("stoch_rsi", 31), ("cci", 19), ("williams_r", 13),
@@ -968,3 +968,36 @@ def test_awesome_oscillator_restarts_after_gap_and_rejects_period_order():
     assert after_gap.status == "INSUFFICIENT_HISTORY"
     with pytest.raises(IndicatorInputError, match="awesome_oscillator_fast_must_be_less_than_slow"):
         calculate_indicator("awesome_oscillator", source, {"fast": 34, "slow": 5})
+
+
+
+def test_fisher_transform_emits_recursive_value_and_previous_value_trigger():
+    source = candles(50)
+    points = calculate_indicator("fisher", source, {"period": 10})
+    assert points[9].status == "INSUFFICIENT_HISTORY"
+    assert points[10].status == "READY"
+    assert points[10].output_unit == "DIMENSIONLESS"
+    assert points[10].values["trigger"] == points[9].values["fisher"] if points[9].values else False
+    assert points[-1].input_count == len(source)
+    assert points[-1].input_candle_ids == tuple(item.candle_id for item in source)
+
+
+def test_fisher_transform_gap_resets_recursive_state_and_flat_range_fails_closed():
+    source = candles(60)
+    gapped = source[:30] + source[31:]
+    points = calculate_indicator("fisher", gapped, {"period": 10})
+    after_gap = next(point for point in points if point.candle_id == "c31")
+    assert after_gap.status == "INSUFFICIENT_HISTORY"
+    flat = [
+        replace(item, open=Decimal("100"), high=Decimal("100"),
+                low=Decimal("100"), close=Decimal("100"))
+        for item in source
+    ]
+    flat_points = calculate_indicator("fisher", flat, {"period": 10})
+    assert flat_points[9].status == "NO_VARIATION"
+    assert flat_points[10].status == "NO_VARIATION"
+
+
+def test_fisher_transform_rejects_invalid_period():
+    with pytest.raises(IndicatorInputError, match="period_out_of_bounds"):
+        calculate_indicator("fisher", candles(), {"period": 1})
