@@ -382,3 +382,14 @@ def test_unit10_force_index_binds_to_canonical_momentum_school():
     assert result.status == "READY"
     assert result.school_id == "momentum.force_index"
     assert Decimal(dict(result.observed_values)["force"]) == point.values["force"]
+
+
+
+def test_unit10_kst_binds_to_canonical_kst_school_rule():
+    candles = candle_series(120)
+    point = calculate_indicator("kst", candles)[-1]
+    result = evaluate_indicator_school("momentum.kst_state", [point], candles[-1])
+    assert result.status == "READY"
+    assert result.school_id == "momentum.kst_state"
+    assert Decimal(dict(result.observed_values)["kst"]) == point.values["kst"]
+    assert Decimal(dict(result.observed_values)["signal"]) == point.values["signal"]
