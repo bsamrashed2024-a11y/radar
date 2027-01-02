@@ -311,3 +311,28 @@ def test_unit22_handler_registry_rejects_write_capable_registration():
     with pytest.raises(RadarAIContextError, match="handler_not_declared_read_only"):
         registry.register("indicator.snapshot.read", lambda _args: {"write": True}, read_only=False)
     assert registry.registered_names == frozenset()
+
+
+
+def test_read_only_registry_composition_is_empty_and_fail_closed_by_default():
+    from radar.ai.registry import build_read_only_registry
+
+    registry = build_read_only_registry()
+    assert registry.registered_names == frozenset()
+    with pytest.raises(RadarAIContextError, match="tool_not_registered"):
+        registry.invoke(ReadToolRequest("market.snapshot.read", {
+            "market_id": "spot:BTC-USDT", "source_id": "binance",
+        }))
+
+
+def test_read_only_registry_composes_only_explicitly_injected_services():
+    from radar.ai.registry import build_read_only_registry
+
+    conn = sqlite3.connect(":memory:")
+    registry = build_read_only_registry(b01_service=B01ReadService(conn))
+    assert registry.registered_names == frozenset({"market.snapshot.read"})
+    with pytest.raises(RadarAIContextError, match="source_status_repository_required"):
+        build_read_only_registry(source_status_repository=object())
+    with pytest.raises(RadarAIContextError, match="ai_evidence_read_service_required"):
+        build_read_only_registry(ai_evidence_read_service=object())
+    conn.close()
