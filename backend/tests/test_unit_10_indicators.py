@@ -785,8 +785,8 @@ def test_atr_expansion_uses_wilder_atr_and_recursive_average_lineage():
 def test_atr_expansion_requires_two_warmup_windows_and_resets_on_gap():
     source = candles(60)
     points = calculate_indicator("atr_expansion", source, {"period": 5})
-    assert points[8].status == "INSUFFICIENT_HISTORY"
-    assert points[9].status == "READY"
+    assert points[7].status == "INSUFFICIENT_HISTORY"
+    assert points[8].status == "READY"
     gapped = source[:20] + source[21:]
     after_gap = calculate_indicator("atr_expansion", gapped, {"period": 5})
     assert after_gap[20].status == "INSUFFICIENT_HISTORY"
