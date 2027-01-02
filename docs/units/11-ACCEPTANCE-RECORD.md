@@ -80,3 +80,8 @@ Connected the actual Unit10 `trix` value to canonical Unit11 `momentum.trix_dire
 ## 2027-01-02 — DPO school adapter (verification pending)
 
 Connected the existing canonical `momentum.dpo_regime` rule to the new deterministic Unit10 DPO output through the shared indicator-school adapter. Integration test verifies the school finding consumes the actual Unit10 output and observed value. This does not constitute complete Unit11 acceptance; exact-head CI and remaining canonical adapters/persistence/replay/invalidation/owner review remain open.
+
+
+## 2027-01-02 — Awesome Oscillator school adapter (verification pending)
+
+Connected canonical `momentum.awesome_oscillator` to Unit10 `awesome_oscillator` output via the indicator-school adapter. Integration test asserts the observed `ao` equals the actual Unit10 output. Unit11 remains PARTIAL / NOT ACCEPTED pending exact-head CI and remaining adapters/persistence/replay/invalidation/owner review.
