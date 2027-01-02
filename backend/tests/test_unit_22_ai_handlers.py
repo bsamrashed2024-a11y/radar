@@ -319,7 +319,7 @@ def test_read_only_registry_composition_is_empty_and_fail_closed_by_default():
 
     registry = build_read_only_registry()
     assert registry.registered_names == frozenset()
-    with pytest.raises(RadarAIContextError, match="tool_not_registered"):
+    with pytest.raises(RadarAIContextError, match="read_tool_handler_not_registered"):
         registry.invoke(ReadToolRequest("market.snapshot.read", {
             "market_id": "spot:BTC-USDT", "source_id": "binance",
         }))
