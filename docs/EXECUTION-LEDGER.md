@@ -1203,3 +1203,8 @@ Added Unit10 `atr_expansion`, calculating Wilder ATR and its rolling average to 
 ## 2027-01-02 — volume oscillator school adapter
 
 Added Unit10 `volume_oscillator` with configurable fast/slow volume means and signal period; output is percentage difference plus signal line. Volume unit/semantics are checked for each contributing window, zero slow-volume denominator fails closed, and lineage is bounded to slow+signal−1 candles. Connected actual values to canonical Unit11 `volume.volume_oscillator`. Exact code head `e8c0bd65cb3aa8fdf006a479036de2540d60c094`: Unit10 **159 passed**, Unit11 canonical + integration **202 passed**; B02 Unit12/13/14/18/19/20 jobs SUCCESS. Unit11 remains PARTIAL / NOT ACCEPTED; remaining adapters, persisted multi-timeframe evidence/replay/invalidation and owner review remain open.
+
+
+## 2027-01-02 — accumulation/distribution slope adapter
+
+Added Unit10 `ad_slope` using the accumulation/distribution money-flow multiplier and source volume, then calculated a rolling OLS slope over period+1 AD-line values. It enforces volume-unit/semantics consistency and preserves recursive segment lineage; zero-range candles contribute zero money-flow volume. Connected the actual output to canonical Unit11 `volume.accumulation_distribution`. Exact code head `d6fddd0990933bfaa87ea3ecf914cbd7faec3b27`: Unit10 **162 passed**, Unit11 canonical + integration **203 passed**; B02 Unit12/13/14/18/19/20 jobs SUCCESS. Unit11 remains PARTIAL / NOT ACCEPTED; other missing adapters, persistence/replay/invalidation, multi-timeframe orchestration and owner review remain open.
