@@ -247,3 +247,8 @@ Added `vortex` to Unit10 and connected it to Unit11 `trend.vortex_state`. The in
 ## 2027-01-02 — Linear regression slope extension
 
 Added deterministic `linear_regression` to Unit10: configurable rolling period (default 14), ordinary-least-squares slope of close against equally spaced candle indices, explicit `PRICE_PER_CANDLE` unit, bounded rolling lineage and gap reset. Connected the actual `slope` output to canonical Unit11 `trend.linear_regression_slope`; no synthetic values or external data are introduced. Exact-head B02 on `a4195dc8479b4e58d735b504bcbfabba9a8f15d8`: Unit10 **147 passed**; Unit11 **198 passed**. This remains deterministic research computation only; not a new live-data or full-unit acceptance.
+
+
+## 2027-01-02 — PPO momentum indicator
+
+Added Unit10 `ppo` with configurable fast/slow/signal periods (defaults 12/26/9), percentage price-oscillator output and EMA signal line. Fast must be less than slow; zero slow EMA fails closed as `NO_VARIATION`; recursive lineage follows the contiguous candle segment and resets across gaps. The formula assertion uses a tolerance consistent with serialized Decimal precision. Exact head `42026cf1cc1b37e1e8c8780cad1a4aa83d80c5b6`; B02 run `53292284603`: **165 passed**. Unit10 remains limited to deterministic provider-neutral calculations and is not a live-feed or predictive-edge claim.
