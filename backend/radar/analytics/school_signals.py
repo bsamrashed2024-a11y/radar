@@ -528,6 +528,8 @@ def evaluate_indicator_school(
         values = {"rsi": select("rsi").values["value"]}
     elif school_id == "momentum.macd_state":
         values = select("macd").values
+    elif school_id == "momentum.ppo_state":
+        values = select("ppo").values
     elif school_id == "volatility.bollinger_position":
         values = {**select("bollinger").values, "close": candle.close}
     elif school_id == "volatility.atr_regime":
