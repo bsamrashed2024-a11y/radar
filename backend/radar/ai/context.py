@@ -5,6 +5,7 @@ an LLM, fetch market data, or grant write access to any application subsystem.
 """
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import StrEnum
@@ -132,6 +133,24 @@ class ReadToolRequest:
             raise RadarAIContextError("tool_argument_key_invalid")
 
 
+def _validate_argument_tree(value: Any, *, depth: int = 0) -> None:
+    if depth > 8:
+        raise RadarAIContextError("tool_argument_nesting_too_deep")
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if not isinstance(key, str) or not key:
+                raise RadarAIContextError("tool_argument_key_invalid")
+            if key.strip().lower() in {
+                "sql", "command", "url", "path", "write", "mutation",
+                "execute", "shell", "file_path", "tool_authority",
+            }:
+                raise RadarAIContextError("unsafe_tool_argument_rejected")
+            _validate_argument_tree(child, depth=depth + 1)
+    elif isinstance(value, (list, tuple)):
+        for child in value:
+            _validate_argument_tree(child, depth=depth + 1)
+
+
 def validate_read_tool_request(
     request: ReadToolRequest,
     *,
@@ -144,8 +163,7 @@ def validate_read_tool_request(
         raise RadarAIContextError("tool_not_allowlisted")
     if request.tool_name not in registered_handlers:
         raise RadarAIContextError("read_tool_handler_not_registered")
-    if any(key in request.arguments for key in {"sql", "command", "url", "path", "write", "mutation"}):
-        raise RadarAIContextError("unsafe_tool_argument_rejected")
+    _validate_argument_tree(request.arguments)
 
 
 def untrusted_retrieval_record(content: str, *, source_id: str) -> dict[str, Any]:
@@ -269,7 +287,6 @@ class ReadOnlyToolRegistry:
             request, registered_handlers=self.registered_names
         )
         handler = self._handlers[request.tool_name]
-        # Pass a fresh shallow copy so a handler cannot mutate the request
-        # object's argument dictionary. Deep domain validation belongs to each
-        # registered handler's own schema.
-        return handler(dict(request.arguments))
+        # Pass an isolated copy so nested argument objects cannot mutate the
+        # caller's request or be changed through shared references.
+        return handler(deepcopy(request.arguments))
