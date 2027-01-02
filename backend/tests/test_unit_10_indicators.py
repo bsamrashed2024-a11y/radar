@@ -980,7 +980,7 @@ def test_fisher_transform_emits_recursive_value_and_previous_value_trigger():
     median = [(item.high + item.low) / Decimal(2) for item in source]
     smoothed = Decimal(0)
     previous_fisher = None
-    for index in range(10):
+    for index in range(9, 10):
         window = median[index - 9:index + 1]
         normalized = Decimal(2) * (
             (median[index] - min(window)) / (max(window) - min(window)) - Decimal("0.5")
