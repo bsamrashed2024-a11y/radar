@@ -707,3 +707,8 @@ KST dependency audit correction: the signal SMA's earliest KST component depends
 ## 2027-01-02 — Unit22 context assembly and nested tool-boundary hardening
 
 Added bounded `radar.ai.read-only.v1` context assembly: user intent remains separate from evidence and retrieved data; evidence is checked against as-of time and unique IDs; retrieved text is marked inert untrusted material; policy explicitly disallows policy override, write actions, and unsupported LIVE/confidence claims. Added size/count bounds. Generic read-tool validation now recursively rejects nested unsafe keys and excessive nesting, and handlers receive deep-copied arguments. Added targeted Unit22 tests. Commits: `4239c9b832f1065126382b6b6f1333bed42dace7`, `ee1e7615bc2f9d7b49cef66456b14900f2318f35`, `fe1ea1799f0eec8d0cedecb7bd8fb3b06cea415f`, `63a7cabeca023291524875c42b077553950cc631`. No model/provider or authentication integration is claimed; Unit22 remains PARTIAL / NOT ACCEPTED pending exact-head CI and remaining acceptance requirements.
+
+
+## 2027-01-02 — Unit25 automated security workflow gates
+
+Added GitHub CodeQL `security-extended` static analysis for Python/JavaScript with least-privilege permissions and a Dependency Review pull-request gate that fails on HIGH/CRITICAL dependency changes. No paid service or credentials introduced. Workflow commits: `0d7cd38a28d0d02719266f4980b51857179085c5`, `669a23a203b6a9a47bd9cb7ff638238aade36a10`. Scan evidence pending; Unit25 remains PARTIAL / NOT ACCEPTED pending findings review and broader security acceptance.
