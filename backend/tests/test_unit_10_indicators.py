@@ -880,16 +880,20 @@ def test_trix_is_percent_rate_of_change_of_triple_ema():
 
     def ema(values):
         result = [None] * len(values)
-        seed = sum(values[:period], Decimal(0)) / Decimal(period)
-        result[period - 1] = seed
         alpha = Decimal(2) / Decimal(period + 1)
-        for index in range(period, len(values)):
-            result[index] = alpha * values[index] + (Decimal(1) - alpha) * result[index - 1]
+        for index in range(period - 1, len(values)):
+            window = values[index - period + 1:index + 1]
+            if any(value is None for value in window):
+                continue
+            if index == period - 1 or result[index - 1] is None:
+                result[index] = sum(window, Decimal(0)) / Decimal(period)
+            else:
+                result[index] = alpha * values[index] + (Decimal(1) - alpha) * result[index - 1]
         return result
 
     first = ema([item.close for item in source])
-    second = ema([value if value is not None else Decimal(0) for value in first])
-    third = ema([value if value is not None else Decimal(0) for value in second])
+    second = ema(first)
+    third = ema(second)
     expected = Decimal(100) * (third[13] - third[12]) / third[12]
 
     assert points[12].status == "INSUFFICIENT_HISTORY"
