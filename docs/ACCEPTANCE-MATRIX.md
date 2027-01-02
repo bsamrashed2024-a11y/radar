@@ -689,3 +689,8 @@ Unit10 Ultimate Oscillator and Force Index calculations added with formula/param
 ## 2027-01-02 — Unit22 persisted evidence readers (verification pending)
 
 Additive migration 017, append-only indicator/school evidence storage, evidence-link validation, read-only `indicator.snapshot.read` and `school.findings.read` handlers, bounded as-of queries and associated tests added. Legacy `indicator_values` remains untrusted and untouched. Exact-head CI pending; Unit22 remains PARTIAL / NOT ACCEPTED until authenticated composition, model/conversation integration, Arabic/English UX, security review and owner acceptance.
+
+
+## 2027-01-02 — Unit22 evidence readers B04 verification and migration expectation correction
+
+B04 run `53298364450` SUCCESS on `f1d27fdd4e88915ee9994345137610d52da9508b`: **190 passed**, including persisted Unit22 evidence tests; Ethereum probe 559 observations, continuity `NOT_PROVEN`. A0b/B01 failures were stale tests expecting only migrations 001–016 / 80 tables. Updated assertions to include additive migration 017 and 83 tables; no legacy migration modified. Corrective test commits: `31035b2df478a961bd3ba2027a0296977baa2a12`, `6d3bde2cba985669bdffdeb0c647f81c20f1a431`, `9fca40fee2eff389ae2d564065a9aa9fa7f2b647`, `f8f27dcb420212d6d4c343dfd53f0fb8e3698e5a`. Fresh exact-head gates pending.
