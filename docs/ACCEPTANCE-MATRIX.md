@@ -669,3 +669,8 @@ The first exact-head regression (`f1d13de62fca2c8a080b90c41404696ff2f14d9f`) fou
 ## 2027-01-02 — AO oracle and bounded RPC probe corrections (CI pending)
 
 The exact-head run at `c572a1d08eb6ac69dd99b67590fd3b90d4f2b02b` exposed one AO test-only Decimal tolerance failure (actual oracle delta `4.1e-26`, prior bound `1e-26`); corrected to `1e-25` in `5a793cf91fea393e76db06fb2a6c2bb3163c618b`. B04 public Ethereum RPC returned HTTP 403; the workflow now records the probe as `UNAVAILABLE` on `EvmRpcError` and continues deterministic integration tests, without converting the failure into LIVE/PASS evidence (commit `39ad74d95ea7ebd7b4a35040829a84946513278a`). Exact-head CI pending; no gate status upgraded.
+
+
+## 2027-01-02 — Fisher Unit10/11 increment (verification pending)
+
+Unit10 Fisher Transform added with recursive smoothing, previous-value trigger, flat-range `NO_VARIATION`, gap-reset lineage and tests. Actual output is connected to Unit11 canonical `momentum.fisher_state`. Commits: `dca540cede580d288c3722db457912c866fcbaae`, `6f94865a8c2674b6a861f46d83d91914ee9e3e5a`, `714f38a7413e59ece50035eb1252181462061563`, `1cafa8f61fe5e8c46bfd7edc69918d599b7a6e1a`, `25ea9800ff691b29f54dd0b6078655337dd471fd`. Exact-head CI pending; Unit10/11 remain PARTIAL / NOT ACCEPTED.
