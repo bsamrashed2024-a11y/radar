@@ -554,6 +554,8 @@ def evaluate_indicator_school(
         values = {"slope": select("linear_regression").values["slope"]}
     elif school_id == "volume.obv_direction":
         values = {"obv_slope": select("obv_slope").values["obv_slope"]}
+    elif school_id == "volume.accumulation_distribution":
+        values = {"ad_slope": select("ad_slope").values["ad_slope"]}
     elif school_id == "volatility.range_expansion":
         values = select("range_expansion").values
     elif school_id == "volatility.atr_expansion":
