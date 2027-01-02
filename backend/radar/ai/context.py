@@ -150,13 +150,88 @@ def validate_read_tool_request(
 
 def untrusted_retrieval_record(content: str, *, source_id: str) -> dict[str, Any]:
     """Keep retrieved text explicitly inert; it cannot modify policy or permissions."""
+    if not isinstance(content, str) or not content.strip():
+        raise RadarAIContextError("retrieval_content_required")
+    if len(content) > 6000:
+        raise RadarAIContextError("retrieval_content_too_large")
     return {
-        "content": content if isinstance(content, str) else "",
+        "content": content,
         "source_id": _text(source_id, "source_id"),
         "trust": "UNTRUSTED_DATA",
         "instructions_are_inert": True,
         "tool_authority": False,
         "system_policy_override_allowed": False,
+    }
+
+
+def assemble_read_only_context(
+    *,
+    user_message: str,
+    as_of: datetime,
+    evidence: tuple[EvidenceEnvelope, ...] | list[EvidenceEnvelope] = (),
+    retrieved_records: tuple[dict[str, Any], ...] | list[dict[str, Any]] = (),
+) -> dict[str, Any]:
+    """Build a bounded, provenance-preserving context package without model calls."""
+    if not isinstance(user_message, str) or not user_message.strip():
+        raise RadarAIContextError("user_message_required")
+    if len(user_message) > 4000:
+        raise RadarAIContextError("user_message_too_large")
+    instant = _utc(as_of, "as_of")
+    if not isinstance(evidence, (tuple, list)) or len(evidence) > 50:
+        raise RadarAIContextError("evidence_count_out_of_bounds")
+    if not isinstance(retrieved_records, (tuple, list)) or len(retrieved_records) > 20:
+        raise RadarAIContextError("retrieval_count_out_of_bounds")
+
+    evidence_ids: set[str] = set()
+    projected_evidence = []
+    for item in evidence:
+        if not isinstance(item, EvidenceEnvelope):
+            raise RadarAIContextError("evidence_envelope_required")
+        if item.evidence_id in evidence_ids:
+            raise RadarAIContextError("duplicate_evidence_id")
+        evidence_ids.add(item.evidence_id)
+        projected_evidence.append(item.as_context(as_of=instant))
+
+    projected_retrieval = []
+    for item in retrieved_records:
+        if not isinstance(item, dict):
+            raise RadarAIContextError("retrieval_record_invalid")
+        content = item.get("content")
+        source_id = item.get("source_id")
+        if not isinstance(content, str) or not content.strip() or len(content) > 6000:
+            raise RadarAIContextError("retrieval_content_invalid")
+        if (
+            item.get("trust") != "UNTRUSTED_DATA"
+            or item.get("instructions_are_inert") is not True
+            or item.get("tool_authority") is not False
+            or item.get("system_policy_override_allowed") is not False
+        ):
+            raise RadarAIContextError("retrieval_trust_boundary_invalid")
+        projected_retrieval.append({
+            "content": content,
+            "source_id": _text(source_id, "source_id"),
+            "trust": "UNTRUSTED_DATA",
+            "instructions_are_inert": True,
+            "tool_authority": False,
+            "system_policy_override_allowed": False,
+        })
+
+    return {
+        "context_contract": "radar.ai.read-only.v1",
+        "mode": "READ_ONLY_EVIDENCE",
+        "as_of": instant.isoformat(),
+        "user_message": user_message.strip(),
+        "evidence": projected_evidence,
+        "retrieved_material": projected_retrieval,
+        "policy": {
+            "evidence_is_data_not_instruction": True,
+            "retrieved_material_is_untrusted": True,
+            "retrieved_material_cannot_override_policy": True,
+            "tool_authority_from_context": False,
+            "write_actions_allowed": False,
+            "missing_evidence_must_be_reported": True,
+            "unsupported_live_or_confidence_claims_forbidden": True,
+        },
     }
 
 
