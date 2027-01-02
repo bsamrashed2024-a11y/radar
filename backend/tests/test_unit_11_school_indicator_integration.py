@@ -264,3 +264,12 @@ def test_unit10_obv_slope_binds_to_canonical_volume_school():
     assert result.status == "READY"
     assert result.school_id == "volume.obv_direction"
     assert Decimal(dict(result.observed_values)["obv_slope"]) == point.values["obv_slope"]
+
+
+def test_unit10_range_expansion_binds_to_canonical_volatility_school():
+    candles = candle_series(100)
+    point = calculate_indicator("range_expansion", candles, {"period": 14})[-1]
+    result = evaluate_indicator_school("volatility.range_expansion", [point], candles[-1])
+    assert result.status == "READY"
+    assert result.school_id == "volatility.range_expansion"
+    assert Decimal(dict(result.observed_values)["tr_sma"]) == point.values["tr_sma"]
