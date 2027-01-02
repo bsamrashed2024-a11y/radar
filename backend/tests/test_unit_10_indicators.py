@@ -875,11 +875,27 @@ def test_ppo_rejects_invalid_fast_slow_order():
 
 def test_trix_is_percent_rate_of_change_of_triple_ema():
     source = candles(55)
-    points = calculate_indicator("trix", source, {"period": 5})
+    period = 5
+    points = calculate_indicator("trix", source, {"period": period})
+
+    def ema(values):
+        result = [None] * len(values)
+        seed = sum(values[:period], Decimal(0)) / Decimal(period)
+        result[period - 1] = seed
+        alpha = Decimal(2) / Decimal(period + 1)
+        for index in range(period, len(values)):
+            result[index] = alpha * values[index] + (Decimal(1) - alpha) * result[index - 1]
+        return result
+
+    first = ema([item.close for item in source])
+    second = ema([value if value is not None else Decimal(0) for value in first])
+    third = ema([value if value is not None else Decimal(0) for value in second])
+    expected = Decimal(100) * (third[13] - third[12]) / third[12]
+
     assert points[12].status == "INSUFFICIENT_HISTORY"
     assert points[13].status == "READY"
     assert points[13].output_unit == "PERCENT"
-    assert points[13].values["value"].is_finite()
+    assert points[13].values["value"] == expected
 
 
 def test_trix_recursive_lineage_and_gap_reset():
