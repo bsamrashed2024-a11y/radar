@@ -167,3 +167,8 @@ On code head `47281bb4a76f16a0b86452cc7b278742fac6f87d`, B04 run `53195240393` s
 ## 2027-01-01 — latest bounded RPC sample
 
 B04 run `53196347288` on code head `9b2147449ef2e241bc13720b27ecd6478a67f4d2` passed 182 focused cross-unit tests. Ethereum chain 1 sample blocks 26759833–26759837 returned 668 observations. The sample is point-in-time and does not prove continuity, multi-network support or reorg/finality replay acceptance. Unit09 remains PARTIAL / NOT ACCEPTED.
+
+
+## 2027-01-02 — External RPC probe availability classification
+
+The B04 bounded Ethereum public RPC probe received HTTP 403 in GitHub Actions. The probe is now explicitly classified as `UNAVAILABLE` on `EvmRpcError`, while deterministic on-chain adapter tests remain mandatory. A successful point-in-time probe may be reported separately; `UNAVAILABLE` is not a pass, does not prove provider health, and does not change continuous coverage status (`NOT_PROVEN`). Workflow correction commit: `39ad74d95ea7ebd7b4a35040829a84946513278a`; exact-head CI pending. Unit09 remains PARTIAL / NOT ACCEPTED.
