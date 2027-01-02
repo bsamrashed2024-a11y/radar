@@ -611,3 +611,6 @@ Unit10 now includes a deterministic OLS linear-regression slope calculation with
 
 
 | Unit11 incremental adapter | OBV slope | `volume.obv_direction` consumes real Unit10 output; rolling period+1 lineage and volume-semantics guard | Code head `a6f721ce49ced3706cc6763a746f3861c003af2c`; B02 Unit10 150 passed; Unit11 199 passed | PARTIAL / NOT ACCEPTED |
+
+
+| Unit11 incremental adapter | True-range expansion | `volatility.range_expansion` consumes Unit10 true range + rolling TR mean; period+1 lineage and gap reset | Code head `c4f5bdf2c730346c93007d34d8a1d6cc687907a8`; B02 Unit10 153 passed; Unit11 200 passed | PARTIAL / NOT ACCEPTED |
