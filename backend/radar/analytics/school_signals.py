@@ -532,6 +532,8 @@ def evaluate_indicator_school(
         values = select("ppo").values
     elif school_id == "momentum.trix_direction":
         values = {"trix": select("trix").values["value"]}
+    elif school_id == "momentum.awesome_oscillator":
+        values = {"ao": select("awesome_oscillator").values["value"]}
     elif school_id == "volatility.bollinger_position":
         values = {**select("bollinger").values, "close": candle.close}
     elif school_id == "volatility.atr_regime":
