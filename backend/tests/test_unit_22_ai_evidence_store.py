@@ -17,7 +17,7 @@ from radar.ai.handlers import (
     register_indicator_snapshot_handler,
     register_school_findings_handler,
 )
-from radar.analytics.indicators import calculate_indicator
+from radar.analytics.indicators import calculate_indicator, canonical_decimal
 from radar.analytics.school_signals import evaluate_indicator_school
 from radar.analytics.timeframes import Candle
 from radar.db.migrations import apply_migrations
@@ -70,7 +70,7 @@ def test_indicator_snapshot_round_trip_is_append_only_and_idempotent():
     assert record["snapshot_id"] == snapshot_id
     assert record["formula_id"] == point.formula_id
     assert record["formula_version"] == point.formula_version
-    assert record["values"] == {"value": str(point.values["value"])}
+    assert record["values"] == {"value": canonical_decimal(point.values["value"])}
     assert len(record["input_provenance"]) == point.input_count
     assert record["origin"] == "TEST_FIXTURE"
     assert record["data_state"] == "TEST_FIXTURE"
@@ -94,7 +94,7 @@ def test_school_finding_requires_matching_persisted_evidence_and_round_trips():
     candle = candles[-1]
     point = calculate_indicator("rsi", candles)[-1]
     snapshot_id = persist_indicator_point(conn, point)
-    signal = evaluate_indicator_school("momentum.rsi_regime", [point], candle)
+    signal = evaluate_indicator_school("momentum.rsi_regime", [point], candle, input_status="READY")
     finding_id = persist_school_finding(
         conn, signal, candle, evidence_snapshot_ids=[snapshot_id]
     )
@@ -124,7 +124,7 @@ def test_school_finding_rejects_missing_or_cross_candle_evidence():
     conn = database()
     candles = candle_series()
     point = calculate_indicator("rsi", candles)[-1]
-    signal = evaluate_indicator_school("momentum.rsi_regime", [point], candles[-1])
+    signal = evaluate_indicator_school("momentum.rsi_regime", [point], candles[-1], input_status="READY")
     with pytest.raises(AIEvidenceStoreError, match="school_evidence_snapshot_missing"):
         persist_school_finding(conn, signal, candles[-1], evidence_snapshot_ids=["missing"])
 
