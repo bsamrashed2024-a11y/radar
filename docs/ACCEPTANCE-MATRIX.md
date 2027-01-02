@@ -617,3 +617,6 @@ Unit10 now includes a deterministic OLS linear-regression slope calculation with
 
 
 | Unit11 incremental adapter | ATR expansion | `volatility.atr_expansion` consumes Wilder ATR + rolling ATR average; recursive lineage and two-period warm-up | Code head `3cea91b8049ab76e73dcb444b3161059eee1e54d`; B02 Unit10 156 passed; Unit11 201 passed | PARTIAL / NOT ACCEPTED |
+
+
+| Unit11 incremental adapter | Volume oscillator | `volume.volume_oscillator` consumes fast/slow volume oscillator and signal; volume-semantics guard and bounded lineage | Code head `e8c0bd65cb3aa8fdf006a479036de2540d60c094`; B02 Unit10 159 passed; Unit11 202 passed | PARTIAL / NOT ACCEPTED |
