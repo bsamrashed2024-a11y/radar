@@ -182,3 +182,35 @@ def test_vortex_school_consumes_real_unit10_vortex_output():
     assert result.school_id == "trend.vortex_state"
     assert result.finding in {"POSITIVE_RELATION", "NEGATIVE_RELATION", "BALANCED_RELATION"}
     assert dict(result.observed_values).keys() == {"vortex_plus", "vortex_minus"}
+
+
+
+@pytest.mark.parametrize(("school_id", "indicator_id"), [
+    ("trend.sma_alignment", "sma"),
+    ("trend.adx_strength", "adx"),
+    ("momentum.stochastic_regime", "stochastic"),
+    ("volatility.keltner_position", "keltner"),
+    ("volatility.bollinger_width", "bollinger"),
+    ("volume.relative_volume", "volume_sma"),
+])
+def test_existing_unit10_adapters_cover_additional_canonical_school_rules(school_id, indicator_id):
+    candles = candle_series(100)
+    if school_id == "trend.sma_alignment":
+        points = [
+            calculate_indicator("sma", candles, {"period": 9})[-1],
+            calculate_indicator("sma", candles, {"period": 21})[-1],
+        ]
+    else:
+        points = [calculate_indicator(indicator_id, candles)[-1]]
+    result = evaluate_indicator_school(school_id, points, candles[-1])
+    assert result.status == "READY"
+    assert result.school_id == school_id
+    assert result.observed_values
+
+
+def test_unit10_school_adapter_rejects_mixed_indicator_candle_outputs():
+    candles = candle_series(100)
+    rsi = calculate_indicator("rsi", candles)[-1]
+    macd = calculate_indicator("macd", candles)[-1]
+    with pytest.raises(SchoolSignalError, match="indicator_candle_identity_mismatch"):
+        evaluate_indicator_school("momentum.rsi_regime", [rsi, replace(macd, candle_id="other")], candles[-1])
