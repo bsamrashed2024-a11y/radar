@@ -349,3 +349,14 @@ def test_awesome_oscillator_school_consumes_real_unit10_output():
     assert result.status == "READY"
     assert result.school_id == "momentum.awesome_oscillator"
     assert Decimal(dict(result.observed_values)["ao"]) == point.values["value"]
+
+
+
+def test_unit10_fisher_transform_binds_to_canonical_fisher_school():
+    candles = candle_series(100)
+    point = calculate_indicator("fisher", candles, {"period": 10})[-1]
+    result = evaluate_indicator_school("momentum.fisher_state", [point], candles[-1])
+    assert result.status == "READY"
+    assert result.school_id == "momentum.fisher_state"
+    assert Decimal(dict(result.observed_values)["fisher"]) == point.values["fisher"]
+    assert Decimal(dict(result.observed_values)["trigger"]) == point.values["trigger"]
