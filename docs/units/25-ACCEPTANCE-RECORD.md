@@ -98,3 +98,19 @@ Exact PR #127 head: a0d517c811ebb9db3ff4e45ed8e3083b658ab79d.
 - Unit25 CodeQL 53302484946 SUCCESS: Python/JavaScript security-extended analysis completed and SARIF uploaded; this does not imply zero findings.
 
 All configured CI workflows for this exact head completed SUCCESS. Skips remain skips; point-in-time provider probes do not prove continuous operation. Units 09/11/22/24/25 remain PARTIAL / NOT ACCEPTED where their broader criteria remain open; Unit26 delivery remains deferred. No APK built and PR remains unmerged.
+
+
+## 2027-01-02 — Exact-head verification after Unit22 registry composition
+
+Exact PR #127 head `2b3bc19b72c4ac11e7d1bbad6264b76bdbc464fe`; all configured workflows SUCCESS:
+- A0a `53303864593`: D6 PASS; 16 isolated D6 cases PASS; governance validation PASS; baseline regression 911 passed / 27 skipped; PR full regression 1403 passed / 27 skipped / 1 warning; final repository integrity PASS.
+- A0b `53303864625`: focused HTTP policy and full deterministic regression SUCCESS.
+- A0c `53303864425`: focused provenance and full deterministic regression SUCCESS.
+- Unit04 `53303864503`: backend and point-in-time connectivity jobs SUCCESS.
+- B01 `53303864450`: Unit07/08 limited-scope evidence SUCCESS.
+- B02 `53303864410`: Unit10 187 passed; Unit11 211 passed; Unit12 17; Unit13 30; Unit14 4; Unit18 6; Unit19 6; Unit20 6.
+- B04 `53303864442`: cross-unit suite 199 passed; bounded Ethereum probe returned 530 observations over blocks 26764840–26764844; continuity NOT_PROVEN.
+- Unit06 `53303864661`: frontend, component, integration, package and full regression SUCCESS; 1403 passed / 27 skipped / 1 warning; optional-live SKIPPED.
+- Unit25 pip-audit `53303864463`: SUCCESS; no known vulnerabilities found. CodeQL `53303864525`: SUCCESS; Python/JavaScript security-extended analysis completed and SARIF uploaded; findings still require review.
+
+Unit22 remains PARTIAL / NOT ACCEPTED pending authenticated API composition, model/provider adapter, conversational Arabic/English UX and owner acceptance. Other units retain their previously recorded limited scopes; this CI does not establish continuous LIVE coverage or production eligibility. No APK built; PR remains open/unmerged.
