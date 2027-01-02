@@ -38,7 +38,7 @@ def candles(count=70):
 
 
 @pytest.mark.parametrize("indicator,first_ready", [
-    ("sma", 19), ("ema", 19), ("macd", 33), ("adx", 27), ("trix", 43), ("dpo", 30),
+    ("sma", 19), ("ema", 19), ("macd", 33), ("adx", 27), ("trix", 43), ("dpo", 30), ("awesome_oscillator", 33),
     ("dema", 38), ("tema", 57),
     ("ichimoku", 51), ("rsi", 14), ("stochastic", 17),
     ("stoch_rsi", 31), ("cci", 19), ("williams_r", 13),
@@ -942,3 +942,28 @@ def test_dpo_resets_after_gap_and_rejects_invalid_period():
     assert after_gap.status == "INSUFFICIENT_HISTORY"
     with pytest.raises(IndicatorInputError, match="period_out_of_bounds"):
         calculate_indicator("dpo", source, {"period": 1})
+
+
+
+def test_awesome_oscillator_uses_median_price_fast_slow_sma_difference():
+    source = candles(60)
+    params = {"fast": 5, "slow": 34}
+    point = calculate_indicator("awesome_oscillator", source, params)[-1]
+    median = [(item.high + item.low) / Decimal(2) for item in source]
+    fast = sum(median[-5:], Decimal(0)) / Decimal(5)
+    slow = sum(median[-34:], Decimal(0)) / Decimal(34)
+    assert point.status == "READY"
+    assert point.values["value"] == fast - slow
+    assert point.output_unit == "PRICE"
+    assert point.input_count == 34
+    assert point.input_candle_ids == tuple(item.candle_id for item in source[-34:])
+
+
+def test_awesome_oscillator_restarts_after_gap_and_rejects_period_order():
+    source = candles(80)
+    gapped = source[:40] + source[41:]
+    points = calculate_indicator("awesome_oscillator", gapped)
+    after_gap = next(point for point in points if point.candle_id == "c41")
+    assert after_gap.status == "INSUFFICIENT_HISTORY"
+    with pytest.raises(IndicatorInputError, match="awesome_oscillator_fast_must_be_less_than_slow"):
+        calculate_indicator("awesome_oscillator", source, {"fast": 34, "slow": 5})
