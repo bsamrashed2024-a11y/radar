@@ -75,3 +75,8 @@ Connected Unit10's actual `ppo` output to canonical Unit11 `momentum.ppo_state`.
 ## 2027-01-02 — TRIX canonical school adapter (CI pending)
 
 Connected the actual Unit10 `trix` value to canonical Unit11 `momentum.trix_direction`, retaining the existing sign-based rule evaluation and candle-identity checks. Added a cross-unit test consuming the real Unit10 `IndicatorPoint`. Implementation is present on PR #127 head `0f9d91e05b6fc848c9c143e6bf9157b6ce2086b4`; exact-head CI is not yet available, so no pass count is claimed. Unit11 remains PARTIAL / NOT ACCEPTED; other missing adapters, persistence, replay/invalidation, multi-timeframe orchestration and owner review remain open.
+
+
+## 2027-01-02 — DPO school adapter (verification pending)
+
+Connected the existing canonical `momentum.dpo_regime` rule to the new deterministic Unit10 DPO output through the shared indicator-school adapter. Integration test verifies the school finding consumes the actual Unit10 output and observed value. This does not constitute complete Unit11 acceptance; exact-head CI and remaining canonical adapters/persistence/replay/invalidation/owner review remain open.
