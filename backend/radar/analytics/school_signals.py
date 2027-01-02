@@ -484,6 +484,7 @@ def evaluate_indicator_school(
 
     for point in indicator_points:
         if (point.candle_id != candle.candle_id or point.market_id != candle.market_id
+                or point.source_id != candle.source_id
                 or point.timeframe != candle.timeframe or point.interval_end != candle.end):
             raise SchoolSignalError("indicator_candle_identity_mismatch")
         if point.status != "READY" or not point.values:
