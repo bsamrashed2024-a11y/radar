@@ -40,6 +40,7 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "roc": {"period": 12},
     "bollinger": {"period": 20, "multiplier": D("2")},
     "atr": {"period": 14},
+    "range_expansion": {"period": 14},
     "keltner": {"ema_period": 20, "atr_period": 14, "multiplier": D("2")},
     "obv": {},
     "obv_slope": {"period": 14},
@@ -483,6 +484,18 @@ def _calculate_segment(
                 "lower": mean - multiplier * deviation,
             }
 
+    elif indicator_id == "range_expansion":
+        period = params["period"]
+        tr = _true_ranges(candles)
+        tr_sma = _sma(tr, period)
+        for i, average in enumerate(tr_sma):
+            if average is None:
+                continue
+            if average == 0:
+                reasons[i] = "NO_VARIATION"
+                continue
+            rows[i] = {"true_range": tr[i], "tr_sma": average}
+
     elif indicator_id in {"atr", "keltner"}:
         tr = _true_ranges(candles)
         atr_period = params["period"] if indicator_id == "atr" else params["atr_period"]
@@ -820,7 +833,7 @@ def _lineage_indices(
         lookback = params["period"] + 1
     elif indicator_id in {"aroon", "linear_regression"}:
         lookback = params["period"]
-    elif indicator_id in {"vortex", "obv_slope"}:
+    elif indicator_id in {"vortex", "obv_slope", "range_expansion"}:
         lookback = params["period"] + 1
     if lookback is None:
         # EMA, MACD, ADX, RSI, Stoch RSI, ATR, Keltner and OBV
@@ -861,6 +874,7 @@ def calculate_indicator(
     output_units["vortex"] = "DIMENSIONLESS"
     output_units["linear_regression"] = "PRICE_PER_CANDLE"
     output_units["obv_slope"] = "SOURCE_VOLUME_PER_CANDLE"
+    output_units["range_expansion"] = "PRICE"
     with localcontext() as ctx:
         ctx.prec = COMPUTE_PRECISION
         for segment_index, segment in enumerate(segments):
