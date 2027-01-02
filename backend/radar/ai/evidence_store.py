@@ -178,31 +178,38 @@ def persist_school_finding(
     }
     finding_id = hashlib.sha256(_json(payload).encode("utf-8")).hexdigest()
     created_at = datetime.now(timezone.utc).isoformat()
-    conn.execute(
-        """INSERT OR IGNORE INTO unit11_school_findings (
-            finding_id, school_id, rule_version, market_id, source_id, market_type,
-            contract_id, quote_currency, timeframe, candle_id, interval_start,
-            interval_end, evaluated_at, status, finding, reasons_json,
-            observed_values_json, origin, data_state, capability_status,
-            freshness, completeness, production_eligible, created_at
-        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?)""",
-        (
-            finding_id, signal.school_id, signal.version, candle.market_id,
-            candle.source_id, candle.market_type, candle.contract_id,
-            candle.quote_currency, candle.timeframe, candle.candle_id,
-            candle.start.isoformat(), candle.end.isoformat(),
-            candle.evaluated_at.isoformat(), signal.status, signal.finding,
-            _json(list(signal.reasons)), _json(observed), candle.origin,
-            candle.data_state, candle.capability_status, "UNASSESSED",
-            "NOT_ASSESSED", created_at,
-        ),
-    )
-    for position, snapshot_id in enumerate(evidence_rows):
+    conn.execute("SAVEPOINT unit22_school_finding_write")
+    try:
         conn.execute(
-            """INSERT OR IGNORE INTO unit11_school_finding_evidence
-               (finding_id, snapshot_id, position) VALUES (?,?,?)""",
-            (finding_id, snapshot_id, position),
+            """INSERT OR IGNORE INTO unit11_school_findings (
+                finding_id, school_id, rule_version, market_id, source_id, market_type,
+                contract_id, quote_currency, timeframe, candle_id, interval_start,
+                interval_end, evaluated_at, status, finding, reasons_json,
+                observed_values_json, origin, data_state, capability_status,
+                freshness, completeness, production_eligible, created_at
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?)""",
+            (
+                finding_id, signal.school_id, signal.version, candle.market_id,
+                candle.source_id, candle.market_type, candle.contract_id,
+                candle.quote_currency, candle.timeframe, candle.candle_id,
+                candle.start.isoformat(), candle.end.isoformat(),
+                candle.evaluated_at.isoformat(), signal.status, signal.finding,
+                _json(list(signal.reasons)), _json(observed), candle.origin,
+                candle.data_state, candle.capability_status, "UNASSESSED",
+                "NOT_ASSESSED", created_at,
+            ),
         )
+        for position, snapshot_id in enumerate(evidence_rows):
+            conn.execute(
+                """INSERT OR IGNORE INTO unit11_school_finding_evidence
+                   (finding_id, snapshot_id, position) VALUES (?,?,?)""",
+                (finding_id, snapshot_id, position),
+            )
+        conn.execute("RELEASE SAVEPOINT unit22_school_finding_write")
+    except Exception:
+        conn.execute("ROLLBACK TO SAVEPOINT unit22_school_finding_write")
+        conn.execute("RELEASE SAVEPOINT unit22_school_finding_write")
+        raise
     return finding_id
 
 
