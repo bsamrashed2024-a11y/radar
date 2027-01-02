@@ -90,3 +90,8 @@ Connected canonical `momentum.awesome_oscillator` to Unit10 `awesome_oscillator`
 ## 2027-01-02 — DPO bridge correction and AO precision test correction (CI pending)
 
 Exact-head regression on `f1d13de62fca2c8a080b90c41404696ff2f14d9f` exposed two failures across A0b/A0c/Unit04: the Unit10 Awesome Oscillator test compared a 28-significant-digit engine result with a lower-precision default-context oracle using strict equality; and the DPO adapter branch was absent from `evaluate_indicator_school`, so the DPO integration test failed closed with `unit10_adapter_required_for_school`. Corrected the DPO bridge to select the actual `dpo` IndicatorPoint and map its value to canonical `dpo`; changed only the AO test oracle comparison to a bounded `1e-26` Decimal tolerance consistent with engine output rounding. Commits: `39e42778c374dd9c8317ebb9fc66ab899023bb69`, `24d5d006311a502220a77e807263cb18ba433417`. New exact-head Actions are pending; no pass count is claimed. Unit11 remains PARTIAL / NOT ACCEPTED.
+
+
+## 2027-01-02 — Fisher canonical adapter (CI pending)
+
+Added Unit11 `momentum.fisher_state` bridge to the actual Unit10 Fisher Transform `IndicatorPoint`, mapping both `fisher` and `trigger` values without synthetic values. Integration test asserts both observed values match the engine output. Implementation/test commits: `6f94865a8c2674b6a861f46d83d91914ee9e3e5a`, `25ea9800ff691b29f54dd0b6078655337dd471fd`; exact-head CI pending. Unit11 remains PARTIAL / NOT ACCEPTED pending the remaining canonical adapters, multi-timeframe evaluation, persisted evidence/invalidation/replay and owner review.
