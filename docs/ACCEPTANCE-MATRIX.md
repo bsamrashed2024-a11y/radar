@@ -623,3 +623,8 @@ Unit10 now includes a deterministic OLS linear-regression slope calculation with
 
 
 | Unit11 incremental adapter | Accumulation/distribution slope | `volume.accumulation_distribution` consumes money-flow AD slope; source-volume consistency and recursive lineage | Code head `d6fddd0990933bfaa87ea3ecf914cbd7faec3b27`; B02 Unit10 162 passed; Unit11 203 passed | PARTIAL / NOT ACCEPTED |
+
+
+## 2027-01-02 — Exact-head CI evidence (`bf732c5c4d70c6b5940ffa475b56df5884d89116`)
+
+All eight required workflow families completed SUCCESS on this exact tested head: A0a `53248436921`, A0b `53248436981`, A0c `53248437037`, Unit04 `53248436923`, Unit06 `53248436970`, B02 `53248436914`, B04 `53248436975`, B01 `53248436910`. Unit10 162 passed; Unit11 203 passed; B04 185 passed; A0a/A0b/A0c/Unit06 regressions 1356 passed / 27 skipped / 1 warning; A0a main baseline 911 passed / 27 skipped / 1 warning; A0b HTTP policy 157 passed; A0c provenance 18 passed. Unit06 optional-live is SKIPPED. B04 Ethereum point-in-time sample: 504 observations, continuity NOT_PROVEN. Unit07/08 limited-scope evidence only. These results do not change unit acceptance states or establish continuous LIVE operation.
