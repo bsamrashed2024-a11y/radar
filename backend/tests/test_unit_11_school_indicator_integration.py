@@ -282,3 +282,14 @@ def test_unit10_atr_expansion_binds_to_canonical_volatility_school():
     assert result.status == "READY"
     assert result.school_id == "volatility.atr_expansion"
     assert Decimal(dict(result.observed_values)["atr_sma"]) == point.values["atr_sma"]
+
+
+def test_unit10_volume_oscillator_binds_to_canonical_volume_school():
+    candles = candle_series(100)
+    point = calculate_indicator(
+        "volume_oscillator", candles, {"fast": 5, "slow": 20, "signal": 5}
+    )[-1]
+    result = evaluate_indicator_school("volume.volume_oscillator", [point], candles[-1])
+    assert result.status == "READY"
+    assert result.school_id == "volume.volume_oscillator"
+    assert Decimal(dict(result.observed_values)["volume_osc"]) == point.values["volume_osc"]
