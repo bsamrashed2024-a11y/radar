@@ -836,3 +836,35 @@ def test_accumulation_distribution_slope_rejects_inconsistent_volume_units():
     points = calculate_indicator("ad_slope", source[:-1] + [changed], {"period": 5})
     assert points[-1].status == "UNVERIFIED"
     assert points[-1].values == {}
+
+
+def test_ppo_uses_percentage_difference_of_fast_and_slow_ema_with_signal():
+    source = candles(80)
+    params = {"fast": 5, "slow": 12, "signal": 4}
+    point = calculate_indicator("ppo", source, params)[-1]
+    fast = calculate_indicator("ema", source, {"period": 5})[-1].values["value"]
+    slow = calculate_indicator("ema", source, {"period": 12})[-1].values["value"]
+    assert point.status == "READY"
+    assert point.values["ppo"] == Decimal(100) * (fast - slow) / slow
+    assert point.values["signal"].is_finite()
+    assert point.output_unit == "PERCENT"
+    assert point.input_count == len(source)
+    assert point.input_candle_ids == tuple(item.candle_id for item in source)
+
+
+def test_ppo_signal_requires_full_warmup_and_restarts_after_gap():
+    source = candles(60)
+    params = {"fast": 5, "slow": 12, "signal": 4}
+    points = calculate_indicator("ppo", source, params)
+    assert points[13].status == "INSUFFICIENT_HISTORY"
+    assert points[14].status == "INSUFFICIENT_HISTORY"
+    assert points[15].status == "READY"
+    gapped = source[:30] + source[31:]
+    after_gap = calculate_indicator("ppo", gapped, params)
+    assert after_gap[30].status == "INSUFFICIENT_HISTORY"
+    assert after_gap[-1].status == "READY"
+
+
+def test_ppo_rejects_invalid_fast_slow_order():
+    with pytest.raises(IndicatorInputError, match="ppo_fast_must_be_less_than_slow"):
+        calculate_indicator("ppo", candles(60), {"fast": 12, "slow": 5, "signal": 4})
