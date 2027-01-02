@@ -289,3 +289,25 @@ def test_alert_history_handler_rejects_unsafe_arguments_and_naive_time():
         with pytest.raises(RadarAIContextError):
             registry.invoke(ReadToolRequest("alert.history.read", args))
     conn.close()
+
+
+
+@pytest.mark.parametrize("tool_name", [
+    "indicator.snapshot.read",
+    "school.findings.read",
+])
+def test_unit22_unimplemented_analytics_read_tools_remain_fail_closed(tool_name):
+    registry = ReadOnlyToolRegistry()
+    # Policy allowlisting is not equivalent to a concrete, evidence-backed
+    # handler. Until persisted/provenance-aware services exist, these tools
+    # must remain unavailable rather than calculate from guessed inputs.
+    with pytest.raises(RadarAIContextError, match="read_tool_handler_not_registered"):
+        registry.invoke(ReadToolRequest(tool_name, {"market_id": "BTC-USDT"}))
+    assert tool_name not in registry.registered_names
+
+
+def test_unit22_handler_registry_rejects_write_capable_registration():
+    registry = ReadOnlyToolRegistry()
+    with pytest.raises(RadarAIContextError, match="handler_not_declared_read_only"):
+        registry.register("indicator.snapshot.read", lambda _args: {"write": True}, read_only=False)
+    assert registry.registered_names == frozenset()
