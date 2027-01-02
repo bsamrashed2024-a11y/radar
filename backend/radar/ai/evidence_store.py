@@ -247,3 +247,19 @@ def list_school_findings(
         item["evidence_snapshot_ids"] = [entry["snapshot_id"] for entry in evidence]
         results.append(item)
     return results
+
+
+
+class AIEvidenceReadService:
+    """Narrow read-only façade for persisted Unit10/11 evidence."""
+
+    def __init__(self, connection: sqlite3.Connection) -> None:
+        if not isinstance(connection, sqlite3.Connection):
+            raise AIEvidenceStoreError("sqlite_connection_required")
+        self._connection = connection
+
+    def list_indicators(self, **kwargs: Any) -> list[dict[str, Any]]:
+        return list_indicator_snapshots(self._connection, **kwargs)
+
+    def list_school_findings(self, **kwargs: Any) -> list[dict[str, Any]]:
+        return list_school_findings(self._connection, **kwargs)
