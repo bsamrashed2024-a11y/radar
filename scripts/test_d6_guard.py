@@ -69,11 +69,11 @@ Rollback: do not merge on failure
       ("positive-reviewed-dependency-manifest",{
           "backend/requirements.txt":"existing-package==2.0\\n",
           "docs/DEPENDENCY-REVIEW.md":reviewed_dependency,
-      },"D6 PASS",0),
+      },"D6 PASS",0,True),
       ("negative-incomplete-dependency-review",{
           "backend/requirements.txt":"existing-package==2.0\\n",
           "docs/DEPENDENCY-REVIEW.md":"## Review: backend/requirements.txt\\nDecision: APPROVED\\n",
-      },"D6-02",1),
+      },"D6-02",1,True),
       ("negative-protected-migration",{"backend/migrations/001_initial.sql":"-- changed\n"},"D6-03",1),
       ("negative-secret-assignment",{"docs/leak.md":"EXCHANGE_"+"API_KEY = "+repr("AbCdEfGhIjKlMnOpQrStUvWx")+"\n"},"D6-04",1),
       ("negative-keyed-url",{"docs/url.md":"https://example.invalid/data?"+"api_key="+"AbCdEfGhIjKlMnOpQrStUvWx"+"\n"},"D6-05",1),
