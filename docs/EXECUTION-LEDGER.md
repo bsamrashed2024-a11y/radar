@@ -1301,3 +1301,6 @@ A0b run `53298364468` failed one unrelated migration inventory assertion: `test_
 ## 2027-01-02 — Unit10 KST and Unit11 KST school bridge
 
 Implemented the Know Sure Thing oscillator as four weighted, smoothed ROC components (10/15/20/30 ROC; 10/10/10/15 SMA; weights 1/2/3/4) plus 9-period signal SMA. Added parameter-order validation, 52-candle warm-up, exact bounded lineage and gap-reset behavior. Added independent formula/signal/lineage/validation tests and connected actual KST values to Unit11 `momentum.kst_state`. Commits: `72dc870edf8ccae8fb1208c1c6c78e5fc643cda9`, `6bf86ee3384b16ba2233a32a043303b0bd8ddebb`, `41dbb73fad6ed147a5b7ff0f6cbc45bf170e9df6`, `63f2ebccf3b3ad7b3df275bab415c24353ef74d7`. Exact-head Actions pending; no pass counts claimed. Unit10/11 remain PARTIAL / NOT ACCEPTED.
+
+
+KST dependency audit correction: the signal SMA's earliest KST component depends on the first close used by the 30-period ROC. The first fully ready default output is index 52 (53 candles, zero-based), and its lineage now retains all 53 source candles. The independent test oracle was updated to assert this full dependency window. Fix commits: `281fff3dbc42d9bfa8dcc636c8e53266f96bea82`, `ade48ed7ca0800bcf4415f1f4caf9d79677c86a2`. Exact-head CI pending.
