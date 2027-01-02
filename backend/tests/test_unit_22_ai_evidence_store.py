@@ -164,7 +164,7 @@ def test_ai_indicator_and_school_handlers_are_read_only_and_bounded():
     assert schools["records"][0]["evidence_snapshot_ids"] == [snapshot_id]
     assert schools["production_eligible"] is False
 
-    with pytest.raises(RadarAIContextError, match="indicator_snapshot_arguments_invalid"):
+    with pytest.raises(RadarAIContextError, match="unsafe_tool_argument_rejected"):
         registry.invoke(ReadToolRequest(
             "indicator.snapshot.read", {**args, "sql": "DELETE FROM unit10_indicator_snapshots"}
         ))
