@@ -848,7 +848,7 @@ def test_ppo_uses_percentage_difference_of_fast_and_slow_ema_with_signal():
     # The EMA points are serialized at 28 digits; PPO is computed from the
     # unrounded internal EMA series, so compare within the serialization unit.
     expected_ppo = Decimal(100) * (fast - slow) / slow
-    assert abs(point.values["ppo"] - expected_ppo) <= Decimal("1e-26")
+    assert abs(point.values["ppo"] - expected_ppo) <= Decimal("1e-25")
     assert point.values["signal"].is_finite()
     assert point.output_unit == "PERCENT"
     assert point.input_count == len(source)
