@@ -1193,3 +1193,8 @@ Added a rolling OBV-slope indicator (default period 14) using directional volume
 ## 2027-01-02 — true-range expansion volatility adapter
 
 Added Unit10 `range_expansion`: current true range plus rolling true-range SMA, configurable period (default 14), explicit PRICE output, period+1 source-candle lineage (including prior-close dependency), contiguous-gap reset and `NO_VARIATION` handling. Connected the real outputs to Unit11 canonical `volatility.range_expansion`. Added warm-up, lineage, gap, flat-range and bridge tests. Exact code head `c4f5bdf2c730346c93007d34d8a1d6cc687907a8`: Unit10 **153 passed**, Unit11 canonical + integration **200 passed**; B02 Unit12/13/14/18/19/20 jobs SUCCESS. Unit11 remains PARTIAL / NOT ACCEPTED; other canonical adapters, multi-timeframe/persistence/replay/invalidation and owner review remain open.
+
+
+## 2027-01-02 — ATR expansion volatility adapter
+
+Added Unit10 `atr_expansion`, calculating Wilder ATR and its rolling average to provide both `atr` and `atr_sma` to canonical Unit11 `volatility.atr_expansion`. Recursive lineage is preserved from the start of the contiguous candle segment; warm-up requires two periods, and gaps restart the calculation. Tests cover the registered warm-up matrix, exact readiness boundary, recursive lineage, gap reset and school bridge. Exact code head `3cea91b8049ab76e73dcb444b3161059eee1e54d`: Unit10 **156 passed**, Unit11 canonical + integration **201 passed**; B02 Unit12/13/14/18/19/20 jobs SUCCESS. Unit11 remains PARTIAL / NOT ACCEPTED; remaining adapters, multi-timeframe persistence/replay/invalidation and owner review remain open.
