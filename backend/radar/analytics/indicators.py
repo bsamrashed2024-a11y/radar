@@ -40,6 +40,7 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "roc": {"period": 12},
     "bollinger": {"period": 20, "multiplier": D("2")},
     "atr": {"period": 14},
+    "atr_expansion": {"period": 14},
     "range_expansion": {"period": 14},
     "keltner": {"ema_period": 20, "atr_period": 14, "multiplier": D("2")},
     "obv": {},
@@ -496,6 +497,18 @@ def _calculate_segment(
                 continue
             rows[i] = {"true_range": tr[i], "tr_sma": average}
 
+    elif indicator_id == "atr_expansion":
+        period = params["period"]
+        atr = _wilder(_true_ranges(candles), period)
+        atr_sma = _sma(atr, period)
+        for i, (current_atr, average_atr) in enumerate(zip(atr, atr_sma)):
+            if current_atr is None or average_atr is None:
+                continue
+            if current_atr == 0 or average_atr == 0:
+                reasons[i] = "NO_VARIATION"
+                continue
+            rows[i] = {"atr": current_atr, "atr_sma": average_atr}
+
     elif indicator_id in {"atr", "keltner"}:
         tr = _true_ranges(candles)
         atr_period = params["period"] if indicator_id == "atr" else params["atr_period"]
@@ -875,6 +888,7 @@ def calculate_indicator(
     output_units["linear_regression"] = "PRICE_PER_CANDLE"
     output_units["obv_slope"] = "SOURCE_VOLUME_PER_CANDLE"
     output_units["range_expansion"] = "PRICE"
+    output_units["atr_expansion"] = "PRICE"
     with localcontext() as ctx:
         ctx.prec = COMPUTE_PRECISION
         for segment_index, segment in enumerate(segments):
