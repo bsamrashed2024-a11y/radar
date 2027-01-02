@@ -62,7 +62,7 @@ def test_ai_api_rejects_unauthorized_request_before_opening_database(monkeypatch
 
 def test_ai_api_invokes_only_allowlisted_read_tools_and_redacts_raw_errors(monkeypatch):
     monkeypatch.setenv("RADAR_AI_READ_TOKEN", TOKEN)
-    connection = sqlite3.connect(":memory:")
+    connection = sqlite3.connect(":memory:", check_same_thread=False)
     connection.row_factory = sqlite3.Row
     connection.execute(
         """CREATE TABLE source_status (
