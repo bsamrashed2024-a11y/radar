@@ -360,3 +360,15 @@ def test_unit10_fisher_transform_binds_to_canonical_fisher_school():
     assert result.school_id == "momentum.fisher_state"
     assert Decimal(dict(result.observed_values)["fisher"]) == point.values["fisher"]
     assert Decimal(dict(result.observed_values)["trigger"]) == point.values["trigger"]
+
+
+
+def test_unit10_ultimate_oscillator_binds_to_canonical_momentum_school():
+    candles = candle_series(100)
+    point = calculate_indicator("ultimate_oscillator", candles)[-1]
+    result = evaluate_indicator_school(
+        "momentum.ultimate_oscillator", [point], candles[-1]
+    )
+    assert result.status == "READY"
+    assert result.school_id == "momentum.ultimate_oscillator"
+    assert Decimal(dict(result.observed_values)["uo"]) == point.values["uo"]
