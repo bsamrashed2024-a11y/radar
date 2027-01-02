@@ -12,10 +12,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from radar.ai.auth import AIAuthError, verify_ai_read_authorization
+from radar.ai.context import RadarAIContextError, ReadToolRequest
+from radar.ai.evidence_store import AIEvidenceReadService
+from radar.ai.registry import build_read_only_registry
+from radar.alerts.read_service import AlertHistoryReadService
 from radar.b01.read_service import B01ReadRejected, B01ReadService
 from radar.db.connection import DEFAULT_DB_PATH, open_connection
 from radar.markets.market_data_repo import MarketDataRepo
@@ -23,6 +28,7 @@ from radar.markets.source_gold_api import GoldApiSource, SourceUnavailable
 from radar.markets.source_goldprice import GoldPriceSource
 from radar.markets.source_metalcharts import MetalChartsSource
 from radar.quality.external_origin import ExternalDataGate, ExternalDataViolation
+from radar.quality.repositories.source_status_repo import SourceStatusRepo
 
 app = FastAPI(title="Radar API", version="0.1.0")
 logger = logging.getLogger("radar.api")
@@ -39,8 +45,8 @@ if _CORS_ORIGINS:
         CORSMiddleware,
         allow_origins=_CORS_ORIGINS,
         allow_credentials=False,
-        allow_methods=["GET", "HEAD", "OPTIONS"],
-        allow_headers=["Accept", "X-Request-ID"],
+        allow_methods=["GET", "HEAD", "OPTIONS", "POST"],
+        allow_headers=["Accept", "Authorization", "Content-Type", "X-Request-ID"],
         expose_headers=["X-Request-ID"],
     )
 
@@ -347,6 +353,50 @@ def b01_liquidation_history(event_id: str, market_id: str, source_id: str):
         raise _b01_read_error(exc, event_id=event_id, market_id=market_id, source_id=source_id) from None
     except sqlite3.Error:
         raise HTTPException(status_code=503, detail={"code": "b01_storage_unavailable"}) from None
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+def _open_ai_connection() -> sqlite3.Connection:
+    return open_connection(os.getenv("RADAR_DB_PATH") or DEFAULT_DB_PATH)
+
+
+@app.post("/api/v1/ai/tools/{tool_name}")
+def invoke_ai_read_tool(
+    tool_name: str,
+    arguments: dict[str, Any],
+    authorization: str | None = Header(default=None),
+    request: Request = None,
+):
+    """Invoke one allowlisted read tool; no model, write action or provider call."""
+    try:
+        verify_ai_read_authorization(
+            authorization, os.getenv("RADAR_AI_READ_TOKEN")
+        )
+    except AIAuthError as exc:
+        status = 503 if exc.service_unavailable else 401
+        raise HTTPException(status_code=status, detail={"code": exc.code}) from None
+
+    if request is not None:
+        content_length = request.headers.get("content-length")
+        if content_length and content_length.isdigit() and int(content_length) > 16384:
+            raise HTTPException(status_code=413, detail={"code": "ai_tool_request_too_large"})
+
+    conn = None
+    try:
+        conn = _open_ai_connection()
+        registry = build_read_only_registry(
+            b01_service=B01ReadService(conn),
+            source_status_repository=SourceStatusRepo(conn),
+            alert_history_service=AlertHistoryReadService(conn),
+            ai_evidence_read_service=AIEvidenceReadService(conn),
+        )
+        return registry.invoke(ReadToolRequest(tool_name, arguments))
+    except RadarAIContextError as exc:
+        raise HTTPException(status_code=400, detail={"code": str(exc)}) from None
+    except sqlite3.Error:
+        raise HTTPException(status_code=503, detail={"code": "ai_read_storage_unavailable"}) from None
     finally:
         if conn is not None:
             conn.close()
