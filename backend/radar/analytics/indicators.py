@@ -48,6 +48,7 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "volume_sma": {"period": 20},
     "aroon": {"period": 25},
     "vortex": {"period": 14},
+    "linear_regression": {"period": 14},
 }
 PERIOD_KEYS = {
     "period", "fast", "slow", "signal", "smooth_k", "smooth_d",
@@ -676,6 +677,20 @@ def _calculate_segment(
                 "vortex_minus": negative_movement / true_range_total,
             }
 
+    elif indicator_id == "linear_regression":
+        period = params["period"]
+        # OLS slope of close against equally spaced candle indices.
+        x_mean = D(period - 1) / D(2)
+        denominator = sum(((D(x) - x_mean) ** 2 for x in range(period)), D(0))
+        for i in range(period - 1, count):
+            window = closes[i - period + 1:i + 1]
+            y_mean = sum(window, D(0)) / D(period)
+            numerator = sum(
+                ((D(x) - x_mean) * (window[x] - y_mean) for x in range(period)),
+                D(0),
+            )
+            rows[i] = {"slope": numerator / denominator}
+
     elif indicator_id == "aroon":
         period = params["period"]
         for i in range(period - 1, count):
@@ -768,7 +783,7 @@ def _lineage_indices(
         # Money-flow direction for the first candle in the rolling window
         # compares against the immediately preceding candle.
         lookback = params["period"] + 1
-    elif indicator_id == "aroon":
+    elif indicator_id in {"aroon", "linear_regression"}:
         lookback = params["period"]
     elif indicator_id == "vortex":
         lookback = params["period"] + 1
@@ -809,6 +824,7 @@ def calculate_indicator(
     output_units["donchian"] = "PRICE"
     output_units["aroon"] = "INDEX_0_100"
     output_units["vortex"] = "DIMENSIONLESS"
+    output_units["linear_regression"] = "PRICE_PER_CANDLE"
     with localcontext() as ctx:
         ctx.prec = COMPUTE_PRECISION
         for segment_index, segment in enumerate(segments):
