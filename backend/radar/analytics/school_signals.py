@@ -552,6 +552,8 @@ def evaluate_indicator_school(
         values = select("vortex").values
     elif school_id == "trend.linear_regression_slope":
         values = {"slope": select("linear_regression").values["slope"]}
+    elif school_id == "volume.obv_direction":
+        values = {"obv_slope": select("obv_slope").values["obv_slope"]}
     elif school_id == "trend.ichimoku_conversion_base":
         values = select("ichimoku").values
     elif school_id == "momentum.stoch_rsi_regime":
