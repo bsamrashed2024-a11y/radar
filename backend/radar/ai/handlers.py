@@ -205,3 +205,114 @@ def register_alert_history_handler(registry: ReadOnlyToolRegistry, service: Any)
         }
 
     registry.register("alert.history.read", read_alert_history, read_only=True)
+
+
+
+def register_indicator_snapshot_handler(
+    registry: ReadOnlyToolRegistry, service: Any
+) -> None:
+    """Register a bounded as-of reader for persisted, provenance-aware Unit10 outputs."""
+    from radar.ai.evidence_store import AIEvidenceReadService, AIEvidenceStoreError
+
+    if not isinstance(registry, ReadOnlyToolRegistry):
+        raise RadarAIContextError("read_tool_registry_invalid")
+    if not isinstance(service, AIEvidenceReadService):
+        raise RadarAIContextError("ai_evidence_read_service_required")
+
+    def read_indicator_snapshots(arguments: dict[str, Any]) -> dict[str, Any]:
+        allowed = {"market_id", "source_id", "timeframe", "as_of", "indicator_id", "limit"}
+        required = {"market_id", "source_id", "timeframe", "as_of"}
+        if not required <= set(arguments) or set(arguments) - allowed:
+            raise RadarAIContextError("indicator_snapshot_arguments_invalid")
+        raw_as_of = arguments["as_of"]
+        if not isinstance(raw_as_of, str) or not raw_as_of.strip():
+            raise RadarAIContextError("indicator_snapshot_as_of_invalid")
+        try:
+            instant = datetime.fromisoformat(raw_as_of.strip().replace("Z", "+00:00"))
+        except ValueError:
+            raise RadarAIContextError("indicator_snapshot_as_of_invalid") from None
+        if instant.tzinfo is None or instant.utcoffset() is None:
+            raise RadarAIContextError("indicator_snapshot_as_of_must_be_timezone_aware")
+        try:
+            records = service.list_indicators(
+                market_id=arguments["market_id"],
+                source_id=arguments["source_id"],
+                timeframe=arguments["timeframe"],
+                as_of=instant,
+                indicator_id=arguments.get("indicator_id"),
+                limit=arguments.get("limit", 50),
+            )
+        except (AIEvidenceStoreError, ValueError, TypeError) as exc:
+            raise RadarAIContextError(f"indicator_snapshot_read_rejected:{exc}") from None
+        return {
+            "status": "AVAILABLE" if records else "UNAVAILABLE",
+            "as_of": instant.isoformat(),
+            "records": records,
+            "record_count": len(records),
+            "freshness": "AS_OF_QUERY_ONLY",
+            "production_eligible": False,
+            "limitations": [
+                "persisted_indicator_snapshots_only",
+                "legacy_indicator_values_not_used",
+                "freshness_not_assessed",
+                "continuous_feed_not_proven",
+                "production_eligibility_not_granted",
+            ],
+        }
+
+    registry.register("indicator.snapshot.read", read_indicator_snapshots, read_only=True)
+
+
+def register_school_findings_handler(
+    registry: ReadOnlyToolRegistry, service: Any
+) -> None:
+    """Register a bounded as-of reader for persisted Unit11 findings and evidence links."""
+    from radar.ai.evidence_store import AIEvidenceReadService, AIEvidenceStoreError
+
+    if not isinstance(registry, ReadOnlyToolRegistry):
+        raise RadarAIContextError("read_tool_registry_invalid")
+    if not isinstance(service, AIEvidenceReadService):
+        raise RadarAIContextError("ai_evidence_read_service_required")
+
+    def read_school_findings(arguments: dict[str, Any]) -> dict[str, Any]:
+        allowed = {"market_id", "source_id", "timeframe", "as_of", "school_id", "limit"}
+        required = {"market_id", "source_id", "timeframe", "as_of"}
+        if not required <= set(arguments) or set(arguments) - allowed:
+            raise RadarAIContextError("school_findings_arguments_invalid")
+        raw_as_of = arguments["as_of"]
+        if not isinstance(raw_as_of, str) or not raw_as_of.strip():
+            raise RadarAIContextError("school_findings_as_of_invalid")
+        try:
+            instant = datetime.fromisoformat(raw_as_of.strip().replace("Z", "+00:00"))
+        except ValueError:
+            raise RadarAIContextError("school_findings_as_of_invalid") from None
+        if instant.tzinfo is None or instant.utcoffset() is None:
+            raise RadarAIContextError("school_findings_as_of_must_be_timezone_aware")
+        try:
+            records = service.list_school_findings(
+                market_id=arguments["market_id"],
+                source_id=arguments["source_id"],
+                timeframe=arguments["timeframe"],
+                as_of=instant,
+                school_id=arguments.get("school_id"),
+                limit=arguments.get("limit", 50),
+            )
+        except (AIEvidenceStoreError, ValueError, TypeError) as exc:
+            raise RadarAIContextError(f"school_findings_read_rejected:{exc}") from None
+        return {
+            "status": "AVAILABLE" if records else "UNAVAILABLE",
+            "as_of": instant.isoformat(),
+            "records": records,
+            "record_count": len(records),
+            "freshness": "AS_OF_QUERY_ONLY",
+            "production_eligible": False,
+            "limitations": [
+                "persisted_school_findings_only",
+                "finding_evidence_links_are_explicit",
+                "freshness_not_assessed",
+                "continuous_feed_not_proven",
+                "production_eligibility_not_granted",
+            ],
+        }
+
+    registry.register("school.findings.read", read_school_findings, read_only=True)
