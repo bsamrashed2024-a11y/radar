@@ -365,9 +365,9 @@ def _open_ai_connection() -> sqlite3.Connection:
 @app.post("/api/v1/ai/tools/{tool_name}")
 def invoke_ai_read_tool(
     tool_name: str,
+    request: Request,
     arguments: dict[str, Any],
     authorization: str | None = Header(default=None),
-    request: Request = None,
 ):
     """Invoke one allowlisted read tool; no model, write action or provider call."""
     try:
@@ -378,10 +378,9 @@ def invoke_ai_read_tool(
         status = 503 if exc.service_unavailable else 401
         raise HTTPException(status_code=status, detail={"code": exc.code}) from None
 
-    if request is not None:
-        content_length = request.headers.get("content-length")
-        if content_length and content_length.isdigit() and int(content_length) > 16384:
-            raise HTTPException(status_code=413, detail={"code": "ai_tool_request_too_large"})
+    content_length = request.headers.get("content-length")
+    if content_length and content_length.isdigit() and int(content_length) > 16384:
+        raise HTTPException(status_code=413, detail={"code": "ai_tool_request_too_large"})
 
     conn = None
     try:
