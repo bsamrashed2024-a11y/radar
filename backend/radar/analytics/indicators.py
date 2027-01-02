@@ -33,6 +33,7 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "ppo": {"fast": 12, "slow": 26, "signal": 9},
     "trix": {"period": 15},
     "dpo": {"period": 20},
+    "awesome_oscillator": {"fast": 5, "slow": 34},
     "adx": {"period": 14},
     "ichimoku": {"conversion": 9, "base": 26, "span_b": 52},
     "rsi": {"period": 14},
@@ -169,7 +170,7 @@ def _parameters(indicator_id: str, supplied: dict[str, Any] | None) -> dict[str,
         low, high = (1, 100) if key in {"smooth_k", "smooth_d"} else (2, 1000)
         if not low <= value <= high:
             raise IndicatorInputError(f"{key}_out_of_bounds")
-    if indicator_id in {"macd", "ppo", "volume_oscillator"} and params["fast"] >= params["slow"]:
+    if indicator_id in {"macd", "ppo", "volume_oscillator", "awesome_oscillator"} and params["fast"] >= params["slow"]:
         raise IndicatorInputError(f"{indicator_id}_fast_must_be_less_than_slow")
     if indicator_id == "ichimoku" and not (
         params["conversion"] < params["base"] < params["span_b"]
@@ -347,6 +348,14 @@ def _calculate_segment(
         for i, value in enumerate(ppo):
             if value is not None and signal[i] is not None:
                 rows[i] = {"ppo": value, "signal": signal[i]}
+
+    elif indicator_id == "awesome_oscillator":
+        median = [(c.high + c.low) / D(2) for c in candles]
+        fast = _sma(median, params["fast"])
+        slow = _sma(median, params["slow"])
+        for i, (fast_value, slow_value) in enumerate(zip(fast, slow)):
+            if fast_value is not None and slow_value is not None:
+                rows[i] = {"value": fast_value - slow_value}
 
     elif indicator_id == "dpo":
         period = params["period"]
@@ -955,6 +964,8 @@ def _lineage_indices(
         lookback = params["period"]
     elif indicator_id in {"vortex", "obv_slope", "range_expansion"}:
         lookback = params["period"] + 1
+    elif indicator_id == "awesome_oscillator":
+        lookback = params["slow"]
     elif indicator_id == "volume_oscillator":
         lookback = params["slow"] + params["signal"] - 1
     if lookback is None:
@@ -981,7 +992,7 @@ def calculate_indicator(
     output_units = {
         "sma": "PRICE", "ema": "PRICE", "macd": "PRICE", "ppo": "PERCENT",
         "adx": "INDEX_0_100", "ichimoku": "PRICE", "rsi": "INDEX_0_100",
-        "trix": "PERCENT", "dpo": "PRICE",
+        "trix": "PERCENT", "dpo": "PRICE", "awesome_oscillator": "PRICE",
         "stochastic": "INDEX_0_100", "stoch_rsi": "INDEX_0_100",
         "cci": "DIMENSIONLESS", "williams_r": "INDEX_MINUS_100_0",
         "roc": "PERCENT", "bollinger": "PRICE", "atr": "PRICE",
