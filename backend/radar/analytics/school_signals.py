@@ -556,6 +556,8 @@ def evaluate_indicator_school(
         values = {"obv_slope": select("obv_slope").values["obv_slope"]}
     elif school_id == "volatility.range_expansion":
         values = select("range_expansion").values
+    elif school_id == "volatility.atr_expansion":
+        values = select("atr_expansion").values
     elif school_id == "trend.ichimoku_conversion_base":
         values = select("ichimoku").values
     elif school_id == "momentum.stoch_rsi_regime":
