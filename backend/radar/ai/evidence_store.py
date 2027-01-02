@@ -98,6 +98,8 @@ def list_indicator_snapshots(
     """Read a bounded point-in-time list; freshness and production remain unassessed."""
     if not isinstance(conn, sqlite3.Connection):
         raise AIEvidenceStoreError("sqlite_connection_required")
+    if conn.row_factory is None:
+        raise AIEvidenceStoreError("sqlite_row_factory_required")
     for value, field in ((market_id, "market_id"), (source_id, "source_id"), (timeframe, "timeframe")):
         if not isinstance(value, str) or not value.strip():
             raise AIEvidenceStoreError(f"{field}_required")
@@ -131,6 +133,8 @@ def persist_school_finding(
     """Append one school finding linked only to matching persisted indicator snapshots."""
     if not isinstance(conn, sqlite3.Connection):
         raise AIEvidenceStoreError("sqlite_connection_required")
+    if conn.row_factory is None:
+        raise AIEvidenceStoreError("sqlite_row_factory_required")
     if not isinstance(signal, SchoolSignal):
         raise AIEvidenceStoreError("school_signal_required")
     if not isinstance(candle, Candle):
@@ -263,6 +267,8 @@ class AIEvidenceReadService:
     def __init__(self, connection: sqlite3.Connection) -> None:
         if not isinstance(connection, sqlite3.Connection):
             raise AIEvidenceStoreError("sqlite_connection_required")
+        if connection.row_factory is None:
+            raise AIEvidenceStoreError("sqlite_row_factory_required")
         self._connection = connection
 
     def list_indicators(self, **kwargs: Any) -> list[dict[str, Any]]:
