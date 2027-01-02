@@ -1314,3 +1314,8 @@ Added bounded `radar.ai.read-only.v1` context assembly: user intent remains sepa
 ## 2027-01-02 — Unit25 automated security workflow gates
 
 Added GitHub CodeQL `security-extended` static analysis for Python/JavaScript with least-privilege permissions and a Dependency Review pull-request gate that fails on HIGH/CRITICAL dependency changes. No paid service or credentials introduced. Workflow commits: `0d7cd38a28d0d02719266f4980b51857179085c5`, `669a23a203b6a9a47bd9cb7ff638238aade36a10`. Scan evidence pending; Unit25 remains PARTIAL / NOT ACCEPTED pending findings review and broader security acceptance.
+
+
+## 2027-01-02 — Unit25 pip-audit remediation
+
+First free pip-audit run detected advisories in `python-dotenv==1.0.1`, `pytest==8.3.3`, and transitive `starlette==0.38.6`. Updated to `python-dotenv==1.2.2`, `pytest==9.0.3`, `pytest-asyncio==1.5.0`, and `fastapi==0.170.9` (patched Starlette dependency floor >=1.6.0). Removed the Dependency Review workflow after its first run confirmed GitHub Dependency Graph is disabled on this repository; replaced it with `pip-audit --strict -r backend/requirements.txt`. Requirements commit `2812199b37380caec2ed56c5ac8856e4c44d685b`; workflow commits `cad6be4c3a82e1a8f37a9b3078725ea2c4ff0729`, `3afb0293c894dc7bf38270a12068425b4a038add`. Clean audit and post-upgrade test regression pending; no security gate marked passed.
