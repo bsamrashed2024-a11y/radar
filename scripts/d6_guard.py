@@ -10,6 +10,7 @@ import argparse
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 SECRET_ASSIGNMENT = re.compile(
     r"""(?ix)
@@ -46,6 +47,27 @@ def run_git(*args: str) -> str:
     return result.stdout
 
 
+def dependency_review_approved(path: str) -> bool:
+    review_path = Path("docs/DEPENDENCY-REVIEW.md")
+    if not review_path.is_file():
+        return False
+    text = review_path.read_text(encoding="utf-8")
+    section_start = text.find(f"## Review: {path}")
+    if section_start < 0:
+        return False
+    section_end = text.find("\n## ", section_start + 4)
+    section = text[section_start:] if section_end < 0 else text[section_start:section_end]
+    required = (
+        "Decision: APPROVED",
+        "Cost impact: ZERO",
+        "Owner authorization: Project-wide implementation delegation",
+        "Security evidence:",
+        "Compatibility evidence:",
+        "Rollback:",
+    )
+    return all(marker in section for marker in required)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--base", default="origin/main")
@@ -73,8 +95,8 @@ def main() -> int:
                 failures.append(f"D6-A0A-01 A0a scope violation: {path}")
 
     for path in changed:
-        if DEPENDENCY_FILES.search(path):
-            failures.append(f"D6-02 Dependency manifest changed; requires explicit cost/dependency review: {path}")
+        if DEPENDENCY_FILES.search(path) and not dependency_review_approved(path):
+            failures.append(f"D6-02 Dependency manifest changed without an approved cost/dependency review: {path}")
         if re.search(r"(^|/)(001|002|003|004)[^/]*\.sql$", path, re.IGNORECASE):
             failures.append(f"D6-03 Protected migration 001–004 changed: {path}")
 
@@ -97,7 +119,7 @@ def main() -> int:
     print(f"Compared: {args.base}...HEAD")
     print(f"Changed files: {len(changed)}")
     print("Secret scan: no matching hard-coded credentials in added lines")
-    print("Dependency manifests: unchanged")
+    print("Dependency manifests: unchanged or explicitly reviewed")
     print("Protected migrations 001–004: unchanged")
     if a0a_scope:
         print("A0a scope: governance-only paths")

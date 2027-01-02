@@ -169,3 +169,16 @@ Unit 10 remains `PENDING` until implementation acceptance. Acceptance requires t
 ## 2026-12-30 — Baseline reconciliation
 
 This specification was rebased additively onto the post-Unit-06 main baseline. Unit 06 owner acceptance and its evidence remain preserved in the current main records. This documentation reconciliation does not change Unit 10 implementation or acceptance status.
+
+
+## 2027-01-02 — Additive formula contracts: Fisher, Ultimate Oscillator, Force Index
+
+The following indicator additions are version 1, provider-neutral, CLOSED-candle only, and do not modify earlier formula contracts.
+
+| Indicator | Formula and defaults | Output / dependency |
+|---|---|---|
+| Fisher Transform (10) | Median price M=(H+L)/2; normalize X=2×((M−lowest(M,10))/(highest(M,10)−lowest(M,10))−0.5); recursively smooth V=0.33×X+0.67×V(previous), clamp V to [−0.999,0.999]; Fisher=0.5×ln((1+V)/(1−V))+0.5×Fisher(previous); trigger is previous Fisher. First row is withheld until a prior Fisher value exists. | Dimensionless; recursive contiguous-segment lineage. Equal rolling high/low returns NO_VARIATION; gaps reset recursion. |
+| Ultimate Oscillator (7,14,28) | True Low=min(L, previous close), True High=max(H, previous close), Buying Pressure=close−True Low, True Range=True High−True Low. For each period P, average ratio=sum(BP,P)/sum(TR,P). UO=100×(4×avg7+2×avg14+avg28)/7. | INDEX_0_100; long window plus prior-close dependency (29 candles for default final outputs). Any zero denominator fails closed as NO_VARIATION. Periods must satisfy short < medium < long. |
+| Force Index EMA(13) | Raw force=(close−previous close)×source volume; output is EMA(raw force,13), seeded by the first 13 valid force observations. | PRICE_TIMES_SOURCE_VOLUME; recursive contiguous-segment lineage. Volume unit and volume semantics must remain consistent; incompatible observations are UNVERIFIED and reset EMA readiness. |
+
+These additions are wired to canonical Unit 11 school rules momentum.fisher_state, momentum.ultimate_oscillator, and momentum.force_index using actual Unit 10 IndicatorPoint outputs. Deterministic tests and exact-head CI remain required acceptance evidence; no predictive-edge, production, or LIVE claim follows from formula implementation alone.

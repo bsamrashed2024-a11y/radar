@@ -42,11 +42,14 @@ def test_legal_route_is_registered_and_service_worker_caches_legal_view():
     router = (ROOT / "frontend" / "js" / "router.js").read_text(encoding="utf-8")
     service_worker = (ROOT / "frontend" / "service-worker.js").read_text(encoding="utf-8")
     legal = (ROOT / "frontend" / "js" / "views" / "legal.js").read_text(encoding="utf-8")
+    i18n = (ROOT / "frontend" / "js" / "i18n.js").read_text(encoding="utf-8")
     assert "renderLegal" in router
     assert "'/legal'" in router
     assert "'./js/views/legal.js'" in service_worker
-    assert "ليست نصيحة مالية أو استثمارية" in legal
-    assert "الخصوصية" in legal
+    assert "disclaimer1" in legal
+    assert "ليست نصيحة مالية أو استثمارية" in i18n
+    assert "privacyTitle" in legal
+    assert "الخصوصية" in i18n
 
 
 def test_api_base_is_configurable_without_changing_default_route():
@@ -55,3 +58,38 @@ def test_api_base_is_configurable_without_changing_default_route():
     assert 'name="radar-api-base"' in index
     assert "document.querySelector('meta[name=\"radar-api-base\"]')" in metals
     assert "'/api/v1/markets/metals/spot/'" in metals
+
+
+def test_arabic_and_english_translation_dictionaries_have_identical_keys():
+    import re
+
+    source = (ROOT / "frontend" / "js" / "i18n.js").read_text(encoding="utf-8")
+    ar_match = re.search(r"\bar:\s*\{([\s\S]*?)\n\s*\},\s*en:", source)
+    en_match = re.search(r"\ben:\s*\{([\s\S]*?)\n\s*\}\s*\};", source)
+    assert ar_match is not None, "Arabic translation dictionary is missing"
+    assert en_match is not None, "English translation dictionary is missing"
+
+    def keys(body):
+        return set(re.findall(r"(?:^|,)\s*([A-Za-z_$][\w$]*)\s*:", body))
+
+    assert keys(ar_match.group(1)) == keys(en_match.group(1))
+
+
+def test_every_view_translation_reference_exists_in_both_locales():
+    import re
+
+    source = (ROOT / "frontend" / "js" / "i18n.js").read_text(encoding="utf-8")
+    ar_match = re.search(r"\bar:\s*\{([\s\S]*?)\n\s*\},\s*en:", source)
+    en_match = re.search(r"\ben:\s*\{([\s\S]*?)\n\s*\}\s*\};", source)
+    assert ar_match is not None and en_match is not None
+
+    def keys(body):
+        return set(re.findall(r"(?:^|,)\s*([A-Za-z_$][\w$]*)\s*:", body))
+
+    available = keys(ar_match.group(1)) & keys(en_match.group(1))
+    referenced = set()
+    for path in (ROOT / "frontend" / "js").rglob("*.js"):
+        if path.name == "i18n.js":
+            continue
+        referenced.update(re.findall(r"\bt\(\s*['\"]([^'\"]+)['\"]\s*\)", path.read_text(encoding="utf-8")))
+    assert referenced <= available, f"Missing translations: {sorted(referenced - available)}"

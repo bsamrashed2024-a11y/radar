@@ -1,0 +1,122 @@
+name: B04 Integrated Scanner Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/radar/scanner/**"
+      - "backend/radar/intelligence/**"
+      - "backend/radar/security/**"
+      - "backend/radar/analytics/owner_school.py"
+      - "backend/radar/analytics/strategies.py"
+      - "backend/radar/ai/**"
+      - "backend/radar/alerts/**"
+      - "backend/radar/onchain/**"
+      - "backend/radar/db/schema/sqlite/015_unit09_onchain_observations.sql"
+      - "backend/radar/db/schema/sqlite/016_unit09_finality_events.sql"
+      - "backend/tests/test_unit_09_onchain_observations.py"
+      - "backend/tests/test_unit_09_onchain_store.py"
+      - "backend/tests/test_unit_09_public_rpc.py"
+      - "backend/tests/test_unit_18_scanner.py"
+      - "backend/tests/test_unit_12_strategies.py"
+      - "backend/tests/test_integrated_09_11_22_23_pipeline.py"
+      - "backend/tests/test_integrated_09_11_12_14_18_19_20_22_23.py"
+      - "backend/tests/test_unit_22_ai_context.py"
+      - "backend/tests/test_unit_22_ai_handlers.py"
+      - "backend/tests/test_unit_22_ai_evidence_store.py"
+      - "backend/tests/test_unit_23_alert_candidates.py"
+      - "backend/tests/test_unit_23_alert_store.py"
+      - "backend/tests/test_unit_23_alert_preferences.py"
+      - "backend/tests/test_unit_15_17.py"
+      - "backend/tests/test_unit_25_security_redaction.py"
+      - "backend/requirements.txt"
+      - ".github/workflows/b04-integrated-scanner.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: b04-integrated-scanner-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integrated-scanner:
+    name: Units 09–25 cross-unit integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+      - name: Controlled Ethereum public RPC point-in-time probe
+        working-directory: backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
+        run: |
+          python - <<'PY'
+          from radar.onchain.public_rpc import (
+              EvmRpcConfig,
+              EvmRpcError,
+              EthereumErc20TransferAdapter,
+          )
+
+          usdc = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+          adapter = EthereumErc20TransferAdapter(
+              tokens={usdc: 6},
+              config=EvmRpcConfig(max_block_span=5, confirmations=1, timeout_seconds=10),
+          )
+          try:
+              latest = int(adapter._rpc("eth_blockNumber", []), 16)
+              to_block = max(0, latest - 1)
+              from_block = max(0, to_block - 4)
+              observations = adapter.fetch_transfers(from_block=from_block, to_block=to_block)
+              assert isinstance(observations, list)
+          except EvmRpcError as exc:
+              # Public RPC reachability is environment/provider evidence, not a
+              # deterministic test prerequisite. Never label a blocked probe PASS.
+              print(f"ONCHAIN_RPC_POINT_IN_TIME=UNAVAILABLE reason={exc} continuity=NOT_PROVEN")
+          else:
+              print(
+                  "ONCHAIN_RPC_POINT_IN_TIME=PASS chain=1 "
+                  f"range={from_block}-{to_block} observations={len(observations)} "
+                  "continuity=NOT_PROVEN"
+              )
+          PY
+      - name: Run cross-unit scanner and evidence tests
+        working-directory: backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
+          PYTEST_ASYNCIO_DEFAULT_FIXTURE_LOOP_SCOPE: function
+        run: >
+          pytest
+          -o asyncio_default_fixture_loop_scope=function
+          tests/test_unit_09_onchain_observations.py
+          tests/test_unit_09_onchain_store.py
+          tests/test_unit_09_public_rpc.py
+          tests/test_unit_18_scanner.py
+          tests/test_unit_12_strategies.py
+          tests/test_integrated_09_11_22_23_pipeline.py
+          tests/test_integrated_09_11_12_14_18_19_20_22_23.py
+          tests/test_unit_22_ai_context.py
+          tests/test_unit_22_ai_handlers.py
+          tests/test_unit_22_ai_evidence_store.py
+          tests/test_unit_23_alert_candidates.py
+          tests/test_unit_23_alert_store.py
+          tests/test_unit_23_alert_preferences.py
+          tests/test_unit_15_17.py
+          tests/test_unit_25_security_redaction.py
+          -ra --tb=short --html=b04-integration-report.html --self-contained-html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b04-integrated-scanner-report
+          path: backend/b04-integration-report.html
+          if-no-files-found: warn
+          retention-days: 14

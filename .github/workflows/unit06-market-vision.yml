@@ -74,13 +74,13 @@ jobs:
           grep -q "data/metals.json" frontend/js/metals.js
           grep -q "https://gold-api.com" frontend/js/views/home.js
           ! grep -q "الفورية" frontend/js/views/home.js
-          grep -q "أسعار المعادن — تحديث دوري" frontend/js/views/home.js
+          grep -q "أسعار المعادن — تحديث دوري" frontend/js/i18n.js
           grep -q "XPT" frontend/js/metals.js
           grep -q "*/5 * * * *" .github/workflows/static.yml
           grep -q "GoldApiSource" backend/radar/api.py
           grep -q "gold_api_stale_quote" backend/radar/markets/source_gold_api.py
           grep -q "gold-api-live-proof" .github/workflows/unit06-market-vision.yml
-          ! grep -q "continue-on-error: true" .github/workflows/unit06-market-vision.yml
+          python -c 'from pathlib import Path; needle = "continue-on-error:" + " true"; lines = [line for line in Path(".github/workflows/unit06-market-vision.yml").read_text().splitlines() if "grep -q" not in line]; assert not any(needle in line for line in lines), "optional-live must not be silently ignored"'
           grep -q "TEST_FIXTURE only: forced 503" .github/workflows/unit06-market-vision.yml
           grep -q "continuity=NOT_PROVEN" .github/workflows/unit06-market-vision.yml
       - name: Test backend Gold API endpoint
@@ -141,6 +141,13 @@ jobs:
               assert page.get_by_text("تحديث مجدول عبر GitHub · 5 من 5").count() == 1
               assert "لقطة مجدولة" in page.locator("#metals-grid .metal-tile").first.inner_text()
               assert "عمر البيانات" in page.locator("#metals-grid .metal-tile").first.inner_text()
+              page.locator(".locale-toggle").click()
+              assert page.locator("html").get_attribute("lang") == "en"
+              assert page.locator("html").get_attribute("dir") == "ltr"
+              assert page.locator(".nav-item").first.locator("span").last.inner_text().strip() == "Home"
+              page.locator(".locale-toggle").click()
+              assert page.locator("html").get_attribute("lang") == "ar"
+              assert page.locator("html").get_attribute("dir") == "rtl"
               assert not errors, errors
               browser.close()
           PY

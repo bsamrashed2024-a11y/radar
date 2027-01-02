@@ -61,7 +61,7 @@
   height: var(--nav-height); padding-bottom: env(safe-area-inset-bottom);
   background: rgba(10,15,30,.92); backdrop-filter: blur(16px);
   border-top: 1px solid var(--border);
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   max-width: var(--max-width); margin-inline: auto; z-index: 50;
 }
 .nav-item {
@@ -103,3 +103,26 @@
 .metals-disclaimer { color: var(--text-muted); font-size: .68rem; line-height: 1.6; margin-top: 10px; }
 .metals-loading { grid-column: 1 / -1; }
 @media (min-width: 460px) { .metals-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+
+.locale-toggle {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-full);
+  background: var(--bg-elev-2);
+  color: var(--green);
+  font: inherit;
+  font-size: .72rem;
+  font-weight: 700;
+}
+.locale-toggle:focus-visible,
+.nav-item:focus-visible,
+.cta:focus-visible,
+.more:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+html[dir="ltr"] .cta { text-align: left; }
+html[dir="rtl"] .cta { text-align: right; }

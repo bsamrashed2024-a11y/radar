@@ -232,3 +232,107 @@ Provider-neutral, deterministic, read-only Decimal indicator calculations over v
 **Schema coordination:** PR #87 introduces no migration and does not consume or renumber migration 009 reserved by B03/PR #97.
 
 This is explicit owner acceptance for the stated limited scope only; it does not accept any future integration/live behavior or mark either unit complete beyond this boundary.
+
+
+## 2027-01-01 — Aroon indicator extension (technical evidence only)
+
+Added `aroon` to the deterministic Unit10 indicator engine. Contract: configurable rolling period (default 25), outputs `aroon_up` and `aroon_down` in 0–100, most-recent equal extreme wins, rolling-window lineage, closed-candle input, and gap resets. Unit11 `trend.aroon_state` now consumes the real Unit10 Aroon point. Exact-head B02 `53195240532`: Unit10 **141 passed**, Unit11 **184 passed**. This extends the previously owner-accepted provider-neutral computation scope but is not a new owner acceptance of the wider integration or missing school adapters.
+
+
+## 2027-01-01 — Vortex indicator extension
+
+Added `vortex` to Unit10 and connected it to Unit11 `trend.vortex_state`. The indicator uses a period+1 candle window to calculate period directional movement values normalized by the summed true range; default period 14. It preserves exact window lineage, resets after gaps, excludes open candles through the shared engine, and reports `NO_VARIATION` rather than fabricating a ratio when the denominator is zero. Combined Unit10/11 focused B02 tests on code head `9b2147449ef2e241bc13720b27ecd6478a67f4d2`: Unit10 **145 passed**, Unit11 **185 passed**. This is additional deterministic provider-neutral scope only, not live data or complete Unit11 acceptance.
+
+
+## 2027-01-02 — Linear regression slope extension
+
+Added deterministic `linear_regression` to Unit10: configurable rolling period (default 14), ordinary-least-squares slope of close against equally spaced candle indices, explicit `PRICE_PER_CANDLE` unit, bounded rolling lineage and gap reset. Connected the actual `slope` output to canonical Unit11 `trend.linear_regression_slope`; no synthetic values or external data are introduced. Exact-head B02 on `a4195dc8479b4e58d735b504bcbfabba9a8f15d8`: Unit10 **147 passed**; Unit11 **198 passed**. This remains deterministic research computation only; not a new live-data or full-unit acceptance.
+
+
+## 2027-01-02 — PPO momentum indicator
+
+Added Unit10 `ppo` with configurable fast/slow/signal periods (defaults 12/26/9), percentage price-oscillator output and EMA signal line. Fast must be less than slow; zero slow EMA fails closed as `NO_VARIATION`; recursive lineage follows the contiguous candle segment and resets across gaps. The formula assertion uses a tolerance consistent with serialized Decimal precision. Exact head `42026cf1cc1b37e1e8c8780cad1a4aa83d80c5b6`; B02 run `53292284603`: **165 passed**. Unit10 remains limited to deterministic provider-neutral calculations and is not a live-feed or predictive-edge claim.
+
+
+## 2027-01-02 — TRIX momentum indicator (CI pending)
+
+Added Unit10 `trix` with configurable period (default 15), triple recursive EMA and percentage rate-of-change output. The calculation uses only closed candles, preserves full contiguous-segment lineage, resets on gaps and returns `NO_VARIATION` when the prior triple-EMA denominator is zero. Tests cover default warm-up boundary, independent triple-EMA formula equality, gap reset, recursive lineage and invalid period. The implementation and tests are present on PR #127 head `0f9d91e05b6fc848c9c143e6bf9157b6ce2086b4`; exact-head GitHub Actions runs have not yet appeared, so no test-pass claim is made. This is deterministic provider-neutral scope only, not live-feed or predictive evidence.
+
+
+## 2027-01-02 — TRIX exact-head CI failure and precision-test correction
+
+Exact PR head `4570f6f3037d392ed3cdb83d8180cacb2be55220` exposed a precision-only failure in `test_trix_is_percent_rate_of_change_of_triple_ema`: the engine correctly computes from full-precision recursive EMA state while the test oracle compared against a serialized 28-digit EMA value using strict equality. The observed difference was approximately `5.15e-26`. The assertion was changed to a `1e-25` tolerance, matching the existing PPO serialization contract; the production TRIX calculation was not changed. Corrective test commit: `030812876bd8e098524bac43717d0d9dddba8dbf`. Re-run exact-head CI is required before recording a pass. Unit10 remains pending verification.
+
+
+## 2027-01-02 — DPO momentum indicator (verification pending)
+
+Added deterministic Unit10 `dpo` with default period 20. Contract: displaced close at `period // 2 + 1` candles behind the evaluation candle minus the current period SMA; PRICE output; closed-candle-only input; exact SMA-window lineage (the displaced close is inside that window for the supported v1 period domain); and segment reset after gaps. Unit11 canonical `momentum.dpo_regime` consumes the real Unit10 output. Tests cover readiness, independent formula, bounded lineage, gap reset, invalid period and cross-unit bridge. Code/test commits: `870f22e55f6b71482f2c0e3f0194b6979d7299fe`, `8542b5bdf20713c74cf7e71926b1da85be816dc6`, `7fdccc54e1e86dc35dab24e888d095410dae27d3`, `3866783618344217fe8893a28518ca7113749b3c`, `14b7b23d403a0c995858727fdf071efa0b4df72a`. Exact-head CI pending; no pass claim.
+
+
+## 2027-01-02 — Awesome Oscillator implementation (verification pending)
+
+Added Unit10 `awesome_oscillator` with fast/slow periods defaulting to 5/34. Formula: SMA of median price `(high + low) / 2` over fast period minus the corresponding slow-period SMA; PRICE output; readiness at slow-period warm-up; exact slow-window lineage; gap reset; fast<slow validation. Unit10 tests cover formula, lineage, readiness, gap and parameter order. Unit11 canonical `momentum.awesome_oscillator` consumes the actual output; bridge test added. Exact-head CI pending.
+
+
+## 2027-01-02 — AO test-oracle precision correction (verification pending)
+
+Exact-head B02 run `53295602655` reported Unit10 **1 failed / 174 passed**. The only failure was the Awesome Oscillator independent test oracle: its default Decimal precision differed from the engine's 28-significant-digit serialized result by `4.1e-26`; the prior `1e-26` tolerance was too narrow. Updated the test-only tolerance to `1e-25` (commit `5a793cf91fea393e76db06fb2a6c2bb3163c618b`); production formula unchanged. Fresh exact-head CI pending. Unit10 acceptance remains subject to exact-head verification and broader unit contracts.
+
+
+## 2027-01-02 — Fisher Transform increment (CI pending)
+
+Added deterministic Unit10 `fisher` (default period 10) using median price, rolling high/low normalization, recursive smoothing, bounded input to the logarithmic transform, and previous Fisher value as the trigger. The first ready row requires the previous Fisher state; flat ranges return `NO_VARIATION`; recursive lineage resets at candle gaps and retains the full contiguous segment. Added warm-up, recurrence/trigger, lineage, gap, flat-range and parameter tests. Exact code/test commits: `dca540cede580d288c3722db457912c866fcbaae`, `714f38a7413e59ece50035eb1252181462061563`, `1cafa8f61fe5e8c46bfd7edc69918d599b7a6e1a`. Connected actual Unit10 outputs to canonical Unit11 `momentum.fisher_state` with integration coverage (commits `6f94865a8c2674b6a861f46d83d91914ee9e3e5a`, `25ea9800ff691b29f54dd0b6078655337dd471fd`). Exact-head CI pending; no pass count claimed. Unit10/11 remain PARTIAL / NOT ACCEPTED.
+
+
+## 2027-01-02 — Fisher exact-head verification and Ultimate Oscillator increment
+
+Fisher test correction was verified on exact PR head `a4ba82ecd2284f30da76347793b740bb55f5864e`: B02 run `53296921222` SUCCESS; Unit10 **179 passed**, Unit11 **208 passed**, Unit12/13/14/18/19/20 jobs SUCCESS. B04 run `53296921213` SUCCESS with cross-unit suite **185 passed** and bounded Ethereum sample blocks 26764524–26764528 returning 343 observations; continuity `NOT_PROVEN`. B01 run `53296921214` SUCCESS (Unit07/08 limited-scope evidence only).
+
+Added Unit10 `ultimate_oscillator` with default periods 7/14/28, buying-pressure/true-range weighted formula, `INDEX_0_100` output, zero-range fail-closed behavior, period-order validation, period+1 lineage and gap reset. Added independent formula, warm-up, lineage, flat-range and invalid-order tests; connected real `uo` output to Unit11 canonical `momentum.ultimate_oscillator` with integration coverage. Commits: `c1ae47fbc1248a774f27d7c5208c9d0ef4ecb0f7`, `987643097f5c2a9b4ab38a33a3ff2551791452a0`, `e330cb9dd2183e37156ff5452b68d8f044efc9f2`, `29be914dfecbd6faee6102551bac915685625550`. Exact-head CI for Ultimate Oscillator pending; no pass count claimed. Unit10/11 remain PARTIAL / NOT ACCEPTED.
+
+
+## 2027-01-02 — Ultimate Oscillator and Force Index increments (CI pending)
+
+Added Unit10 `ultimate_oscillator` (7/14/28 default) with buying-pressure/true-range weighted formula, index output, zero-denominator handling, period-order validation and period+1 lineage; added Unit11 bridge to canonical `momentum.ultimate_oscillator`. Added Unit10 `force_index` (period 13 default), EMA of close change × source volume, explicit `PRICE_TIMES_SOURCE_VOLUME` unit, strict source-volume unit/semantics consistency and recursive gap-reset behavior; connected actual output to Unit11 `momentum.force_index`. Tests cover formula, warm-up, lineage, invalid periods, gap resets, flat ranges and incompatible volume semantics. Commits: `c1ae47fbc1248a774f27d7c5208c9d0ef4ecb0f7`, `987643097f5c2a9b4ab38a33a3ff2551791452a0`, `e330cb9dd2183e37156ff5452b68d8f044efc9f2`, `29be914dfecbd6faee6102551bac915685625550`, `0ae524885fd3df63f91896a92b6937fae76c423f`, `2d8916ebf0d1be32411e29ea509919ecaeb57236`, `8a72bd880fcf2acdedac913dcb86bdaf5031a86a`, `0a03c4a937024fa046990946514657af9244cdec`. Exact-head CI pending; no pass count claimed. Unit10/11 remain PARTIAL / NOT ACCEPTED.
+
+
+## 2027-01-02 — Know Sure Thing (KST) indicator increment (CI pending)
+
+Added provider-neutral Unit10 `kst` with canonical default ROC periods 10/15/20/30, SMA smoothing 10/10/10/15, weights 1/2/3/4, and 9-period signal SMA. Warm-up requires 52 contiguous candles; output lineage records the exact 52-candle dependency window and resets after gaps. Period ordering is validated. Independent formula, signal, warm-up, lineage, gap and invalid-parameter tests added. Commits: `72dc870edf8ccae8fb1208c1c6c78e5fc643cda9`, `41dbb73fad6ed147a5b7ff0f6cbc45bf170e9df6`. Exact-head CI pending; Unit10 remains PARTIAL / NOT ACCEPTED.
+
+
+KST dependency audit correction: the signal SMA's earliest KST component depends on the first close used by the 30-period ROC. The first fully ready default output is index 52 (53 candles, zero-based), and its lineage now retains all 53 source candles. The independent test oracle was updated to assert this full dependency window. Fix commits: `281fff3dbc42d9bfa8dcc636c8e53266f96bea82`, `ade48ed7ca0800bcf4415f1f4caf9d79677c86a2`. Exact-head CI pending.
+
+
+## 2027-01-02 — Exact-head validation after dependency remediation and Unit22 hardening
+
+Exact PR #127 head: `606902ab8663fdd1ff61a864c4bcb0153faffa56`.
+- A0a run `53301979624` SUCCESS: D6 PASS; 16 isolated D6 cases PASS including reviewed dependency-manifest allow/deny; governance validation PASS; baseline regression 911 passed / 27 skipped; PR regression **1401 passed / 27 skipped / 1 warning**; final repository status clean.
+- A0b run `53301979531` SUCCESS: focused HTTP policy 157 passed; full regression **1401 passed / 27 skipped / 1 warning**.
+- A0c run `53301979596` SUCCESS: focused provenance 18 passed; full regression **1401 passed / 27 skipped / 1 warning**.
+- Unit04 run `53301979577` SUCCESS: deterministic Unit04 and live-connectivity jobs SUCCESS; point-in-time/provider-specific evidence only, no continuity claim.
+- B01 run `53301979602` SUCCESS: Unit07 and Unit08 limited-scope evidence jobs SUCCESS.
+- B02 run `53301979567` SUCCESS: Unit10 **187 passed**, Unit11 **211 passed**, Unit12 17 passed, Unit13 30 passed, Unit14 4 passed, Unit18 6 passed, Unit19 6 passed, Unit20 6 passed.
+- Unit06 run `53301979524` SUCCESS: component, frontend, integration and package jobs SUCCESS; full regression **1401 passed / 27 skipped / 1 warning**; optional-live SKIPPED; Gold API evidence remains point-in-time.
+- Unit25 pip-audit run `53301979664` SUCCESS: **No known vulnerabilities found** in pinned backend requirements after the four existing dependency pins were upgraded.
+- Unit25 CodeQL run `53301979510` SUCCESS: Python/JavaScript security-extended analysis completed and SARIF uploaded. Workflow success is not interpreted as zero alerts; findings require review in GitHub Security.
+- B04 run `53301979563` was still pending/no job at inspection. The immediately prior head `a7ef5d59046c786fe37da6249ef48ad87cd8fe34` had B04 run `53301653661` SUCCESS with **197 passed**; Ethereum point-in-time probe returned 616 observations, continuity NOT_PROVEN. Await current-head B04 rerun.
+
+This evidence does not grant owner acceptance, production eligibility, continuous LIVE coverage, complete Unit22 conversational/authenticated product, or Unit26 delivery acceptance. No merge or APK build.
+
+
+## 2027-01-02 — Exact-head full CI confirmation (all configured workflows successful)
+
+Exact PR #127 head: a0d517c811ebb9db3ff4e45ed8e3083b658ab79d.
+- A0a 53302484816 SUCCESS: D6 PASS; 16 isolated D6 fixtures PASS; governance validation PASS; baseline regression 911 passed / 27 skipped; PR full backend regression 1401 passed / 27 skipped / 1 warning; final repository integrity PASS.
+- A0b 53302484784 SUCCESS: HTTP policy focused suite 157 passed; full regression 1401 passed / 27 skipped / 1 warning.
+- A0c 53302484885 SUCCESS: provenance focused suite 18 passed; full regression 1401 passed / 27 skipped / 1 warning.
+- Unit04 53302484855 SUCCESS: deterministic backend and live-connectivity jobs both SUCCESS; this is point-in-time/provider-specific evidence only.
+- B01 53302484815 SUCCESS: Unit07 and Unit08 limited-scope evidence jobs SUCCESS.
+- B02 53302484889 SUCCESS: Unit10 187 passed; Unit11 211 passed; Unit12 17; Unit13 30; Unit14 4; Unit18 6; Unit19 6; Unit20 6.
+- B04 53302484838 SUCCESS: cross-unit suite 197 passed; Ethereum point-in-time RPC probe blocks 26764777–26764781 returned 651 observations; continuity NOT_PROVEN.
+- Unit06 53302484834 SUCCESS: frontend, component, integration, package and full regression jobs SUCCESS; full regression 1401 passed / 27 skipped / 1 warning; optional-live SKIPPED.
+- Unit25 pip-audit 53302484809 SUCCESS: No known vulnerabilities found in backend pinned requirements.
+- Unit25 CodeQL 53302484946 SUCCESS: Python/JavaScript security-extended analysis completed and SARIF uploaded; this does not imply zero findings.
+
+All configured CI workflows for this exact head completed SUCCESS. Skips remain skips; point-in-time provider probes do not prove continuous operation. Units 09/11/22/24/25 remain PARTIAL / NOT ACCEPTED where their broader criteria remain open; Unit26 delivery remains deferred. No APK built and PR remains unmerged.

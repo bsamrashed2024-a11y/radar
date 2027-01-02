@@ -24,8 +24,21 @@ class IndicatorInputError(ValueError):
 
 DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "sma": {"period": 20},
+    "dema": {"period": 20},
+    "tema": {"period": 20},
+    "wma": {"period": 20},
+    "donchian": {"period": 20},
     "ema": {"period": 20},
     "macd": {"fast": 12, "slow": 26, "signal": 9},
+    "ppo": {"fast": 12, "slow": 26, "signal": 9},
+    "trix": {"period": 15},
+    "dpo": {"period": 20},
+    "awesome_oscillator": {"fast": 5, "slow": 34},
+    "fisher": {"period": 10},
+    "kst": {"roc1": 10, "roc2": 15, "roc3": 20, "roc4": 30,
+            "sma1": 10, "sma2": 10, "sma3": 10, "sma4": 15, "signal": 9},
+    "ultimate_oscillator": {"short": 7, "medium": 14, "long": 28},
+    "force_index": {"period": 13},
     "adx": {"period": 14},
     "ichimoku": {"conversion": 9, "base": 26, "span_b": 52},
     "rsi": {"period": 14},
@@ -36,16 +49,25 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "roc": {"period": 12},
     "bollinger": {"period": 20, "multiplier": D("2")},
     "atr": {"period": 14},
+    "atr_expansion": {"period": 14},
+    "range_expansion": {"period": 14},
     "keltner": {"ema_period": 20, "atr_period": 14, "multiplier": D("2")},
     "obv": {},
+    "obv_slope": {"period": 14},
+    "ad_slope": {"period": 14},
+    "volume_oscillator": {"fast": 5, "slow": 20, "signal": 5},
     "vwap": {},
     "mfi": {"period": 14},
     "cmf": {"period": 20},
     "volume_sma": {"period": 20},
+    "aroon": {"period": 25},
+    "vortex": {"period": 14},
+    "linear_regression": {"period": 14},
 }
 PERIOD_KEYS = {
     "period", "fast", "slow", "signal", "smooth_k", "smooth_d",
-    "rsi_period", "ema_period", "atr_period", "conversion", "base", "span_b",
+    "rsi_period", "ema_period", "atr_period", "conversion", "base", "span_b", "short", "medium", "long",
+    "roc1", "roc2", "roc3", "roc4", "sma1", "sma2", "sma3", "sma4",
 }
 
 
@@ -154,8 +176,14 @@ def _parameters(indicator_id: str, supplied: dict[str, Any] | None) -> dict[str,
         low, high = (1, 100) if key in {"smooth_k", "smooth_d"} else (2, 1000)
         if not low <= value <= high:
             raise IndicatorInputError(f"{key}_out_of_bounds")
-    if indicator_id == "macd" and params["fast"] >= params["slow"]:
-        raise IndicatorInputError("macd_fast_must_be_less_than_slow")
+    if indicator_id in {"macd", "ppo", "volume_oscillator", "awesome_oscillator"} and params["fast"] >= params["slow"]:
+        raise IndicatorInputError(f"{indicator_id}_fast_must_be_less_than_slow")
+    if indicator_id == "kst" and not (params["roc1"] < params["roc2"] < params["roc3"] < params["roc4"]):
+        raise IndicatorInputError("kst_roc_period_order_invalid")
+    if indicator_id == "ultimate_oscillator" and not (
+        params["short"] < params["medium"] < params["long"]
+    ):
+        raise IndicatorInputError("ultimate_oscillator_period_order_invalid")
     if indicator_id == "ichimoku" and not (
         params["conversion"] < params["base"] < params["span_b"]
     ):
@@ -278,6 +306,36 @@ def _calculate_segment(
             if value is not None:
                 rows[i] = {"value": value}
 
+    elif indicator_id in {"dema", "tema"}:
+        period = params["period"]
+        ema1 = _ema(closes, period)
+        ema2 = _ema(ema1, period)
+        ema3 = _ema(ema2, period) if indicator_id == "tema" else None
+        for i, (first, second) in enumerate(zip(ema1, ema2)):
+            if first is None or second is None:
+                continue
+            if indicator_id == "dema":
+                rows[i] = {"value": D(2) * first - second}
+            elif ema3 is not None and ema3[i] is not None:
+                rows[i] = {"value": D(3) * first - D(3) * second + ema3[i]}
+
+    elif indicator_id == "wma":
+        period = params["period"]
+        denominator = D(period * (period + 1) // 2)
+        for index in range(period - 1, count):
+            window = closes[index - period + 1:index + 1]
+            value = sum((item * D(weight) for weight, item in enumerate(window, 1)), D(0)) / denominator
+            rows[index] = {"value": value}
+
+    elif indicator_id == "donchian":
+        period = params["period"]
+        # Compare the current close with the preceding completed channel.
+        for i in range(period, count):
+            window_highs = highs[i - period:i]
+            window_lows = lows[i - period:i]
+            upper, lower = max(window_highs), min(window_lows)
+            rows[i] = {"upper": upper, "middle": (upper + lower) / D(2), "lower": lower}
+
     elif indicator_id == "macd":
         fast = _ema(closes, params["fast"])
         slow = _ema(closes, params["slow"])
@@ -286,6 +344,159 @@ def _calculate_segment(
         for i, value in enumerate(macd):
             if value is not None and signal[i] is not None:
                 rows[i] = {"macd": value, "signal": signal[i], "histogram": value - signal[i]}
+
+    elif indicator_id == "ppo":
+        fast = _ema(closes, params["fast"])
+        slow = _ema(closes, params["slow"])
+        ppo: list[Decimal | None] = [None] * count
+        for i, (fast_value, slow_value) in enumerate(zip(fast, slow)):
+            if fast_value is None or slow_value is None:
+                continue
+            if slow_value == 0:
+                reasons[i] = "NO_VARIATION"
+                continue
+            ppo[i] = D(100) * (fast_value - slow_value) / slow_value
+        signal = _ema(ppo, params["signal"])
+        for i, value in enumerate(ppo):
+            if value is not None and signal[i] is not None:
+                rows[i] = {"ppo": value, "signal": signal[i]}
+
+    elif indicator_id == "awesome_oscillator":
+        median = [(c.high + c.low) / D(2) for c in candles]
+        fast = _sma(median, params["fast"])
+        slow = _sma(median, params["slow"])
+        for i, (fast_value, slow_value) in enumerate(zip(fast, slow)):
+            if fast_value is not None and slow_value is not None:
+                rows[i] = {"value": fast_value - slow_value}
+
+    elif indicator_id == "dpo":
+        period = params["period"]
+        displacement = period // 2 + 1
+        average = _sma(closes, period)
+        for i in range(period - 1 + displacement, count):
+            if average[i] is not None:
+                rows[i] = {"value": closes[i - displacement] - average[i]}
+
+    elif indicator_id == "fisher":
+        period = params["period"]
+        median = [(c.high + c.low) / D(2) for c in candles]
+        smoothed: Decimal | None = None
+        previous_fisher: Decimal | None = None
+        for i in range(period - 1, count):
+            window = median[i - period + 1:i + 1]
+            highest, lowest = max(window), min(window)
+            if highest == lowest:
+                reasons[i] = "NO_VARIATION"
+                smoothed = None
+                previous_fisher = None
+                continue
+            normalized = D(2) * ((median[i] - lowest) / (highest - lowest) - D("0.5"))
+            smoothed = D("0.33") * normalized + D("0.67") * (smoothed or D(0))
+            smoothed = min(D("0.999"), max(D("-0.999"), smoothed))
+            current_fisher = (
+                D("0.5") * ((D(1) + smoothed) / (D(1) - smoothed)).ln()
+                + D("0.5") * (previous_fisher or D(0))
+            )
+            if previous_fisher is not None:
+                rows[i] = {"fisher": current_fisher, "trigger": previous_fisher}
+            previous_fisher = current_fisher
+
+    elif indicator_id == "force_index":
+        period = params["period"]
+        force_values: list[Decimal | None] = [None] * count
+        expected_volume_unit = expected_volume_semantics = None
+        for i, candle in enumerate(candles):
+            if not _volume_window_ok([candle]):
+                reasons[i] = "UNVERIFIED"
+                continue
+            if expected_volume_unit is None:
+                expected_volume_unit = candle.volume_unit
+                expected_volume_semantics = candle.volume_semantics
+            if (candle.volume_unit, candle.volume_semantics) != (
+                expected_volume_unit, expected_volume_semantics
+            ):
+                reasons[i] = "UNVERIFIED"
+                continue
+            if i > 0:
+                force_values[i] = (closes[i] - closes[i - 1]) * candle.volume
+        smoothed_force = _ema(force_values, period)
+        for i, value in enumerate(smoothed_force):
+            if value is not None:
+                rows[i] = {"force": value}
+
+    elif indicator_id == "ultimate_oscillator":
+        short_period, medium_period, long_period = (
+            params["short"], params["medium"], params["long"]
+        )
+        buying_pressure: list[Decimal] = []
+        true_range: list[Decimal] = []
+        for i, candle in enumerate(candles):
+            previous_close = closes[i - 1] if i else closes[i]
+            true_low = min(candle.low, previous_close)
+            true_high = max(candle.high, previous_close)
+            buying_pressure.append(candle.close - true_low)
+            true_range.append(true_high - true_low)
+
+        def rolling_ratio(period: int, index: int) -> Decimal | None:
+            start = index - period + 1
+            bp_sum = sum(buying_pressure[start:index + 1], D(0))
+            tr_sum = sum(true_range[start:index + 1], D(0))
+            if tr_sum == 0:
+                return None
+            return bp_sum / tr_sum
+
+        for i in range(long_period - 1, count):
+            short_avg = rolling_ratio(short_period, i)
+            medium_avg = rolling_ratio(medium_period, i)
+            long_avg = rolling_ratio(long_period, i)
+            if short_avg is None or medium_avg is None or long_avg is None:
+                reasons[i] = "NO_VARIATION"
+                continue
+            value = D(100) * (
+                D(4) * short_avg + D(2) * medium_avg + long_avg
+            ) / D(7)
+            rows[i] = {"uo": value}
+
+    elif indicator_id == "kst":
+        roc_series: list[list[Decimal | None]] = []
+        for roc_period, smooth_period in (
+            (params["roc1"], params["sma1"]),
+            (params["roc2"], params["sma2"]),
+            (params["roc3"], params["sma3"]),
+            (params["roc4"], params["sma4"]),
+        ):
+            roc_values: list[Decimal | None] = [None] * count
+            for i in range(roc_period, count):
+                previous = closes[i - roc_period]
+                if previous != 0:
+                    roc_values[i] = D(100) * (closes[i] - previous) / previous
+            roc_series.append(_sma(roc_values, smooth_period))
+        kst_values: list[Decimal | None] = [None] * count
+        for i in range(count):
+            components = [series[i] for series in roc_series]
+            if all(value is not None for value in components):
+                kst_values[i] = (
+                    components[0] + D(2) * components[1]
+                    + D(3) * components[2] + D(4) * components[3]
+                )
+        signal_values = _sma(kst_values, params["signal"])
+        for i, (kst_value, signal_value) in enumerate(zip(kst_values, signal_values)):
+            if kst_value is not None and signal_value is not None:
+                rows[i] = {"kst": kst_value, "signal": signal_value}
+
+    elif indicator_id == "trix":
+        period = params["period"]
+        ema1 = _ema(closes, period)
+        ema2 = _ema(ema1, period)
+        ema3 = _ema(ema2, period)
+        for i in range(1, count):
+            previous, current = ema3[i - 1], ema3[i]
+            if previous is None or current is None:
+                continue
+            if previous == 0:
+                reasons[i] = "NO_VARIATION"
+                continue
+            rows[i] = {"value": D(100) * (current - previous) / previous}
 
     elif indicator_id == "rsi":
         period = params["period"]
@@ -445,6 +656,30 @@ def _calculate_segment(
                 "lower": mean - multiplier * deviation,
             }
 
+    elif indicator_id == "range_expansion":
+        period = params["period"]
+        tr = _true_ranges(candles)
+        tr_sma = _sma(tr, period)
+        for i, average in enumerate(tr_sma):
+            if average is None:
+                continue
+            if average == 0:
+                reasons[i] = "NO_VARIATION"
+                continue
+            rows[i] = {"true_range": tr[i], "tr_sma": average}
+
+    elif indicator_id == "atr_expansion":
+        period = params["period"]
+        atr = _wilder(_true_ranges(candles), period)
+        atr_sma = _sma(atr, period)
+        for i, (current_atr, average_atr) in enumerate(zip(atr, atr_sma)):
+            if current_atr is None or average_atr is None:
+                continue
+            if current_atr == 0 or average_atr == 0:
+                reasons[i] = "NO_VARIATION"
+                continue
+            rows[i] = {"atr": current_atr, "atr_sma": average_atr}
+
     elif indicator_id in {"atr", "keltner"}:
         tr = _true_ranges(candles)
         atr_period = params["period"] if indicator_id == "atr" else params["atr_period"]
@@ -490,6 +725,98 @@ def _calculate_segment(
                 elif closes[i] < closes[i - 1]:
                     running -= candle.volume
             rows[i] = {"value": running}
+
+    elif indicator_id == "ad_slope":
+        period = params["period"]
+        ad_values: list[Decimal] = []
+        volume_unit = volume_semantics = None
+        valid_prefix = True
+        for i, candle in enumerate(candles):
+            if not _volume_window_ok([candle]):
+                valid_prefix = False
+            elif volume_unit is None:
+                volume_unit, volume_semantics = candle.volume_unit, candle.volume_semantics
+            elif (candle.volume_unit, candle.volume_semantics) != (volume_unit, volume_semantics):
+                valid_prefix = False
+            if not valid_prefix:
+                reasons[i] = "UNVERIFIED"
+                ad_values.append(D(0))
+                continue
+            contribution = D(0)
+            if candle.high != candle.low:
+                multiplier = (
+                    (candle.close - candle.low) - (candle.high - candle.close)
+                ) / (candle.high - candle.low)
+                contribution = multiplier * candle.volume
+            ad_values.append((ad_values[-1] if ad_values else D(0)) + contribution)
+            if i >= period:
+                window = ad_values[i - period:i + 1]
+                x_mean = D(period) / D(2)
+                y_mean = sum(window, D(0)) / D(period + 1)
+                denominator = sum(((D(x) - x_mean) ** 2 for x in range(period + 1)), D(0))
+                numerator = sum(
+                    ((D(x) - x_mean) * (window[x] - y_mean) for x in range(period + 1)),
+                    D(0),
+                )
+                rows[i] = {"ad_slope": numerator / denominator}
+
+    elif indicator_id == "volume_oscillator":
+        fast_period, slow_period, signal_period = params["fast"], params["slow"], params["signal"]
+        fast_values: list[Decimal | None] = [None] * count
+        slow_values: list[Decimal | None] = [None] * count
+        for i in range(count):
+            fast_window = candles[max(0, i - fast_period + 1):i + 1]
+            slow_window = candles[max(0, i - slow_period + 1):i + 1]
+            if len(fast_window) == fast_period and _volume_window_ok(fast_window):
+                fast_values[i] = sum((item.volume for item in fast_window), D(0)) / D(fast_period)
+            if len(slow_window) == slow_period and _volume_window_ok(slow_window):
+                slow_values[i] = sum((item.volume for item in slow_window), D(0)) / D(slow_period)
+        oscillator: list[Decimal | None] = [None] * count
+        for i, (fast_value, slow_value) in enumerate(zip(fast_values, slow_values)):
+            if fast_value is None or slow_value is None:
+                continue
+            if slow_value == 0:
+                reasons[i] = "NO_VARIATION"
+                continue
+            oscillator[i] = ((fast_value - slow_value) / slow_value) * D(100)
+        signal_values = _sma(oscillator, signal_period)
+        for i, (value, signal_value) in enumerate(zip(oscillator, signal_values)):
+            if value is not None and signal_value is not None:
+                rows[i] = {"volume_osc": value, "signal": signal_value}
+
+    elif indicator_id == "obv_slope":
+        period = params["period"]
+        obv_values: list[Decimal] = []
+        volume_unit = volume_semantics = None
+        valid_prefix = True
+        for i, candle in enumerate(candles):
+            if not _volume_window_ok([candle]):
+                valid_prefix = False
+            elif volume_unit is None:
+                volume_unit, volume_semantics = candle.volume_unit, candle.volume_semantics
+            elif (candle.volume_unit, candle.volume_semantics) != (volume_unit, volume_semantics):
+                valid_prefix = False
+            if not valid_prefix:
+                reasons[i] = "UNVERIFIED"
+                obv_values.append(D(0))
+                continue
+            delta = D(0)
+            if i:
+                if closes[i] > closes[i - 1]:
+                    delta = candle.volume
+                elif closes[i] < closes[i - 1]:
+                    delta = -candle.volume
+            obv_values.append((obv_values[-1] if obv_values else D(0)) + delta)
+            if i >= period:
+                window = obv_values[i - period:i + 1]
+                x_mean = D(period) / D(2)
+                y_mean = sum(window, D(0)) / D(period + 1)
+                denominator = sum(((D(x) - x_mean) ** 2 for x in range(period + 1)), D(0))
+                numerator = sum(
+                    ((D(x) - x_mean) * (window[x] - y_mean) for x in range(period + 1)),
+                    D(0),
+                )
+                rows[i] = {"obv_slope": numerator / denominator}
 
     elif indicator_id == "vwap":
         running_pv, running_volume = D(0), D(0)
@@ -620,6 +947,53 @@ def _calculate_segment(
                     "span_b": senkou_b[i],
                 }
 
+    elif indicator_id == "vortex":
+        period = params["period"]
+        true_ranges = _true_ranges(candles)
+        for i in range(period, count):
+            positive_movement = D(0)
+            negative_movement = D(0)
+            true_range_total = D(0)
+            for current in range(i - period + 1, i + 1):
+                previous = current - 1
+                positive_movement += abs(highs[current] - lows[previous])
+                negative_movement += abs(lows[current] - highs[previous])
+                true_range_total += true_ranges[current]
+            if true_range_total == 0:
+                reasons[i] = "NO_VARIATION"
+                continue
+            rows[i] = {
+                "vortex_plus": positive_movement / true_range_total,
+                "vortex_minus": negative_movement / true_range_total,
+            }
+
+    elif indicator_id == "linear_regression":
+        period = params["period"]
+        # OLS slope of close against equally spaced candle indices.
+        x_mean = D(period - 1) / D(2)
+        denominator = sum(((D(x) - x_mean) ** 2 for x in range(period)), D(0))
+        for i in range(period - 1, count):
+            window = closes[i - period + 1:i + 1]
+            y_mean = sum(window, D(0)) / D(period)
+            numerator = sum(
+                ((D(x) - x_mean) * (window[x] - y_mean) for x in range(period)),
+                D(0),
+            )
+            rows[i] = {"slope": numerator / denominator}
+
+    elif indicator_id == "aroon":
+        period = params["period"]
+        for i in range(period - 1, count):
+            window_highs = highs[i - period + 1:i + 1]
+            window_lows = lows[i - period + 1:i + 1]
+            # Most recent equal extreme wins, making the tie rule explicit.
+            high_index = max(range(period), key=lambda offset: (window_highs[offset], offset))
+            low_index = min(range(period), key=lambda offset: (window_lows[offset], -offset))
+            rows[i] = {
+                "aroon_up": D(high_index + 1) * D(100) / D(period),
+                "aroon_down": D(low_index + 1) * D(100) / D(period),
+            }
+
     return rows, reasons
 
 
@@ -679,6 +1053,12 @@ def _lineage_indices(
                 return list(range(candidate + 1, index + 1))
         return list(range(0, index + 1))
 
+    if indicator_id == "dpo":
+        period = params["period"]
+        # The displaced close lies inside the current SMA window for v1.
+        start = max(0, index - period + 1)
+        return list(range(start, index + 1))
+
     if indicator_id == "roc":
         prior_index = index - params["period"]
         return [prior_index, index] if prior_index >= 0 else list(range(index + 1))
@@ -686,6 +1066,11 @@ def _lineage_indices(
     lookback = None
     if indicator_id in {"sma", "cci", "williams_r", "bollinger", "cmf", "volume_sma"}:
         lookback = params["period"]
+    elif indicator_id == "wma":
+        lookback = params["period"]
+    elif indicator_id == "donchian":
+        # Prior completed channel plus current candle identity/close.
+        lookback = params["period"] + 1
     elif indicator_id == "stochastic":
         lookback = params["period"] + params["smooth_k"] + params["smooth_d"] - 2
     elif indicator_id == "ichimoku":
@@ -694,8 +1079,26 @@ def _lineage_indices(
         # Money-flow direction for the first candle in the rolling window
         # compares against the immediately preceding candle.
         lookback = params["period"] + 1
+    elif indicator_id in {"aroon", "linear_regression"}:
+        lookback = params["period"]
+    elif indicator_id in {"vortex", "obv_slope", "range_expansion"}:
+        lookback = params["period"] + 1
+    elif indicator_id == "ultimate_oscillator":
+        lookback = params["long"] + 1
+    elif indicator_id == "kst":
+        component_lookbacks = [
+            params["roc1"] + params["sma1"] - 1,
+            params["roc2"] + params["sma2"] - 1,
+            params["roc3"] + params["sma3"] - 1,
+            params["roc4"] + params["sma4"] - 1,
+        ]
+        lookback = max(component_lookbacks) + params["signal"]
+    elif indicator_id == "awesome_oscillator":
+        lookback = params["slow"]
+    elif indicator_id == "volume_oscillator":
+        lookback = params["slow"] + params["signal"] - 1
     if lookback is None:
-        # EMA, MACD, ADX, RSI, Stoch RSI, ATR, Keltner and OBV
+        # EMA, MACD, PPO, TRIX, ADX, RSI, Stoch RSI, ATR, Keltner and OBV
         # carry recursive state from the start of the contiguous segment.
         return list(range(index + 1))
     start = max(0, index - lookback + 1)
@@ -716,8 +1119,12 @@ def calculate_indicator(
     segments = _prepare_segments(candles)
     points: list[IndicatorPoint] = []
     output_units = {
-        "sma": "PRICE", "ema": "PRICE", "macd": "PRICE",
+        "sma": "PRICE", "ema": "PRICE", "macd": "PRICE", "ppo": "PERCENT",
         "adx": "INDEX_0_100", "ichimoku": "PRICE", "rsi": "INDEX_0_100",
+        "ultimate_oscillator": "INDEX_0_100",
+        "force_index": "PRICE_TIMES_SOURCE_VOLUME",
+        "trix": "PERCENT", "dpo": "PRICE", "awesome_oscillator": "PRICE",
+        "fisher": "DIMENSIONLESS", "kst": "PERCENT",
         "stochastic": "INDEX_0_100", "stoch_rsi": "INDEX_0_100",
         "cci": "DIMENSIONLESS", "williams_r": "INDEX_MINUS_100_0",
         "roc": "PERCENT", "bollinger": "PRICE", "atr": "PRICE",
@@ -725,6 +1132,18 @@ def calculate_indicator(
         "vwap": "PRICE", "mfi": "INDEX_0_100", "cmf": "INDEX_MINUS_1_1",
         "volume_sma": "SOURCE_VOLUME",
     }
+    output_units["dema"] = "PRICE"
+    output_units["tema"] = "PRICE"
+    output_units["wma"] = "PRICE"
+    output_units["donchian"] = "PRICE"
+    output_units["aroon"] = "INDEX_0_100"
+    output_units["vortex"] = "DIMENSIONLESS"
+    output_units["linear_regression"] = "PRICE_PER_CANDLE"
+    output_units["obv_slope"] = "SOURCE_VOLUME_PER_CANDLE"
+    output_units["range_expansion"] = "PRICE"
+    output_units["atr_expansion"] = "PRICE"
+    output_units["volume_oscillator"] = "PERCENT"
+    output_units["ad_slope"] = "SOURCE_VOLUME_PER_CANDLE"
     with localcontext() as ctx:
         ctx.prec = COMPUTE_PRECISION
         for segment_index, segment in enumerate(segments):
@@ -785,6 +1204,7 @@ def calculate_indicator(
                         "interval_start": item.start,
                         "interval_end": item.end,
                         "state": item.state,
+                        "origin": item.origin,
                         "data_state": item.data_state,
                         "capability_status": item.capability_status,
                         "volume_unit": item.volume_unit,

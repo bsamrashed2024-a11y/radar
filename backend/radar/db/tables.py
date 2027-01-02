@@ -1,4 +1,4 @@
-"""قائمة أسماء الجداول — 49 جدولًا أساسيًا + 9 جداول للأسواق الخارجية + 7 جداول B03."""
+"""قائمة أسماء الجداول المتوافقة مع الترحيلات الإضافية حتى Unit09/B08."""
 
 TABLES: tuple[str, ...] = (
     # أ) التأسيس (3) — schema_version تُنشأ في migrations.py
@@ -44,7 +44,11 @@ TABLES: tuple[str, ...] = (
     "event_intelligence", "event_intelligence_revisions",
     "macro_release_events", "macro_release_revisions",
     "macro_series_registry", "macro_series_access_reviews", "event_news_links",
+    # Unit 09 — immutable canonical on-chain observation storage
+    "onchain_observations", "onchain_finality_events", "alert_records",
+    # Unit 22 — append-only, provenance-aware AI evidence
+    "unit10_indicator_snapshots", "unit11_school_findings", "unit11_school_finding_evidence",
 )
 
 TABLES_SET: frozenset[str] = frozenset(TABLES)
-EXPECTED_TABLE_COUNT: int = 77
+EXPECTED_TABLE_COUNT: int = 83

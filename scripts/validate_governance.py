@@ -48,7 +48,7 @@ def main():
         errors.append("Exception allow/deny self-test failed")
     if not is_registered("D6-001", exceptions):
         errors.append("Registered exception D6-001 not recognized")
-    required=["audit-baseline.md","EXECUTION-LEDGER.md","ACCEPTANCE-MATRIX.md","D6-EXCEPTIONS.md","adr/ADR-0001-a0a-governance-baseline.md",
+    required=["audit-baseline.md","EXECUTION-LEDGER.md","ACCEPTANCE-MATRIX.md","D6-EXCEPTIONS.md","DEPENDENCY-REVIEW.md","adr/ADR-0001-a0a-governance-baseline.md",
       "maps/PRODUCT-REQUIREMENTS-MAP.md","maps/DATA-PROVENANCE-MAP.md","maps/QUALITY-ACCEPTANCE-MAP.md"]
     for item in required:
         if not (DOCS/item).is_file(): errors.append(f"Required governance artifact missing: docs/{item}")

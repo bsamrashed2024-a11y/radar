@@ -5,13 +5,14 @@ import { renderRadarAI } from './views/radar-ai.js';
 import { renderLegal } from './views/legal.js';
 import { mountMetals, unmountMetals } from './metals.js';
 import { setState } from './state.js';
+import { applyLocale, getLocale, setLocale, t } from './i18n.js';
 
 const ROUTES = {
-  '/home': { render: renderHome, label: 'الرئيسية', icon: '🏠' },
-  '/coin': { render: renderCoin, label: 'عملة', icon: '📈' },
-  '/alerts': { render: renderAlerts, label: 'التنبيهات', icon: '🔔' },
-  '/radar-ai': { render: renderRadarAI, label: 'AI', icon: '🤖' },
-  '/legal': { render: renderLegal, label: 'معلومات', icon: 'ℹ️' },
+  '/home': { render: renderHome, label: 'navHome', icon: '🏠' },
+  '/coin': { render: renderCoin, label: 'navCoin', icon: '📈' },
+  '/alerts': { render: renderAlerts, label: 'navAlerts', icon: '🔔' },
+  '/radar-ai': { render: renderRadarAI, label: 'navAI', icon: '🤖' },
+  '/legal': { render: renderLegal, label: 'navLegal', icon: 'ℹ️' },
 };
 
 function currentPath() {
@@ -20,18 +21,32 @@ function currentPath() {
 }
 
 function renderNav(active) {
-  return `<nav class="bottom-nav">${Object.entries(ROUTES).map(([path, route]) => `
+  return `<nav class="bottom-nav" aria-label="${getLocale() === 'ar' ? 'التنقل الرئيسي' : 'Main navigation'}">${Object.entries(ROUTES).map(([path, route]) => `
     <button class="nav-item ${path === active ? 'active' : ''}" data-route="${path}">
-      <span class="ico">${route.icon}</span><span>${route.label}</span>
+      <span class="ico" aria-hidden="true">${route.icon}</span><span>${t(route.label)}</span>
     </button>`).join('')}</nav>`;
+}
+
+function attachLocaleToggle(root) {
+  const topbar = root.querySelector('.topbar');
+  if (!topbar) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'locale-toggle';
+  button.textContent = t('languageButton');
+  button.setAttribute('aria-label', getLocale() === 'ar' ? 'Switch language to English' : 'تغيير اللغة إلى العربية');
+  button.addEventListener('click', () => setLocale(getLocale() === 'ar' ? 'en' : 'ar'));
+  topbar.append(button);
 }
 
 function render() {
   const root = document.getElementById('app');
   const path = currentPath();
   unmountMetals();
+  applyLocale();
   setState({ route: path });
   root.innerHTML = ROUTES[path].render() + renderNav(path);
+  attachLocaleToggle(root);
   root.dataset.loading = 'false';
   root.querySelectorAll('[data-route]').forEach(button => {
     button.addEventListener('click', () => {
@@ -43,7 +58,9 @@ function render() {
 }
 
 export function initRouter() {
+  applyLocale();
   if (!window.location.hash) window.location.hash = '/home';
   window.addEventListener('hashchange', render);
+  window.addEventListener('radar:locale-change', render);
   render();
 }
