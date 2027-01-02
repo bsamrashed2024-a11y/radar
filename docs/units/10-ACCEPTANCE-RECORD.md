@@ -267,3 +267,8 @@ Exact PR head `4570f6f3037d392ed3cdb83d8180cacb2be55220` exposed a precision-onl
 ## 2027-01-02 — DPO momentum indicator (verification pending)
 
 Added deterministic Unit10 `dpo` with default period 20. Contract: displaced close at `period // 2 + 1` candles behind the evaluation candle minus the current period SMA; PRICE output; closed-candle-only input; exact SMA-window lineage (the displaced close is inside that window for the supported v1 period domain); and segment reset after gaps. Unit11 canonical `momentum.dpo_regime` consumes the real Unit10 output. Tests cover readiness, independent formula, bounded lineage, gap reset, invalid period and cross-unit bridge. Code/test commits: `870f22e55f6b71482f2c0e3f0194b6979d7299fe`, `8542b5bdf20713c74cf7e71926b1da85be816dc6`, `7fdccc54e1e86dc35dab24e888d095410dae27d3`, `3866783618344217fe8893a28518ca7113749b3c`, `14b7b23d403a0c995858727fdf071efa0b4df72a`. Exact-head CI pending; no pass claim.
+
+
+## 2027-01-02 — Awesome Oscillator implementation (verification pending)
+
+Added Unit10 `awesome_oscillator` with fast/slow periods defaulting to 5/34. Formula: SMA of median price `(high + low) / 2` over fast period minus the corresponding slow-period SMA; PRICE output; readiness at slow-period warm-up; exact slow-window lineage; gap reset; fast<slow validation. Unit10 tests cover formula, lineage, readiness, gap and parameter order. Unit11 canonical `momentum.awesome_oscillator` consumes the actual output; bridge test added. Exact-head CI pending.
