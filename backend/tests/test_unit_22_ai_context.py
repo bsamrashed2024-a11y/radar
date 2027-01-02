@@ -195,3 +195,42 @@ def test_context_assembly_enforces_input_size_and_count_bounds():
         assemble_read_only_context(
             user_message="x", as_of=BASE, evidence=[evidence()] * 51,
         )
+
+
+
+def test_nested_unsafe_tool_arguments_are_rejected_recursively():
+    for arguments in (
+        {"filters": {"sql": "DROP TABLE alerts"}},
+        {"options": [{"path": "/etc/passwd"}]},
+        {"nested": {"deep": {"tool_authority": True}}},
+    ):
+        with pytest.raises(RadarAIContextError, match="unsafe_tool_argument_rejected"):
+            validate_read_tool_request(
+                ReadToolRequest("market.snapshot.read", arguments),
+                registered_handlers={"market.snapshot.read"},
+            )
+
+
+def test_tool_argument_nesting_is_bounded():
+    arguments = {"a": {"b": {"c": {"d": {"e": {"f": {"g": {"h": {"i": "x"}}}}}}}}}
+    with pytest.raises(RadarAIContextError, match="tool_argument_nesting_too_deep"):
+        validate_read_tool_request(
+            ReadToolRequest("market.snapshot.read", arguments),
+            registered_handlers={"market.snapshot.read"},
+        )
+
+
+def test_registry_deep_copies_nested_arguments_before_handler_invocation():
+    from radar.ai.context import ReadOnlyToolRegistry
+
+    request = ReadToolRequest("market.snapshot.read", {"filters": {"limit": 5}})
+    registry = ReadOnlyToolRegistry()
+    seen = []
+    registry.register(
+        "market.snapshot.read",
+        lambda arguments: seen.append(arguments["filters"]) or {"ok": True},
+        read_only=True,
+    )
+    registry.invoke(request)
+    request.arguments["filters"]["limit"] = 99
+    assert seen == [{"limit": 5}]
