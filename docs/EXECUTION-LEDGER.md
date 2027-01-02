@@ -1272,3 +1272,10 @@ The B04 bounded public Ethereum RPC probe returned HTTP 403 from its external en
 ## 2027-01-02 — Unit10 Fisher Transform and Unit11 canonical bridge
 
 Implemented Unit10 `fisher` (period 10 default) using rolling median-price range normalization, recursive smoothing/clamping, Fisher logarithmic transform, and previous Fisher output as trigger. Flat rolling ranges fail closed with `NO_VARIATION`; warm-up requires a previous Fisher value; lineage is recursive over the contiguous candle segment and resets at gaps. Added independent recurrence/trigger, readiness, lineage, flat-range, gap and invalid-parameter tests. Connected actual values to Unit11 canonical `momentum.fisher_state` and added cross-unit assertions. Commits: `dca540cede580d288c3722db457912c866fcbaae`, `6f94865a8c2674b6a861f46d83d91914ee9e3e5a`, `714f38a7413e59ece50035eb1252181462061563`, `1cafa8f61fe5e8c46bfd7edc69918d599b7a6e1a`, `25ea9800ff691b29f54dd0b6078655337dd471fd`. Exact-head Actions pending; no pass count asserted. Unit10/11 acceptance remains PARTIAL / NOT ACCEPTED.
+
+
+## 2027-01-02 — Fisher verified; Ultimate Oscillator added
+
+Fisher test oracle correction verified at exact PR head `a4ba82ecd2284f30da76347793b740bb55f5864e`: B02 `53296921222` SUCCESS (Unit10 **179 passed**, Unit11 **208 passed**, Unit12/13/14/18/19/20 jobs SUCCESS); B04 `53296921213` SUCCESS (**185 passed**) and point-in-time Ethereum probe **343 observations** at blocks 26764524–26764528, continuity `NOT_PROVEN`; B01 `53296921214` SUCCESS for limited-scope Unit07/08 only.
+
+Added Unit10 Ultimate Oscillator (7/14/28 default periods), weighted buying-pressure/true-range formula, output bounds/unit, zero-range status, period order, period+1 lineage and gap handling. Connected actual output to Unit11 canonical `momentum.ultimate_oscillator`. Added formula/warm-up/lineage/edge/bridge tests. Commits: `c1ae47fbc1248a774f27d7c5208c9d0ef4ecb0f7`, `987643097f5c2a9b4ab38a33a3ff2551791452a0`, `e330cb9dd2183e37156ff5452b68d8f044efc9f2`, `29be914dfecbd6faee6102551bac915685625550`. New exact-head CI pending. Unit10/11 remain PARTIAL / NOT ACCEPTED.
