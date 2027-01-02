@@ -1208,3 +1208,20 @@ Added Unit10 `volume_oscillator` with configurable fast/slow volume means and si
 ## 2027-01-02 — accumulation/distribution slope adapter
 
 Added Unit10 `ad_slope` using the accumulation/distribution money-flow multiplier and source volume, then calculated a rolling OLS slope over period+1 AD-line values. It enforces volume-unit/semantics consistency and preserves recursive segment lineage; zero-range candles contribute zero money-flow volume. Connected the actual output to canonical Unit11 `volume.accumulation_distribution`. Exact code head `d6fddd0990933bfaa87ea3ecf914cbd7faec3b27`: Unit10 **162 passed**, Unit11 canonical + integration **203 passed**; B02 Unit12/13/14/18/19/20 jobs SUCCESS. Unit11 remains PARTIAL / NOT ACCEPTED; other missing adapters, persistence/replay/invalidation, multi-timeframe orchestration and owner review remain open.
+
+
+## 2027-01-02 — Exact-head integrated verification (`bf732c5c4d70c6b5940ffa475b56df5884d89116`)
+
+The documentation/integration head was revalidated after the Unit10/11 adapter batch. The tested implementation head for the incremental indicator work is `d6fddd0990933bfaa87ea3ecf914cbd7faec3b27`.
+
+All eight required workflow families completed successfully on the exact head:
+- A0a `53248436921`: D6 PASS; main baseline **911 passed / 27 skipped / 1 warning**; PR regression **1356 passed / 27 skipped / 1 warning**.
+- A0b `53248436981`: HTTP policy **157 passed**; regression **1356 passed / 27 skipped / 1 warning**.
+- A0c `53248437037`: provenance **18 passed**; regression **1356 passed / 27 skipped / 1 warning**.
+- Unit04 `53248436923`: complete backend suite and point-in-time live-connectivity jobs SUCCESS.
+- Unit06 `53248436970`: component, Gold API live proof, frontend, integration, package and full regression jobs SUCCESS; full regression **1356 passed / 27 skipped / 1 warning**. Optional-live job was **SKIPPED**, not passed.
+- B02 `53248436914`: Unit10 **162 passed**; Unit11 canonical/integration **203 passed**; Unit12/13/14/18/19/20 jobs SUCCESS.
+- B04 `53248436975`: cross-unit suite **185 passed**; Ethereum chain 1 bounded sample returned **504 observations**; continuity remains `NOT_PROVEN`.
+- B01 `53248436910`: Unit07 and Unit08 limited-scope evidence jobs SUCCESS.
+
+This is deterministic regression and bounded probe evidence only. Optional-live remains skipped; on-chain continuous coverage/reorg replay, full Unit11 adapters and acceptance, Unit22 persisted indicator/school readers and production composition, and other unit-specific acceptance gaps remain open. No APK build, merge, release or full-system acceptance.
