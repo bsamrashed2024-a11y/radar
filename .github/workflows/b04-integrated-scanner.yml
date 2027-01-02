@@ -23,6 +23,7 @@ on:
       - "backend/tests/test_integrated_09_11_12_14_18_19_20_22_23.py"
       - "backend/tests/test_unit_22_ai_context.py"
       - "backend/tests/test_unit_22_ai_handlers.py"
+      - "backend/tests/test_unit_22_ai_evidence_store.py"
       - "backend/tests/test_unit_23_alert_candidates.py"
       - "backend/tests/test_unit_23_alert_store.py"
       - "backend/tests/test_unit_23_alert_preferences.py"
@@ -105,6 +106,7 @@ jobs:
           tests/test_integrated_09_11_12_14_18_19_20_22_23.py
           tests/test_unit_22_ai_context.py
           tests/test_unit_22_ai_handlers.py
+          tests/test_unit_22_ai_evidence_store.py
           tests/test_unit_23_alert_candidates.py
           tests/test_unit_23_alert_store.py
           tests/test_unit_23_alert_preferences.py
