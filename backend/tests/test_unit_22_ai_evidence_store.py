@@ -128,11 +128,6 @@ def test_school_finding_rejects_missing_or_cross_candle_evidence():
     with pytest.raises(AIEvidenceStoreError, match="school_evidence_snapshot_missing"):
         persist_school_finding(conn, signal, candles[-1], evidence_snapshot_ids=["missing"])
 
-    other_candles = candle_series()
-    other_candles[-1] = Candle(
-        **{**other_candles[-1].__dict__, "candle_id": "other"}
-    )
-    # Dataclass slots have no __dict__; construct a mismatch by replacing identity.
     from dataclasses import replace
     other = replace(candles[-1], candle_id="other")
     snapshot_id = persist_indicator_point(conn, point)
