@@ -723,8 +723,9 @@ def test_linear_regression_slope_resets_after_gap_and_rejects_invalid_period():
     source = candles(20)
     gapped = source[:10] + source[11:]
     points = calculate_indicator("linear_regression", gapped, {"period": 5})
-    assert points[4].status == "INSUFFICIENT_HISTORY"
-    assert points[5].status == "READY"
-    assert points[6].input_candle_ids == tuple(f"c{i}" for i in range(7, 12))
+    by_id = {point.candle_id: point for point in points}
+    assert by_id["c11"].status == "INSUFFICIENT_HISTORY"
+    assert by_id["c15"].status == "READY"
+    assert by_id["c19"].input_candle_ids == tuple(f"c{i}" for i in range(15, 20))
     with pytest.raises(IndicatorInputError, match="out_of_bounds"):
         calculate_indicator("linear_regression", source, {"period": 1})
