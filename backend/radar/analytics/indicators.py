@@ -42,6 +42,7 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "atr": {"period": 14},
     "keltner": {"ema_period": 20, "atr_period": 14, "multiplier": D("2")},
     "obv": {},
+    "obv_slope": {"period": 14},
     "vwap": {},
     "mfi": {"period": 14},
     "cmf": {"period": 20},
@@ -528,6 +529,40 @@ def _calculate_segment(
                     running -= candle.volume
             rows[i] = {"value": running}
 
+    elif indicator_id == "obv_slope":
+        period = params["period"]
+        obv_values: list[Decimal] = []
+        volume_unit = volume_semantics = None
+        valid_prefix = True
+        for i, candle in enumerate(candles):
+            if not _volume_window_ok([candle]):
+                valid_prefix = False
+            elif volume_unit is None:
+                volume_unit, volume_semantics = candle.volume_unit, candle.volume_semantics
+            elif (candle.volume_unit, candle.volume_semantics) != (volume_unit, volume_semantics):
+                valid_prefix = False
+            if not valid_prefix:
+                reasons[i] = "UNVERIFIED"
+                obv_values.append(D(0))
+                continue
+            delta = D(0)
+            if i:
+                if closes[i] > closes[i - 1]:
+                    delta = candle.volume
+                elif closes[i] < closes[i - 1]:
+                    delta = -candle.volume
+            obv_values.append((obv_values[-1] if obv_values else D(0)) + delta)
+            if i >= period:
+                window = obv_values[i - period:i + 1]
+                x_mean = D(period) / D(2)
+                y_mean = sum(window, D(0)) / D(period + 1)
+                denominator = sum(((D(x) - x_mean) ** 2 for x in range(period + 1)), D(0))
+                numerator = sum(
+                    ((D(x) - x_mean) * (window[x] - y_mean) for x in range(period + 1)),
+                    D(0),
+                )
+                rows[i] = {"obv_slope": numerator / denominator}
+
     elif indicator_id == "vwap":
         running_pv, running_volume = D(0), D(0)
         current_day = None
@@ -785,7 +820,7 @@ def _lineage_indices(
         lookback = params["period"] + 1
     elif indicator_id in {"aroon", "linear_regression"}:
         lookback = params["period"]
-    elif indicator_id == "vortex":
+    elif indicator_id in {"vortex", "obv_slope"}:
         lookback = params["period"] + 1
     if lookback is None:
         # EMA, MACD, ADX, RSI, Stoch RSI, ATR, Keltner and OBV
@@ -825,6 +860,7 @@ def calculate_indicator(
     output_units["aroon"] = "INDEX_0_100"
     output_units["vortex"] = "DIMENSIONLESS"
     output_units["linear_regression"] = "PRICE_PER_CANDLE"
+    output_units["obv_slope"] = "SOURCE_VOLUME_PER_CANDLE"
     with localcontext() as ctx:
         ctx.prec = COMPUTE_PRECISION
         for segment_index, segment in enumerate(segments):
