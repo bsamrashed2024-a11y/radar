@@ -95,3 +95,8 @@ Exact-head regression on `f1d13de62fca2c8a080b90c41404696ff2f14d9f` exposed two 
 ## 2027-01-02 — Fisher canonical adapter (CI pending)
 
 Added Unit11 `momentum.fisher_state` bridge to the actual Unit10 Fisher Transform `IndicatorPoint`, mapping both `fisher` and `trigger` values without synthetic values. Integration test asserts both observed values match the engine output. Implementation/test commits: `6f94865a8c2674b6a861f46d83d91914ee9e3e5a`, `25ea9800ff691b29f54dd0b6078655337dd471fd`; exact-head CI pending. Unit11 remains PARTIAL / NOT ACCEPTED pending the remaining canonical adapters, multi-timeframe evaluation, persisted evidence/invalidation/replay and owner review.
+
+
+## 2027-01-02 — Fisher verification and Ultimate Oscillator adapter (CI pending)
+
+Fisher Transform integration is verified on exact head `a4ba82ecd2284f30da76347793b740bb55f5864e`: Unit11 canonical/integration suite **208 passed** in B02 run `53296921222`. Added Unit10 `ultimate_oscillator` and connected its actual `uo` output to canonical Unit11 `momentum.ultimate_oscillator`; cross-unit test asserts observed value equality. Implementation/test commits: `c1ae47fbc1248a774f27d7c5208c9d0ef4ecb0f7`, `987643097f5c2a9b4ab38a33a3ff2551791452a0`, `e330cb9dd2183e37156ff5452b68d8f044efc9f2`, `29be914dfecbd6faee6102551bac915685625550`. Exact-head CI pending. Unit11 remains PARTIAL / NOT ACCEPTED.
