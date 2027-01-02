@@ -34,6 +34,7 @@ DEFAULT_PARAMETERS: dict[str, dict[str, Any]] = {
     "trix": {"period": 15},
     "dpo": {"period": 20},
     "awesome_oscillator": {"fast": 5, "slow": 34},
+    "fisher": {"period": 10},
     "adx": {"period": 14},
     "ichimoku": {"conversion": 9, "base": 26, "span_b": 52},
     "rsi": {"period": 14},
@@ -364,6 +365,30 @@ def _calculate_segment(
         for i in range(period - 1 + displacement, count):
             if average[i] is not None:
                 rows[i] = {"value": closes[i - displacement] - average[i]}
+
+    elif indicator_id == "fisher":
+        period = params["period"]
+        median = [(c.high + c.low) / D(2) for c in candles]
+        smoothed: Decimal | None = None
+        previous_fisher: Decimal | None = None
+        for i in range(period - 1, count):
+            window = median[i - period + 1:i + 1]
+            highest, lowest = max(window), min(window)
+            if highest == lowest:
+                reasons[i] = "NO_VARIATION"
+                smoothed = None
+                previous_fisher = None
+                continue
+            normalized = D(2) * ((median[i] - lowest) / (highest - lowest) - D("0.5"))
+            smoothed = D("0.33") * normalized + D("0.67") * (smoothed or D(0))
+            smoothed = min(D("0.999"), max(D("-0.999"), smoothed))
+            current_fisher = (
+                D("0.5") * ((D(1) + smoothed) / (D(1) - smoothed)).ln()
+                + D("0.5") * (previous_fisher or D(0))
+            )
+            if previous_fisher is not None:
+                rows[i] = {"fisher": current_fisher, "trigger": previous_fisher}
+            previous_fisher = current_fisher
 
     elif indicator_id == "trix":
         period = params["period"]
@@ -993,6 +1018,7 @@ def calculate_indicator(
         "sma": "PRICE", "ema": "PRICE", "macd": "PRICE", "ppo": "PERCENT",
         "adx": "INDEX_0_100", "ichimoku": "PRICE", "rsi": "INDEX_0_100",
         "trix": "PERCENT", "dpo": "PRICE", "awesome_oscillator": "PRICE",
+        "fisher": "DIMENSIONLESS",
         "stochastic": "INDEX_0_100", "stoch_rsi": "INDEX_0_100",
         "cci": "DIMENSIONLESS", "williams_r": "INDEX_MINUS_100_0",
         "roc": "PERCENT", "bollinger": "PRICE", "atr": "PRICE",
